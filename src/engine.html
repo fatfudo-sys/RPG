@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SKYLANDS · 淡水 1890 · Island UI · 城市建築 · 沙地腳印 · 梯田石階 · 探險少女 v6 · 花田兔子</title>
+<title>雲夢仙途</title>
 <style>
 :root{--glass:rgba(18,30,38,.6);--line:rgba(255,255,255,.16);--txt:#f1f6f2;--sub:#a9bcbc;--acc:#f2d98a;color-scheme:dark}
 *{box-sizing:border-box}
@@ -142,12 +142,23 @@ body.toastpop #toast{animation:tpop .35s var(--ease)}@keyframes tpop{0%{transfor
 /* error stays legible */
 :is(body.th-island,body.th-tamsui) #err{background:#fff0ec;color:#6a2a20;border:2px solid #e05a5a;border-radius:20px;box-shadow:0 5px 0 #e9a49a}
 
+/* ===== [XX] game mode (body.xx-game is set by src/xx/00-core-early.js; removed with #dev) — hide dev UI without deleting DOM ===== */
+body.xx-game :is(#perf,#panel,#help,#uiTog,#mgBar,#eqBtn,#eqPanel,#edBar,#mdPanel,#geoPanel,#bdHint,#lbPanel){display:none!important}
+body.xx-game :is(#vbGust,#vbSlash,#vbHorse,#vbElem,#vbAct,#vbUnlock,#vbMagic){display:none!important}
+body.xx-game{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+body.xx-game #gl{cursor:default}body.xx-game #gl:active{cursor:grabbing}
+body.xx-game #loading{background:radial-gradient(circle at 50% 36%,#f4efe2,#e3dccb 55%,#c9c2ae)}
+body.xx-game #loading .logo{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:44px;font-weight:700;letter-spacing:.42em;padding-left:.42em;color:#2b2a26;text-shadow:0 1px 0 #fff8}
+body.xx-game #loading .bar{height:6px;width:260px;border-radius:3px;background:#0002;border:0;padding:0}
+body.xx-game #loading .bar i{border-radius:3px;background:linear-gradient(90deg,#b8923a,#e8cf86);box-shadow:none}
+body.xx-game #loading .msg{color:#6b6558;font-weight:500;letter-spacing:.2em;font-size:13px}
+body.xx-game #toast{font-family:inherit}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
 </head>
 <body class="th-island">
 <canvas id="gl"></canvas>
-<div id="loading"><div class="logo">SKYLANDS</div><div class="bar"><i id="lbar"></i></div><div class="msg" id="lmsg">初始化…</div></div>
+<div id="loading"><div class="logo">雲夢仙途</div><div class="bar"><i id="lbar"></i></div><div class="msg" id="lmsg">靈氣匯聚中…</div></div>
 
 <div id="perf" class="glass">
   <div><span class="big" id="pFps">--</span> fps &nbsp;<span id="pGrade"></span></div>
@@ -419,6 +430,21 @@ function reportError(m){errs.push(m);errBox.textContent=errs.slice(-6).join('\n\
 addEventListener('error',e=>reportError('[error] '+e.message));
 addEventListener('unhandledrejection',e=>reportError('[promise] '+(e.reason&&e.reason.stack||e.reason)));
 
+// ===================== [XX] game-layer gate (see docs/XX_API.md) =====================
+// Every hook below is a no-op unless window.XX.game===true (set by src/xx/00-core-early.js; '#dev' in the URL hash turns it off).
+// XXG() game mode? · XXF(k) game mode and XX.flags[k] truthy · XXWD() XX.worldData ({} outside game mode)
+// xxCall(name,a,b,c) calls window[name] guarded · xxM(name,a,b,c) calls XX[name] guarded. A hook that throws 3 times is disabled.
+const XXG=()=>{const x=window.XX;return!!x&&x.game===true},XXF=k=>{const x=window.XX;return!!x&&x.game===true&&!!x.flags&&!!x.flags[k]},XXWD=()=>{const x=window.XX;return(x&&x.game===true&&x.worldData)||{}};
+const xxBad={};
+function xxErr(label,e){const n=xxBad[label]=(xxBad[label]||0)+1;try{const x=window.XX,m=String(e&&e.stack||e);if(x){const E=x.errors||(x.errors=[]);E.push({label,error:m,n});if(E.length>200)E.splice(0,50)}
+  if(n===1&&typeof reportError==='function')reportError('[XX hook '+label+'] '+m);else console.error('[XX hook '+label+'] '+m)}catch(_){}}
+// a registry entry (XX.targets[i] / XX.groundFns[i]) is disabled after 3 throws, like every other hook
+function xxStrike(fn,label,e){try{if((fn.bad=(fn.bad||0)+1)>=3)fn.off=true}catch(_){}xxErr(label,e)}
+function xxKeyIs(c,v){return Array.isArray(v)?v.includes(c):c===v}
+function xxCall(name,a,b,c){if(xxBad[name]>=3)return;const x=window.XX;if(!x||x.game!==true)return;const f=window[name];if(typeof f!=='function')return;try{return f(a,b,c)}catch(e){xxErr(name,e)}}
+function xxM(name,a,b,c){const k='XX.'+name;if(xxBad[k]>=3)return;const x=window.XX;if(!x||x.game!==true)return;const f=x[name];if(typeof f!=='function')return;try{return f.call(x,a,b,c)}catch(e){xxErr(k,e)}}
+// ===================== end [XX] gate =====================
+
 const N=512,CELL=2,HALF=512,RN=1024,RHW=1.75;
 const QUALITY={
   low:  {s:.20, R:[10,22,42,70],  seg:[4,3,2,2],bw:.08, dpr:.75,label:'Low'},
@@ -446,12 +472,18 @@ const perlin=makePerlin(7731);
 function fbm(x,y,o){let s=0,a=.5,t=0;for(let i=0;i<o;i++){s+=a*perlin(x,y);t+=a;const nx=1.6*x+1.2*y,ny=-1.2*x+1.6*y;x=nx+5.3;y=ny-2.1;a*=.5}return s/t}
 
 // Waterfall set piece. The lip sits behind the plunge pool; water level is y = 0.
-const WF={x:-152,z:0,top:11.8,lipX:-159.4,v0:3.1,width:5.2,fall:0,ix:0};
-function initWF(){WF.z=riverZ(WF.x);WF.fall=Math.sqrt(2*(WF.top+.2)/9.81);WF.ix=WF.lipX+WF.v0*WF.fall;}
+const WF={x:-152,z:0,top:11.8,lipX:-159.4,v0:3.1,width:5.2,fall:0,ix:0};if(XXWD().WF)Object.assign(WF,XXWD().WF); /*[XX] XX.worldData.WF*/
+function initWF(){if(!(XXWD().WF&&XXWD().WF.z!=null))WF.z=riverZ(WF.x);WF.fall=Math.sqrt(2*(WF.top+.2)/9.81);WF.ix=WF.lipX+WF.v0*WF.fall;}
 // W5 aquatic sites: still-water basins beside the river (flow is zero beyond 7.5 m from the axis).
 function mkSite(kind,x,side,dr,along,across,D,seed){const dz=riverDZ(x),c=1/Math.sqrt(1+dz*dz);
   const n=[-dz*c*side,c*side],t=[c,dz*c];return{kind,x:x+n[0]*dr,z:riverZ(x)+n[1]*dr,n,t,along,across,D,seed,half:Math.max(along,across)*1.6}}
-const SITES=[mkSite('A',-20,-1,12,14,8,.6,3.1),mkSite('B',25,-1,14,12,8,1.8,7.7)];
+// [XX] XX.worldData.SITES entries are raw specs: {kind:'A'|'B',x,z,rot,along,across,D,seed} (absolute; rot = angle of the long axis from +X)
+// or {kind,x,side,dr,along,across,D,seed} without z (placed dr metres beside the river at x, like the demo's two ponds). Derived fields are filled here.
+function xxSite(s){if(!s||typeof s!=='object')return null;const along=+s.along||12,across=+s.across||8,D=s.D!=null?+s.D:.8,seed=+s.seed||1,kind=s.kind==='B'?'B':'A';
+  if(s.z==null)return mkSite(kind,+s.x||0,s.side<0?-1:1,s.dr!=null?+s.dr:12,along,across,D,seed);
+  const a=+s.rot||0,t=Array.isArray(s.t)?s.t:[Math.cos(a),Math.sin(a)],n=Array.isArray(s.n)?s.n:[-t[1],t[0]];
+  return{kind,x:+s.x||0,z:+s.z,n,t,along,across,D,seed,half:Math.max(along,across)*1.6}}
+const SITES=Array.isArray(XXWD().SITES)?XXWD().SITES.map(xxSite).filter(Boolean):[mkSite('A',-20,-1,12,14,8,.6,3.1),mkSite('B',25,-1,14,12,8,1.8,7.7)]; /*[XX] XX.worldData.SITES*/
 function siteCarve(h,x,z){for(const s of SITES){const dx=x-s.x,dz=z-s.z;if(Math.abs(dx)>s.half*1.2||Math.abs(dz)>s.half*1.2)continue;
     const u=(dx*s.t[0]+dz*s.t[1])/s.along,v=(dx*s.n[0]+dz*s.n[1])/s.across;
     const e=Math.hypot(u,v)+.18*fbm(x*.07+s.seed,z*.07-s.seed,2);if(e>1.6)continue;
@@ -459,7 +491,7 @@ function siteCarve(h,x,z){for(const s of SITES){const dx=x-s.x,dz=z-s.z;if(Math.
     h=Math.min(h,lerp(tgt,h,sstep(1,1.55,e)))}
   return h}
 // G5.1 mesas: two-tier plateaus with near-vertical walls (2-2.4 m wide on a 2 m grid ~ 75-80 deg).
-const MESAS=[{x:28,z:-36,rx:24,rz:17,rot:.5,h:[9,6],seed:1.7},{x:-112,z:-32,rx:15,rz:13,rot:-.3,h:[11,7],seed:4.2}];
+const MESAS=XXWD().MESAS||[{x:28,z:-36,rx:24,rz:17,rot:.5,h:[9,6],seed:1.7},{x:-112,z:-32,rx:15,rz:13,rot:-.3,h:[11,7],seed:4.2}]; /*[XX] XX.worldData.MESAS*/
 function mesaE(m,x,z){const dx=x-m.x,dz=z-m.z,c=Math.cos(m.rot),s=Math.sin(m.rot),u=(c*dx+s*dz)/m.rx,v=(-s*dx+c*dz)/m.rz,a=Math.atan2(v,u);
   const n=.10*fbm(Math.cos(a)*2+m.seed,Math.sin(a)*2-m.seed,3)+.035*Math.sin(a*7+m.seed*3)+.02*Math.sin(a*17+m.seed);
   return Math.pow(Math.pow(Math.abs(u),2.6)+Math.pow(Math.abs(v),2.6),1/2.6)*(1-n)}
@@ -471,7 +503,13 @@ function mesaLift(x,z){let L=0;for(const m of MESAS){const dx=x-m.x,dz=z-m.z;if(
   l+=.6*fbm(x*.08,z*.08,2)*(1-sstep(.85,1,e));                  // uneven plateau top
   L=Math.max(L,l)}return L}
 function mesaNear(x,z,k){return MESAS.some(m=>Math.hypot(x-m.x,z-m.z)<m.rx*(k||1.5))}
-function heightFn(x,z){
+/*[XX] hook 1: guarded — a throw (3 strikes) or a non-finite result falls back to the demo terrain heightFn0*/
+var xxHFnan=0;function heightFn(x,z){if(XXG()&&typeof window.XX_heightFn==='function'&&!(xxBad.XX_heightFn>=3)){
+    try{const y=window.XX_heightFn(x,z,heightFn0);if(typeof y==='number'&&y===y&&y!==Infinity&&y!==-Infinity)return y;
+      if(!xxHFnan++)xxErr('XX_heightFn:value',new Error('XX_heightFn('+x+','+z+') returned '+y+' — using the base terrain there'))}
+    catch(e){xxErr('XX_heightFn',e)}}
+  return heightFn0(x,z)}
+function heightFn0(x,z){
   let h=9+8*fbm(x*.006+3,z*.006-2,4)+2.2*fbm(x*.03,z*.03,3);
   h+=9*Math.exp(-((x+70)**2+(z-10)**2)/7000);
   const r=Math.hypot(x*.9,z)+40*fbm(x*.01,z*.01,2);
@@ -2755,10 +2793,14 @@ function gcUpdate(dt){const g=CH.md.gc,P=S.player,c=Math.cos(P.yaw),s=Math.sin(P
   const C=g.C,sp=Math.hypot(P.vx,P.vz),swim=P.swim&&!P.onRaft,ride=S.horse&&!P.onRaft;
   // 攻擊：上升緣觸發連段，播放到 70% 前不被打斷
   const atk=P.atk>0;if(atk&&!g.wasAtk&&C.atk.length){if(time-g.lastAtk>1.2)g.combo=0;const cl=C.atk[g.combo%C.atk.length];g.combo++;g.lastAtk=time;g.cur=null;gcPlay(g,cl,1.45,false,cl.dur*.08);g.atkHold=cl.dur*.7/1.45}g.wasAtk=atk;
-  g.atkHold-=dt;if(g.relReq){g.relReq=0;if(C.release&&!swim&&mode!=='fly'){g.cur=null;gcPlay(g,C.release,1.25,false,C.release.dur*.05);g.atkHold=C.release.dur*.75/1.25}}
+  g.atkHold-=dt;if(g.atkHold<=0)g.skillForce=0;
+  /*[XX] hook 10: g.skillReq={clip:'atk1'|'atk2'|'atk3'|'charge'|'release'|'dodge'|'yujian'|'idle'|'walk'|'run'|'fall',rate,loop,t0,hold,force}*/
+  if(g.skillReq){const q=g.skillReq;g.skillReq=null;const m=/^atk([1-3])$/.exec(q.clip),cl=m?C.atk[(+m[1]-1)%Math.max(1,C.atk.length)]:C[q.clip];
+    if(cl&&cl.dur){const rt=q.rate>0?q.rate:1,t0=clamp(+q.t0||0,0,.95);if(g.cur&&g.cur.clip===cl)g.cur=null;gcPlay(g,cl,rt,!!q.loop,cl.dur*t0);g.atkHold=q.hold!=null?+q.hold:cl.dur*(1-t0)*.9/rt;g.skillForce=q.force?1:0;g.skillClip=q.clip}}
+  if(g.relReq){g.relReq=0;if(C.release&&!swim&&mode!=='fly'){g.cur=null;gcPlay(g,C.release,1.25,false,C.release.dur*.05);g.atkHold=C.release.dur*.75/1.25}}
   if(g.sh){const want=swim?1:0,wf=(!swim&&mode==='fly')?1:0;g.sh.w=Math.max(0,Math.min(1,g.sh.w+(want?dt*3:-dt*3)));g.sh.wf=Math.max(0,Math.min(1,(g.sh.wf||0)+(wf?dt*2.5:-dt*3)))}
   if(CHG.on&&C.charge&&!swim&&mode!=='fly')gcPlay(g,C.charge,1,true);
-  else if(g.atkHold>0&&!mode&&!swim){}
+  else if(g.atkHold>0&&((!mode&&!swim)||g.skillForce)){}
   else if(mode==='dodge'&&C.dodge){const pr=1-(P.dodge||0)/DODGE_T;gcPlay(g,C.dodge,0,false);g.cur.t=pr*C.dodge.dur}
   else if(mode==='fly'&&g.sh&&C.yujian)gcPlay(g,C.yujian,1,true);
   else if(mode==='fly'||mode==='jump')gcPlay(g,C.fall,1,true);
@@ -3141,6 +3183,7 @@ function chgRelease(){if(!CHG.on)return;CHG.on=false;const st=CHG.stage||1,L=Mat
   HIT.shake=Math.min(st===3?1:.7,(.15+.35*L)*M);const c=CHG_PAL[st].p;
   for(let i=0;i<(40+60*L)*M;i++){const a=Math.random()*6.283,v=(4+Math.random()*10*L)*(st===3?1.6:1);spawnPart(P.x+Math.cos(a)*.6,P.y+.2+Math.random()*1.5*M,P.z+Math.sin(a)*.6,Math.cos(a)*v,1+Math.random()*4*M,Math.sin(a)*v,Math.random()<.3?[1,1,1]:c,.03+Math.random()*.05,1,.5+Math.random()*.6,5);parts[parts.length-1].g=2}
   puff(P.x,P.y,P.z,(14+20*L)*M|0,(3+4*L)*M);if(CH.md&&CH.md.gc)CH.md.gc.relReq=1;
+  /*[XX] hook 12*/xxM('onPlayerHit',{kind:'charge',x:P.x,y:P.y,z:P.z,yaw:P.yaw,range:[0,6,9,14][st]*(.5+.5*L),cone:-1,stage:st,lvl:L});
   toast(`風爆 ${['','一','二','三'][st]}段！集氣 ${CHG.t.toFixed(1)} 秒`)}
 function chgUpdate(dt){const P=S.player;
   if(CHG.auto>0){CHG.auto-=dt;if(CHG.auto<=0)chgRelease()}
@@ -4892,7 +4935,7 @@ function doHit(){const P=S.player,fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);let best
   for(const dd of[.8,1.3]){const ax=P.x+fx*dd,az=P.z+fz*dd;if(hAt(ax,az)>P.y+1.05){burst(ax-fx*.15,P.y+1,az-fz*.15,-fx,-fz,[.68,.65,.58],false);HIT.stop=.05;HIT.shake=.35;sfx('hit');return}}}
 function combatTick(dt){if(HIT.stop>0)dt*=.06;const P=S.player;
   if(P.atk>0){const t0=1-P.atk/SWING;P.atk=Math.max(0,P.atk-dt);const t1=1-P.atk/SWING;
-    if(!P.atkHit&&t1>=.3){P.atkHit=true;doHit()}
+    if(!P.atkHit&&t1>=.3){P.atkHit=true;/*[XX] hook 12: return true from XX.onPlayerHit to consume the swing (skips rabbit/rock hit)*/if(xxM('onPlayerHit',{kind:'melee',x:P.x,y:P.y,z:P.z,yaw:P.yaw,range:2.1,cone:.25})!==true)doHit()}
     if(t1>.08&&t1<.62&&t0!==t1){const B=swordBlade(P,0);for(let i=0;i<3;i++){const u=.55+.15*i;spawnPart(lerp(B[0][0],B[1][0],u),lerp(B[0][1],B[1][1],u),lerp(B[0][2],B[1][2],u),0,0,0,elPC(1,[.85,.93,1]),.05,1,.09,5);parts[parts.length-1].g=0}}}
   // respawn broken rocks (wait until the player is clear), grow in
   for(const rk of rocks){if(rk.broken&&time>rk.respawnT&&Math.hypot(rk.x-P.x,rk.z-P.z)>rk.r*2+1.5){rk.broken=false;rk.grow=.05;rk.hp=null;HIT.ver++}
@@ -4994,7 +5037,7 @@ function waveA(){return(.2+1.5*S.wind.s)*S.waveK}
 function waterH(x,z){const dep=-hBase(x,z);if(dep<=0)return 0;const aF=sstep(0,2.2,dep)*lerp(.45,1,sstep(2.6,4.5,dep));const A=waveA()*aF;if(A<=0)return 0;
   let h=0;const th=S.wind.d;for(const[da,lam,am]of WV){const k=6.2832/lam,w=Math.sqrt(9.81*k);const ph=k*(Math.cos(th+da)*x+Math.sin(th+da)*z)-w*time;h+=am*A*(Math.exp(Math.sin(ph)-1)*2.2-1)}return h}
 function flowAt(x,z){const dz=riverDZ(x),c=1/Math.sqrt(1+dz*dz),d=Math.abs(z-riverZ(x))*c;const k=sstep(-175,-135,x)*(1-sstep(150,230,x));
-  const s=1.7*Math.max(0,1-(d/7.5)**2)*k;const sea=sstep(110,140,x);return[c*s*S.flowK,(dz*c*s+.22*sea)*S.flowK]}
+  const s=XXF('noRiver')?0:1.7*Math.max(0,1-(d/7.5)**2)*k;const sea=XXF('noSea')?0:sstep(110,140,x);return[c*s*S.flowK,(dz*c*s+.22*sea)*S.flowK]}
 function nAt(x,z){const e=.6;return V3.norm([hAt(x-e,z)-hAt(x+e,z),2*e,hAt(x,z-e)-hAt(x,z+e)])}
 function maskAt(x,z,ch){const i=clamp(Math.round((x+HALF)/CELL),0,N-1),j=clamp(Math.round((z+HALF)/CELL),0,N-1);return maskData[(j*N+i)*4+ch]/255}
 const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
@@ -5165,7 +5208,7 @@ function raftParts(){const R=RAFT,m=qMat(R.q);const ax=[m[0],m[3],m[6]],ay=[m[1]
     out.push({g:'cyl',M:matFrom(W([.2,R.T/2+2.07,0]),sc(tw,1.6),sc(ay,.035),sc(nw,.035)),c:[.45,.33,.22],k:0})}
   for(const c of R.loads)out.push({g:'box',M:matFrom(W([c.p[0],R.T/2+.3,c.p[2]]),sc(ax,.6),sc(ay,.6),sc(az,.6)),c:[.72,.53,.32],k:1});
   return out}
-function drawRaft(p){gl.useProgram(p);setCommon(p);const lm=p.u('uModel'),lc=p.u('uColor'),lk=p.u('uKind');
+function drawRaft(p){if(XXF('noRaft'))return;gl.useProgram(p);setCommon(p);const lm=p.u('uModel'),lc=p.u('uColor'),lk=p.u('uKind');
   for(const o of raftParts()){const g=meshes[o.g];gl.bindVertexArray(g.vao);gl.uniformMatrix4fv(lm,false,o.M);if(lc)gl.uniform3fv(lc,o.c);if(lk)gl.uniform1i(lk,o.k);gl.drawElements(gl.TRIANGLES,g.count,gl.UNSIGNED_SHORT,0);stats.draws++}}
 function raftDeck(dt,mx,mz,run,f,r){const P=S.player,R=RAFT;const m=qMat(R.q);R.paddle=null;P.vx=P.vz=0;
   if(mx||mz){const l=Math.hypot(mx,mz);const wx=(f[0]*mz+r[0]*mx)/l,wz=(f[1]*mz+r[1]*mx)/l;
@@ -5182,7 +5225,7 @@ function envUpdate(dt){const P=S.player,t0=performance.now();
     for(const b of BODY){const dx=b.x-R.x,dz=b.z-R.z,d=Math.hypot(dx,dz)+.01;if(Math.abs(d-R.R)<2){b.vx+=dx/d*s*30*dt;b.vz+=dz/d*s*30*dt;b.vy+=s*6*dt}}
     for(const p of parts){if(p.kind!==1)continue;const dx=p.x-R.x,dz=p.z-R.z,d=Math.hypot(dx,dz)+.01;if(Math.abs(d-R.R)<2){p.ground=false;p.vx+=dx/d*s*30*dt;p.vz+=dz/d*s*30*dt;p.vy+=s*22*dt}}
     const dx=RAFT.X[0]-R.x,dz=RAFT.X[2]-R.z,d=Math.hypot(dx,dz)+.01;if(Math.abs(d-R.R)<3){RAFT.v[0]+=dx/d*s*4*dt;RAFT.v[2]+=dz/d*s*4*dt;RAFT.w[0]+=(Math.random()-.5)*s*dt*3}}
-  physAcc+=dt;let n=0;const hS=1/120;while(physAcc>=hS&&n<10){bodyStep(hS);raftStep(hS);physAcc-=hS;n++}if(n>=10)physAcc=0;
+  physAcc+=dt;let n=0;const hS=1/120;while(physAcc>=hS&&n<10){bodyStep(hS);/*[XX] flags.noRaft*/if(!XXF('noRaft'))raftStep(hS);physAcc-=hS;n++}if(n>=10)physAcc=0;
   raftPost(dt);partUpdate(dt);foamSources(dt);aquaUpdate(dt);
   const tx=FIELD_SIZE/FIELD_RES,o=[Math.round(P.x/tx)*tx,Math.round(P.z/tx)*tx];
   field.shift=[(o[0]-field.origin[0])/FIELD_SIZE,(o[1]-field.origin[1])/FIELD_SIZE];field.origin=o;
@@ -5220,7 +5263,7 @@ const FS=new Float32Array(64);let nFS=0;
     const depth=(x,z)=>waterH(x,z)-hAt(x,z);
     const p=rel(P.x,P.z,P.vx,P.vz),wet=!P.onRaft&&depth(P.x,P.z)>.12;
     if(wet){const r=S.horse?.5:P.swim?.41:.27;add(P.x+p[0]*r*.45,P.z+p[1]*r*.45,r+.09,.12+sstep(.4,2.5,p[2])*.48);}
-    const x=R.X[0],z=R.X[2],r=rel(x,z,R.v[0],R.v[2]),afloat=R.draft>.012&&depth(x,z)>.1;
+    const x=R.X[0],z=R.X[2],r=rel(x,z,R.v[0],R.v[2]),afloat=!XXF('noRaft')&&R.draft>.012&&depth(x,z)>.1;
     if(afloat&&r[2]>.22){const e=sstep(.22,1.45,r[2]);add(x+r[0]*.78,z+r[1]*.78,.53,e*.56);
       for(const k of [-.59,.59])add(x-r[0]*.8-r[1]*k,z-r[1]*.8+r[0]*k,.48,e*.63);}
     for(const b of BODY){const wh=waterH(b.x,b.z);if(Math.abs(b.y-wh)<b.r&&wh>hAt(b.x,b.z))
@@ -5273,25 +5316,31 @@ let maskData;const rocks=[],trees=[];let time=0,last=performance.now();
 const stats={draws:0,inst:0,tiles:0};
 
 async function buildWorld(){
-  for(let j=0;j<N;j++){const z=-HALF+j*CELL;for(let i=0;i<N;i++)H[j*N+i]=heightFn(-HALF+i*CELL,z);if(j%32===0){setLoad(.03+.3*j/N,'生成地形 …');await nextFrame()}}
+  for(let j=0;j<N;j++){const z=-HALF+j*CELL;for(let i=0;i<N;i++)H[j*N+i]=heightFn(-HALF+i*CELL,z);if(j%32===0){setLoad(.03+.3*j/N,'開闢洞天 …');await nextFrame()}}
   const ff=new Float32Array(RN*RN);
-  for(let j=0;j<RN;j++){const z=-HALF+j;for(let i=0;i<RN;i++)ff[j*RN+i]=fbm((-HALF+i)*.005+3,z*.005+8,2);if(j%64===0){setLoad(.33+.17*j/RN,'泥路距離場 …');await nextFrame()}}
+  for(let j=0;j<RN;j++){const z=-HALF+j;for(let i=0;i<RN;i++)ff[j*RN+i]=fbm((-HALF+i)*.005+3,z*.005+8,2);if(j%64===0){setLoad(.33+.17*j/RN,'鋪設山徑 …');await nextFrame()}}
   for(let j=0;j<RN;j++)for(let i=0;i<RN;i++){const i0=Math.max(i-1,0),i1=Math.min(i+1,RN-1),j0=Math.max(j-1,0),j1=Math.min(j+1,RN-1);
     const gx=(ff[j*RN+i1]-ff[j*RN+i0])/(i1-i0),gz=(ff[j1*RN+i]-ff[j0*RN+i])/(j1-j0);const k=(j*RN+i)*2;RF[k]=ff[j*RN+i];RF[k+1]=Math.hypot(gx,gz)}
   let s=1234;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
   const nearRoad=(x,z,m)=>roadW(hBase(x,z))>.1&&Math.abs(roadSD(x,z))<RHW+m;
-  let tries=0;while(rocks.length<85&&tries<20000){tries++;const x=(rnd()*2-1)*260,z=(rnd()*2-1)*260,h=hAt(x,z);if(h<1.5||h>70)continue;
-    if(Math.hypot(x+70,z-10)<9)continue;if(mesaNear(x,z,1.25))continue;const big=rnd()<.25;const r=big?2.2+rnd()*3:.5+rnd()*1.4;if(nearRoad(x,z,r+1.5))continue;
+  // [XX] hook 2: XX_scatter(ctx) may push its own rocks/trees, change ctx.opt, and return true to skip the default scatter below.
+  const SC={rocks,trees,rnd,nearRoad,opt:{rocks:85,trees:140,hero:true,cx:-70,cz:10,rockClear:9,treeClear:22,rockOk:null,treeOk:null}},so=SC.opt;
+  let scSkip=false;if(XXG()&&typeof window.XX_scatter==='function'){const r0=rocks.length,t0=trees.length,o0=Object.assign({},so);
+    try{scSkip=window.XX_scatter(SC)===true}catch(e){xxErr('XX_scatter',e);rocks.length=r0;trees.length=t0;for(const k in so)delete so[k];Object.assign(so,o0);scSkip=false}}
+  if(!scSkip){
+  let tries=0;while(rocks.length<so.rocks&&tries<20000){tries++;const x=(rnd()*2-1)*260,z=(rnd()*2-1)*260,h=hAt(x,z);if(h<1.5||h>70)continue;
+    if(Math.hypot(x-so.cx,z-so.cz)<so.rockClear)continue;if(mesaNear(x,z,1.25))continue;const big=rnd()<.25;const r=big?2.2+rnd()*3:.5+rnd()*1.4;if(nearRoad(x,z,r+1.5))continue;if(so.rockOk&&!so.rockOk(x,z,h,r))continue;
     rocks.push({x,z,y:h-r*.25,r,sy:r*(.55+rnd()*.35),seed:rnd(),rot:rnd()*6.28})}
-  tries=0;while(trees.length<140&&tries<20000){tries++;const x=(rnd()*2-1)*420,z=(rnd()*2-1)*420,h=hAt(x,z);if(h<2.5)continue;
+  tries=0;while(trees.length<so.trees&&tries<20000){tries++;const x=(rnd()*2-1)*420,z=(rnd()*2-1)*420,h=hAt(x,z);if(h<2.5)continue;
     const e=2;const sl=Math.hypot(hAt(x+e,z)-hAt(x-e,z),hAt(x,z+e)-hAt(x,z-e))/(2*e);if(sl>.35)continue;
-    if(Math.hypot(x+70,z-10)<22)continue;if(fbm(x*.008+40,z*.008,2)<-.05&&Math.hypot(x,z)<170)continue;if(nearRoad(x,z,5))continue;
+    if(Math.hypot(x-so.cx,z-so.cz)<so.treeClear)continue;if(fbm(x*.008+40,z*.008,2)<-.05&&Math.hypot(x,z)<170)continue;if(nearRoad(x,z,5))continue;if(so.treeOk&&!so.treeOk(x,z,h))continue;
     const pn=fbm(x*.006+11,z*.006-5,2);const type=(h>48&&pn>-.1)||pn>.36?2:(pn<-.18||(pn>.12&&pn<.2)?1:0);
     trees.push({x,z,y:h-.15,s:(type===0?.75:.8)+rnd()*.55,seed:rnd(),rot:rnd()*6.283,type})}
-  for(let k=0;k<400;k++){const a=k*2.399,rr=28+k*.15,x=-70+Math.cos(a)*rr,z=10+Math.sin(a)*rr,h=hAt(x,z);
+  if(so.hero)for(let k=0;k<400;k++){const a=k*2.399,rr=28+k*.15,x=so.cx+Math.cos(a)*rr,z=so.cz+Math.sin(a)*rr,h=hAt(x,z);
     if(h<4||nearRoad(x,z,9))continue;const e=3;const sl=Math.hypot(hAt(x+e,z)-hAt(x-e,z),hAt(x,z+e)-hAt(x,z-e))/(2*e);if(sl>.2)continue;
     trees.push({x,z,y:h-.2,s:1.9,seed:.37,rot:1.1,type:0,hero:true});break}
-  setLoad(.55,'草地分布 / 花田 …');
+  }
+  setLoad(.55,'靈草仙花 …');
   maskData=new Uint8Array(N*N*4);
   for(let j=0;j<N;j++){const z=-HALF+j*CELL;for(let i=0;i<N;i++){const x=-HALF+i*CELL,k=j*N+i,h=H[k];
     const hl=H[j*N+Math.max(i-1,0)],hr=H[j*N+Math.min(i+1,N-1)],hd=H[Math.max(j-1,0)*N+i],hu=H[Math.min(j+1,N-1)*N+i];
@@ -5312,7 +5361,7 @@ async function buildWorld(){
 }
 
 function initGL(){
-  setLoad(.75,'編譯著色器 …');
+  setLoad(.75,'凝聚靈氣 …');
   progs={terrain:program(SRC.terrainVS,SRC.terrainFS,'terrain'),sky:program(SRC.fsVS,SRC.skyFS,'sky'),water:program(SRC.waterVS,SRC.waterFS,'water'),
     prop:program(SRC.propVS,SRC.propFS,'prop'),blade:program(SRC.bladeVS,SRC.bladeFS,'blade'),weed:program(SRC.weedVS,SRC.weedFS,'weed'),tree:program(SRC.treeVS,SRC.treeFS,'tree'),propDepth:program(SRC.propVS,`in vec3 vPos;in vec3 vN;in vec3 vCol;in float vType;in vec3 vLoc;out vec4 o;void main(){o=vec4(1);}`,'propDepth'),treeDepth:program(SRC.treeVS,SRC.treeDepthFS,'treeDepth'),flower:program(SRC.flowerVS,SRC.flowerFS,'flower'),field:program(SRC.fsVS,SRC.fieldFS,'field'),fieldDbg:program(SRC.fsVS,SRC.fieldDbgFS,'fieldDbg'),part:program(SRC.partVS,SRC.partFS,'particle'),wf:program(SRC.wfVS,SRC.wfFS,'waterfall'),pad:program(SRC.padVS,SRC.padFS,'pad'),mdl:program(SRC.mdlVS,SRC.mdlFS,'model'),bld:program(SRC.bldVS,SRC.bldFS,'building'),bldG:program(SRC.bldGVS,SRC.bldGFS,'buildGround'),bldDepth:program(SRC.bldVS,SRC.bldDepthFS,'buildDepth'),mdlDepth:program(SRC.mdlVS,SRC.mdlDepthFS,'modelDepth'),giz:program(SRC.gizVS,SRC.gizFS,'gizmo'),geo:program(SRC.geoVS,SRC.geoFS,'geo'),chr:program(SRC.chrVS,SRC.chrFS,'character'),rock:program(SRC.rockVS,SRC.rockFS,'rock'),capG:program(SRC.capVS,SRC.bladeFS,'capGrass'),rockDepth:program(SRC.rockVS,SRC.rockDepthFS,'rockDepth'),rsim:program(SRC.fsVS,SRC.rsimFS,'rippleSim'),padMask:program(SRC.padVS,SRC.padMaskFS,'padMask'),lily:program(SRC.lilyVS,SRC.lilyFS,'lily'),duck:program(SRC.duckVS,SRC.duckFS,'duck'),mesh:program(SRC.meshVS,SRC.meshFS,'mesh'),meshDepth:program(SRC.meshVS,`in vec3 vPos;in vec3 vN;in vec3 vL;out vec4 o;void main(){o=vec4(1);}`,'meshDepth')};
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
@@ -5364,13 +5413,14 @@ function updateLight(){
   const NZ=[.012,.025,.06],NH=[.05,.08,.15];
   L.zen=up.map((v,i)=>v+NZ[i]*night);L.hor=hor.map((v,i)=>v+NH[i]*night);L.horSun=hs.map((v,i)=>v+NH[i]*night);
   const dayA=hor.map((h,i)=>(h*.5+up[i]*.5)*.82),fill=[.07,.07,.08],nightA=[.10,.135,.23];
-  L.amb=dayA.map((v,i)=>v+fill[i]*(1-night)+nightA[i]*night+[.04,.03,.015][i]*sunK)}
+  L.amb=dayA.map((v,i)=>v+fill[i]*(1-night)+nightA[i]*night+[.04,.03,.015][i]*sunK);
+  /*[XX] hook 7: XX_light(L) may regrade L.sun/L.amb/L.hor/L.zen/L.horSun/L.disk and set L.fogK (fog density multiplier)*/L.fogK=1;xxCall('XX_light',L)}
 let VP,invVP,CLIPY=-1e9,lastPropN=0;
 function setCommon(p){let l;const u=n=>p.u(n);
   if(l=u('uVP'))gl.uniformMatrix4fv(l,false,VP);if(l=u('uBrush')){const hv=ED.hover;gl.uniform4f(l,hv?hv[0]:0,hv?hv[2]:0,ED.size,ED.on&&hv&&CLIPY<-1e8&&ED.tool!=='obj'?1:0);
     gl.uniform1f(u('uBrushIn'),ED.size*(1-Math.min(ED.soft,.97)));const hc=ED_TOOLS[ED.tool][1];gl.uniform3f(u('uBrushC'),parseInt(hc.slice(1,3),16)/255,parseInt(hc.slice(3,5),16)/255,parseInt(hc.slice(5,7),16)/255)}if(l=u('uClipY'))gl.uniform1f(l,CLIPY);if(l=u('uCam'))gl.uniform3fv(l,S.cam.pos);if(l=u('uTime'))gl.uniform1f(l,time);
   if(l=u('uL'))gl.uniform3fv(l,L.dir);if(l=u('uSunC'))gl.uniform3fv(l,L.sun);if(l=u('uAmb'))gl.uniform3fv(l,L.amb);
-  if(l=u('uHor'))gl.uniform3fv(l,L.hor);if(l=u('uZen'))gl.uniform3fv(l,L.zen);if(l=u('uFogD'))gl.uniform1f(l,.0021*S.aer);
+  if(l=u('uHor'))gl.uniform3fv(l,L.hor);if(l=u('uZen'))gl.uniform3fv(l,L.zen);if(l=u('uFogD'))gl.uniform1f(l,.0021*S.aer*(L.fogK==null?1:L.fogK));
   if(l=u('uSunDir'))gl.uniform3fv(l,L.sunDir);if(l=u('uMoonDir'))gl.uniform3fv(l,L.moonDir);if(l=u('uNight'))gl.uniform1f(l,L.night);if(l=u('uHorSun'))gl.uniform3fv(l,L.horSun);if(l=u('uMorn'))gl.uniform1f(l,L.morn);
   if(l=u('uWind'))gl.uniform4f(l,Math.cos(S.wind.d),Math.sin(S.wind.d),S.wind.s,0);if(l=u('uContrast'))gl.uniform1f(l,S.gC);
   if(l=u('uRoadDepth'))gl.uniform1f(l,S.roadDepth);if(l=u('uRoadDetail'))gl.uniform1f(l,S.roadDetail);
@@ -5566,6 +5616,7 @@ function buildAquatic(){
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=hash.get((cx+i)+','+(cz+j));if(L)for(const q of L)if(q!==p&&Math.hypot(q.rx-p.rx,q.rz-p.rz)<p.rad+q.rad+.35)p.nb.push(q)}}
   // Duckweed: coverage map (also used by the water shader) and static fronds sorted into 4 m chunks.
   let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const R of regs){x0=Math.min(x0,R.x-R.h);x1=Math.max(x1,R.x+R.h);z0=Math.min(z0,R.z-R.h);z1=Math.max(z1,R.z+R.h)}
+  /*[XX] XX.worldData.SITES may be empty*/if(x1<x0){x0=z0=0;x1=z1=1}
   DW.nx=Math.ceil((x1-x0)/DW.res);DW.nz=Math.ceil((z1-z0)/DW.res);DW.x0=x0;DW.z0=z0;DW.w=DW.nx*DW.res;DW.h=DW.nz*DW.res;DW.data=new Uint8Array(DW.nx*DW.nz);
   for(let j=0;j<DW.nz;j++)for(let i=0;i<DW.nx;i++){const x=x0+(i+.5)*DW.res,z=z0+(j+.5)*DW.res;DW.data[j*DW.nx+i]=Math.round(clamp(duckAmtJS(x,z,-hBase(x,z)),0,1)*255)}
   const fr=[];
@@ -5704,59 +5755,96 @@ function camDir(){const c=Math.cos(S.cam.pitch);return[Math.sin(S.cam.yaw)*c,Mat
 function eyeH(){const P=S.player;return S.horse&&!P.onRaft?2.6:P.fly?1.0:1.45}
 // ===================== Locomotion: walk/run, jump, dodge, flight =====================
 const GRAV=22,JUMP_V=7.4,DODGE_T=.34;
+// [XX] hook 8: movement tunables (mutable; the defaults are the demo's hard-coded numbers)
+const MOVE={walk:3.2,run:7,fly:11,flyRun:19,swim:2.2,swimRun:3.4,flyTop:220,flyUp:5.5,flyDown:-7,flySink:-1.1,edge:10,slope:1.6,step:.5,jumpK:1,djK:.92,flyHold:.4,dodgeCd:.6,dodgeV0:3,dodgeV1:11};
 // ground height including rock tops (only rocks whose top is at or below the feet + step height)
 function groundAt(x,z,curY){let h=Math.max(hAt(x,z),mdTopAt(x,z,curY));for(const rk of rockList()){const dx=x-rk.x,dz=z-rk.z,lim=rk.r*2.4;if(Math.abs(dx)>lim||Math.abs(dz)>lim)continue;
   const g=rockGeom(rk);if(g.top<=h||g.top>curY+.4)continue;const c=Math.cos(rk.rot),s=Math.sin(rk.rot),lx=c*dx-s*dz,lz=s*dx+c*dz;
-  if((lx/(g.sx*.62))**2+(lz/(g.sz*.62))**2<1)h=g.top}return h}
+  if((lx/(g.sx*.62))**2+(lz/(g.sz*.62))**2<1)h=g.top}
+  /*[XX] hook 11: XX.groundFns*/if(XXG()){const G=XX.groundFns;if(G&&G.length)for(let i=0;i<G.length;i++){const fn=G[i];if(typeof fn!=='function'||fn.off)continue;let y;try{y=fn(x,z,curY)}catch(e){xxStrike(fn,'groundFn#'+i,e);continue}if(y!=null&&y>h&&y<=curY+MOVE.step)h=y}}
+  return h}
+// [XX] hook 11: true when a standable non-terrain surface (groundFn / prop top / rock top) lies within step height at (x,z)
+function xxPlat(x,z,y){if(!XXG())return false;const G=XX.groundFns;return!!(G&&G.length)&&groundAt(x,z,y)>hAt(x,z)+.01}
+// [XX] hook 11: push a body {x,y,z[,vx,vz]} of radius pr out of XX.colliders — circles {x,z,r[,h|top][,bot]} and oriented boxes {x,z,hw,hd[,yaw][,top][,bot]}
+function xxPushOut(o,pr){const L=XX.colliders;if(!L||!L.length)return false;let hit=false;const y=o.y||0,tn=typeof XX.time==='number'?XX.time:time;
+  for(let n=0;n<L.length;n++){const c=L[n];if(!c||c.off)continue;const dx0=o.x-c.x,dz0=o.z-c.z;
+    if(c.hw==null){const R=(c.r||0)+pr;if(Math.abs(dx0)>R||Math.abs(dz0)>R)continue;
+      if(c.top==null&&c.h!=null)c.top=hAt(c.x,c.z)+c.h;if(c.top!=null&&y>c.top-.25)continue;if(c.bot!=null&&y+1.7<c.bot)continue;
+      const d=Math.hypot(dx0,dz0);if(d>=R)continue;hit=true;c.hitT=tn;
+      if(d>1e-4){const ux=dx0/d,uz=dz0/d;o.x=c.x+ux*R;o.z=c.z+uz*R;if(o.vx!=null){const vn=o.vx*ux+o.vz*uz;if(vn<0){o.vx-=vn*ux;o.vz-=vn*uz}}}else o.x=c.x+R;continue}
+    const lim=Math.hypot(c.hw,c.hd)+pr;if(Math.abs(dx0)>lim||Math.abs(dz0)>lim)continue;if(c.top!=null&&y>c.top-.25)continue;if(c.bot!=null&&y+1.7<c.bot)continue;
+    const yw=c.yaw||0,cs=Math.cos(yw),sn=Math.sin(yw);let lx=cs*dx0-sn*dz0,lz=sn*dx0+cs*dz0;
+    const cx=clamp(lx,-c.hw,c.hw),cz=clamp(lz,-c.hd,c.hd),ex=lx-cx,ez=lz-cz,d=Math.hypot(ex,ez);if(d>=pr)continue;hit=true;c.hitT=tn;let nx,nz;
+    if(d>1e-4){nx=ex/d;nz=ez/d;lx=cx+nx*pr;lz=cz+nz*pr}else{const pen=[lx+c.hw,c.hw-lx,lz+c.hd,c.hd-lz],m=Math.min(...pen),k=pen.indexOf(m);nx=k===0?-1:k===1?1:0;nz=k===2?-1:k===3?1:0;if(k===0)lx=-c.hw-pr;else if(k===1)lx=c.hw+pr;else if(k===2)lz=-c.hd-pr;else lz=c.hd+pr}
+    o.x=c.x+cs*lx+sn*lz;o.z=c.z-sn*lx+cs*lz;if(o.vx!=null){const wx=cs*nx+sn*nz,wz=-sn*nx+cs*nz,vn=o.vx*wx+o.vz*wz;if(vn<0){o.vx-=vn*wx;o.vz-=vn*wz}}}
+  return hit}
+function xxCollide(){if(!XXG())return;const P=S.player;if(P.onRaft)return;try{xxPushOut(P,S.horse?.85:.32)}catch(e){xxErr('colliders',e)}}
+// [XX] hook 8: in game mode a short tap of Space ends sword flight (holding Space rises)
+function xxSpaceUp(){const P=S.player;if(P.lock||(typeof window.XX_canMove==='function'&&xxCall('XX_canMove')===false))return;if(P.fly&&(P.flyT||0)>.3&&performance.now()-(S.spT||0)<240){P.fly=false;P.air=true}}
+// [XX] hook 8: flight descend key. Demo: Ctrl. Game mode: XX.keyMap.descend (default KeyX — Ctrl+W/T/N are browser shortcuts no page can block) or the touch ▼ button ('XXDown').
+function xxDescend(k){if(!XXG())return k.has('ControlLeft')||k.has('ControlRight');if(k.has('XXDown'))return true;const d=(XX.keyMap||{}).descend||'KeyX';return Array.isArray(d)?d.some(c=>k.has(c)):k.has(d)}
+function xxKeyLabel(v,def){const c=Array.isArray(v)?v[0]:v;return String(c||def).replace(/^Key|^Digit/,'')}
+function xxSpeedMul(){if(!XXG())return 1;let v=window.XX_speedMul;if(v==null)return 1;if(typeof v==='function')v=xxCall('XX_speedMul');v=+v;return v===v?clamp(v,0,10):1}
 function puff(x,y,z,n,sp,col){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sp*(.5+Math.random());spawnPart(x+Math.cos(a)*.2,y+.05,z+Math.sin(a)*.2,Math.cos(a)*v,.3+Math.random()*.6,Math.sin(a)*v,col||[.86,.82,.72],.22+Math.random()*.2,1,.9+Math.random()*.6,3)}}
 function moveActions(dt,mx,mz,f,r,swim){const P=S.player,A=S.act;P.dcd=Math.max(0,(P.dcd||0)-dt);P.land=Math.max(0,(P.land||0)-dt);
   if(P.dodge>0)P.dodge=Math.max(0,P.dodge-dt);
+  // [XX] hook 8: P.jumps = 0 grounded, 1 after a ground jump, 2 after the double jump. Game mode: Space on ground = jump, first Space in air = double jump,
+  // next Space in air (or still holding Space MOVE.flyHold s after the apex of the double jump) = sword flight, short tap in flight = leave flight (xxSpaceUp).
+  // 'flyStart'/'flyEnd' are emitted by 10-core from the P.fly edge (covers landing, water, teleport and code-driven exits).
+  const xg=XXG(),xfly=!xg||!XX.flags||XX.flags.flight!==false;
+  if(!P.air&&!P.fly){P.jumps=0;P.spHold=0}
+  else if(xg&&xfly&&!P.lock&&P.air&&P.jumps>=2&&!S.horse&&S.keys.has('Space')){if(P.vy<=0)P.spHold=(P.spHold||0)+dt;if(P.spHold>MOVE.flyHold){P.spHold=0;A.jump=true}}else P.spHold=0;
   if(A.jump){A.jump=false;
     if(swim){P.vy=4.2;P.air=true;P.swim=false;P.y=waterH(P.x,P.z)-.2;splash(P.x,waterH(P.x,P.z),P.z,3)}
-    else if(!P.air&&!P.fly){P.air=true;P.vy=S.horse?6.2:JUMP_V;puff(P.x,P.y,P.z,6,1.2);sfx('swing',.6)}
-    else if(P.air&&!S.horse){P.fly=true;P.air=false;P.vy=Math.max(P.vy,1.2);P.flyT=0;sfx('swing',1.2);
-      if(!S.flyHint){S.flyHint=true;toast('飛行：WASD 方向 · 按住 Space 上升 · 按住 Ctrl 下降 · Shift 加速 · 再按 Space 收起')}}
-    else if(P.fly){P.fly=false;P.air=true}}
+    else if(!P.air&&!P.fly){P.air=true;P.jumps=1;P.vy=S.horse?6.2:JUMP_V*(xg?MOVE.jumpK:1);puff(P.x,P.y,P.z,6,1.2);sfx('swing',.6);xxCall('XX_onMove','jump')}
+    else if(xg&&P.air&&!S.horse&&(P.jumps||0)<2&&XXF('doubleJump')){P.jumps=2;P.spHold=0;P.vy=JUMP_V*MOVE.djK;puff(P.x,P.y,P.z,9,1.9,[.93,.96,1]);
+      for(let i=0;i<10;i++){const a=i/10*6.283;spawnPart(P.x+Math.cos(a)*.25,P.y+.08,P.z+Math.sin(a)*.25,Math.cos(a)*2.4,.2,Math.sin(a)*2.4,[.9,.96,1],.03,1,.32,5);parts[parts.length-1].g=0}
+      sfx('swing',.9);xxCall('XX_onMove','djump')}
+    else if(P.air&&!S.horse&&xfly){P.fly=true;P.air=false;P.vy=Math.max(P.vy,1.2);P.flyT=0;sfx('swing',1.2);
+      if(!S.flyHint){S.flyHint=true;toast(xg?'御劍飛行：WASD 方向 · 按住 Space 上升 · 按住 '+xxKeyLabel((XX.keyMap||{}).descend,'KeyX')+' 下降 · Shift 加速 · 輕點 Space 收劍':'飛行：WASD 方向 · 按住 Space 上升 · 按住 Ctrl 下降 · Shift 加速 · 再按 Space 收起')}}
+    else if(P.fly&&!xg){P.fly=false;P.air=true}}
   if(A.dodge){A.dodge=false;
     if(!swim&&!S.horse&&P.dcd<=0&&!P.fly){let dx,dz;if(mx||mz){const l=Math.hypot(mx,mz);dx=(f[0]*mz+r[0]*mx)/l;dz=(f[1]*mz+r[1]*mx)/l;P.dback=false}
       else{dx=-Math.sin(P.yaw);dz=-Math.cos(P.yaw);P.dback=true}
-      P.ddir=[dx,dz];P.dodge=DODGE_T;P.dcd=.6;sfx('swing',1);if(!P.air)puff(P.x,P.y,P.z,8,2.2);
-      if(P.air&&!P.airDash){P.airDash=true;P.vy=Math.max(P.vy,1.5)}else if(P.air){P.dodge=0}}}}
+      P.ddir=[dx,dz];P.dodge=DODGE_T;P.dcd=MOVE.dodgeCd;sfx('swing',1);if(!P.air)puff(P.x,P.y,P.z,8,2.2);
+      if(P.air&&!P.airDash){P.airDash=true;P.vy=Math.max(P.vy,1.5)}else if(P.air){P.dodge=0}
+      if(P.dodge>0)xxCall('XX_onMove','dodge')}}}
 function verticalMove(dt,w1){const P=S.player,k=S.keys,deep=w1-hAt(P.x,P.z)>1.15;
-  if(P.fly){P.flyT+=dt;const up=k.has('Space'),dn=k.has('ControlLeft')||k.has('ControlRight');const tv=up?5.5:dn?-7:-1.1;
-    P.vy=lerp(P.vy,tv,1-Math.exp(-dt*3.5));P.y+=P.vy*dt;P.y=Math.min(P.y,220);
+  if(P.fly){P.flyT+=dt;const up=!P.lock&&k.has('Space'),dn=!P.lock&&xxDescend(k);const tv=up?MOVE.flyUp:dn?MOVE.flyDown:P.lock?0:MOVE.flySink,fy0=P.y;
+    P.vy=lerp(P.vy,tv,1-Math.exp(-dt*3.5));P.y+=P.vy*dt;P.y=Math.min(P.y,MOVE.flyTop);
     if(Math.random()<dt*14){const s2=Math.sin(P.yaw),c2=Math.cos(P.yaw);for(const sd of[-1,1]){spawnPart(P.x+c2*.75*sd,P.y+.95,P.z-s2*.75*sd,-P.vx*.1,0,-P.vz*.1,[.92,.97,1],.03,1,.35,5);parts[parts.length-1].g=0}}
-    const gr=groundAt(P.x,P.z,P.y);
-    if(deep&&P.y<=w1-.6){P.fly=false;splash(P.x,w1,P.z,4)}
-    else if(P.y<=gr&&!deep){P.fly=false;P.y=gr;P.land=.22;puff(P.x,gr,P.z,8,1.6);P.airDash=false;return gr}
+    const xg=XXG(),gr=groundAt(P.x,P.z,xg?Math.max(P.y,fy0):P.y),deck=xg&&gr>w1;   // [XX] a ground-function deck above the water wins over the water test
+    if(deep&&!deck&&P.y<=w1-.6){P.fly=false;splash(P.x,w1,P.z,4)}
+    else if(P.y<=gr&&(!deep||deck)){P.fly=false;P.y=gr;P.land=.22;puff(P.x,gr,P.z,8,1.6);P.airDash=false;xxCall('XX_onMove','land',0);return gr}
     else return P.y}
   if(P.air){const hold=k.has('Space')&&P.vy>0;P.vy-=(hold?GRAV*.62:GRAV)*dt;P.vy=Math.max(P.vy,-40);P.y+=P.vy*dt;
     const gr=groundAt(P.x,P.z,P.y-P.vy*dt);
-    if(deep&&P.y<=w1-.4){P.air=false;P.airDash=false;splash(P.x,w1,P.z,Math.min(8,2-P.vy*.4));P.vy=0}
+    if(deep&&P.y<=w1-.4&&!(XXG()&&gr>w1-.4)){P.air=false;P.airDash=false;splash(P.x,w1,P.z,Math.min(8,2-P.vy*.4));P.vy=0}   // [XX] a deck above the water is landed on first
     else if(P.y<=gr){const hard=-P.vy;P.air=false;P.airDash=false;P.y=gr;P.vy=0;P.land=Math.min(.32,.08+hard*.018);
-      puff(P.x,gr,P.z,Math.min(16,3+hard*.8),.6+hard*.08);if(hard>11){HIT.shake=Math.min(.5,hard*.025);sfx('hit',.6)}return gr}
+      puff(P.x,gr,P.z,Math.min(16,3+hard*.8),.6+hard*.08);if(hard>11){HIT.shake=Math.min(.5,hard*.025);sfx('hit',.6)}xxCall('XX_onMove','land',hard);return gr}
     else return P.y}
   // grounded
-  const gr=groundAt(P.x,P.z,P.y);P.swim=!S.horse&&deep;
+  const gr=groundAt(P.x,P.z,P.y);P.swim=!S.horse&&deep&&!(XXG()&&gr>w1-.4);
   if(!P.swim&&P.y-gr>.7){P.air=true;P.vy=0;return P.y}                 // walked off a ledge or rock
   P.y=P.swim?w1-1.15:gr;return P.y}
 function update(dt){if(HIT.stop>0){HIT.stop-=dt;dt*=.06}const k=S.keys,P=S.player,cam=S.cam;const f=[Math.sin(cam.yaw),Math.cos(cam.yaw)],r=[-f[1],f[0]];
   let mx=0,mz=0;if(k.has('KeyW')||k.has('ArrowUp'))mz++;if(k.has('KeyS')||k.has('ArrowDown'))mz--;if(k.has('KeyD')||k.has('ArrowRight'))mx++;if(k.has('KeyA')||k.has('ArrowLeft'))mx--;
   if(typeof VPAD!=='undefined'&&VPAD.act&&VPAD.m>0){mx=VPAD.mx;mz=VPAD.mz}
   const run=k.has('ShiftLeft')||k.has('ShiftRight')||(typeof VPAD!=='undefined'&&VPAD.act&&VPAD.m>.92);
+  /*[XX] hook 8: XX_canMove()===false freezes player input (cast lock / death / menus)*/P.lock=XXG()&&typeof window.XX_canMove==='function'&&xxCall('XX_canMove')===false;if(P.lock){mx=mz=0;S.act.jump=S.act.dodge=false}
   if(P.onRaft){raftDeck(dt,mx,mz,run,f,r);P.air=P.fly=false;P.dodge=0}
-  else{const g0=hAt(P.x,P.z),dep=waterH(P.x,P.z)-g0;const swim=!S.horse&&dep>1.15&&!P.air&&!P.fly,wade=dep>.12&&!P.air&&!P.fly;
+  else{const g0=hAt(P.x,P.z),dep=waterH(P.x,P.z)-g0,xhi=XXG()&&P.y>g0+dep+.25;const swim=!S.horse&&dep>1.15&&!P.air&&!P.fly&&!xhi,wade=dep>.12&&!P.air&&!P.fly&&!xhi;
     moveActions(dt,mx,mz,f,r,swim);
-    let vm=S.horse?(run?16:7):(run?7:3.2);if(swim)vm=run?3.4:2.2;else if(wade)vm*=S.horse?.75:.6;
-    if(P.fly)vm=run?19:11;else if(P.air)vm=Math.max(vm,Math.hypot(P.vx,P.vz)*.98);
+    let vm=S.horse?(run?16:7):(run?MOVE.run:MOVE.walk);if(swim)vm=run?MOVE.swimRun:MOVE.swim;else if(wade)vm*=S.horse?.75:.6;
+    if(P.fly)vm=run?MOVE.flyRun:MOVE.fly;/*[XX] hook 8: XX_speedMul*/vm*=xxSpeedMul();if(!P.fly&&P.air)vm=Math.max(vm,Math.hypot(P.vx,P.vz)*.98);
     let tx=0,tz=0;if(mx||mz){const l=Math.hypot(mx,mz);const am=(typeof VPAD!=='undefined'&&VPAD.act)?Math.max(.35,Math.min(1,VPAD.m/.85)):1;tx=(f[0]*mz+r[0]*mx)/l*vm*am;tz=(f[1]*mz+r[1]*mx)/l*vm*am}
     if(swim){const fl=flowAt(P.x,P.z);tx+=fl[0]*.8;tz+=fl[1]*.8}
     const a=1-Math.exp(-dt*(P.fly?2.6:P.air?2.2:S.horse?2.4:9));P.vx=lerp(P.vx,tx,a);P.vz=lerp(P.vz,tz,a);
-    if(P.dodge>0){const k2=Math.sqrt(P.dodge/DODGE_T);P.vx=P.ddir[0]*(3+11*k2);P.vz=P.ddir[1]*(3+11*k2)}
-    const nx=clamp(P.x+P.vx*dt,-HALF+10,HALF-10),nz=clamp(P.z+P.vz*dt,-HALF+10,HALF-10);
-    if(S.horse&&waterH(nx,nz)-hAt(nx,nz)>1.35&&!P.air){P.vx*=.2;P.vz*=.2}else{const g0=hAt(P.x,P.z),ok=(x,z)=>(P.air||P.fly)?groundAt(x,z,P.y)<P.y+.35:((hAt(x,z)-g0)/(Math.hypot(x-P.x,z-P.z)+1e-4)<1.6||hAt(x,z)<waterH(x,z)+.3);
+    if(P.dodge>0){const k2=Math.sqrt(P.dodge/DODGE_T);P.vx=P.ddir[0]*(MOVE.dodgeV0+MOVE.dodgeV1*k2);P.vz=P.ddir[1]*(MOVE.dodgeV0+MOVE.dodgeV1*k2)}
+    const nx=clamp(P.x+P.vx*dt,-HALF+MOVE.edge,HALF-MOVE.edge),nz=clamp(P.z+P.vz*dt,-HALF+MOVE.edge,HALF-MOVE.edge);
+    if(S.horse&&waterH(nx,nz)-hAt(nx,nz)>1.35&&!P.air){P.vx*=.2;P.vz*=.2}else{const g0=hAt(P.x,P.z),ok=(x,z)=>(P.air||P.fly)?groundAt(x,z,P.y)<P.y+.35:((hAt(x,z)-g0)/(Math.hypot(x-P.x,z-P.z)+1e-4)<MOVE.slope||hAt(x,z)<waterH(x,z)+.3||xxPlat(x,z,P.y));
       if(ok(nx,nz)){P.x=nx;P.z=nz}else if(ok(nx,P.z)){P.x=nx;P.vz*=.3}else if(ok(P.x,nz)){P.z=nz;P.vx*=.3}else{P.vx*=.3;P.vz*=.3}}
-    rockCollide();mdCollide();bCollide();
+    rockCollide();mdCollide();bCollide();/*[XX] hook 11: XX.colliders*/xxCollide();
     const sp=Math.hypot(P.vx,P.vz);if(sp>.2&&!(P.dodge>0&&P.dback)){let d=Math.atan2(P.vx,P.vz)-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*clamp(dt*(S.horse?5:10),0,1)}
     P.ph+=dt*sp*2.4;
     const w1=waterH(P.x,P.z),g1=verticalMove(dt,w1);
@@ -5782,7 +5870,7 @@ function ensureReflFB(w,h){if(RFL.w===w&&RFL.h===h)return;RFL.w=w;RFL.h=h;
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,RFL.ct,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,RFL.db);
   RFL.ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   if(!RFL.ok)reportError('[reflection] framebuffer incomplete')}
-function drawWaterfall(){if(!WF.vao)return;const c=S.cam.pos;if(Math.hypot(c[0]-WF.x,c[2]-WF.z)>420)return;
+function drawWaterfall(){if(!WF.vao||XXF('noWaterfall'))return;const c=S.cam.pos;if(Math.hypot(c[0]-WF.x,c[2]-WF.z)>420)return;
   const p=progs.wf;gl.useProgram(p);setCommon(p);
   gl.uniform4f(p.u('uWF0'),WF.lipX,WF.top,WF.z,WF.width);gl.uniform4f(p.u('uWF1'),WF.v0,WF.fall,0,0);gl.uniform1f(p.u('uFoamHard'),S.foamHard);gl.uniform1f(p.u('uFoamDetail'),S.foamDetail);
   gl.bindVertexArray(WF.vao);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -5799,9 +5887,19 @@ function renderReflection(w,h){S.reflDone=false;const rd=AQ_LV[AQ.lvl].reflDiv;i
     gl.bindVertexArray(terrainVAO);gl.drawElements(gl.TRIANGLES,terrainCount,gl.UNSIGNED_INT,0);stats.draws++;
     drawTrees();
     p=progs.prop;gl.useProgram(p);setCommon(p);gl.bindVertexArray(prop.vao);gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,lastPropN);stats.draws++;
-    drawRocks(progs.rock,true);mdDraw(progs.mdl,false,true);bDraw(progs.bld,progs.bldG);drawRaft(progs.mesh);if(AQ.lvl<2){drawChar(true);drawKid(true);drawRabbits(true)}drawWaterfall();S.reflDone=true;
+    drawRocks(progs.rock,true);mdDraw(progs.mdl,false,true);bDraw(progs.bld,progs.bldG);drawRaft(progs.mesh);if(AQ.lvl<2){drawChar(true);drawKid(true);drawRabbits(true)}
+    /*[XX] hook 4 (reflection pass: VP mirrored about y=0, CLIPY=0, frontFace CW, target RFL.fb)*/xxDraw('XX_drawOpaque',RFL.fb,RFL.w,RFL.h,true);
+    drawWaterfall();S.reflDone=true;
   }finally{gl.frontFace(gl.CCW);VP=saveVP;S.cam.pos=savePos;CLIPY=-1e9;extractPlanes(VP);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1)}}
-function render(dt){stats.draws=0;const w=canvas.width,h=canvas.height;const P=S.player;
+// [XX] draw hooks: call window[name](a,b) guarded. xxGLReset() puts back the GL state documented for the pass (docs/XX_API.md §4.3): it runs before the hook,
+// after EVERY callback (10-core calls it from its list runner) and after the hook. nd = pass without a depth buffer (late FX on the canvas).
+let xxPass=null;
+// units 0-2 (height / mask / road) are bound once at init; a module that creates or binds a texture on one of them would flatten the world for good
+function xxTex012(){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,roadTex);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,maskTex);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,hTex)}
+function xxGLReset(){const s=xxPass;if(!s)return;gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.viewport(0,0,s.w,s.h);gl.bindVertexArray(null);xxTex012();gl.disable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);
+  if(s.nd){gl.disable(gl.DEPTH_TEST);gl.depthMask(false)}else{gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true)}
+function xxDraw(name,fb,vw,vh,a,b,nd){if(!XXG()||typeof window[name]!=='function')return;xxPass={fb,w:vw,h:vh,nd:!!nd};try{xxGLReset();xxCall(name,a,b);xxGLReset()}finally{xxPass=null}}
+function render(dt){stats.draws=0;const w=canvas.width,h=canvas.height;const P=S.player;/*[XX] heal units 0-2 once per frame*/if(XXG())xxTex012();
   updateLight();updateCasters();renderTreeSM();fieldStep(dt||0);rippleStep(dt||0);renderPadMask();ensureSceneFB(w,h);
   const proj=M4.persp(58*Math.PI/180,w/h,.08,5000);const view=M4.lookAt(S.cam.pos,[P.x,P.y+eyeH(),P.z],[0,1,0]);
   VP=M4.mul(proj,view);invVP=invert(VP);extractPlanes(VP);
@@ -5819,6 +5917,7 @@ function render(dt){stats.draws=0;const w=canvas.width,h=canvas.height;const P=S
   gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,n);stats.draws++;
   drawRaft(progs.mesh);
   chUpdate(dt||0);drawChar(false);drawKid(false);drawRabbits(false);drawGeo();mdDraw(progs.mdl,true,false);bDraw(progs.bld,progs.bldG);
+  /*[XX] hook 4 (main opaque pass, target SF.ms)*/xxDraw('XX_drawOpaque',SF.ms,w,h,false);
   drawRocks(progs.rock,true);
   drawCapGrass();
   drawFootprints();
@@ -5826,12 +5925,14 @@ function render(dt){stats.draws=0;const w=canvas.width,h=canvas.height;const P=S
   gl.depthMask(false);p=progs.sky;gl.useProgram(p);setCommon(p);gl.uniformMatrix4fv(p.u('uInvVP'),false,invVP);gl.uniform2f(p.u('uCloudW'),S.cloudOff[0],S.cloudOff[1]);gl.uniform1f(p.u('uCloud'),S.cloud);gl.uniform3fv(p.u('uSunDisk'),L.disk);gl.bindVertexArray(fsVAO);gl.drawArrays(gl.TRIANGLES,0,3);stats.draws++;gl.depthMask(true);
   drawWaterfall();
   chgUpdate(dt||0);drawCharge();drawSwordTrail();
+  /*[XX] hook 5 (after sky + waterfall + sword trail, still in SF.ms; depth buffer holds the opaque scene)*/xxDraw('XX_drawFx',SF.ms,w,h,dt||0);
   // ---- resolve MSAA → colour+depth textures, then copy colour to the canvas ----
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,SF.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,SF.res);
   gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,SF.res);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
   gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  /*[XX] hook 5b (scene resolved to SF.ct/SF.dt and copied to the canvas; water, mist particles not drawn yet)*/xxDraw('XX_afterResolve',null,w,h,w,h);
   renderReflection(w,h);
   gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,SF.ct);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,SF.dt);
   if(RFL.ct){gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,RFL.ct);}gl.activeTexture(gl.TEXTURE0);
@@ -5845,14 +5946,16 @@ function render(dt){stats.draws=0;const w=canvas.width,h=canvas.height;const P=S
   gl.uniform1f(p.u('uReflOn'),S.reflDone?1:0);gl.uniform1f(p.u('uGlint'),S.glint?1:0);
   {const Pl=S.player,sw=Pl.swim&&!Pl.onRaft;gl.uniform4f(p.u('uSwim'),Pl.x,Pl.z,.62+.07*Math.sin(time*3.2),sw?1:0);
    gl.uniform1f(p.u('uSurf'),S.surf?1:0);gl.uniform1f(p.u('uSurfD'),S.surfD);gl.uniform1f(p.u('uZoneDbg'),S.zoneDbg?1:0);gl.uniform1f(p.u('uPadSh'),PM.on?1:0);gl.uniform3f(p.u('uPM0'),PM.cx,PM.cz,PM.E);gl.uniform4f(p.u('uDW0'),DW.x0,DW.z0,DW.w,DW.h);gl.uniform1f(p.u('uDuckR'),Math.max(duckR(),1));
-   const near=Math.hypot(S.cam.pos[0]-WF.x,S.cam.pos[2]-WF.z)<260;gl.uniform4f(p.u('uWF'),WF.ix,WF.z,3.4,near?1:0);}
+   const near=!XXF('noWaterfall')&&Math.hypot(S.cam.pos[0]-WF.x,S.cam.pos[2]-WF.z)<260;gl.uniform4f(p.u('uWF'),WF.ix,WF.z,3.4,near?1:0);}
     gl.uniform4fv(p.u('uWA'),WA);gl.uniform4fv(p.u('uWB'),WB);gl.uniform1i(p.u('uNW'),$('cWake').checked?nWake:0);
   gl.bindVertexArray(waterGrid.vao);gl.drawElements(gl.TRIANGLES,waterGrid.count,gl.UNSIGNED_SHORT,0);stats.draws++;
   drawParticles(1);mdGizmo();
+  /*[XX] hook 5d: late blended VFX on the finished canvas (after water + mist). No depth buffer: DEPTH_TEST off, depth write off; SF.ct/SF.dt on units 8/9 for manual occlusion*/xxDraw('XX_drawFxLate',null,w,h,dt||0,undefined,true);
   gl.depthMask(true);
   if(S.dbgField&&field.ok){const sz=Math.round(h*.3);gl.viewport(Math.round(h*.02),Math.round(h*.12),sz,sz);
     p=progs.fieldDbg;gl.useProgram(p);gl.bindVertexArray(fsVAO);gl.drawArrays(gl.TRIANGLES,0,3);stats.draws++;gl.viewport(0,0,w,h)}
   gl.enable(gl.DEPTH_TEST);
+  /*[XX] hook 5c: post-processing on the finished frame (canvas bound), then late GL overlay*/xxDraw('XX_post',null,w,h,w,h);xxDraw('XX_overlay',null,w,h,w,h);
   gpuEnd(q);gpuPoll();rtPoll()}
 function rtPoll(){if(!timerExt)return;const dis=gl.getParameter(timerExt.GPU_DISJOINT_EXT);while(RTQ.pending.length){const q=RTQ.pending[0];if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))break;RTQ.pending.shift();
   if(!dis){const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;if(ms<100)RTQ.last=RTQ.last==null?ms:lerp(RTQ.last,ms,.1)}gl.deleteQuery(q)}}
@@ -5942,12 +6045,12 @@ $('bShoreStep').addEventListener('click',()=>{pauseShore(true);shoreLab.clock=(s
 $('cRock').addEventListener('change',e=>{rockLab.on=e.target.checked;if(rockLab.b){pulse();tickRock(0);}});
 $('bRock').addEventListener('click',()=>{if(!rockLab.b)scene(9);else pulse();pauseShore(false);});
 for(const [id,k] of [['cCaust','caust'],['cRipSim','ripSim'],['cGlint','glint'],['cRefl','refl'],['cMist','mist'],['cWeed','weed'],['cSurf','surf'],['cZone','zoneDbg']])$(id).addEventListener('change',e=>S[k]=e.target.checked);
-function waterfallFX(dt){if(!S.mist)return;const c=S.cam.pos;if(Math.hypot(c[0]-WF.x,c[2]-WF.z)>150)return;
+function waterfallFX(dt){if(!S.mist||XXF('noWaterfall'))return;const c=S.cam.pos;if(Math.hypot(c[0]-WF.x,c[2]-WF.z)>150)return;
   S.mistT+=dt*62*AQ_LV[AQ.lvl].mist;while(S.mistT>=1){S.mistT--;const zr=(Math.random()-.5)*WF.width*1.25;
     spawnPart(WF.ix+(Math.random()-.3)*1.6,.15+Math.random()*.4,WF.z+zr,.6+Math.random()*1.2,.3+Math.random()*.7,(Math.random()-.5)*.6,[.93,.96,.98],.22+Math.random()*.3,1,2.4+Math.random()*1.8,3);
     if(Math.random()<.35){const a=Math.random()*6.283,sp=1+Math.random()*2.2;spawnPart(WF.ix,.1,WF.z+zr*.8,Math.cos(a)*sp+.6,2.5+Math.random()*3,Math.sin(a)*sp,[.86,.94,.98],.03+Math.random()*.04,.7,.9,2);}}}
 let todUI=0;
-function loop(now){const raw=(now-last)/1000,dt=Math.min(raw,.1);last=now;time+=dt;
+function loop(now){const raw=(now-last)/1000;let dt=Math.min(raw,.1);/*[XX] XX.paused (state 'paused') freezes; XX.timeScale = module-owned slow motion*/if(XXG())dt*=XX.paused?0:(typeof XX.timeScale==='number'&&XX.timeScale===XX.timeScale?clamp(XX.timeScale,0,4):1);last=now;time+=dt;
   {const ws=.004+.03*S.wind.s;S.cloudOff[0]+=Math.cos(S.wind.d)*ws*dt;S.cloudOff[1]+=Math.sin(S.wind.d)*ws*dt}
   if(S.todFlow){S.tod=(S.tod+dt*S.todSp/60)%24;todUI+=dt;if(todUI>.25){todUI=0;$('tod').value=S.tod;$('todV').textContent=fmtT(S.tod)}}if(!shoreLab.paused)shoreLab.clock=(shoreLab.clock+dt)%640;
   try{if(!shoreLab.paused)tickRock(dt);waterfallFX(dt);combatTick(dt);update(dt);edTick(dt);render(dt)}catch(e){reportError('[frame] '+(e.stack||e));return}autoQuality(raw);profTick(raw);hud(raw);requestAnimationFrame(loop)}
@@ -6116,10 +6219,22 @@ let drag=null;
 canvas.addEventListener('pointerdown',e=>{ED.mouse=[e.clientX,e.clientY];if(ED.on&&e.button===0&&ED.tool==='build'&&!MD.placing){ED.hover=edRay();bStrokeStart(e);canvas.setPointerCapture(e.pointerId);return}if(ED.on&&e.button===0&&(ED.tool==='obj'||MD.placing)){mdPointerDown(e);canvas.setPointerCapture(e.pointerId);return}if(ED.on&&e.button===0){ED.hover=edRay();edStrokeStart();canvas.setPointerCapture(e.pointerId);return}drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),b:e.button};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{ED.mouse=[e.clientX,e.clientY];if(MD.drag){mdPointerMove(e);return}if(!drag)return;S.cam.yaw-=(e.clientX-drag.x)*.0045;S.cam.pitch=clamp(S.cam.pitch-(e.clientY-drag.y)*.0035,-1.35,.45);drag.x=e.clientX;drag.y=e.clientY});
 canvas.addEventListener('pointerleave',()=>{if(!ED.stroke)ED.mouse=null});
-canvas.addEventListener('pointerup',e=>{if(BD.stroke){bStrokeEnd();return}if(MD.drag||MD.down){mdPointerUp(e);return}if(ED.stroke){edStrokeEnd();return}if(drag&&drag.b===0&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6&&performance.now()-drag.t<260)attack();drag=null});canvas.addEventListener('pointercancel',()=>{drag=null;if(ED.stroke)edStrokeEnd();if(BD.stroke)bStrokeEnd()});
+canvas.addEventListener('pointerup',e=>{if(BD.stroke){bStrokeEnd();return}if(MD.drag||MD.down){mdPointerUp(e);return}if(ED.stroke){edStrokeEnd();return}if(drag&&drag.b===0&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6&&performance.now()-drag.t<260)xxAttack(e);drag=null});canvas.addEventListener('pointercancel',()=>{drag=null;if(ED.stroke)edStrokeEnd();if(BD.stroke)bStrokeEnd()});
 canvas.addEventListener('wheel',e=>{e.preventDefault();S.cam.dist=clamp(S.cam.dist*Math.exp(e.deltaY*.0012),2,90)},{passive:false});
+// [XX] hook 9: in game mode the engine keeps only movement (WASD/arrows/Shift/Space/Ctrl + dodge key); every key goes to XX.input(code,down,event).
+// A key-up reaches the game only when its key-down did (xxHeld) — typing in a HUD text field never fires bindUp; on window blur every held key is released.
+const xxHeld=new Set();
+function xxKeyDown(e){const c=e.code,km=XX.keyMap||{};xxHeld.add(c);if(c==='Space'){S.spT=performance.now();if(!S.player.fly)S.act.jump=true}else if(xxKeyIs(c,km.dodge||'KeyC'))S.act.dodge=true;xxM('input',c,true,e)}
+function xxKeyUp(e){if(!xxHeld.delete(e.code))return;if(e.code==='Space')xxSpaceUp();xxM('input',e.code,false,e)}
+function xxBlur(){if(!XXG())return;for(const c of[...xxHeld]){xxHeld.delete(c);xxM('input',c,false,null)}}
+// game keys: Ctrl+key must not trigger the browser shortcut (find, reload, bookmark …) while it also fires the game action
+function xxGameKey(c){if(/^(Key[WASDOZY]|Arrow|Space|Digit\d)/.test(c))return true;const km=XX.keyMap||{};for(const a in km)if(xxKeyIs(c,km[a]))return true;return false}
+// left tap / touch 攻: same rule as the 'attack' key — only in state 'play' (XX.doAttack → XX.onAttack or the engine attack())
+function xxAttack(e){if(XXG()){if(XX.state!=null&&XX.state!=='play')return;if(typeof XX.doAttack==='function'){xxM('doAttack',e);return}if(typeof window.XX_canMove==='function'&&xxCall('XX_canMove')===false)return}attack()}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
-  if(e.code==='Tab'){e.preventDefault();edToggle();return}
+  /*[XX] text fields of the HUD never reach the game; Cmd/Win combinations stay with the OS/browser (their key-up is not delivered reliably)*/if(XXG()&&((e.target&&(/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable))||e.metaKey))return;
+  if(e.code==='Tab'){e.preventDefault();if(XXG()){if(!e.repeat){S.keys.add('Tab');xxKeyDown(e)}return}edToggle();return}
+  if(e.ctrlKey&&XXG()){if(xxGameKey(e.code))e.preventDefault()}else
   if(e.ctrlKey||e.metaKey){const c=e.code;if(c==='KeyZ'){e.preventDefault();e.shiftKey?edRedo():edUndo();return}if(c==='KeyY'){e.preventDefault();edRedo();return}
     if(c==='KeyS'){e.preventDefault();edSave(e.shiftKey);return}if(c==='KeyO'){e.preventDefault();$('edFile').click();return}if(c==='KeyD'&&ED.on){e.preventDefault();mdDuplicate();return}}
   if(ED.on&&ED.tool==='obj'&&e.target.tagName!=='INPUT'){const c=e.code;if(c==='KeyG'||c==='KeyR'||c==='KeyT'){MD.mode={KeyG:'move',KeyR:'rot',KeyT:'scale'}[c];mdUI();return}
@@ -6127,13 +6242,17 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='r
   if(e.target.tagName==='INPUT')return;
   if(ED.on){const tk=Object.keys(ED_TOOLS),m=e.code.match(/^Digit([1-8])$/);if(m){edSetTool(tk[+m[1]-1]);return}
     if(e.code==='BracketLeft'||e.code==='BracketRight'){setSlider('edSize',clamp(Math.round(ED.size*(e.code==='BracketLeft'?.85:1.18)),2,60));return}}S.keys.add(e.code);if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(e.repeat)return;
+  if(XXG()){xxKeyDown(e);return}
   const qm={Digit1:'low',Digit2:'med',Digit3:'high',Digit4:'ultra'};if(qm[e.code])setQuality(qm[e.code]);
   if(e.code==='KeyL'){S.debug=S.debug?0:1;$('cLod').checked=!!S.debug}if(e.code==='KeyU')document.body.classList.toggle('noui');
   const km={Space:()=>S.act.jump=true,KeyC:()=>S.act.dodge=true,KeyH:toggleHorse,KeyV:slash,KeyF:attack,KeyJ:attack,KeyG:()=>{},KeyB:dropBodies,KeyR:()=>{toggleRaft();syncBtns()},KeyY:toggleSail,KeyQ:addCrate,KeyX:clearCrates,KeyN:()=>{resetRaft(55);toast('木筏已重置')}};if(km[e.code])km[e.code]()});
-addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!ED.on&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)))chgStart()});addEventListener('keyup',e=>{S.keys.delete(e.code);if(e.code==='KeyG')chgRelease()});addEventListener('blur',()=>S.keys.clear());
+addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!ED.on&&!XXG()&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)))chgStart()});addEventListener('keyup',e=>{S.keys.delete(e.code);if(XXG()){xxKeyUp(e);return}if(e.code==='KeyG')chgRelease()});addEventListener('blur',()=>{S.keys.clear();xxBlur()});
 
 window.__SKY={RAFT,BODY,RIP,field,parts,scene,waterH,flowAt,riverZ,slash,gust,dropBodies,toggleRaft,addCrate,SF,SM,trees,treeStats,goTree,S,stats,setQuality,hAt,roadSD,findPath,goPath,place,shoreLab,CH,parsePMX,chLoadFiles,HIT,attack,rockCollide,rockGeom,AQ,aqApply,SITES,aquaZone,AQP,PM,DW,RW,RQ,rqCur,ROCK,rebuildRocks,buildRockVariant};
-(async()=>{try{await buildWorld();edInit();setLoad(.72,'水生植物 …');buildAquatic();initGL();setLoad(1,'完成');setQuality(qName);resetRaft(55);scene(9);chInitUI();chRestore().then(gcAutoClaris);edInitUI();mdInitUI();bInitUI();uiInit();lbInit();$('bMd').addEventListener('click',()=>$('mdPanel').classList.toggle('show'));$('loading').style.display='none';last=performance.now();requestAnimationFrame(loop)}
+(async()=>{try{await buildWorld();edInit();setLoad(.72,'引泉入澗 …');buildAquatic();initGL();setLoad(1,'道成');setQuality(qName);resetRaft(55);
+  /*[XX] hook 3: spawn*/if(XXG()&&typeof window.XX_spawn==='function')xxCall('XX_spawn');else scene(9);chInitUI();chRestore().then(gcAutoClaris);edInitUI();mdInitUI();bInitUI();uiInit();lbInit();$('bMd').addEventListener('click',()=>$('mdPanel').classList.toggle('show'));
+  /*[XX] hook 3: ready (GL, progs, world and spawn exist; the character model is still loading asynchronously)*/xxCall('XX_ready');
+  $('loading').style.display='none';last=performance.now();requestAnimationFrame(loop)}
   catch(e){reportError('[init] '+(e.stack||e));$('lmsg').textContent='初始化失敗，請查看錯誤面板'}})();
 
 // ===================== C5：出劍劍光（刀光殘影）＋ 預設隱藏 UI ＋ 手機虛擬控制器 =====================
@@ -6208,12 +6327,12 @@ body.noui #gcCredit{display:block}`;document.head.appendChild(css);
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>Z.addEventListener(t,e=>{if(e.pointerId===jid)jEnd()}));
   const hold=(id,down,up)=>{const b=pad.querySelector(id);let pid=null;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pid=e.pointerId;try{b.setPointerCapture(pid)}catch(_){}b.classList.add('on');down&&down()});
     const rel=e=>{if(pid===null||e.pointerId!==pid)return;pid=null;b.classList.remove('on');up&&up()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,rel));b.addEventListener('contextmenu',e=>e.preventDefault())};
-  hold('#vbAtk',()=>attack());
-  hold('#vbJump',()=>{S.act.jump=true;S.keys.add('Space')},()=>S.keys.delete('Space'));
+  hold('#vbAtk',()=>xxAttack());
+  hold('#vbJump',()=>{S.spT=performance.now();if(!(XXG()&&S.player.fly))S.act.jump=true;S.keys.add('Space')},()=>{S.keys.delete('Space');if(XXG())xxSpaceUp()});
   hold('#vbDodge',()=>{S.act.dodge=true});
   hold('#vbGust',()=>{CHG.auto=0;chgStart()},()=>{if(CHG.on)chgRelease()});
   hold('#vbSlash',()=>slash());hold('#vbHorse',()=>toggleHorse());
-  hold('#vbDown',()=>S.keys.add('ControlLeft'),()=>S.keys.delete('ControlLeft'));
+  hold('#vbDown',()=>S.keys.add(XXG()?'XXDown':'ControlLeft'),()=>{S.keys.delete('ControlLeft');S.keys.delete('XXDown')});
   let zt=null;const zoom=k=>{const f=()=>{S.cam.dist=clamp(S.cam.dist*k,2,90)};f();clearInterval(zt);zt=setInterval(f,60)};
   hold('#vbZin',()=>zoom(.96),()=>clearInterval(zt));hold('#vbZout',()=>zoom(1.04),()=>clearInterval(zt));
   // 雙指縮放（畫面上）
@@ -6326,7 +6445,7 @@ function eqRefresh(){const d=EQ.el;if(!d)return;
   d.querySelectorAll('[data-o]').forEach(i=>i.checked=!!EL[i.dataset.o]);
   for(const k of['glow','swMul']){const i=d.querySelector(`[data-r=${k}]`),v=k==='swMul'?elSw():EL[k];i.value=Math.round(v*100);d.querySelector(`[data-v=${k}]`).textContent=Math.round(v*100)+'%'}}
 function eqToggle(on){if(!EQ.el)eqInit();EQ.open=on==null?!EQ.open:on;EQ.el.classList.toggle('open',EQ.open);EQ.btn.setAttribute('aria-expanded',String(EQ.open));if(EQ.open){eqRefresh();EQ.el.querySelector('.chip[aria-pressed=true]')?.focus({preventScroll:true})}}
-addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey)return;if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='checkbox'&&e.target.type!=='range')return;if(typeof ED!=='undefined'&&ED.on)return;
+addEventListener('keydown',e=>{if(XXG())return;if(e.repeat||e.ctrlKey||e.metaKey)return;if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='checkbox'&&e.target.type!=='range')return;if(typeof ED!=='undefined'&&ED.on)return;
   if(e.code==='KeyI')eqToggle();else if(e.code==='Escape'&&EQ.open)eqToggle(false);else if(e.code==='KeyK')e.shiftKey?elCycleT():elCycleE()});
 (function(){const go=()=>{if(document.body)eqInit();else setTimeout(go,100)};go()})();
 (function(){const add=()=>{const vb=document.getElementById('vbtns');if(!vb)return false;if(document.getElementById('vbElem'))return true;const b=document.createElement('button');b.type='button';b.className='vbtn';b.id='vbElem';b.textContent='五';b.setAttribute('aria-label','五行：短按換元素，長按換階級');let h=null,lp=false;
@@ -6351,31 +6470,40 @@ function tgPos(T){const o=T.ref;
   else if(T.kind==='rock'){const g=rockGeom(o);T.x=o.x;T.z=o.z;T.y=g.bot;T.h=Math.max(.4,g.top-g.bot);T.rad=g.R;T.reach=g.R+1.0;T.atk=true;T.act='擊碎'}
   else if(T.kind==='raft'){T.x=RAFT.X[0];T.z=RAFT.X[2];T.y=RAFT.X[1];T.h=.8;T.rad=1.4;T.reach=3.2;T.atk=false;T.act='登船'}
   else if(T.kind==='bld'){T.x=bCX(o.ci);T.z=bCX(o.cj);const c=bCorners(o.ci,o.cj);T.y=c.hi;T.h=4.2;T.rad=1.9;T.reach=3.6;T.atk=false;T.act='查看'}
+  /*[XX] hook 12: kind 'xx' = candidate from an XX.targets provider (o is the live candidate object)*/
+  else if(T.kind==='xx'){T.x=o.x;T.z=o.z;T.y=o.y!=null?o.y:hAt(o.x,o.z);T.h=o.h||1.6;T.rad=o.r||.5;T.reach=o.reach||T.rad+1.5;T.atk=o.atk!==false;T.act=o.act||'攻擊'}
   return T}
-function tgValid(T){if(!T)return false;const o=T.ref;
+function tgValid(T){if(!T)return false;const o=T.ref;if(T.kind==='xx')return XXG()&&o.alive!==false&&!o.dead;
   if(T.kind==='rabbit')return!o.dead;if(T.kind==='rock')return!o.broken;if(T.kind==='raft')return!S.player.onRaft;
   if(T.kind==='bld'){const k=o.cj*BN+o.ci;return!!BD.v.get(k)&&BD.g[k]===o.t}return false}
-function tgSame(a,b){return!!a&&!!b&&a.kind===b.kind&&(a.kind==='raft'||a.ref===b.ref||(a.kind==='bld'&&a.ref.ci===b.ref.ci&&a.ref.cj===b.ref.cj))}
+function tgSame(a,b){return!!a&&!!b&&a.kind===b.kind&&(a.kind==='raft'||a.ref===b.ref||(a.kind==='xx'&&a.ref.ref!=null&&a.ref.ref===b.ref.ref)||(a.kind==='bld'&&a.ref.ci===b.ref.ci&&a.ref.cj===b.ref.cj))}
 // 分數：距離（扣掉體積）＋ 朝向偏好（鏡頭前方優先）＋ 類型權重
 function tgScore(T){const P=S.player,dx=T.x-P.x,dz=T.z-P.z,d=Math.hypot(dx,dz)||1e-3,cf=[Math.sin(S.cam.yaw),Math.cos(S.cam.yaw)],dot=(dx*cf[0]+dz*cf[1])/d;
   return Math.max(0,d-T.rad)+(1-dot)*1.1+(T.kind==='bld'?2.5:T.kind==='raft'?.6:0)}
-function tgScan(){const P=S.player,L=[];if(P.onRaft&&false)return L;
+function tgXR(T){return T&&T.kind==='xx'?(XX.lockRange||18)/TG_RANGE:1}
+function tgScan(){const P=S.player,L=[],xg=XXG();if(P.onRaft&&false)return L;
+  if(xg&&XX.targets){const R=XX.lockRange||18,A=XX.targets;for(let n=0;n<A.length;n++){const fn=A[n];if(!fn||fn.off)continue;const L0=L.length;
+    try{const C=typeof fn==='function'?fn(P,R):fn;if(!C)continue;if(typeof C[Symbol.iterator]!=='function')throw new TypeError('XX.targets['+n+'] must return an iterable of candidates (or null)');
+      for(const c of C){if(!c||typeof c!=='object'||c.alive===false||c.dead)continue;const dx=c.x-P.x,dz=c.z-P.z;if(!(Math.abs(dx)<=R+4)||!(Math.abs(dz)<=R+4)||Math.abs((c.y!=null?c.y:P.y)-P.y)>R)continue;if(Math.hypot(dx,dz)-(c.r||.5)<R)L.push(tgMake('xx',c))}}
+    catch(e){L.length=L0;xxStrike(fn,'targets#'+n,e)}}}
+  if(!xg||XXF('demoTargets')){
   for(const r of RB.list){if(r.dead||Math.abs(r.y-P.y)>3)continue;const d=Math.hypot(r.x-P.x,r.z-P.z);if(d<TG_RANGE+1)L.push(tgMake('rabbit',r))}
   for(const rk of rockList()){if(!rockBreakable(rk))continue;const dx=rk.x-P.x,dz=rk.z-P.z;if(Math.abs(dx)>TG_RANGE+2||Math.abs(dz)>TG_RANGE+2)continue;if(Math.hypot(dx,dz)-rk.r<TG_RANGE*.8)L.push(tgMake('rock',rk))}
   if(!P.onRaft&&Math.hypot(RAFT.X[0]-P.x,RAFT.X[2]-P.z)<TG_RANGE)L.push(tgMake('raft',RAFT));
   if(BD.v&&BD.v.size){const ci=bCI(P.x),cj=bCI(P.z);for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const i=ci+a,j=cj+b;if(i<0||j<0||i>=BN||j>=BN)continue;const k=j*BN+i,info=BD.v.get(k);if(!info||!TG_BNAME[info.v]&&!B_RULE[info.v])continue;if(info.t!==1&&info.t!==4&&info.t!==5)continue;
     if(Math.hypot(bCX(i)-P.x,bCX(j)-P.z)<6.5)L.push(tgMake('bld',{ci:i,cj:j,t:info.t,v:info.v,info}))}}
+  }
   for(const T of L)T.s=tgScore(T);L.sort((a,b)=>a.s-b.s);return L}
 function tgDist(T){return Math.hypot(T.x-S.player.x,T.z-S.player.z)}
 function tgTick(dt){const P=S.player;TGT.scanT-=dt;
-  if(TGT.cur){if(!tgValid(TGT.cur)){if(TGT.hard){TGT.hard=false;toast('鎖定目標已消失，解除鎖定')}TGT.cur=null}else{tgPos(TGT.cur);TGT.cur.s=tgScore(TGT.cur);if(tgDist(TGT.cur)-TGT.cur.rad>(TGT.hard?TG_KEEP+4:time<TGT.manualT?TG_KEEP:TG_RANGE+1.5)){if(TGT.hard){TGT.hard=false;toast('目標超出範圍，解除鎖定')}TGT.cur=null}}}
+  if(TGT.cur){if(!tgValid(TGT.cur)){if(TGT.hard){TGT.hard=false;toast('鎖定目標已消失，解除鎖定')}TGT.cur=null}else{tgPos(TGT.cur);TGT.cur.s=tgScore(TGT.cur);if(tgDist(TGT.cur)-TGT.cur.rad>(TGT.hard?TG_KEEP+4:time<TGT.manualT?TG_KEEP:TG_RANGE+1.5)*tgXR(TGT.cur)){if(TGT.hard){TGT.hard=false;toast('目標超出範圍，解除鎖定')}TGT.cur=null}}}
   if(TGT.scanT<=0){TGT.scanT=.12;TGT.list=tgScan();const best=TGT.list[0];
     if(!TGT.cur){if(TGT.auto)TGT.cur=best||null}else if(TGT.hard){}
     else if(best&&!tgSame(best,TGT.cur)&&time>TGT.manualT&&!TGT.go&&best.s<TGT.cur.s-1.2)TGT.cur=best}
   if(typeof ED!=='undefined'&&ED.on){TGT.cur=null;TGT.go=null;TGT.hard=false}}
 function tgLock(){if(!TGT.hard){const L=TGT.list=tgScan();if(!TGT.cur||!tgValid(TGT.cur))TGT.cur=L[0]||null;if(!TGT.cur){toast('附近沒有可鎖定目標');return}TGT.hard=true;TGT.auto=true;TGT.txtT=0;toast('🔒 手動鎖定：'+tgLabel(TGT.cur));return}tgCycle()}
 function tgUnlock(){if(!TGT.cur&&!TGT.auto){TGT.auto=true;toast('自動鎖定：開啟');return}TGT.cur=null;TGT.hard=false;TGT.go=null;TGT.auto=false;toast('🔓 已解除鎖定（自動鎖定暫停，按 T 或再按 Z 恢復）')}
-function tgLabel(T){return T.kind==='rabbit'?'兔子「'+tgRabbitName(T.ref)+'」':T.kind==='rock'?'岩石':T.kind==='raft'?'木筏':tgBName(T.ref)}
+function tgLabel(T){return T.kind==='xx'?(T.ref.name||'目標'):T.kind==='rabbit'?'兔子「'+tgRabbitName(T.ref)+'」':T.kind==='rock'?'岩石':T.kind==='raft'?'木筏':tgBName(T.ref)}
 function tgCycle(){const L=TGT.list=tgScan();if(!L.length){toast('附近沒有可互動目標');return}
   let i=L.findIndex(T=>tgSame(T,TGT.cur));TGT.cur=L[(i+1)%L.length];TGT.manualT=time+8;TGT.txtT=0;TGT.auto=true;if(TGT.hard)toast('🔒 切換至：'+tgLabel(TGT.cur))}
 function tgFace(T){const P=S.player;P.yaw=Math.atan2(T.x-P.x,T.z-P.z)}
@@ -6383,6 +6511,7 @@ function tgFace(T){const P=S.player;P.yaw=Math.atan2(T.x-P.x,T.z-P.z)}
 function tgStartGo(kind,T){TGT.go={kind,T,t0:time}}
 function tgDo(kind,T){const P=S.player;tgFace(T);
   if(kind==='atk'){_tgAtk();tgFace(T);P.vx=Math.sin(P.yaw)*2.4;P.vz=Math.cos(P.yaw)*2.4;return}
+  if(T.kind==='xx'){xxM('onInteract',T.ref);return}
   if(T.kind==='rabbit'){const r=T.ref;r.calm=time+8;r.stun=0;if(r.st!=='hop'){r.st='idle';r.sit=1}r.wait=4+Math.random()*2;r.aff=(r.aff||0)+1;r.earV+=5;r.flash=.35;
     for(let i=0;i<9;i++){spawnPart(r.x+(Math.random()-.5)*.3,r.y+.45+Math.random()*.2,r.z+(Math.random()-.5)*.3,(Math.random()-.5)*.7,.9+Math.random()*.8,(Math.random()-.5)*.7,[1,.55+Math.random()*.15,.72],.045+Math.random()*.03,1,1+Math.random()*.6,5);parts[parts.length-1].g=0}
     if(CH.expr)CH.expr.smile=1.6;P.vx=P.vz=0;toast(`摸摸「${tgRabbitName(r)}」♥ 好感 ${r.aff}`);return}
@@ -6404,7 +6533,9 @@ const _tgAtk=attack;
 attack=function(){const P=S.player,T=TGT.cur;
   if(!T||!T.atk||!tgValid(T)||P.onRaft||S.horse||P.swim||P.atk>0||(typeof ED!=='undefined'&&ED.on))return _tgAtk();
   tgPos(T);const d=tgDist(T);
-  if(d>T.reach&&!P.fly&&!P.air&&d<TG_KEEP){tgStartGo('atk',T);return}
+  /*[XX] soft (auto) lock only assists when the target is close (lockApproach) or in front (±60° of the facing); otherwise the swing goes where the player faces*/
+  if(T.kind==='xx'&&!TGT.hard){const ap=XX.lockApproach!=null?XX.lockApproach:5;if(d>Math.max(ap,T.reach)){const dd=d||1e-3;if(d>(XX.lockRange||18)||(Math.sin(P.yaw)*(T.x-P.x)+Math.cos(P.yaw)*(T.z-P.z))/dd<.5)return _tgAtk()}}
+  if(d>T.reach&&!P.fly&&!P.air&&d<(T.kind==='xx'?(XX.lockApproach!=null?XX.lockApproach:5):TG_KEEP)){tgStartGo('atk',T);return}
   tgDo('atk',T)};
 function interact(){const P=S.player,T=TGT.cur;if(typeof ED!=='undefined'&&ED.on)return;
   if(P.onRaft){toggleRaft();return}
@@ -6439,6 +6570,8 @@ body.touch #tgCard{font-size:11px;min-width:130px}`;document.head.appendChild(st
   const R=document.createElement('div');R.id='tgRet';R.innerHTML='<div class="spin"><i></i><i></i><i></i><i></i></div><div class="dot"></div>';
   const C=document.createElement('div');C.id='tgCard';C.setAttribute('aria-live','polite');document.body.append(R,C);TGT.ui={R,C,rs:0,cls:''}}
 function tgInfo(T){const P=S.player,touch=document.body.classList.contains('touch'),d=tgDist(T).toFixed(1),K=(k,m)=>`<span class="k">${touch?m:k}</span>`,cyc=K('T','鎖')+(TGT.hard?'切換':'鎖定')+' '+K('Z','解')+'解除';
+  if(T.kind==='xx'){const o=T.ref,hp=o.hp!=null&&o.hpMax>0?clamp(o.hp/o.hpMax,0,1):null;
+    return`<b>${o.name||'目標'}</b>${o.lv!=null?`<span class="tag">Lv ${o.lv}</span>`:''}${hp!=null?`<br><span class="bar"><span style="width:${(hp*100).toFixed(0)}%"></span></span> ${Math.max(0,Math.ceil(o.hp))}/${o.hpMax}`:''}<br>距離 ${d} m`}
   if(T.kind==='rabbit'){const r=T.ref,st=r.stun>0?'暈眩':r.calm>time?'安心':r.fast&&r.st==='hop'?'逃跑':r.st==='hop'?'跳躍':r.sit?'坐著':'閒晃',hp=Math.max(0,r.hp);
     return`<b>🐇 ${tgRabbitName(r)}</b><span class="tag">動物</span><br>垂耳兔・${st}<br>體力 ${'♥'.repeat(hp)}${'♡'.repeat(Math.max(0,2-hp))}　好感 ★${r.aff||0}<br>距離 ${d} m<div class="hint">${K('F','攻')}攻擊 ${K('E','互')}摸摸 ${cyc}</div>`}
   if(T.kind==='rock'){const rk=T.ref,mx=Math.ceil(2+rk.r*2),hp=rk.hp==null?mx:Math.max(0,rk.hp),kd=S.facet?ROCK.kinds[rockVI(rk,ROCK.vars.length||9)]:0,nm=['岩塊','板岩','尖石'][kd]||'岩塊';
@@ -6463,9 +6596,9 @@ function tgUI(){if(!TGT.ui)tgUIInit();const U=TGT.ui,T=TGT.cur;
   cx=clamp(cx,8,innerWidth-cwid-8);cy=clamp(cy,8,innerHeight-chh-8);U.C.style.transform=`translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`}
 {const _r3=render;render=function(dt){_r3(dt);try{tgUI()}catch(e){reportError('[target ui] '+(e.stack||e))}}}
 // ---- 按鍵：E 互動、T 切換鎖定 ----
-addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey)return;if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(typeof ED!=='undefined'&&ED.on)return;
+addEventListener('keydown',e=>{if(XXG())return;if(e.repeat||e.ctrlKey||e.metaKey)return;if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(typeof ED!=='undefined'&&ED.on)return;
   if(e.code==='KeyE')interact();else if(e.code==='KeyT')tgLock();else if(e.code==='KeyZ')tgUnlock()});
-canvas.addEventListener('mousedown',e=>{if(e.button===1&&!(typeof ED!=='undefined'&&ED.on)){e.preventDefault();TGT.hard?tgUnlock():tgLock()}});
+canvas.addEventListener('mousedown',e=>{if(e.button===1&&!(typeof ED!=='undefined'&&ED.on)){e.preventDefault();if(XXG()){xxM('input','Mouse1',true,e);return}TGT.hard?tgUnlock():tgLock()}});
 // ---- 手機：加入「互」「鎖」按鈕 ----
 (function(){const add=()=>{const vb=document.getElementById('vbtns');if(!vb){return false}if(document.getElementById('vbAct'))return true;
   for(const[id,lab,aria,fn]of[['vbAct','互','互動（摸兔子／登船／查看）',interact],['vbLock','鎖','手動鎖定／切換目標',tgLock],['vbUnlock','解','解除鎖定',tgUnlock]]){const b=document.createElement('button');b.type='button';b.className='vbtn';b.id=id;b.textContent=lab;b.setAttribute('aria-label',aria);
@@ -6531,6 +6664,7 @@ function mgExplode(m,why){const R=MG.AOE,x=m.x,z=m.z,y=mgGY(x,z)+.05,water=water
   if(typeof rings!=='undefined')rings.push({x,z,R:.5,str:2.2,speed:26,max:R*1.6});
   if(!water)mgCutGrass(x,z,Math.min(4.5,R*.6));
   HIT.shake=Math.max(HIT.shake,.6);HIT.stop=Math.max(HIT.stop,.05);sfx('break',1.2);
+  /*[XX] hook 12*/xxM('onPlayerHit',{kind:'orb',x,y,z,yaw:0,range:R,cone:-1,why});
   let hitR=0,hitK=0;
   for(const r of RB.list){if(r.dead)continue;const dx=r.x-x,dz=r.z-z,d=Math.hypot(dx,dz);if(d>R||Math.abs(r.y-y)>3)continue;const ux=dx/(d||1),uz=dz/(d||1),k=1-d/R;
     r.hp-=d<R*.45?2:1;r.flash=1;hitR++;if(r.hp<=0){r.dead=true;r.respawn=time+20+Math.random()*10;burst(r.x,r.y+.2,r.z,ux,uz,[.98,.97,.95],true);puff(r.x,r.y,r.z,8,1);hitK++}
@@ -6567,7 +6701,7 @@ function mgUI(){if(!MG.ui){const st=document.createElement('style');st.textConte
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function mgAimFromRay(R){if(!R)return null;if(R.hit){const a=R.hit.slice();a.ground=true;return a}return[R.o[0]+R.d[0]*60,R.o[1]+R.d[1]*60,R.o[2]+R.d[2]*60]}
 {let rd=null;canvas.addEventListener('pointerdown',e=>{if(e.button===2&&e.pointerType==='mouse')rd={x:e.clientX,y:e.clientY,t:performance.now()}});
-  canvas.addEventListener('pointerup',e=>{if(e.button!==2||!rd)return;const ok=Math.hypot(e.clientX-rd.x,e.clientY-rd.y)<8&&performance.now()-rd.t<350;rd=null;if(!ok)return;const a=mgAimFromRay(mgPointerRay(e.clientX,e.clientY));if(a)mgCast(a)})}
+  canvas.addEventListener('pointerup',e=>{if(e.button!==2||!rd)return;const ok=Math.hypot(e.clientX-rd.x,e.clientY-rd.y)<8&&performance.now()-rd.t<350;rd=null;if(!ok)return;if(XXG()){xxM('input','Mouse2',true,e);return}const a=mgAimFromRay(mgPointerRay(e.clientX,e.clientY));if(a)mgCast(a)})}
 // 手機「法」：鎖定目標腳下，否則鏡頭正前方地面
 function mgCastForward(){const T=TGT.cur;if(T&&tgValid(T)){tgPos(T);const a=[T.x,T.y,T.z];a.ground=true;mgCast(a);return}const a=mgAimFromRay(mgPointerRay(innerWidth/2,innerHeight*.5));if(a)mgCast(a)}
 (function(){const add=()=>{const vb=document.getElementById('vbtns');if(!vb)return false;if(document.getElementById('vbMagic'))return true;const b=document.createElement('button');b.type='button';b.className='vbtn';b.id='vbMagic';b.textContent='法';b.setAttribute('aria-label','施放法球');
