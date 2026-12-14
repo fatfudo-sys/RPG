@@ -1,0 +1,378 @@
+[
+  {
+    "synergy_id": "syn_01",
+    "name": "兵鋒無雙",
+    "category": "武道流派",
+    "condition_summary": "近戰+被動皆具 [weapon] 標籤",
+    "required_tags": [
+      "weapon",
+      "melee_focus"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "近戰外功傷害 +14%，暴擊時額外附加 1 層流血。"
+  },
+  {
+    "synergy_id": "syn_02",
+    "name": "以武入道",
+    "category": "雙軌核心",
+    "condition_summary": "江湖武學技能 + 仙門/內丹技能共存且等級 >= 20",
+    "required_tags": [
+      "martial_origin",
+      "immortal_core"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "所有江湖武學獲得 +22% 靈力貫注傷害並縮短 10% 冷卻。"
+  },
+  {
+    "synergy_id": "syn_03",
+    "name": "氣貫長虹",
+    "category": "武道流派",
+    "condition_summary": "裝備 [neigong] 標籤且帶 [ranged_qi]",
+    "required_tags": [
+      "neigong",
+      "ranged_qi"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "遠程氣勁彈道速度與射程 +20%，穿透首個目標。"
+  },
+  {
+    "synergy_id": "syn_04",
+    "name": "金剛太極",
+    "category": "正道武林",
+    "condition_summary": "同時具備 [orthodox] 與 [defense] 標籤",
+    "required_tags": [
+      "orthodox",
+      "defense"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "格擋或霸體期間反彈 18% 所受傷害，生命低於 40% 時自動觸發護盾。"
+  },
+  {
+    "synergy_id": "syn_05",
+    "name": "暗夜追魂",
+    "category": "邪派奇門",
+    "condition_summary": "具備 [stealth_burst] 與 [poison_tag]",
+    "required_tags": [
+      "stealth_burst",
+      "poison_tag"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "破隱攻擊必定觸發雙倍劇毒疊層，且擊殺敵人返還 25% 冷卻。"
+  },
+  {
+    "synergy_id": "syn_06",
+    "name": "木生離火",
+    "category": "五行相生",
+    "condition_summary": "裝備木系與火系技能各至少 1 招",
+    "required_elements": [
+      "wood",
+      "fire"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "火系技能對處於定身或劇毒的目標傷害 +18%，灼燒持續延長 2 秒。"
+  },
+  {
+    "synergy_id": "synergy_07",
+    "name": "火生戊土",
+    "category": "五行相生",
+    "condition_summary": "裝備火系與土系技能各至少 1 招",
+    "required_elements": [
+      "fire",
+      "earth"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "土系護盾破裂或結束時引發烈焰衝擊，造成 120% 法術傷害並附帶灼燒。"
+  },
+  {
+    "synergy_id": "syn_08",
+    "name": "土生庚金",
+    "category": "五行相生",
+    "condition_summary": "裝備土系與金系技能各至少 1 招",
+    "required_elements": [
+      "earth",
+      "metal"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "金系攻擊獲得目標當前護甲 20% 的額外穿透傷害。"
+  },
+  {
+    "synergy_id": "syn_09",
+    "name": "金生坎水",
+    "category": "五行相生",
+    "condition_summary": "裝備金系與水/冰系技能各至少 1 招",
+    "required_elements": [
+      "metal",
+      "water"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "水冰技能額外附加破甲效果，法術暴擊率 +10%。"
+  },
+  {
+    "synergy_id": "syn_10",
+    "name": "水生乙木",
+    "category": "五行相生",
+    "condition_summary": "裝備水/冰系與木系技能各至少 1 招",
+    "required_elements": [
+      "water",
+      "wood"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "回復與護盾效率 +20%，每秒靈力恢復提升 3 點。"
+  },
+  {
+    "synergy_id": "syn_11",
+    "name": "五行圓轉",
+    "category": "五行奧義",
+    "condition_summary": "四槽位包含 3 種以上不同五行屬性",
+    "required_tags": [
+      "wuxing"
+    ],
+    "min_matching_slots": 3,
+    "bonus_effect": "全元素抗性 +25%，每次切換使用不同屬性技能疊加 8% 全傷（最高 3 層）。"
+  },
+  {
+    "synergy_id": "syn_12",
+    "name": "萬劍共鳴",
+    "category": "青雲劍宗",
+    "condition_summary": "四槽位中至少 3 招具 [sword_intent] 標籤",
+    "required_tags": [
+      "sword_intent"
+    ],
+    "min_matching_slots": 3,
+    "bonus_effect": "施放劍訣自動射出 2 道追蹤劍氣（造成 45% 法傷），劍創疊層上限 +2。"
+  },
+  {
+    "synergy_id": "syn_13",
+    "name": "御劍破甲",
+    "category": "青雲劍宗",
+    "condition_summary": "具備 [sword_intent] 與 [armor_pierce]",
+    "required_tags": [
+      "sword_intent",
+      "armor_pierce"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "對護盾與高防禦目標造成 +25% 傷害。"
+  },
+  {
+    "synergy_id": "syn_14",
+    "name": "風雷劍陣",
+    "category": "跨宗連攜",
+    "condition_summary": "青雲劍系 [sword_intent] 搭配 天雷 [lightning_tag]",
+    "required_tags": [
+      "sword_intent",
+      "lightning_tag"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "劍氣命中感電目標時引發天雷連鎖，彈跳 2 個附近敵人。"
+  },
+  {
+    "synergy_id": "syn_15",
+    "name": "符陣天成",
+    "category": "玄清符陣",
+    "condition_summary": "至少 2 招具 [array_zone] 或 [talisman] 標籤",
+    "required_tags": [
+      "talisman",
+      "array_zone"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "地面陣法半徑 +20%、持續時間 +25%，陣內自身移速 +15%。"
+  },
+  {
+    "synergy_id": "syn_16",
+    "name": "縮地御符",
+    "category": "玄清符陣",
+    "condition_summary": "具 [mobility] 與 [talisman] 標籤",
+    "required_tags": [
+      "mobility",
+      "talisman"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "施放位移技時在起點留下一枚爆裂火符，造成 95% 範圍法傷。"
+  },
+  {
+    "synergy_id": "syn_17",
+    "name": "四聖歸體",
+    "category": "萬獸妖修",
+    "condition_summary": "至少 3 招具 [yaoxiu_blood] 標籤",
+    "required_tags": [
+      "yaoxiu_blood"
+    ],
+    "min_matching_slots": 3,
+    "bonus_effect": "氣血上限 +18%，開啟 Buff 變身期間全技能冷卻加速 25%。"
+  },
+  {
+    "synergy_id": "syn_18",
+    "name": "嗜血狂襲",
+    "category": "萬獸妖修",
+    "condition_summary": "具 [berserk_style] 與 [bleed_tag]",
+    "required_tags": [
+      "berserk_style",
+      "bleed_tag"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "攻擊流血敵人時回復 3% 已損失生命值，攻速 +12%。"
+  },
+  {
+    "synergy_id": "syn_19",
+    "name": "血海無涯",
+    "category": "幽冥血魔",
+    "condition_summary": "至少 3 招具 [blood_magic] 標籤",
+    "required_tags": [
+      "blood_magic"
+    ],
+    "min_matching_slots": 3,
+    "bonus_effect": "自損氣血技能的生命消耗降低 30%，所有吸血效果提升 25%。"
+  },
+  {
+    "synergy_id": "syn_20",
+    "name": "魂幡噬神",
+    "category": "幽冥血魔",
+    "condition_summary": "具 [soul_curse] 與 [lifesteal]",
+    "required_tags": [
+      "soul_curse",
+      "lifesteal"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "擊殺目標時吸收殘魂，立即回復 8% 氣血與 8% 靈力。"
+  },
+  {
+    "synergy_id": "syn_21",
+    "name": "佛魔一念",
+    "category": "跨宗奇變",
+    "condition_summary": "同時裝備佛宗 [zen_holy] 與血魔 [blood_magic] 技能",
+    "required_tags": [
+      "zen_holy",
+      "blood_magic"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "業火與魔陰互相催化：對敵方造成的持續傷害 (DoT) 總傷 +28%。"
+  },
+  {
+    "synergy_id": "syn_22",
+    "name": "金身降魔",
+    "category": "大雷音佛",
+    "condition_summary": "至少 3 招具 [zen_holy] 標籤",
+    "required_tags": [
+      "zen_holy"
+    ],
+    "min_matching_slots": 3,
+    "bonus_effect": "霸體等級 +1，受擊時 20% 機率釋放佛光震退並附加因果業火。"
+  },
+  {
+    "synergy_id": "syn_23",
+    "name": "業火紅蓮",
+    "category": "大雷音佛",
+    "condition_summary": "具 [zen_holy] 與 [fire_tag]",
+    "required_tags": [
+      "zen_holy",
+      "fire_tag"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "因果業火與灼燒同時存在時，每秒額外引爆一次蓮華真火（60% 法傷）。"
+  },
+  {
+    "synergy_id": "syn_24",
+    "name": "萬毒蝕骨",
+    "category": "百草丹毒",
+    "condition_summary": "至少 3 招具 [alchemy_poison] 標籤",
+    "required_tags": [
+      "alchemy_poison"
+    ],
+    "min_matching_slots": 3,
+    "bonus_effect": "劇毒與蠱蝕傷害結算間隔縮短 25%，毒爆半徑擴大 30%。"
+  },
+  {
+    "synergy_id": "syn_25",
+    "name": "丹火煉毒",
+    "category": "百草丹毒",
+    "condition_summary": "具 [alchemy_fire] 與 [poison_tag]",
+    "required_tags": [
+      "alchemy_fire",
+      "poison_tag"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "火屬性擊中中毒目標時引燃「毒爆」，立即額外結算 2 跳毒素傷害。"
+  },
+  {
+    "synergy_id": "syn_26",
+    "name": "文心雕龍",
+    "category": "白鹿儒宗",
+    "condition_summary": "至少 3 招具 [confucian_qi] 標籤",
+    "required_tags": [
+      "confucian_qi"
+    ],
+    "min_matching_slots": 3,
+    "bonus_effect": "悟性屬性額外轉化為 0.65% 法術增傷/點，控制技能持續時間 +25%。"
+  },
+  {
+    "synergy_id": "syn_27",
+    "name": "文武雙全",
+    "category": "跨宗連攜",
+    "condition_summary": "儒宗 [confucian_qi] 搭配 江湖兵器 [weapon]",
+    "required_tags": [
+      "confucian_qi",
+      "weapon"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "近戰兵器命中被浩然鎮壓的敵人時，必定觸發 130% 額外法術震盪。"
+  },
+  {
+    "synergy_id": "syn_28",
+    "name": "冰雷碎甲",
+    "category": "五行異常",
+    "condition_summary": "同時具備 [ice_tag] 與 [lightning_tag]",
+    "required_tags": [
+      "ice_tag",
+      "lightning_tag"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "對凍結或寒毒目標造成天雷傷害時，暴擊率 +25% 並碎冰破甲。"
+  },
+  {
+    "synergy_id": "syn_29",
+    "name": "神識如海",
+    "category": "內丹大道",
+    "condition_summary": "具備 [immortal_core] 與 [cdr_focus]",
+    "required_tags": [
+      "immortal_core",
+      "cdr_focus"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "冷卻縮減上限放寬至 55%，施放 Buff 後下一個攻擊技能消耗減半。"
+  },
+  {
+    "synergy_id": "syn_30",
+    "name": "醫武同源",
+    "category": "續航生存",
+    "condition_summary": "具備 [sustain_heal] 與 [melee_focus]",
+    "required_tags": [
+      "sustain_heal",
+      "melee_focus"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "近戰吸血與自然回血效果提升 25%，受到致命傷害時觸發 1 次氣血護盾（CD 90 秒）。"
+  },
+  {
+    "synergy_id": "syn_31",
+    "name": "玄冰鏡界",
+    "category": "控場風箏",
+    "condition_summary": "具備 [ice_tag] 與 [defense]",
+    "required_tags": [
+      "ice_tag",
+      "defense"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "受擊時對攻擊者施加 2 層寒毒，自身對凍傷目標減傷 15%。"
+  },
+  {
+    "synergy_id": "syn_32",
+    "name": "大道歸一",
+    "category": "金丹終極",
+    "condition_summary": "裝備任意兩個以上 [realm_pinnacle] 宗師/金丹大招",
+    "required_tags": [
+      "realm_pinnacle"
+    ],
+    "min_matching_slots": 2,
+    "bonus_effect": "全屬性 +10%，四個槽位每 15 秒一次施放循環後重置一次遠程技 40% 冷卻。"
+  }
+]

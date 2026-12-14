@@ -1,0 +1,1002 @@
+[
+  {
+    "level": 1,
+    "track": "martial",
+    "realm_tier": 1,
+    "realm_name": "後天境",
+    "sub_realm": "初窺門徑",
+    "exp_to_next": 120,
+    "cumulative_exp": 0,
+    "stat_points_gained": 5,
+    "skill_points_gained": 3,
+    "base_hp": 180,
+    "base_resource": 80,
+    "resource_name": "內力",
+    "breakthrough_event": "初入江湖",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 2,
+    "track": "martial",
+    "realm_tier": 1,
+    "realm_name": "後天境",
+    "sub_realm": "初窺門徑",
+    "exp_to_next": 385,
+    "cumulative_exp": 120,
+    "stat_points_gained": 5,
+    "skill_points_gained": 2,
+    "base_hp": 256,
+    "base_resource": 124,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 3,
+    "track": "martial",
+    "realm_tier": 1,
+    "realm_name": "後天境",
+    "sub_realm": "氣血貫通",
+    "exp_to_next": 760,
+    "cumulative_exp": 505,
+    "stat_points_gained": 5,
+    "skill_points_gained": 1,
+    "base_hp": 337,
+    "base_resource": 171,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 4,
+    "track": "martial",
+    "realm_tier": 1,
+    "realm_name": "後天境",
+    "sub_realm": "氣血貫通",
+    "exp_to_next": 1232,
+    "cumulative_exp": 1265,
+    "stat_points_gained": 5,
+    "skill_points_gained": 2,
+    "base_hp": 423,
+    "base_resource": 221,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 5,
+    "track": "martial",
+    "realm_tier": 1,
+    "realm_name": "後天境",
+    "sub_realm": "鍛骨洗髓",
+    "exp_to_next": 1792,
+    "cumulative_exp": 2497,
+    "stat_points_gained": 5,
+    "skill_points_gained": 1,
+    "base_hp": 514,
+    "base_resource": 274,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 6,
+    "track": "martial",
+    "realm_tier": 1,
+    "realm_name": "後天境",
+    "sub_realm": "鍛骨洗髓",
+    "exp_to_next": 2435,
+    "cumulative_exp": 4289,
+    "stat_points_gained": 5,
+    "skill_points_gained": 2,
+    "base_hp": 610,
+    "base_resource": 330,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 7,
+    "track": "martial",
+    "realm_tier": 1,
+    "realm_name": "後天境",
+    "sub_realm": "後天圓滿",
+    "exp_to_next": 3155,
+    "cumulative_exp": 6724,
+    "stat_points_gained": 5,
+    "skill_points_gained": 1,
+    "base_hp": 831,
+    "base_resource": 439,
+    "resource_name": "內力",
+    "breakthrough_event": "後天圓滿・易筋鍛骨",
+    "breakthrough_bonus": {
+      "hp": 120,
+      "resource": 50,
+      "all_stats": 3
+    }
+  },
+  {
+    "level": 8,
+    "track": "martial",
+    "realm_tier": 2,
+    "realm_name": "先天境",
+    "sub_realm": "打通經脈",
+    "exp_to_next": 3948,
+    "cumulative_exp": 9879,
+    "stat_points_gained": 5,
+    "skill_points_gained": 4,
+    "base_hp": 1181,
+    "base_resource": 637,
+    "resource_name": "內力",
+    "breakthrough_event": "突破先天・打通任督",
+    "breakthrough_bonus": {
+      "hp": 220,
+      "resource": 120,
+      "all_stats": 5
+    }
+  },
+  {
+    "level": 9,
+    "track": "martial",
+    "realm_tier": 2,
+    "realm_name": "先天境",
+    "sub_realm": "打通經脈",
+    "exp_to_next": 4812,
+    "cumulative_exp": 13827,
+    "stat_points_gained": 5,
+    "skill_points_gained": 1,
+    "base_hp": 1316,
+    "base_resource": 718,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 10,
+    "track": "martial",
+    "realm_tier": 2,
+    "realm_name": "先天境",
+    "sub_realm": "真氣外放",
+    "exp_to_next": 5744,
+    "cumulative_exp": 18639,
+    "stat_points_gained": 10,
+    "skill_points_gained": 2,
+    "base_hp": 1456,
+    "base_resource": 802,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 11,
+    "track": "martial",
+    "realm_tier": 2,
+    "realm_name": "先天境",
+    "sub_realm": "真氣外放",
+    "exp_to_next": 6741,
+    "cumulative_exp": 24383,
+    "stat_points_gained": 5,
+    "skill_points_gained": 1,
+    "base_hp": 1601,
+    "base_resource": 889,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 12,
+    "track": "martial",
+    "realm_tier": 2,
+    "realm_name": "先天境",
+    "sub_realm": "罡氣初成",
+    "exp_to_next": 7802,
+    "cumulative_exp": 31124,
+    "stat_points_gained": 5,
+    "skill_points_gained": 2,
+    "base_hp": 1751,
+    "base_resource": 979,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 13,
+    "track": "martial",
+    "realm_tier": 2,
+    "realm_name": "先天境",
+    "sub_realm": "罡氣初成",
+    "exp_to_next": 8925,
+    "cumulative_exp": 38926,
+    "stat_points_gained": 5,
+    "skill_points_gained": 1,
+    "base_hp": 1906,
+    "base_resource": 1072,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 14,
+    "track": "martial",
+    "realm_tier": 2,
+    "realm_name": "先天境",
+    "sub_realm": "先天圓滿",
+    "exp_to_next": 10108,
+    "cumulative_exp": 47851,
+    "stat_points_gained": 5,
+    "skill_points_gained": 2,
+    "base_hp": 2386,
+    "base_resource": 1348,
+    "resource_name": "內力",
+    "breakthrough_event": "先天圓滿・真氣化罡",
+    "breakthrough_bonus": {
+      "hp": 320,
+      "resource": 180,
+      "all_stats": 6
+    }
+  },
+  {
+    "level": 15,
+    "track": "martial",
+    "realm_tier": 3,
+    "realm_name": "武道宗師",
+    "sub_realm": "武道宗師",
+    "exp_to_next": 11350,
+    "cumulative_exp": 57959,
+    "stat_points_gained": 5,
+    "skill_points_gained": 3,
+    "base_hp": 3025,
+    "base_resource": 1703,
+    "resource_name": "內力",
+    "breakthrough_event": "武道宗師・意境覺醒",
+    "breakthrough_bonus": {
+      "hp": 450,
+      "resource": 240,
+      "all_stats": 8
+    }
+  },
+  {
+    "level": 16,
+    "track": "martial",
+    "realm_tier": 3,
+    "realm_name": "武道宗師",
+    "sub_realm": "武道宗師",
+    "exp_to_next": 12650,
+    "cumulative_exp": 69309,
+    "stat_points_gained": 5,
+    "skill_points_gained": 2,
+    "base_hp": 3219,
+    "base_resource": 1821,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 17,
+    "track": "martial",
+    "realm_tier": 3,
+    "realm_name": "武道宗師",
+    "sub_realm": "意境初領",
+    "exp_to_next": 14007,
+    "cumulative_exp": 81959,
+    "stat_points_gained": 5,
+    "skill_points_gained": 1,
+    "base_hp": 3418,
+    "base_resource": 1942,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 18,
+    "track": "martial",
+    "realm_tier": 3,
+    "realm_name": "武道宗師",
+    "sub_realm": "意境初領",
+    "exp_to_next": 15418,
+    "cumulative_exp": 95966,
+    "stat_points_gained": 5,
+    "skill_points_gained": 2,
+    "base_hp": 3622,
+    "base_resource": 2066,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 19,
+    "track": "martial",
+    "realm_tier": 3,
+    "realm_name": "武道宗師",
+    "sub_realm": "大宗師",
+    "exp_to_next": 16884,
+    "cumulative_exp": 111384,
+    "stat_points_gained": 5,
+    "skill_points_gained": 1,
+    "base_hp": 3831,
+    "base_resource": 2193,
+    "resource_name": "內力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 20,
+    "track": "martial",
+    "realm_tier": 3,
+    "realm_name": "武道宗師",
+    "sub_realm": "半步開脈",
+    "exp_to_next": 18404,
+    "cumulative_exp": 128268,
+    "stat_points_gained": 10,
+    "skill_points_gained": 4,
+    "base_hp": 4845,
+    "base_resource": 2823,
+    "resource_name": "內力",
+    "breakthrough_event": "開靈脈・踏仙途（內力轉化靈力，解鎖以武入道）",
+    "breakthrough_bonus": {
+      "hp": 800,
+      "resource": 500,
+      "all_stats": 12
+    }
+  },
+  {
+    "level": 21,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣初期",
+    "exp_to_next": 45889,
+    "cumulative_exp": 146672,
+    "stat_points_gained": 6,
+    "skill_points_gained": 3,
+    "base_hp": 5688,
+    "base_resource": 3422,
+    "resource_name": "靈力",
+    "breakthrough_event": "初入仙門・感應天地靈氣",
+    "breakthrough_bonus": {
+      "hp": 600,
+      "resource": 450,
+      "all_stats": 8
+    }
+  },
+  {
+    "level": 22,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣初期",
+    "exp_to_next": 49944,
+    "cumulative_exp": 192561,
+    "stat_points_gained": 6,
+    "skill_points_gained": 2,
+    "base_hp": 5936,
+    "base_resource": 3574,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 23,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣初期",
+    "exp_to_next": 54152,
+    "cumulative_exp": 242505,
+    "stat_points_gained": 6,
+    "skill_points_gained": 1,
+    "base_hp": 6189,
+    "base_resource": 3729,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 24,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣中期",
+    "exp_to_next": 58514,
+    "cumulative_exp": 296657,
+    "stat_points_gained": 6,
+    "skill_points_gained": 2,
+    "base_hp": 6447,
+    "base_resource": 3887,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 25,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣中期",
+    "exp_to_next": 63027,
+    "cumulative_exp": 355171,
+    "stat_points_gained": 6,
+    "skill_points_gained": 1,
+    "base_hp": 6710,
+    "base_resource": 4048,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 26,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣中期",
+    "exp_to_next": 67690,
+    "cumulative_exp": 418198,
+    "stat_points_gained": 6,
+    "skill_points_gained": 2,
+    "base_hp": 6978,
+    "base_resource": 4212,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 27,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣後期",
+    "exp_to_next": 72503,
+    "cumulative_exp": 485888,
+    "stat_points_gained": 6,
+    "skill_points_gained": 1,
+    "base_hp": 7251,
+    "base_resource": 4379,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 28,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣後期",
+    "exp_to_next": 77464,
+    "cumulative_exp": 558391,
+    "stat_points_gained": 6,
+    "skill_points_gained": 2,
+    "base_hp": 7529,
+    "base_resource": 4549,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 29,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣後期",
+    "exp_to_next": 82573,
+    "cumulative_exp": 635855,
+    "stat_points_gained": 6,
+    "skill_points_gained": 1,
+    "base_hp": 7812,
+    "base_resource": 4722,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 30,
+    "track": "immortal",
+    "realm_tier": 4,
+    "realm_name": "煉氣期",
+    "sub_realm": "煉氣圓滿",
+    "exp_to_next": 87828,
+    "cumulative_exp": 718428,
+    "stat_points_gained": 11,
+    "skill_points_gained": 4,
+    "base_hp": 9500,
+    "base_resource": 5898,
+    "resource_name": "靈力",
+    "breakthrough_event": "築基試煉・道基鑄就",
+    "breakthrough_bonus": {
+      "hp": 1400,
+      "resource": 1000,
+      "all_stats": 15
+    }
+  },
+  {
+    "level": 31,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基初期",
+    "exp_to_next": 93229,
+    "cumulative_exp": 806256,
+    "stat_points_gained": 6,
+    "skill_points_gained": 3,
+    "base_hp": 10817,
+    "base_resource": 6893,
+    "resource_name": "靈力",
+    "breakthrough_event": "靈元液化・神識外放擴張",
+    "breakthrough_bonus": {
+      "hp": 1000,
+      "resource": 800,
+      "all_stats": 10
+    }
+  },
+  {
+    "level": 32,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基初期",
+    "exp_to_next": 98775,
+    "cumulative_exp": 899485,
+    "stat_points_gained": 6,
+    "skill_points_gained": 2,
+    "base_hp": 11139,
+    "base_resource": 7091,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 33,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基初期",
+    "exp_to_next": 104464,
+    "cumulative_exp": 998260,
+    "stat_points_gained": 6,
+    "skill_points_gained": 1,
+    "base_hp": 11466,
+    "base_resource": 7292,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 34,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基中期",
+    "exp_to_next": 110297,
+    "cumulative_exp": 1102724,
+    "stat_points_gained": 6,
+    "skill_points_gained": 2,
+    "base_hp": 11798,
+    "base_resource": 7496,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 35,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基中期",
+    "exp_to_next": 116272,
+    "cumulative_exp": 1213021,
+    "stat_points_gained": 6,
+    "skill_points_gained": 1,
+    "base_hp": 12135,
+    "base_resource": 7703,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 36,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基中期",
+    "exp_to_next": 281685,
+    "cumulative_exp": 1329293,
+    "stat_points_gained": 6,
+    "skill_points_gained": 2,
+    "base_hp": 12477,
+    "base_resource": 7913,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 37,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基後期",
+    "exp_to_next": 297144,
+    "cumulative_exp": 1610978,
+    "stat_points_gained": 6,
+    "skill_points_gained": 1,
+    "base_hp": 12824,
+    "base_resource": 8126,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 38,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基後期",
+    "exp_to_next": 313005,
+    "cumulative_exp": 1908122,
+    "stat_points_gained": 6,
+    "skill_points_gained": 2,
+    "base_hp": 13176,
+    "base_resource": 8342,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 39,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "築基後期",
+    "exp_to_next": 329268,
+    "cumulative_exp": 2221127,
+    "stat_points_gained": 6,
+    "skill_points_gained": 1,
+    "base_hp": 13533,
+    "base_resource": 8561,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 40,
+    "track": "immortal",
+    "realm_tier": 5,
+    "realm_name": "築基期",
+    "sub_realm": "半步結丹",
+    "exp_to_next": 345932,
+    "cumulative_exp": 2550395,
+    "stat_points_gained": 11,
+    "skill_points_gained": 4,
+    "base_hp": 16495,
+    "base_resource": 10583,
+    "resource_name": "靈力",
+    "breakthrough_event": "凝結金丹・三災考驗",
+    "breakthrough_bonus": {
+      "hp": 2600,
+      "resource": 1800,
+      "all_stats": 22
+    }
+  },
+  {
+    "level": 41,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹初期",
+    "exp_to_next": 362996,
+    "cumulative_exp": 2896327,
+    "stat_points_gained": 8,
+    "skill_points_gained": 3,
+    "base_hp": 18686,
+    "base_resource": 12224,
+    "resource_name": "靈力",
+    "breakthrough_event": "金丹初成・本命法相啟用",
+    "breakthrough_bonus": {
+      "hp": 1800,
+      "resource": 1400,
+      "all_stats": 14
+    }
+  },
+  {
+    "level": 42,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹初期",
+    "exp_to_next": 380460,
+    "cumulative_exp": 3259323,
+    "stat_points_gained": 8,
+    "skill_points_gained": 2,
+    "base_hp": 19082,
+    "base_resource": 12468,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 43,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹初期",
+    "exp_to_next": 398324,
+    "cumulative_exp": 3639783,
+    "stat_points_gained": 8,
+    "skill_points_gained": 1,
+    "base_hp": 19483,
+    "base_resource": 12715,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 44,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹中期",
+    "exp_to_next": 416587,
+    "cumulative_exp": 4038107,
+    "stat_points_gained": 8,
+    "skill_points_gained": 2,
+    "base_hp": 19889,
+    "base_resource": 12965,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 45,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹中期",
+    "exp_to_next": 435249,
+    "cumulative_exp": 4454694,
+    "stat_points_gained": 8,
+    "skill_points_gained": 1,
+    "base_hp": 20300,
+    "base_resource": 13218,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 46,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹中期",
+    "exp_to_next": 454309,
+    "cumulative_exp": 4889943,
+    "stat_points_gained": 8,
+    "skill_points_gained": 2,
+    "base_hp": 20716,
+    "base_resource": 13474,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 47,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹後期",
+    "exp_to_next": 473766,
+    "cumulative_exp": 5344252,
+    "stat_points_gained": 8,
+    "skill_points_gained": 1,
+    "base_hp": 21137,
+    "base_resource": 13733,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 48,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹後期",
+    "exp_to_next": 493621,
+    "cumulative_exp": 5818018,
+    "stat_points_gained": 8,
+    "skill_points_gained": 2,
+    "base_hp": 21563,
+    "base_resource": 13995,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 49,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹後期",
+    "exp_to_next": 513873,
+    "cumulative_exp": 6311639,
+    "stat_points_gained": 8,
+    "skill_points_gained": 1,
+    "base_hp": 21994,
+    "base_resource": 14260,
+    "resource_name": "靈力",
+    "breakthrough_event": "",
+    "breakthrough_bonus": {
+      "hp": 0,
+      "resource": 0,
+      "all_stats": 0
+    }
+  },
+  {
+    "level": 50,
+    "track": "immortal",
+    "realm_tier": 6,
+    "realm_name": "金丹期",
+    "sub_realm": "金丹圓滿・孕嬰",
+    "exp_to_next": 0,
+    "cumulative_exp": 6825512,
+    "stat_points_gained": 13,
+    "skill_points_gained": 4,
+    "base_hp": 26930,
+    "base_resource": 17728,
+    "resource_name": "靈力",
+    "breakthrough_event": "金丹九轉圓滿・元嬰初孕（可渡化神天劫）",
+    "breakthrough_bonus": {
+      "hp": 4500,
+      "resource": 3200,
+      "all_stats": 35
+    }
+  }
+]

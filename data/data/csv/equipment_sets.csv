@@ -1,0 +1,17 @@
+﻿set_id,name,realm_stage,faction_affinity,bonus_2pc,bonus_4pc,synergy_tags
+set_01,飛燕遊俠套裝,Lv.5–12 後天/先天,jianghu_weapons,外功物理攻擊 +12%，移動速度 +8%。,施放近戰突進或暗器時，暴擊率 +15% 並附加流血；與 [weapon] 技能共振 +10%。,weapon|mobility
+set_02,羅漢金剛伏魔套,Lv.6–15 先天/宗師,martial_orthodox,氣血上限 +15%，物理與法術防禦 +14%。,霸體等級 +1，受擊時反彈 25% 傷害並有 20% 機率觸發短暫護盾。,orthodox|defense
+set_03,鬼影五毒夜行套,Lv.10–18 先天/宗師,martial_unorthodox,身法 +14%，毒屬性與流血傷害 +18%。,破隱一擊或背刺必定暴擊，並立即為目標疊加 2 層劇毒與破甲。,stealth_burst|poison_tag
+set_04,武道宗師氣海套,Lv.16–22 宗師/開脈,jianghu_neigong,內力／靈力上限 +18%，技能回復效率 +20%。,完美激發「以武入道」：所有 1–20 級武學於 Lv.21 後獲得額外 +25% 靈力灌注增傷。,neigong|martial_origin
+set_05,青雲御劍行雲套,Lv.20–30 煉氣期,sect_sword,神識 +14%，劍系與飛劍傷害 +15%。,每次施放近戰或遠程劍訣，自動追加 1 道追蹤小飛劍（65% 法傷）並疊加劍創。,sword_intent|armor_pierce
+set_06,玄清天師符陣套,Lv.22–32 煉氣/築基,sect_talisman_array,法術攻擊 +15%，地面陣法持續時間 +20%。,所有符籙與法陣範圍 +20%，站立己方陣內冷卻縮減 +15%。,talisman|array_zone
+set_07,五行生生輪轉套,Lv.24–35 煉氣/築基,wuxing_gwe,金木水火土全五行抗性 +20%，最大靈力 +15%。,觸發五行相生連攜時，下一招法術靈力消耗 -35% 且傷害 +25%。,wuxing|sustain_heal
+set_08,離火玄冰天象套,Lv.26–38 煉氣/築基,wuxing_wfle,火、冰、天雷屬性傷害 +18%。,敵人身上每有 1 種元素異常，你對其法術暴擊率 +8%（最高 +32%）。,fire_tag|ice_tag|lightning_tag
+set_09,四聖荒古妖血套,Lv.28–40 築基期,sect_yaoxiu,體魄 +18%，氣血上限 +20%。,Buff 變身期間全傷害 +28%、近戰吸血 +12%，普攻附帶氣血百分比震盪。,yaoxiu_blood|berserk_style
+set_10,幽冥修羅血海套,Lv.30–42 築基/金丹,sect_demon,魔陰屬性傷害 +18%，所有吸血效果 +15%。,耗血技能生命消耗減半，溢出治療自動轉為 30% 最大生命的血魔護盾。,blood_magic|lifesteal
+set_11,百草神農丹毒套,Lv.30–42 築基/金丹,sect_alchemy_poison,劇毒、灼燒與蠱蝕傷害 +22%。,丹毒累積速度降低 30%，且火系攻擊命中中毒敵人時引發大範圍毒爆。,alchemy_poison|alchemy_fire
+set_12,大雷音金剛佛光套,Lv.34–46 築基/金丹,sect_buddhist,全減傷 +12%，佛光與因果業火傷害 +20%。,免疫心魔與沉默，受擊時 25% 機率釋放慈悲淨化光環震退敵人。,zen_holy|defense
+set_13,白鹿浩然文聖套,Lv.34–46 築基/金丹,sect_confucian,悟性 +18%，冷卻縮減 +10%。,控制技能持續時間 +30%，對浩然鎮壓目標造成 +25% 額外真傷。,confucian_qi|cdr_focus
+set_14,青蓮萬劍仙尊套,Lv.42–50 金丹期,sect_sword,全劍系技能暴傷 +35%，施法前搖 -20%。,萬劍歸宗與劍氣技能無視目標 30% 全抗，擊殺或暴擊時自動刷新飛劍齊射。,sword_intent|realm_pinnacle
+set_15,以武入道・破虛套,Lv.36–50 築基/金丹,jianghu_neigong,力量與靈力雙屬性各 +16%。,外功與法術攻擊互相提供 25% 轉化加成，完美橋接江湖神兵與仙門金丹大道。,martial_origin|immortal_core|realm_pinnacle
+set_16,九轉混元太初道套,Lv.45–50 金丹圓滿,immortal_neidan,六維全屬性 +12%，四槽位共振羈絆倍率 +25%。,開大 Buff 期間每秒重置主動技 0.6s 冷卻，並獲得一次「金丹涅槃」免死護盾。,immortal_core|wuxing|realm_pinnacle

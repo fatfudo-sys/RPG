@@ -1,0 +1,1585 @@
+{
+  "total_recipes": 60,
+  "recipes": [
+    {
+      "recipe_id": "rec_01",
+      "name": "金創散煉製",
+      "craft_type": "alchemy",
+      "required_level": 1,
+      "required_realm": "後天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_11",
+      "output_qty": 3,
+      "base_success_rate_pct": 98,
+      "spirit_cost": 10,
+      "craft_time_sec": 2.0,
+      "ingredients": [
+        {
+          "item_id": "tr_01",
+          "qty": 2
+        }
+      ],
+      "notes": "基礎止血外傷藥粉。"
+    },
+    {
+      "recipe_id": "rec_02",
+      "name": "少林小還丹煉製",
+      "craft_type": "alchemy",
+      "required_level": 5,
+      "required_realm": "後天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_12",
+      "output_qty": 2,
+      "base_success_rate_pct": 95,
+      "spirit_cost": 18,
+      "craft_time_sec": 3.0,
+      "ingredients": [
+        {
+          "item_id": "tr_01",
+          "qty": 3
+        },
+        {
+          "item_id": "tr_02",
+          "qty": 1
+        }
+      ],
+      "notes": "前期氣血雙補良藥。"
+    },
+    {
+      "recipe_id": "rec_03",
+      "name": "聚氣回元散煉製",
+      "craft_type": "alchemy",
+      "required_level": 6,
+      "required_realm": "後天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_13",
+      "output_qty": 2,
+      "base_success_rate_pct": 95,
+      "spirit_cost": 18,
+      "craft_time_sec": 3.0,
+      "ingredients": [
+        {
+          "item_id": "tr_01",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_02",
+          "qty": 1
+        }
+      ],
+      "notes": "武者快速回藍散劑。"
+    },
+    {
+      "recipe_id": "rec_04",
+      "name": "易筋鍛骨丹方",
+      "craft_type": "alchemy",
+      "required_level": 6,
+      "required_realm": "後天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_01",
+      "output_qty": 1,
+      "base_success_rate_pct": 88,
+      "spirit_cost": 30,
+      "craft_time_sec": 4.5,
+      "ingredients": [
+        {
+          "item_id": "tr_02",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_01",
+          "qty": 4
+        }
+      ],
+      "notes": "衝擊 Lv.7 後天圓滿突破丹。"
+    },
+    {
+      "recipe_id": "rec_05",
+      "name": "先天引氣破關丹方",
+      "craft_type": "alchemy",
+      "required_level": 7,
+      "required_realm": "後天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_02",
+      "output_qty": 1,
+      "base_success_rate_pct": 82,
+      "spirit_cost": 45,
+      "craft_time_sec": 6.0,
+      "ingredients": [
+        {
+          "item_id": "tr_03",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_02",
+          "qty": 2
+        }
+      ],
+      "notes": "突破先天境關鍵丹方。"
+    },
+    {
+      "recipe_id": "rec_06",
+      "name": "聚氣培元丹煉製",
+      "craft_type": "alchemy",
+      "required_level": 4,
+      "required_realm": "後天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_41",
+      "output_qty": 2,
+      "base_success_rate_pct": 92,
+      "spirit_cost": 22,
+      "craft_time_sec": 4.0,
+      "ingredients": [
+        {
+          "item_id": "tr_02",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_01",
+          "qty": 3
+        }
+      ],
+      "notes": "低階修為增長丹。"
+    },
+    {
+      "recipe_id": "rec_07",
+      "name": "龍虎大力神丹方",
+      "craft_type": "alchemy",
+      "required_level": 10,
+      "required_realm": "先天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_43",
+      "output_qty": 1,
+      "base_success_rate_pct": 85,
+      "spirit_cost": 40,
+      "craft_time_sec": 5.0,
+      "ingredients": [
+        {
+          "item_id": "tr_02",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_18",
+          "qty": 1
+        }
+      ],
+      "notes": "永久提升力量屬性。"
+    },
+    {
+      "recipe_id": "rec_08",
+      "name": "大還丹秘方",
+      "craft_type": "alchemy",
+      "required_level": 12,
+      "required_realm": "先天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_14",
+      "output_qty": 2,
+      "base_success_rate_pct": 88,
+      "spirit_cost": 38,
+      "craft_time_sec": 4.5,
+      "ingredients": [
+        {
+          "item_id": "tr_02",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_03",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_01",
+          "qty": 3
+        }
+      ],
+      "notes": "名門核心療傷丹藥。"
+    },
+    {
+      "recipe_id": "rec_09",
+      "name": "雪蓮通脈丸丹方",
+      "craft_type": "alchemy",
+      "required_level": 15,
+      "required_realm": "武道宗師",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_15",
+      "output_qty": 2,
+      "base_success_rate_pct": 85,
+      "spirit_cost": 48,
+      "craft_time_sec": 5.0,
+      "ingredients": [
+        {
+          "item_id": "tr_04",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_02",
+          "qty": 2
+        }
+      ],
+      "notes": "天山雪蓮與百年參合煉。"
+    },
+    {
+      "recipe_id": "rec_10",
+      "name": "宗師意境破障丹方",
+      "craft_type": "alchemy",
+      "required_level": 14,
+      "required_realm": "先天境",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_03",
+      "output_qty": 1,
+      "base_success_rate_pct": 78,
+      "spirit_cost": 65,
+      "craft_time_sec": 7.0,
+      "ingredients": [
+        {
+          "item_id": "tr_03",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_04",
+          "qty": 1
+        }
+      ],
+      "notes": "衝擊 Lv.15 武道宗師瓶頸。"
+    },
+    {
+      "recipe_id": "rec_11",
+      "name": "清靈洗毒丹煉製",
+      "craft_type": "alchemy",
+      "required_level": 15,
+      "required_realm": "武道宗師",
+      "station_or_furnace": "青銅藥王爐",
+      "output_id": "pill_56",
+      "output_qty": 2,
+      "base_success_rate_pct": 86,
+      "spirit_cost": 55,
+      "craft_time_sec": 5.5,
+      "ingredients": [
+        {
+          "item_id": "tr_04",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_01",
+          "qty": 4
+        },
+        {
+          "item_id": "it_33",
+          "qty": 1
+        }
+      ],
+      "notes": "清洗體內丹毒之必備聖藥。"
+    },
+    {
+      "recipe_id": "rec_12",
+      "name": "開脈通玄靈丹方",
+      "craft_type": "alchemy",
+      "required_level": 19,
+      "required_realm": "武道宗師",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_04",
+      "output_qty": 1,
+      "base_success_rate_pct": 75,
+      "spirit_cost": 110,
+      "craft_time_sec": 9.0,
+      "ingredients": [
+        {
+          "item_id": "tr_03",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_04",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_07",
+          "qty": 1
+        }
+      ],
+      "notes": "Lv.20 武轉仙開靈脈關鍵突破丹。"
+    },
+    {
+      "recipe_id": "rec_13",
+      "name": "黃龍築基修為丹方",
+      "craft_type": "alchemy",
+      "required_level": 20,
+      "required_realm": "武道宗師",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_45",
+      "output_qty": 3,
+      "base_success_rate_pct": 88,
+      "spirit_cost": 70,
+      "craft_time_sec": 5.0,
+      "ingredients": [
+        {
+          "item_id": "tr_06",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_07",
+          "qty": 1
+        },
+        {
+          "item_id": "it_33",
+          "qty": 2
+        }
+      ],
+      "notes": "煉氣期苦修必吃主丹。"
+    },
+    {
+      "recipe_id": "rec_14",
+      "name": "九花玉露回春丸方",
+      "craft_type": "alchemy",
+      "required_level": 22,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_17",
+      "output_qty": 2,
+      "base_success_rate_pct": 85,
+      "spirit_cost": 75,
+      "craft_time_sec": 5.5,
+      "ingredients": [
+        {
+          "item_id": "tr_05",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_02",
+          "qty": 2
+        }
+      ],
+      "notes": "煉氣期雙回復佳品。"
+    },
+    {
+      "recipe_id": "rec_15",
+      "name": "庚金破甲靈丹煉製",
+      "craft_type": "alchemy",
+      "required_level": 22,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_30",
+      "output_qty": 2,
+      "base_success_rate_pct": 84,
+      "spirit_cost": 70,
+      "craft_time_sec": 5.0,
+      "ingredients": [
+        {
+          "item_id": "tr_20",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_36",
+          "qty": 1
+        }
+      ],
+      "notes": "戰鬥短時穿透增傷丹。"
+    },
+    {
+      "recipe_id": "rec_16",
+      "name": "離火焚脈仙丹煉製",
+      "craft_type": "alchemy",
+      "required_level": 24,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_31",
+      "output_qty": 2,
+      "base_success_rate_pct": 84,
+      "spirit_cost": 75,
+      "craft_time_sec": 5.0,
+      "ingredients": [
+        {
+          "item_id": "tr_33",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_45",
+          "qty": 1
+        }
+      ],
+      "notes": "戰鬥火法增幅丹。"
+    },
+    {
+      "recipe_id": "rec_17",
+      "name": "聚靈洗脈靈丹煉製",
+      "craft_type": "alchemy",
+      "required_level": 24,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_47",
+      "output_qty": 1,
+      "base_success_rate_pct": 80,
+      "spirit_cost": 95,
+      "craft_time_sec": 7.0,
+      "ingredients": [
+        {
+          "item_id": "tr_07",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_50",
+          "qty": 1
+        }
+      ],
+      "notes": "永久擴充靈力上限。"
+    },
+    {
+      "recipe_id": "rec_18",
+      "name": "天地築基丹絕密方",
+      "craft_type": "alchemy",
+      "required_level": 28,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_05",
+      "output_qty": 1,
+      "base_success_rate_pct": 68,
+      "spirit_cost": 180,
+      "craft_time_sec": 12.0,
+      "ingredients": [
+        {
+          "item_id": "tr_06",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_07",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_50",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_45",
+          "qty": 1
+        }
+      ],
+      "notes": "修仙界夢寐以求的築基正丹。"
+    },
+    {
+      "recipe_id": "rec_19",
+      "name": "大衍養神神識丹方",
+      "craft_type": "alchemy",
+      "required_level": 28,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_48",
+      "output_qty": 1,
+      "base_success_rate_pct": 76,
+      "spirit_cost": 130,
+      "craft_time_sec": 8.0,
+      "ingredients": [
+        {
+          "item_id": "tr_11",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_05",
+          "qty": 1
+        },
+        {
+          "item_id": "it_33",
+          "qty": 2
+        }
+      ],
+      "notes": "少見的永久提升神識靈丹。"
+    },
+    {
+      "recipe_id": "rec_20",
+      "name": "九霄雷靈淬體丹方",
+      "craft_type": "alchemy",
+      "required_level": 28,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_33",
+      "output_qty": 2,
+      "base_success_rate_pct": 78,
+      "spirit_cost": 120,
+      "craft_time_sec": 6.5,
+      "ingredients": [
+        {
+          "item_id": "tr_47",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_21",
+          "qty": 1
+        }
+      ],
+      "notes": "戰鬥天雷極速爆發丹。"
+    },
+    {
+      "recipe_id": "rec_21",
+      "name": "合氣築基增元丹方",
+      "craft_type": "alchemy",
+      "required_level": 31,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_49",
+      "output_qty": 3,
+      "base_success_rate_pct": 82,
+      "spirit_cost": 140,
+      "craft_time_sec": 7.0,
+      "ingredients": [
+        {
+          "item_id": "tr_10",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_05",
+          "qty": 1
+        },
+        {
+          "item_id": "it_33",
+          "qty": 3
+        }
+      ],
+      "notes": "築基期衝等修為丹。"
+    },
+    {
+      "recipe_id": "rec_22",
+      "name": "萬年靈乳回靈丹方",
+      "craft_type": "alchemy",
+      "required_level": 31,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_19",
+      "output_qty": 2,
+      "base_success_rate_pct": 85,
+      "spirit_cost": 110,
+      "craft_time_sec": 5.5,
+      "ingredients": [
+        {
+          "item_id": "tr_50",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_07",
+          "qty": 1
+        }
+      ],
+      "notes": "高階瞬間回藍丹。"
+    },
+    {
+      "recipe_id": "rec_23",
+      "name": "悟道古茶玄丹方",
+      "craft_type": "alchemy",
+      "required_level": 33,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_50",
+      "output_qty": 1,
+      "base_success_rate_pct": 72,
+      "spirit_cost": 200,
+      "craft_time_sec": 10.0,
+      "ingredients": [
+        {
+          "item_id": "tr_13",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_11",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_50",
+          "qty": 1
+        }
+      ],
+      "notes": "永久悟性＋技能點神丹。"
+    },
+    {
+      "recipe_id": "rec_24",
+      "name": "萬毒化瘴增幅丹方",
+      "craft_type": "alchemy",
+      "required_level": 34,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火紫陽玉髓鼎",
+      "output_id": "pill_36",
+      "output_qty": 2,
+      "base_success_rate_pct": 80,
+      "spirit_cost": 135,
+      "craft_time_sec": 6.5,
+      "ingredients": [
+        {
+          "item_id": "tr_08",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_34",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_44",
+          "qty": 1
+        }
+      ],
+      "notes": "百草毒宗增傷毒丹。"
+    },
+    {
+      "recipe_id": "rec_25",
+      "name": "九轉凝元結金丹方",
+      "craft_type": "alchemy",
+      "required_level": 38,
+      "required_realm": "築基期",
+      "station_or_furnace": "九龍神農混沌仙鼎",
+      "output_id": "pill_07",
+      "output_qty": 1,
+      "base_success_rate_pct": 62,
+      "spirit_cost": 320,
+      "craft_time_sec": 15.0,
+      "ingredients": [
+        {
+          "item_id": "tr_12",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_10",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_48",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_50",
+          "qty": 2
+        }
+      ],
+      "notes": "凝結金丹之核心主丹。"
+    },
+    {
+      "recipe_id": "rec_26",
+      "name": "雪蓮金丹精元丹方",
+      "craft_type": "alchemy",
+      "required_level": 41,
+      "required_realm": "金丹期",
+      "station_or_furnace": "九龍神農混沌仙鼎",
+      "output_id": "pill_52",
+      "output_qty": 3,
+      "base_success_rate_pct": 80,
+      "spirit_cost": 260,
+      "craft_time_sec": 8.0,
+      "ingredients": [
+        {
+          "item_id": "tr_14",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_10",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_49",
+          "qty": 1
+        }
+      ],
+      "notes": "金丹期常駐衝級大丹。"
+    },
+    {
+      "recipe_id": "rec_27",
+      "name": "鳳血涅槃大還丹方",
+      "craft_type": "alchemy",
+      "required_level": 42,
+      "required_realm": "金丹期",
+      "station_or_furnace": "九龍神農混沌仙鼎",
+      "output_id": "pill_22",
+      "output_qty": 2,
+      "base_success_rate_pct": 78,
+      "spirit_cost": 280,
+      "craft_time_sec": 9.0,
+      "ingredients": [
+        {
+          "item_id": "tr_41",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_12",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_05",
+          "qty": 2
+        }
+      ],
+      "notes": "瀕死急救滿血仙丹。"
+    },
+    {
+      "recipe_id": "rec_28",
+      "name": "九轉還魂神丹絕方",
+      "craft_type": "alchemy",
+      "required_level": 46,
+      "required_realm": "金丹期",
+      "station_or_furnace": "九龍神農混沌仙鼎",
+      "output_id": "pill_23",
+      "output_qty": 1,
+      "base_success_rate_pct": 65,
+      "spirit_cost": 420,
+      "craft_time_sec": 16.0,
+      "ingredients": [
+        {
+          "item_id": "tr_64",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_15",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_48",
+          "qty": 1
+        }
+      ],
+      "notes": "零丹毒滿血免死丹紋神丹。"
+    },
+    {
+      "recipe_id": "rec_29",
+      "name": "混元九轉金丹絕方",
+      "craft_type": "alchemy",
+      "required_level": 47,
+      "required_realm": "金丹期",
+      "station_or_furnace": "九龍神農混沌仙鼎",
+      "output_id": "pill_09",
+      "output_qty": 1,
+      "base_success_rate_pct": 60,
+      "spirit_cost": 480,
+      "craft_time_sec": 18.0,
+      "ingredients": [
+        {
+          "item_id": "tr_15",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_52",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_43",
+          "qty": 1
+        }
+      ],
+      "notes": "金丹後期九轉仙品突破丹。"
+    },
+    {
+      "recipe_id": "rec_30",
+      "name": "孕嬰天劫化神丹方",
+      "craft_type": "alchemy",
+      "required_level": 49,
+      "required_realm": "金丹期",
+      "station_or_furnace": "九龍神農混沌仙鼎",
+      "output_id": "pill_10",
+      "output_qty": 1,
+      "base_success_rate_pct": 55,
+      "spirit_cost": 600,
+      "craft_time_sec": 22.0,
+      "ingredients": [
+        {
+          "item_id": "tr_16",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_54",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_64",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_51",
+          "qty": 1
+        }
+      ],
+      "notes": "Lv.50 圓滿孕嬰終極神丹配方。"
+    },
+    {
+      "recipe_id": "rec_31",
+      "name": "精鋼快意刀鍛造",
+      "craft_type": "forging",
+      "required_level": 1,
+      "required_realm": "後天境",
+      "station_or_furnace": "凡鐵鍛造台",
+      "output_id": "eq_wp_01",
+      "output_qty": 1,
+      "base_success_rate_pct": 100,
+      "spirit_cost": 15,
+      "craft_time_sec": 3.0,
+      "ingredients": [
+        {
+          "item_id": "tr_17",
+          "qty": 3
+        }
+      ],
+      "notes": "江湖武者初階兵刃鍛造。"
+    },
+    {
+      "recipe_id": "rec_32",
+      "name": "飛燕雙股短劍鍛造",
+      "craft_type": "forging",
+      "required_level": 6,
+      "required_realm": "後天境",
+      "station_or_furnace": "凡鐵鍛造台",
+      "output_id": "eq_wp_02",
+      "output_qty": 1,
+      "base_success_rate_pct": 92,
+      "spirit_cost": 30,
+      "craft_time_sec": 4.0,
+      "ingredients": [
+        {
+          "item_id": "tr_17",
+          "qty": 4
+        },
+        {
+          "item_id": "tr_18",
+          "qty": 1
+        }
+      ],
+      "notes": "快劍遊俠套裝武器。"
+    },
+    {
+      "recipe_id": "rec_33",
+      "name": "飛燕流雲短衫縫製",
+      "craft_type": "tailoring",
+      "required_level": 5,
+      "required_realm": "後天境",
+      "station_or_furnace": "靈絲裁縫台",
+      "output_id": "eq_rb_02",
+      "output_qty": 1,
+      "base_success_rate_pct": 92,
+      "spirit_cost": 28,
+      "craft_time_sec": 4.0,
+      "ingredients": [
+        {
+          "item_id": "tr_01",
+          "qty": 2
+        },
+        {
+          "item_id": "it_31",
+          "qty": 2
+        }
+      ],
+      "notes": "輕巧武俠套裝勁裝。"
+    },
+    {
+      "recipe_id": "rec_34",
+      "name": "少林銅皮袈裟縫製",
+      "craft_type": "tailoring",
+      "required_level": 10,
+      "required_realm": "先天境",
+      "station_or_furnace": "靈絲裁縫台",
+      "output_id": "eq_rb_03",
+      "output_qty": 1,
+      "base_success_rate_pct": 88,
+      "spirit_cost": 45,
+      "craft_time_sec": 5.0,
+      "ingredients": [
+        {
+          "item_id": "tr_17",
+          "qty": 3
+        },
+        {
+          "item_id": "it_31",
+          "qty": 3
+        }
+      ],
+      "notes": "剛猛抗壓之武僧法袍。"
+    },
+    {
+      "recipe_id": "rec_35",
+      "name": "低階儲物戒煉製",
+      "craft_type": "forging",
+      "required_level": 10,
+      "required_realm": "先天境",
+      "station_or_furnace": "靈紋煉器爐",
+      "output_id": "eq_rg_02",
+      "output_qty": 1,
+      "base_success_rate_pct": 80,
+      "spirit_cost": 65,
+      "craft_time_sec": 6.0,
+      "ingredients": [
+        {
+          "item_id": "tr_18",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_23",
+          "qty": 1
+        }
+      ],
+      "notes": "開闢 12 格空間的入門儲物戒！"
+    },
+    {
+      "recipe_id": "rec_36",
+      "name": "鬼影淬毒連環刃鍛造",
+      "craft_type": "forging",
+      "required_level": 13,
+      "required_realm": "先天境",
+      "station_or_furnace": "靈紋煉器爐",
+      "output_id": "eq_wp_04",
+      "output_qty": 1,
+      "base_success_rate_pct": 85,
+      "spirit_cost": 60,
+      "craft_time_sec": 5.5,
+      "ingredients": [
+        {
+          "item_id": "tr_18",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_34",
+          "qty": 2
+        }
+      ],
+      "notes": "淬入蜈蚣毒囊的刺客雙匕。"
+    },
+    {
+      "recipe_id": "rec_37",
+      "name": "宗師氣海玄鐵重劍鍛造",
+      "craft_type": "forging",
+      "required_level": 18,
+      "required_realm": "武道宗師",
+      "station_or_furnace": "靈紋煉器爐",
+      "output_id": "eq_wp_05",
+      "output_qty": 1,
+      "base_success_rate_pct": 80,
+      "spirit_cost": 100,
+      "craft_time_sec": 8.0,
+      "ingredients": [
+        {
+          "item_id": "tr_18",
+          "qty": 5
+        },
+        {
+          "item_id": "tr_62",
+          "qty": 1
+        }
+      ],
+      "notes": "蘊含武道真意之八十一斤玄鐵巨劍。"
+    },
+    {
+      "recipe_id": "rec_38",
+      "name": "太極八卦宗師道袍縫製",
+      "craft_type": "tailoring",
+      "required_level": 19,
+      "required_realm": "武道宗師",
+      "station_or_furnace": "靈絲裁縫台",
+      "output_id": "eq_rb_05",
+      "output_qty": 1,
+      "base_success_rate_pct": 82,
+      "spirit_cost": 95,
+      "craft_time_sec": 7.5,
+      "ingredients": [
+        {
+          "item_id": "tr_38",
+          "qty": 1
+        },
+        {
+          "item_id": "it_31",
+          "qty": 4
+        },
+        {
+          "item_id": "tr_20",
+          "qty": 1
+        }
+      ],
+      "notes": "兼具武與仙風骨之宗師法衣。"
+    },
+    {
+      "recipe_id": "rec_39",
+      "name": "青竹蜂雲靈劍煉製",
+      "craft_type": "forging",
+      "required_level": 21,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "靈紋煉器爐",
+      "output_id": "eq_wp_06",
+      "output_qty": 1,
+      "base_success_rate_pct": 82,
+      "spirit_cost": 120,
+      "craft_time_sec": 8.5,
+      "ingredients": [
+        {
+          "item_id": "tr_20",
+          "qty": 3
+        },
+        {
+          "item_id": "tr_21",
+          "qty": 1
+        },
+        {
+          "item_id": "it_33",
+          "qty": 2
+        }
+      ],
+      "notes": "煉氣期劍修標準雷鳴飛劍。"
+    },
+    {
+      "recipe_id": "rec_40",
+      "name": "青雲素白鶴氅縫製",
+      "craft_type": "tailoring",
+      "required_level": 21,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "靈絲裁縫台",
+      "output_id": "eq_rb_06",
+      "output_qty": 1,
+      "base_success_rate_pct": 85,
+      "spirit_cost": 110,
+      "craft_time_sec": 7.0,
+      "ingredients": [
+        {
+          "item_id": "tr_38",
+          "qty": 2
+        },
+        {
+          "item_id": "it_31",
+          "qty": 3
+        }
+      ],
+      "notes": "飄逸出塵的青雲弟子法袍。"
+    },
+    {
+      "recipe_id": "rec_41",
+      "name": "玄清靈石納戒煉製",
+      "craft_type": "forging",
+      "required_level": 21,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "靈紋煉器爐",
+      "output_id": "eq_rg_03",
+      "output_qty": 1,
+      "base_success_rate_pct": 78,
+      "spirit_cost": 130,
+      "craft_time_sec": 8.0,
+      "ingredients": [
+        {
+          "item_id": "tr_23",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_20",
+          "qty": 2
+        }
+      ],
+      "notes": "24 格中階儲物寶戒。"
+    },
+    {
+      "recipe_id": "rec_42",
+      "name": "天師桃木雷符劍煉製",
+      "craft_type": "forging",
+      "required_level": 25,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "靈紋煉器爐",
+      "output_id": "eq_wp_07",
+      "output_qty": 1,
+      "base_success_rate_pct": 80,
+      "spirit_cost": 145,
+      "craft_time_sec": 9.0,
+      "ingredients": [
+        {
+          "item_id": "tr_21",
+          "qty": 2
+        },
+        {
+          "item_id": "it_31",
+          "qty": 4
+        },
+        {
+          "item_id": "tr_47",
+          "qty": 1
+        }
+      ],
+      "notes": "正道符陣閣驅邪雷劍。"
+    },
+    {
+      "recipe_id": "rec_43",
+      "name": "玄清紫陽天師袍縫製",
+      "craft_type": "tailoring",
+      "required_level": 25,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "靈絲裁縫台",
+      "output_id": "eq_rb_07",
+      "output_qty": 1,
+      "base_success_rate_pct": 80,
+      "spirit_cost": 140,
+      "craft_time_sec": 8.5,
+      "ingredients": [
+        {
+          "item_id": "tr_38",
+          "qty": 2
+        },
+        {
+          "item_id": "it_31",
+          "qty": 5
+        },
+        {
+          "item_id": "tr_21",
+          "qty": 1
+        }
+      ],
+      "notes": "繡滿紫金星辰陣紋的天師法衣。"
+    },
+    {
+      "recipe_id": "rec_44",
+      "name": "五行輪轉玉如意煉製",
+      "craft_type": "forging",
+      "required_level": 28,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "靈紋煉器爐",
+      "output_id": "eq_wp_08",
+      "output_qty": 1,
+      "base_success_rate_pct": 78,
+      "spirit_cost": 165,
+      "craft_time_sec": 9.5,
+      "ingredients": [
+        {
+          "item_id": "tr_29",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_20",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_50",
+          "qty": 1
+        }
+      ],
+      "notes": "五行調和法寶。"
+    },
+    {
+      "recipe_id": "rec_45",
+      "name": "五行霓裳流雲法衣縫製",
+      "craft_type": "tailoring",
+      "required_level": 28,
+      "required_realm": "煉氣期",
+      "station_or_furnace": "靈絲裁縫台",
+      "output_id": "eq_rb_08",
+      "output_qty": 1,
+      "base_success_rate_pct": 80,
+      "spirit_cost": 160,
+      "craft_time_sec": 8.5,
+      "ingredients": [
+        {
+          "item_id": "tr_38",
+          "qty": 3
+        },
+        {
+          "item_id": "tr_29",
+          "qty": 1
+        }
+      ],
+      "notes": "五彩霞光仙衣。"
+    },
+    {
+      "recipe_id": "rec_46",
+      "name": "玄陰離火雙儀扇煉製",
+      "craft_type": "forging",
+      "required_level": 31,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_wp_09",
+      "output_qty": 1,
+      "base_success_rate_pct": 74,
+      "spirit_cost": 210,
+      "craft_time_sec": 11.0,
+      "ingredients": [
+        {
+          "item_id": "tr_46",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_45",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_40",
+          "qty": 1
+        }
+      ],
+      "notes": "冰火雙屬性築基法扇。"
+    },
+    {
+      "recipe_id": "rec_47",
+      "name": "白虎噬血妖爪套鍛造",
+      "craft_type": "forging",
+      "required_level": 33,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_wp_10",
+      "output_qty": 1,
+      "base_success_rate_pct": 75,
+      "spirit_cost": 220,
+      "craft_time_sec": 11.0,
+      "ingredients": [
+        {
+          "item_id": "tr_36",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_25",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_24",
+          "qty": 1
+        }
+      ],
+      "notes": "極致暴力之妖血拳爪。"
+    },
+    {
+      "recipe_id": "rec_48",
+      "name": "萬獸四聖蛟龍戰鎧鍛造",
+      "craft_type": "forging",
+      "required_level": 33,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_rb_10",
+      "output_qty": 1,
+      "base_success_rate_pct": 74,
+      "spirit_cost": 230,
+      "craft_time_sec": 12.0,
+      "ingredients": [
+        {
+          "item_id": "tr_35",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_37",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_60",
+          "qty": 1
+        }
+      ],
+      "notes": "體修最高硬度戰甲。"
+    },
+    {
+      "recipe_id": "rec_49",
+      "name": "幽冥萬魂血神幡煉製",
+      "craft_type": "forging",
+      "required_level": 35,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_wp_11",
+      "output_qty": 1,
+      "base_success_rate_pct": 72,
+      "spirit_cost": 240,
+      "craft_time_sec": 12.0,
+      "ingredients": [
+        {
+          "item_id": "tr_27",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_53",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_39",
+          "qty": 2
+        }
+      ],
+      "notes": "血魔宗本命聚魂魔幡。"
+    },
+    {
+      "recipe_id": "rec_50",
+      "name": "幽冥血蠶蝕骨魔衣縫製",
+      "craft_type": "tailoring",
+      "required_level": 35,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_rb_11",
+      "output_qty": 1,
+      "base_success_rate_pct": 74,
+      "spirit_cost": 235,
+      "craft_time_sec": 11.5,
+      "ingredients": [
+        {
+          "item_id": "tr_39",
+          "qty": 3
+        },
+        {
+          "item_id": "tr_53",
+          "qty": 1
+        }
+      ],
+      "notes": "具自癒吸血能力的魔袍。"
+    },
+    {
+      "recipe_id": "rec_51",
+      "name": "極品須彌空間寶戒煉製",
+      "craft_type": "forging",
+      "required_level": 35,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_rg_04",
+      "output_qty": 1,
+      "base_success_rate_pct": 68,
+      "spirit_cost": 280,
+      "craft_time_sec": 13.0,
+      "ingredients": [
+        {
+          "item_id": "tr_23",
+          "qty": 4
+        },
+        {
+          "item_id": "tr_32",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_25",
+          "qty": 1
+        }
+      ],
+      "notes": "擴充 48 格空間的頂級納戒。"
+    },
+    {
+      "recipe_id": "rec_52",
+      "name": "神農骨火丹藥杖煉製",
+      "craft_type": "forging",
+      "required_level": 36,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_wp_12",
+      "output_qty": 1,
+      "base_success_rate_pct": 72,
+      "spirit_cost": 260,
+      "craft_time_sec": 12.0,
+      "ingredients": [
+        {
+          "item_id": "tr_48",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_22",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_44",
+          "qty": 1
+        }
+      ],
+      "notes": "封印骨靈冷火的百草谷宗師杖。"
+    },
+    {
+      "recipe_id": "rec_53",
+      "name": "大威金剛降魔寶杵鍛造",
+      "craft_type": "forging",
+      "required_level": 39,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_wp_13",
+      "output_qty": 1,
+      "base_success_rate_pct": 70,
+      "spirit_cost": 310,
+      "craft_time_sec": 14.0,
+      "ingredients": [
+        {
+          "item_id": "tr_28",
+          "qty": 3
+        },
+        {
+          "item_id": "tr_56",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_25",
+          "qty": 1
+        }
+      ],
+      "notes": "佛光威嚴不可侵之降魔杵。"
+    },
+    {
+      "recipe_id": "rec_54",
+      "name": "九天避雷護道玄珠煉製",
+      "craft_type": "forging",
+      "required_level": 40,
+      "required_realm": "築基期",
+      "station_or_furnace": "地火仙器爐",
+      "output_id": "eq_am_15",
+      "output_qty": 1,
+      "base_success_rate_pct": 68,
+      "spirit_cost": 340,
+      "craft_time_sec": 15.0,
+      "ingredients": [
+        {
+          "item_id": "tr_30",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_47",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_26",
+          "qty": 1
+        }
+      ],
+      "notes": "渡劫結丹抗雷救命神珠！"
+    },
+    {
+      "recipe_id": "rec_55",
+      "name": "春秋天道聖賢筆煉製",
+      "craft_type": "forging",
+      "required_level": 41,
+      "required_realm": "金丹期",
+      "station_or_furnace": "天劫造化神爐",
+      "output_id": "eq_wp_14",
+      "output_qty": 1,
+      "base_success_rate_pct": 68,
+      "spirit_cost": 380,
+      "craft_time_sec": 15.0,
+      "ingredients": [
+        {
+          "item_id": "tr_57",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_40",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_28",
+          "qty": 1
+        }
+      ],
+      "notes": "儒宗金丹大儒文房至寶。"
+    },
+    {
+      "recipe_id": "rec_56",
+      "name": "白鹿青衿浩然儒衫縫製",
+      "craft_type": "tailoring",
+      "required_level": 42,
+      "required_realm": "金丹期",
+      "station_or_furnace": "天劫造化神爐",
+      "output_id": "eq_rb_14",
+      "output_qty": 1,
+      "base_success_rate_pct": 70,
+      "spirit_cost": 360,
+      "craft_time_sec": 14.0,
+      "ingredients": [
+        {
+          "item_id": "tr_38",
+          "qty": 3
+        },
+        {
+          "item_id": "tr_57",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_15",
+          "qty": 1
+        }
+      ],
+      "notes": "文氣長存之大儒禮袍。"
+    },
+    {
+      "recipe_id": "rec_57",
+      "name": "太白破虛仙武雙刃鍛造",
+      "craft_type": "forging",
+      "required_level": 45,
+      "required_realm": "金丹期",
+      "station_or_furnace": "天劫造化神爐",
+      "output_id": "eq_wp_15",
+      "output_qty": 1,
+      "base_success_rate_pct": 62,
+      "spirit_cost": 480,
+      "craft_time_sec": 18.0,
+      "ingredients": [
+        {
+          "item_id": "tr_31",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_62",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_24",
+          "qty": 2
+        }
+      ],
+      "notes": "以武入道終極雙修神兵。"
+    },
+    {
+      "recipe_id": "rec_58",
+      "name": "青蓮誅邪本命仙劍鍛造",
+      "craft_type": "forging",
+      "required_level": 48,
+      "required_realm": "金丹期",
+      "station_or_furnace": "天劫造化神爐",
+      "output_id": "eq_wp_16",
+      "output_qty": 1,
+      "base_success_rate_pct": 58,
+      "spirit_cost": 560,
+      "craft_time_sec": 20.0,
+      "ingredients": [
+        {
+          "item_id": "tr_31",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_55",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_58",
+          "qty": 1
+        }
+      ],
+      "notes": "青雲劍宗無上本命仙劍。"
+    },
+    {
+      "recipe_id": "rec_59",
+      "name": "九天混元仙羽道衣縫製",
+      "craft_type": "tailoring",
+      "required_level": 49,
+      "required_realm": "金丹期",
+      "station_or_furnace": "天劫造化神爐",
+      "output_id": "eq_rb_16",
+      "output_qty": 1,
+      "base_success_rate_pct": 60,
+      "spirit_cost": 540,
+      "craft_time_sec": 19.0,
+      "ingredients": [
+        {
+          "item_id": "tr_38",
+          "qty": 4
+        },
+        {
+          "item_id": "tr_40",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_54",
+          "qty": 1
+        }
+      ],
+      "notes": "金丹大圓滿最高仙衣。"
+    },
+    {
+      "recipe_id": "rec_60",
+      "name": "混沌元嬰空間道戒煉製",
+      "craft_type": "forging",
+      "required_level": 50,
+      "required_realm": "金丹期",
+      "station_or_furnace": "天劫造化神爐",
+      "output_id": "eq_rg_16",
+      "output_qty": 1,
+      "base_success_rate_pct": 55,
+      "spirit_cost": 620,
+      "craft_time_sec": 22.0,
+      "ingredients": [
+        {
+          "item_id": "tr_32",
+          "qty": 2
+        },
+        {
+          "item_id": "tr_31",
+          "qty": 1
+        },
+        {
+          "item_id": "tr_54",
+          "qty": 1
+        }
+      ],
+      "notes": "64 格空間＋全技能共振至高仙戒。"
+    }
+  ]
+}

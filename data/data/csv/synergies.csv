@@ -1,0 +1,33 @@
+﻿synergy_id,name,category,condition_summary,required_tags_or_elements,min_matching_slots,bonus_effect
+syn_01,兵鋒無雙,武道流派,近戰+被動皆具 [weapon] 標籤,weapon|melee_focus,2,近戰外功傷害 +14%，暴擊時額外附加 1 層流血。
+syn_02,以武入道,雙軌核心,江湖武學技能 + 仙門/內丹技能共存且等級 >= 20,martial_origin|immortal_core,2,所有江湖武學獲得 +22% 靈力貫注傷害並縮短 10% 冷卻。
+syn_03,氣貫長虹,武道流派,裝備 [neigong] 標籤且帶 [ranged_qi],neigong|ranged_qi,2,遠程氣勁彈道速度與射程 +20%，穿透首個目標。
+syn_04,金剛太極,正道武林,同時具備 [orthodox] 與 [defense] 標籤,orthodox|defense,2,格擋或霸體期間反彈 18% 所受傷害，生命低於 40% 時自動觸發護盾。
+syn_05,暗夜追魂,邪派奇門,具備 [stealth_burst] 與 [poison_tag],stealth_burst|poison_tag,2,破隱攻擊必定觸發雙倍劇毒疊層，且擊殺敵人返還 25% 冷卻。
+syn_06,木生離火,五行相生,裝備木系與火系技能各至少 1 招,wood|fire,2,火系技能對處於定身或劇毒的目標傷害 +18%，灼燒持續延長 2 秒。
+synergy_07,火生戊土,五行相生,裝備火系與土系技能各至少 1 招,fire|earth,2,土系護盾破裂或結束時引發烈焰衝擊，造成 120% 法術傷害並附帶灼燒。
+syn_08,土生庚金,五行相生,裝備土系與金系技能各至少 1 招,earth|metal,2,金系攻擊獲得目標當前護甲 20% 的額外穿透傷害。
+syn_09,金生坎水,五行相生,裝備金系與水/冰系技能各至少 1 招,metal|water,2,水冰技能額外附加破甲效果，法術暴擊率 +10%。
+syn_10,水生乙木,五行相生,裝備水/冰系與木系技能各至少 1 招,water|wood,2,回復與護盾效率 +20%，每秒靈力恢復提升 3 點。
+syn_11,五行圓轉,五行奧義,四槽位包含 3 種以上不同五行屬性,wuxing,3,全元素抗性 +25%，每次切換使用不同屬性技能疊加 8% 全傷（最高 3 層）。
+syn_12,萬劍共鳴,青雲劍宗,四槽位中至少 3 招具 [sword_intent] 標籤,sword_intent,3,施放劍訣自動射出 2 道追蹤劍氣（造成 45% 法傷），劍創疊層上限 +2。
+syn_13,御劍破甲,青雲劍宗,具備 [sword_intent] 與 [armor_pierce],sword_intent|armor_pierce,2,對護盾與高防禦目標造成 +25% 傷害。
+syn_14,風雷劍陣,跨宗連攜,青雲劍系 [sword_intent] 搭配 天雷 [lightning_tag],sword_intent|lightning_tag,2,劍氣命中感電目標時引發天雷連鎖，彈跳 2 個附近敵人。
+syn_15,符陣天成,玄清符陣,至少 2 招具 [array_zone] 或 [talisman] 標籤,talisman|array_zone,2,地面陣法半徑 +20%、持續時間 +25%，陣內自身移速 +15%。
+syn_16,縮地御符,玄清符陣,具 [mobility] 與 [talisman] 標籤,mobility|talisman,2,施放位移技時在起點留下一枚爆裂火符，造成 95% 範圍法傷。
+syn_17,四聖歸體,萬獸妖修,至少 3 招具 [yaoxiu_blood] 標籤,yaoxiu_blood,3,氣血上限 +18%，開啟 Buff 變身期間全技能冷卻加速 25%。
+syn_18,嗜血狂襲,萬獸妖修,具 [berserk_style] 與 [bleed_tag],berserk_style|bleed_tag,2,攻擊流血敵人時回復 3% 已損失生命值，攻速 +12%。
+syn_19,血海無涯,幽冥血魔,至少 3 招具 [blood_magic] 標籤,blood_magic,3,自損氣血技能的生命消耗降低 30%，所有吸血效果提升 25%。
+syn_20,魂幡噬神,幽冥血魔,具 [soul_curse] 與 [lifesteal],soul_curse|lifesteal,2,擊殺目標時吸收殘魂，立即回復 8% 氣血與 8% 靈力。
+syn_21,佛魔一念,跨宗奇變,同時裝備佛宗 [zen_holy] 與血魔 [blood_magic] 技能,zen_holy|blood_magic,2,業火與魔陰互相催化：對敵方造成的持續傷害 (DoT) 總傷 +28%。
+syn_22,金身降魔,大雷音佛,至少 3 招具 [zen_holy] 標籤,zen_holy,3,霸體等級 +1，受擊時 20% 機率釋放佛光震退並附加因果業火。
+syn_23,業火紅蓮,大雷音佛,具 [zen_holy] 與 [fire_tag],zen_holy|fire_tag,2,因果業火與灼燒同時存在時，每秒額外引爆一次蓮華真火（60% 法傷）。
+syn_24,萬毒蝕骨,百草丹毒,至少 3 招具 [alchemy_poison] 標籤,alchemy_poison,3,劇毒與蠱蝕傷害結算間隔縮短 25%，毒爆半徑擴大 30%。
+syn_25,丹火煉毒,百草丹毒,具 [alchemy_fire] 與 [poison_tag],alchemy_fire|poison_tag,2,火屬性擊中中毒目標時引燃「毒爆」，立即額外結算 2 跳毒素傷害。
+syn_26,文心雕龍,白鹿儒宗,至少 3 招具 [confucian_qi] 標籤,confucian_qi,3,悟性屬性額外轉化為 0.65% 法術增傷/點，控制技能持續時間 +25%。
+syn_27,文武雙全,跨宗連攜,儒宗 [confucian_qi] 搭配 江湖兵器 [weapon],confucian_qi|weapon,2,近戰兵器命中被浩然鎮壓的敵人時，必定觸發 130% 額外法術震盪。
+syn_28,冰雷碎甲,五行異常,同時具備 [ice_tag] 與 [lightning_tag],ice_tag|lightning_tag,2,對凍結或寒毒目標造成天雷傷害時，暴擊率 +25% 並碎冰破甲。
+syn_29,神識如海,內丹大道,具備 [immortal_core] 與 [cdr_focus],immortal_core|cdr_focus,2,冷卻縮減上限放寬至 55%，施放 Buff 後下一個攻擊技能消耗減半。
+syn_30,醫武同源,續航生存,具備 [sustain_heal] 與 [melee_focus],sustain_heal|melee_focus,2,近戰吸血與自然回血效果提升 25%，受到致命傷害時觸發 1 次氣血護盾（CD 90 秒）。
+syn_31,玄冰鏡界,控場風箏,具備 [ice_tag] 與 [defense],ice_tag|defense,2,受擊時對攻擊者施加 2 層寒毒，自身對凍傷目標減傷 15%。
+syn_32,大道歸一,金丹終極,裝備任意兩個以上 [realm_pinnacle] 宗師/金丹大招,realm_pinnacle,2,全屬性 +10%，四個槽位每 15 秒一次施放循環後重置一次遠程技 40% 冷卻。
