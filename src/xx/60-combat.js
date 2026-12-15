@@ -22,6 +22,8 @@ const T = C.tune = {
   hpManaHpPct: .05,                     // hp_and_mana skills also burn this share of CURRENT hp
   hitStop: .045, hitStopHeavy: .085,
   respawnDelay: 3.5, respawnInvuln: 2.5, autoRespawn: true, fallPenalty: .1,
+  swapCd: 2.5,                          // slot cooldown when a skill is swapped in during a fight
+  pillPriceK: .5, pillCd: 10, pillMinPct: .3,          // quick pill: stones = pill price × this; shared cooldown (s)
   bufferT: .35,                         // input buffer for skills pressed during another cast
   shatterKb: 4, shatterMult: 1.5,       // heavy hit on a frozen target
   shockSplash: .3, shockSplashR: 3.2,
@@ -180,9 +182,10 @@ function levelUp() {
   XX.emit('levelup', PL.lv);
   const big = L.tier !== prev.tier;
   try { fxLevelUp(big || !!L.event); } catch (e) { XX.logErr('combat.fxLevelUp', e); }
-  if (big) { XX.emit('realm', L.tier, L.realm); XX.ui.banner('突破・' + L.realm, L.event || L.sub); }
-  else if (L.event) XX.ui.banner(L.event, L.realm + '・' + L.sub + '　Lv.' + PL.lv);
-  else XX.ui.toast('修為精進　Lv.' + PL.lv + '　' + L.realm + '・' + L.sub);
+  const rs = L.realm + (L.sub ? '・' + L.sub : '');   // many levels have no sub-stage name
+  if (big) { XX.emit('realm', L.tier, L.realm); XX.ui.banner('突破・' + L.realm, L.event || L.sub || ''); }
+  else if (L.event) XX.ui.banner(L.event, rs + '　Lv.' + PL.lv);
+  else XX.ui.toast('修為精進　Lv.' + PL.lv + '　' + rs);
 }
 function setLevel(lv) {              // debug / presets: jump to a level, granting every point on the way (keeps allocations)
   lv = clamp(lv | 0, 1, DB.maxLevel);
@@ -229,6 +232,14 @@ function equip(slot, id) {
   if (CAST && CAST.slot === slot) return false;
   if (PL.equipped[slot] === (id || null)) return true;
   if (slot === 'buff') endBuffsOf(PL.equipped.buff);
+  // swapping must not dodge a cooldown: the incoming skill inherits what is left on the outgoing one, and a swap
+  // during a fight costs at least tune.swapCd seconds on that slot
+  if (id && slot !== 'passive') {
+    const old = PL.equipped[slot]; let left = old ? Math.max(0, (CD[old] || 0) - XX.time) : 0;
+    let fight = false; try { fight = !!(XX.enemySys && XX.enemySys.inCombat > 0); } catch (e) { fight = false; }
+    if (fight) left = Math.max(left, T.swapCd || 0);
+    if (left > 0 && (CD[id] || 0) - XX.time < left) { CD[id] = XX.time + left; CDT[id] = Math.max(left, old && CD[old] > XX.time ? CDT[old] || left : left); }
+  }
   PL.equipped[slot] = id || null;
   recalc(); XX.emit('equipChanged', slot, id || null); saveNow(); return true;
 }
@@ -575,7 +586,8 @@ function tryCheatDeath() {
 function die() {
   PL.dead = true; PL.hp = 0; PL.deathT = 0;
   cancelCast(false); endAllBuffs(); PL.statuses.length = 0; refreshPlayerCC(); PL.shield = 0;
-  QUEUE.length = 0; DASH = null;
+  QUEUE.length = 0; DASH = null; XX.lockMove('xxDash', false);            // a dash cut short by death must not keep its movement lock
+  if (P.fly) { P.fly = false; P.air = true; P.vy = Math.min(P.vy || 0, 0); }   // the body falls instead of hovering on the sword
   XX.emit('playerDead');
   XX.setState('dead');
   XX.ui.banner('氣血歸零', '魂歸宗門，重整旗鼓');
@@ -583,6 +595,7 @@ function die() {
 }
 function respawn() {
   PL.dead = false; recalc(); PL.hp = PL.hpMax; PL.mp = PL.mpMax; PL.invuln = T.respawnInvuln; PL.shield = 0;
+  DASH = null; XX.lockMove('xxDash', false);
   if (XX.state === 'dead') XX.setState('play');
   XX.respawn();
   try { fxLevelUp(false); } catch (e) { XX.logErr('combat.fxRespawn', e); }
@@ -606,6 +619,28 @@ function usePill(id) {
   return true;
 }
 const HOTS = [];
+// quick pill (靈石 sink): the best healing pill for the level, bought on the spot with stones
+let quickCd = 0;
+function quickPillInfo() {
+  let best = null, bv = 0;
+  for (const p of DB.pills) { const f = p.fx || {}; if (p.lv > PL.lv) continue; const v = (f.heal_hp || 0) + (f.hot_hp || 0) + ((f.heal_hp_pct || 0) + (f.heal_pct || 0)) * PL.hpMax; if (v > bv) { bv = v; best = p; } }
+  if (!best) return null;
+  const cost = Math.max(1, Math.round((best.price || 10) * T.pillPriceK)), left = Math.max(0, quickCd - XX.time);
+  return { id: best.id, name: best.name, pill: best, cost, flat: bv, heal: Math.max(bv, PL.hpMax * T.pillMinPct), cdLeft: left, cdTotal: T.pillCd, enough: (PL.stones || 0) >= cost, ready: left <= 0 && !PL.dead };
+}
+function quickPill() {
+  const q = quickPillInfo(); if (!q || PL.dead || XX.state !== 'play') return false;
+  if (q.cdLeft > 0) { XX.emit('castFail', 'pill', 'cd'); return false; }
+  const qf = q.pill.fx || {}, healsMp = !!(qf.heal_res || qf.hot_res || qf.heal_res_pct);
+  if (PL.hp >= PL.hpMax - 1 && (!healsMp || PL.mp >= PL.mpMax - 1)) { XX.ui.toast('氣血充盈，無需服丹'); XX.emit('castFail', 'pill', 'full'); return false; }
+  if (!q.enough) { XX.ui.toast('靈石不足（' + q.name + '需 ' + q.cost + ' 靈石）'); XX.emit('castFail', 'pill', 'stones'); return false; }
+  delete pillCd[q.id];
+  if (!usePill(q.id)) return false;
+  if (q.heal > q.flat) healPlayer(q.heal - q.flat, true);                 // the data-pack amounts are flat: keep the pill worth a slot at every level
+  quickCd = XX.time + T.pillCd; addStones(-q.cost);
+  floatAt(P.x, P.y + 2.3, P.z, q.name, '#bff0c8', .95);
+  return true;
+}
 
 // ---- queries (return fresh arrays of XX.enemies entries) ----
 function alive(e) { return e && e.alive !== false && !e.dead && e.hp !== 0; }
@@ -1396,14 +1431,14 @@ void main(){
     float edge=pow(vv,1.5); float rim=smoothstep(.70,.93,vv)*smoothstep(1.,.95,vv);
     float n=fbm(vec2(u*6.-age*1.2, v*3.+seed)); float n2=vnoise(vec2(u*44.+seed, v*5.-age*7.));
     if(xfStyle==1){                       // flying crescent (projectile): steady, flowing
-      a=(edge*(.5+.7*n2)+rim*1.7)*step(inner,v)*smoothstep(0.,.25,n*.9+vv*.6);
+      float fl=.4+.6*xfLine(fract(vv*3.+n*.8),.5,.16); a=(edge*(.35+.6*n2)*fl+rim*1.15)*step(inner,v)*smoothstep(0.,.25,n*.9+vv*.6);
       col=mix(xfC2,xfC1,clamp(rim*1.3+edge*.3,0.,1.))+xfC3*(1.-vv)*.35;
     }else{
       float head=clamp(t/max(xfB.y,.01),0.,1.); head=1.-(1.-head)*(1.-head);
       float lead=smoothstep(head+.03, head-.05, uu); float tail=smoothstep(head-1.1, head-.2, uu);
       float er=smoothstep(.22,1.,t)*1.15;
       float mask=smoothstep(er-.28, er+.08, n*.85+vv*.4+(1.-er)*.25);
-      a=(edge*(.6+.6*n2)+rim*1.7)*lead*tail*mask*step(inner,v)*(1.-smoothstep(.62,1.,t));
+      float fl=.35+.65*xfLine(fract(vv*3.+n*.9),.5,.16); a=(edge*edge*(.42+.6*n2)*fl+rim*1.15)*lead*tail*mask*step(inner,v)*(1.-smoothstep(.62,1.,t));
       col=mix(xfC2,xfC1,clamp(rim*1.25+edge*.35,0.,1.))+xfC3*(1.-mask*.8)*(1.-vv)*.7;
     }
   }else if(xfMode==1){
@@ -1456,9 +1491,9 @@ void main(){
     }
   }else if(xfMode==2){
     vec2 q=uv*2.-1.; float r=length(q); float g=exp(-r*r*5.5);
-    if(xfStyle==1){float rays=exp(-abs(q.x)*38.)*exp(-abs(q.y)*2.6)+exp(-abs(q.y)*38.)*exp(-abs(q.x)*2.6); a=g*.9+rays*.9+exp(-r*r*40.)*1.2;}
+    if(xfStyle==1){float rays=exp(-abs(q.x)*38.)*exp(-abs(q.y)*2.6)+exp(-abs(q.y)*38.)*exp(-abs(q.x)*2.6); a=g*.55+rays*.6+exp(-r*r*40.)*.9;}
     else if(xfStyle==2){float e=.25+.7*(1.-(1.-t)*(1.-t)); a=xfLine(r,e,.09)*1.2+g*.2;}
-    else a=g+exp(-r*r*30.)*.8;
+    else a=g*.7+exp(-r*r*30.)*.65;
     a*=smoothstep(1.,.7,r)*(xfB.x>0.?fin*fout:(1.-t)*(1.-t)); col=mix(xfC2,xfC1,clamp(a*.7,0.,1.));
   }else if(xfMode==3){
     float u=uv.x; float y=abs(uv.y-.5)*2.;
@@ -1495,7 +1530,7 @@ void main(){
       float st=fbm(vec2(u*9.+v*3.-age*2.2+seed, v*4.-age*3.)); a=smoothstep(.35,.8,st+(1.-v)*.35)*pow(1.-v,1.3)*fin*fout*.9; col=mix(xfC2,xfC1,smoothstep(.6,.95,st)*(1.-v))+xfC3*v*.4;
     }else{                                // 0: pillar of light
       float st=vnoise(vec2(u*28.+seed, v*2.5-age*5.)); float st2=vnoise(vec2(u*9.-seed, v*1.5-age*2.));
-      a=(pow(1.-v,1.5)*(.16+.6*st*st+.22*st2)+pow(1.-v,7.)*.5)*fin*fout; col=mix(xfC2,xfC1,clamp(st*st*.8+pow(1.-v,5.),0.,1.)*.7);
+      a=(pow(1.-v,1.5)*(.10+.5*st*st+.16*st2)+pow(1.-v,7.)*.35)*fin*fout; col=mix(xfC2,xfC1,clamp(st*st*.8+pow(1.-v,5.),0.,1.)*.7);
     }
     a*=xfStyle==2 ? .55+.45*(1.-fr) : smoothstep(0.,.75,fr)*(.5+.5*fr);
   }else if(xfMode==5){
@@ -1513,7 +1548,7 @@ void main(){
     float y=abs(uv.x-.5)*2.; float v=uv.y; float vein=xfLine(fract(y*3.5),.5,.14)*.3*(1.-v); float rim=smoothstep(.55,1.,y)+smoothstep(.7,1.,v)*.7;
     col=mix(xfC3,xfC2,clamp(v*.9,0.,1.)); col=mix(col,xfC1,clamp(rim*.7+vein,0.,1.)); a=(.34+.5*rim+.2*v+vein)*fin*fout;
   }
-  a*=xfA.z*vis; float aa=clamp(a,0.,1.); col=min(col,vec3(1.1)); o=vec4(col*aa+xfC1*clamp(a-1.,0.,1.)*.3, aa*xfOp);
+  a*=xfA.z*vis; float aa=xfMode>=7?clamp(a,0.,1.):min(1.-exp(-a*1.3),.9); col=min(col,vec3(1.02)); if(xfMode<7)col=mix(col,xfC2,.22*aa); o=vec4(col*aa, aa*xfOp);
 }`;
 
 function gridMesh(nu, nv) {
@@ -2032,7 +2067,7 @@ Object.assign(XX.debug, {
   preset(id) { const p = DB.presets.find(x => x.id === id) || DB.presets[id | 0]; if (!p) return false; for (const k of STAT_IDS) PL.alloc[k] = 0; setLevel(p.lv); let pts = PL.statPts; const tot = STAT_IDS.reduce((s, k) => s + p.stats[k], 0) || 1;
     for (const k of STAT_IDS) { const n = Math.floor(pts * p.stats[k] / tot); PL.alloc[k] = n; PL.statPts -= n; } for (const s of DB.slots) XX.debug.give(p.equipped[s], 1); recalc(); PL.hp = PL.hpMax; PL.mp = PL.mpMax; return p.name; },
   resetCd() { for (const k in CD) delete CD[k]; PL.mp = PL.mpMax; },
-  newChar() { endAllBuffs(); newChar(); PL._init = false; recalc(); saveNow(); },
+  newChar() { endAllBuffs(); cancelCast(false); DASH = null; XX.lockMove('xxDash', false); newChar(); PL._init = false; recalc(); saveNow(); },
   combat() { return { lv: PL.lv, exp: PL.exp, hp: Math.round(PL.hp), hpMax: PL.hpMax, mp: Math.round(PL.mp), mpMax: PL.mpMax, shield: PL.shield | 0, stats: Object.assign({}, PL.stats), d: JSON.parse(JSON.stringify(D)), mods: Object.assign({}, MODS),
     equipped: Object.assign({}, PL.equipped), buffs: PL.buffs.map(b => b.id + ':' + b.t.toFixed(1)), syn: ACTIVE_SYN.map(s => s.id), prims: PRIMS.length, proj: PROJ.length, zones: ZONES.length, cast: CAST ? CAST.sk.id : null }; },
   fxCount: () => PRIMS.length
@@ -2051,12 +2086,15 @@ Object.assign(C, {
   query: { circle: (x, z, r, y) => queryCircle(x, z, r, y), cone: (x, z, yaw, r, angleDeg, y) => queryCone(x, z, yaw, r, angleDeg, y), line: (x0, z0, x1, z1, w, y) => queryLine(x0, z0, x1, z1, w, y), nearest: queryNearest },
   pickTarget, enemyStrike, respawn, save: saveNow, load() { endAllBuffs(); const ok = loadSave(); recalc(); return ok; }, effectOf: id => { const sk = DB.skill(id); return sk ? effectOf(sk) : null; },
   isCasting: () => !!(CAST || DASH), casting: () => CAST, derived: () => { if (dirty) recalc(); return D; }, mods: () => MODS,
-  palette: PAL, elementColor: el => pal(el).css,
-  get autoRespawn() { return T.autoRespawn; }, set autoRespawn(v) { T.autoRespawn = !!v; }
+  palette: PAL, elementColor: el => pal(el).css, quickPill, quickPillInfo
 });
+// accessor (Object.assign would copy the getter's value): the HUD sets it false and owns the revive button
+Object.defineProperty(C, 'autoRespawn', { get() { return T.autoRespawn; }, set(v) { T.autoRespawn = !!v; }, enumerable: true, configurable: true });
 XX.bind('melee', e => { cast('melee', e); });
 XX.bind('ranged', e => { cast('ranged', e); });
 XX.bind('buff', e => { cast('buff', e); });
+XX.keyMap.pill = XX.keyMap.pill || ['Digit1'];
+XX.bind('pill', () => { quickPill(); });
 XX.on('dodged', () => { if (FLAGS.dodgeCd) reduceCd('melee', FLAGS.dodgeCd); });
 XX.on('state', s => { if (s === 'play' && PL.dead && !T.autoRespawn) { /* the HUD calls XX.combat.respawn() */ } });
 

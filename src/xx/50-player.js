@@ -401,6 +401,13 @@ function camTick(dt, raw) {
   if (!CAMS.on) return;
   const cdt = XX.paused ? 0 : Math.min(raw > 0 ? raw : dt || 0, .1);
   const C = CAMS;
+  // game-mode zoom range (the engine wheel handler allows 2..90 for the demo)
+  {
+    const zFly = T.zoomMaxFly || 18, zMax = P.fly ? zFly : T.zoomMax || 14, zMin = T.zoomMin || 2.5;
+    if (cam.dist > zFly) cam.dist = zFly;
+    if (cam.dist > zMax) cam.dist = Math.max(zMax, cam.dist - cdt * 6);      // eases back in after landing
+    else if (cam.dist < zMin) cam.dist = zMin;
+  }
   // user input since the last frame?
   if (cam.yaw !== C.lastYaw || cam.pitch !== C.lastPitch || cam.dist !== C.lastDist) C.idleT = 0; else C.idleT += cdt;
   const sp = Math.hypot(P.vx, P.vz), plock = document.pointerLockElement === canvas;
@@ -516,24 +523,32 @@ function setSetting(k, v) { if (!(k in SET)) return false; if (k === 'pointerLoc
 // =====================================================================================================
 // 7. character look — lilac / pink palette through the engine's five-element costume overlay, model lean / hover
 // =====================================================================================================
-const LOOK = { mats: null, e: -1, tc: -1, tw: -1, on: true };
+const LOOK = { mats: null, e: -1, ew: -1, tc: -1, tw: -1, on: true, swIdle: .56 };
+// [visual] silk robe: the engine's chrFS kind 3 (scene-lit, clamped albedo, faint rim) is used for the hanfu parts and ribbons
+const SILK = window.XX_silk = { on: true, G: [1, .66, .94], rim: .16 };
 function ensurePalette() {
   if (LOOK.e >= 0) return;
   // a sixth "element" for the costume overlay: palette by texture luminance (A dark → B mid → C light), G glow, P/L particle colours
   EL_LIST.push({ id: 'ling', n: '靈', ic: '✿', A: [.30, .20, .42], B: [.80, .60, .93], C: [1, .955, .985], G: [1, .62, .92], P: [.86, .62, 1], L: [1, .84, .96], d: '雲夢靈華' });
   LOOK.e = EL_LIST.length - 1;
-  EL_T.push({ n: '雲夢・羽衣', s: '夢', rc: .86, cg: 0, sg: .16, rim: .5, sw: 1, tr: 1.25, aura: 0 }); LOOK.tc = EL_T.length - 1;   // clothes: recolour + soft rim, no pattern
-  EL_T.push({ n: '雲夢・靈劍', s: '夢', rc: .7, cg: 0, sg: .1, rim: .55, sw: 1, tr: 1.3, aura: 0 }); LOOK.tw = EL_T.length - 1;    // sword: faint glow, lilac trail
+  // the sword gets its own steel ramp (opaque blade, faint lilac edge) but keeps the lilac particle / trail colours
+  EL_LIST.push({ id: 'lingjian', n: '靈劍', ic: '✿', A: [.17, .18, .26], B: [.50, .54, .66], C: [.86, .89, .97], G: [.78, .62, 1], P: [.86, .62, 1], L: [1, .84, .96], d: '雲夢靈劍' });
+  LOOK.ew = EL_LIST.length - 1;
+  EL_T.push({ n: '雲夢・羽衣', s: '夢', rc: .80, cg: 0, sg: .1, rim: .12, sw: 1, tr: 1.25, aura: 0 }); LOOK.tc = EL_T.length - 1;   // clothes (body parts outside the hanfu): recolour, very soft rim
+  EL_T.push({ n: '雲夢・靈劍', s: '夢', rc: .92, cg: 0, sg: .015, rim: .16, sw: LOOK.swIdle, tr: 1.3, aura: 0 }); LOOK.tw = EL_T.length - 1;    // sword: slender steel jian, faint edge glow, lilac trail
 }
 function applyLook() {
   if (!LOOK.on || !CH.ok || !CH.mats || !CH.mats.length) return false;
   ensurePalette();
-  EL.c = { e: LOOK.e, t: LOOK.tc }; EL.w = { e: LOOK.e, t: LOOK.tw }; EL.link = false; EL.aura = false; EL.swAuto = true; EL.glow = 1;
+  EL.c = { e: LOOK.e, t: LOOK.tc }; EL.w = { e: LOOK.ew, t: LOOK.tw }; EL.link = false; EL.aura = false; EL.swAuto = true; EL.glow = 1;
   for (const m of CH.mats) {
     const n = m.name || '';
     if (/hair/i.test(n)) { m._ek = 0; if (!m._xp) { m._xp = 1; m.diffuse = new Float32Array([.9, .84, 1, m.diffuse[3] == null ? 1 : m.diffuse[3]]); } }
     else if (/head|face/i.test(n)) { m._ek = 0; }
-    else if (/sword|weapon|blade/i.test(n)) { m._ek = 2; }
+    else if (/sword|weapon|blade/i.test(n)) { m._ek = 2; if (m.edgeColor && !m._xp) { m._xp = 1; m.edgeColor = new Float32Array([.13, .12, .20, 1]); } }
+    else if (/^Hanfu_/i.test(n)) {            // silk parts: lit by the scene; open double-sided cards (sleeves, gauze) leave the outline pass
+      m._ek = 3; m._lin = /InnerSkirt|OuterGauze/i.test(n) ? 1 : 0; if (!m._xp) { m._xp = 1; m.edgeColor = new Float32Array([.42, .30, .52, 1]); if (/Sleeve|Gauze/i.test(n)) m.edge = false; }
+    }
     else { m._ek = 1; if (m.edgeColor && !m._xp) { m._xp = 1; m.edgeColor = new Float32Array([.36, .24, .46, 1]); } }
   }
   LOOK.mats = CH.mats;
@@ -541,7 +556,13 @@ function applyLook() {
 }
 function lookTick() {
   if (typeof CH === 'undefined' || !CH.ok) return;
-  if (LOOK.mats !== CH.mats || (LOOK.on && (EL.c.e !== LOOK.e || EL.w.e !== LOOK.e))) applyLook();
+  if (LOOK.mats !== CH.mats || (LOOK.on && (EL.c.e !== LOOK.e || EL.w.e !== LOOK.ew))) applyLook();
+  // sword size: slender on the hip / back, full length as the flight board, hidden under water
+  if (LOOK.on && LOOK.tw >= 0) {
+    const g = CH.md && CH.md.gc, wf = g && g.sh ? (g.sh.wf || 0) : 0;
+    const want = P.swim ? .03 : LOOK.swIdle + (1.0 - LOOK.swIdle) * wf * wf * (3 - 2 * wf), T2 = EL_T[LOOK.tw];
+    T2.sw += (want - T2.sw) * .25;
+  }
 }
 XX.on('charReady', () => { safeCall('applyLook', applyLook); });
 
@@ -696,7 +717,35 @@ function sitPose(g, w) {
 // The pose must be in place before the engine's hair physics runs (it solves the strands against the head's final
 // orientation), so hook clHairSim (called by gcUpdate right after the clip is sampled); gcMats is the fallback when the
 // hair physics is switched off.
+// [visual] calm idle / flight stance: the clip's guard pose (forearm across the face) is blended to lowered arms with the
+// wide sleeves hanging; purely a pose overlay on the upper / lower arm rotations.
+const RELAX = { w: 0, fly: 0, ok: true, uarm: [.20, -.97, .05], farm: [.15, -.94, .30], uarmF: [.36, -.88, -.30], farmF: [.30, -.86, -.40] };
+function relaxApply(g) {
+  if (!(RELAX.w > .01) || RELAX.ok === false || !g || !g.R || !g.T || MED.w > .6) return;
+  try {
+    const I = sitIdx(CH.md); if (!I) return;
+    const w = RELAX.w * RELAX.w * (3 - 2 * RELAX.w) * (1 - MED.w), f = RELAX.fly;
+    const ua = [0, 0, 0], fa = [0, 0, 0];
+    for (let i = 0; i < 3; i++) { ua[i] = RELAX.uarm[i] + (RELAX.uarmF[i] - RELAX.uarm[i]) * f; fa[i] = RELAX.farm[i] + (RELAX.farmF[i] - RELAX.farm[i]) * f; }
+    let W = gcWorld(g, false);
+    for (let k = 0; k < 2; k++) { const s = k ? I.R : I.L, sx = k ? -1 : 1; if (s.ua >= 0 && s.fa >= 0) { const a = W[s.ua], b = W[s.fa]; aimNode(g, W, s.ua, b[12] - a[12], b[13] - a[13], b[14] - a[14], ua, sx, w); } }
+    W = gcWorld(g, false);
+    for (let k = 0; k < 2; k++) { const s = k ? I.R : I.L, sx = k ? -1 : 1; if (s.fa >= 0 && s.hd >= 0) { const a = W[s.fa], b = W[s.hd]; aimNode(g, W, s.fa, b[12] - a[12], b[13] - a[13], b[14] - a[14], fa, sx, w, s.hang); } }
+  } catch (e) { RELAX.ok = false; XX.logErr('player.relax', e); }
+}
+function relaxTick(dt) {
+  let want = 0, fl = 0;
+  try {
+    const g = CH.ok && CH.md && CH.md.gc;
+    if (g && g.cur && g.C) {
+      const busy = P.atk > 0 || P.dodge > 0 || P.swim || (XX.player && XX.player.castLock > 0);
+      if (g.cur.clip === g.C.idle && !P.air && !busy) want = 1;
+    }
+  } catch (e) { want = 0; }
+  RELAX.w = damp(RELAX.w, want, want > RELAX.w ? 5 : 14, dt); RELAX.fly = damp(RELAX.fly, fl, 4, dt);
+}
 function sitApply(g) {
+  relaxApply(g);
   if (!(MED.w > .01) || !g || !g.R || !g.T || SIT.ok === false) return;
   try { sitPose(g, MED.w * MED.w * (3 - 2 * MED.w)); }
   catch (e) { SIT.ok = false; XX.logErr('player.sit', e); }
@@ -749,6 +798,7 @@ function ribPush() {
 function fxTick(dt) {
   const sp = Math.hypot(P.vx, P.vz), grounded = !P.air && !P.fly && !P.swim;
   FX.idle = grounded && sp < .4 && !(P.atk > 0) ? FX.idle + dt : 0;
+  relaxTick(dt);
   FX.dashT = Math.max(0, FX.dashT - dt);
   // roll: bank in flight, lean when running
   const turn = (typeof CH !== 'undefined' && CH.turn) || 0;
@@ -851,6 +901,25 @@ function buildFx() {
       const y = py + .15 + f * 1.75, fade = Math.sin(PI * f);
       const col = i % 3 === 0 ? T.colC : i % 3 === 1 ? T.colA : T.colB;
       sprite(px + Math.cos(ang) * r, y, pz + Math.sin(ang) * r, (.045 + (i % 5) * .012) * (1 + .25 * Math.sin(t * 5 + ph)), col, fade * FX.auraK * .8, 0);
+    }
+  }
+  // ambient spirit aura (visual only): faint lilac-pink wisps curling round the body + a few drifting petals
+  if (vis && MED.w < .6) {
+    const ak = (1 - MED.w / .6) * (P.fly ? .75 : 1), NW = q < .7 ? 8 : 12, PK = [1, .70, .88], LI = [.80, .68, 1];
+    for (let k = 0; k < (q < .7 ? 2 : 3); k++) {
+      let lx = 0, ly = 0, lz = 0; const dir = k & 1 ? -1 : 1, ph = k * 2.1;
+      const base = (t * .16 + k * .37) % 1;
+      for (let i = 0; i <= NW; i++) {
+        const u = i / NW, ang = t * .7 * dir + u * 2.6 * dir + ph, r = .46 + .16 * Math.sin(u * PI) + .05 * Math.sin(t * 1.3 + ph);
+        const y = py + .1 + ((base + u * .42) % 1) * 1.7, x = px + Math.cos(ang) * r, z = pz + Math.sin(ang) * r;
+        if (i && Math.abs(y - ly) < .5) { const w = .012 + .03 * Math.sin(PI * u); seg(lx, ly, lz, x, y, z, w, w, k === 1 ? LI : PK, ak * .26 * Math.sin(PI * (u - .5 / NW)) * Math.sin(PI * ((base + u * .42) % 1)), 2, 0, 1); }
+        lx = x; ly = y; lz = z;
+      }
+    }
+    const np = Math.round(7 * q);
+    for (let i = 0; i < np; i++) {
+      const h = XX.hash2(i * 3.7, 9.1), f2 = (t * (.07 + h * .05) + i * .273) % 1, ang = i * 2.4 + t * .25 + Math.sin(t * .6 + i) * .6, r = .55 + h * .9;
+      sprite(px + Math.cos(ang) * r, py + 1.9 - f2 * 1.8 + Math.sin(t * 1.7 + i) * .05, pz + Math.sin(ang) * r, .028 + h * .022, i & 1 ? PK : [1, .9, .96], Math.sin(PI * f2) * ak * .6, 0);
     }
   }
   // spiral threads of light while meditating

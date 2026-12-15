@@ -18,7 +18,7 @@ const A = XX.arch = {
     lampMin: 0,          // floor for the lantern factor (0..1); lanterns follow XX.atmo.lamp
     lampGain: 1,         // emissive multiplier
     halos: true,         // additive glow sprites on light points (drawFxLate)
-    haloGain: 1,
+    haloGain: .62,       // [visual] was 1: at quality high the halos + bloom lit whole stone lanterns
     blobs: true,         // soft contact shadows around building footprints (drawFxLate, screen-space; med+ quality)
     pools: true,         // screen-space light pools around lanterns (drawFxLate; med+ quality, 'force' = always)
     poolGain: 1.25, poolRadius: 5.5, poolDist: 110,   // [integration] 2 -> 1.25: with the post bloom the pools clipped stone lanterns and rails to white at night
@@ -273,9 +273,9 @@ archGround.label = 'arch:ground';
 // ====================================================================================================
 const C = {
   tile: [.30, .40, .42], tileDk: [.19, .27, .30], ridge: [.20, .28, .31], tileStone: [.50, .52, .50],
-  verm: [.66, .15, .10], vermDk: [.44, .10, .08], wood: [.30, .14, .09], ochre: [.80, .52, .30],
-  stone: [.71, .70, .67], stoneDk: [.54, .55, .53], stoneOld: [.48, .52, .50], step: [.57, .57, .55],
-  gold: [.98, .74, .26], beam: [.10, .36, .40], beamBlue: [.13, .24, .50], white: [.76, .75, .71], lampPaper: [1, .66, .32],
+  verm: [.57, .155, .115], vermDk: [.40, .10, .08], wood: [.30, .15, .10], ochre: [.62, .40, .24],   // [visual] muted vermilion / aged timber
+  stone: [.60, .59, .555], stoneDk: [.47, .48, .46], stoneOld: [.44, .47, .45], step: [.50, .50, .475],   // [visual] warm grey, never clips
+  gold: [.84, .64, .26], beam: [.10, .29, .31], beamBlue: [.12, .20, .36], white: [.66, .65, .61], lampPaper: [1, .66, .32],
   paper: [.93, .84, .62], lantern: [.96, .30, .12], lanternGlow: [1, .62, .26], bronze: [.30, .27, .19],
   lilac: [.70, .58, .88], pink: [.93, .62, .74], rune: [.66, .58, 1], fire: [1, .55, .18], dark: [.10, .07, .06]
 };
@@ -439,7 +439,7 @@ function hangLantern(x, y, z, s, o) {
 }
 // 石燈籠
 function stoneLantern(x, y, z, yaw, s, o) {
-  o = o || {}; s = s || 1;
+  o = o || {}; s = (s || 1) * .74;                   // [visual] human scale: the largest lantern is now ~2.5 m, a path lantern ~1.7 m
   sub(x, y, z, yaw || 0, () => {
     style(o.col || C.stoneDk, M.PLAIN, .05);
     box(0, -.3, 0, .62, .48, .62, { ao0: .7 }); box(0, .18, 0, .46, .1, .46);
@@ -722,8 +722,8 @@ function buildPavilion(s, o) {
     }
     for (const t of tips) hangLantern(t[0] * .965, t[1] - .15, t[2] * .965, .8);
     // stone table + stools
-    style(C.stone, M.PLAIN, .04); lathe(0, PH, 0, [[.3, 0], [.22, .1], [.2, .6], [.55, .68], [.55, .78], [0, .78]], 8);
-    for (let k = 0; k < 4; k++) { const a = k * PI / 2 + .6; lathe(Math.sin(a) * 1.05, PH, Math.cos(a) * 1.05, [[.2, 0], [.26, .22], [.2, .44], [0, .44]], 6); }
+    style(C.stone, M.PLAIN, .04); lathe(0, PH, 0, [[.26, 0], [.18, .08], [.16, .56], [.46, .63], [.48, .70], [0, .70]], 10);
+    for (let k = 0; k < 4; k++) { const a = k * PI / 2 + .6; lathe(Math.sin(a) * .95, PH, Math.cos(a) * .95, [[.15, 0], [.20, .19], [.16, .38], [0, .40]], 8); }
     colCircle(0, 0, .6, PH - .1, PH + .8);
     plaque(0, PH + HC - .28, R * cosN + .22, 1.5, .5, s.name, 0, .12);
     blob(0, 0, R + 2.2, R + 2.2, .42);
@@ -1179,13 +1179,13 @@ void main(){
     float u=vUV.x/.62, fu=fract(u), v=vUV.y;
     float tier=floor(v*3.), tv=fract(v*3.);
     float w=.34+.2*tier; float inb=step(abs(fu-.5),w*.5);
-    vec3 a=mix(vec3(.10,.26,.50),vec3(.08,.40,.36),step(.5,fract(floor(u)*.5)));
+    vec3 a=mix(vec3(.09,.19,.30),vec3(.08,.26,.25),step(.5,fract(floor(u)*.5)));
     a=mix(a,a.zyx*vec3(.9,1.,.8)+vec3(.02),step(.5,fract(tier*.5))*.45);
     vec3 gap=vec3(.20,.07,.05);
     c=mix(gap,a,inb);
     float ed=inb*(1.-step(abs(fu-.5),w*.5-.05))+inb*step(tv,.14);
-    c=mix(c,vec3(.92,.70,.26),ed*.85);
-    c*=.72+.3*v; ao*=.75+.25*inb;
+    c=mix(c,vec3(.72,.56,.25),ed*.55);
+    c*=.50+.42*v; ao*=.70+.25*inb;
   }else if(m==7){
     if(p1>.5){ c*=.85+.3*nz; c=mix(c,vec3(.22,.42,.36),.3*smoothstep(.5,.85,vnoise(vW.xy*1.7+vW.z))); spec=.5; }
     else{ spec=1.2; c*=.95+.2*nz; glow=c*.10; }
@@ -1209,16 +1209,19 @@ void main(){
   }else if(m==12){
     float u=vUV.x, fu=fract(u/2.4);
     float seg=step(.12,fu)*step(fu,.88);
-    vec3 a=c, b=vec3(.12,.22,.50);
+    vec3 a=c, b=vec3(.10,.17,.30);
     float dm=abs(fract(u/2.4*2.+.5)-.5)*2.;
     c=mix(b,a,step(.45,dm));
     float gl=step(abs(dm-.45),.05)+ (1.-seg);
     float vb=step(vUV.y,.07)+step(.55,vUV.y)*step(vUV.y,.6);
-    c=mix(c,vec3(.92,.70,.26),clamp(gl,0.,1.)*.8);
-    c=mix(c,vec3(.92,.70,.26),clamp(vb,0.,1.)*.45);
+    c=mix(c,vec3(.74,.57,.26),clamp(gl,0.,1.)*.55);
+    c=mix(c,vec3(.74,.57,.26),clamp(vb,0.,1.)*.32);
+    c*=.86+.2*nz;
   }else if(m==13){
     float t=clamp(vUV.y/1.2,0.,1.);
-    c=mix(vec3(1.,.82,.36),vec3(1.,.30,.06),t);
+    float fn=vnoise(vec2((vW.x+vW.z)*3.2,vW.y*2.4-uTime*3.6))*.7+vnoise(vec2((vW.x-vW.z)*7.,vW.y*5.-uTime*6.))*.3;
+    if(fn<t*1.25-.22)discard;                       // [visual] ragged, licking flame tongues instead of a solid cone
+    c=mix(vec3(1.,.84,.40),vec3(1.,.30,.06),clamp(t*1.2+(.5-fn)*.5,0.,1.));
     glow=c*(1.5-.8*t)*(.85+.15*sin(uTime*11.+vW.x*5.))*xaLamp.y; c*=.5;
   }else{
     c*=.93+.14*nz;
@@ -1228,7 +1231,8 @@ void main(){
   float toon=smoothstep(-.12,.32,ndl);
   float occ=smoothstep(.25,.95,ao);
   float dir=toon*sh*mix(.35,1.,occ);
-  vec3 lit=uAmb*(.66+.34*N.y)*(.45+.55*ao)+uSunC*dir*.95;
+  vec3 am=mix(uAmb,vec3(dot(uAmb,vec3(.3333)))*vec3(1.04,1.,.95),.38);          // [visual] less blue in the shade of stone and timber
+  vec3 lit=am*(.66+.34*N.y)*(.45+.55*ao)+uSunC*dir*.90;
   lit+=uAmb*vec3(.9,.8,.6)*.12*max(-N.y,0.)+uSunC*.09*(1.-toon)*(1.-.5*N.y)*ao;
   vec3 col=c*lit*shTint(min(sh,mix(.5,1.,occ))*toon);
   float fres=pow(1.-max(dot(N,Vd),0.),3.);
@@ -1358,7 +1362,7 @@ void main(){
   ivec2 px=ivec2(gl_FragCoord.xy); float sd=texelFetch(uSceneD,px,0).r; if(sd>=1.)discard;
   vec4 w=xaIVP*vec4(gl_FragCoord.xy*xaS.xy*2.-1.,sd*2.-1.,1.); vec3 p=w.xyz/w.w;
   float d=distance(p,vL.xyz)/vL.w; if(d>=1.)discard;
-  float a=(1.-d)*(1.-d); a*=a*.6+.4*(1.-d);
+  float a=(1.-d)*(1.-d); a*=a*.6+.4*(1.-d); a*=smoothstep(.05,.24,d);      // [visual] the lamp's own body is not lit by its pool (whole lanterns used to glow)
   vec3 sc=texelFetch(uSceneC,px,0).rgb;
   o=vec4((min(sc,vec3(.45))*1.9+.035)*vCol*a*xaS.z,1.);
 }`;

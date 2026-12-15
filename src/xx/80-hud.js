@@ -49,7 +49,7 @@ const elm = id => ELM[id] || ELM.physical;
 const RAR = ['#8d8474', '#5fae86', '#4f8fd8', '#9a6fe0', '#e0b548', '#d8573f'];
 const SLOTS = ['melee', 'ranged', 'buff', 'passive'];
 const SLOT = {
-  melee: { n: '近戰', act: 'melee' }, ranged: { n: '遠程', act: 'ranged' }, buff: { n: '增益', act: 'buff' }, passive: { n: '被動', act: null }
+  melee: { n: '近戰', act: 'melee' }, ranged: { n: '遠程', act: 'ranged' }, buff: { n: '增益', act: 'buff' }, passive: { n: '被動', act: null }, pill: { n: '丹藥', act: 'pill' }
 };
 const SHAPE_N = { none: '常駐', arc_cone: '扇形斬擊', circle_aoe: '圓形範圍', dash_strike: '突進', line_pierce: '直線貫穿', projectile: '飛射', multi_projectile: '多重飛射', homing: '追蹤', ground_zone: '地面法陣', ring: '環身', self_aura: '自身' };
 const STAT_CAT = { dot: 'dot', debuff_dot: 'dot', debuff: 'deb', hard_cc: 'cc', soft_cc: 'cc', control: 'cc', buff: 'buf' };
@@ -322,7 +322,9 @@ body.xh-modal #xh{opacity:0}
 @keyframes xhRdy{0%{filter:brightness(2.2)}60%{transform:scale(1.08)}}
 .xh-sl.deny .ic{animation:xhDeny .3s}
 @keyframes xhDeny{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.xh-sl.pas,.xh-sl.dg{width:46px;height:46px}
+.xh-sl.pas,.xh-sl.dg,.xh-sl.pl{width:46px;height:46px}
+.xh-sl.pl .ic{border-radius:50%;background:radial-gradient(circle at 40% 30%,#3d5a48,#101a14);box-shadow:inset 0 0 0 2px #8fd6a4,0 3px 10px rgba(0,0,0,.55);font:900 22px/46px ${KAI};text-align:center;color:#e2ffe9;text-shadow:0 0 8px #6fd092}
+.xh-sl.pl .cd{border-radius:50%}.xh-sl.pl .co{right:-6px;top:-5px;padding:1px 4px;border-radius:7px;background:rgba(20,14,26,.85);color:#e3d6ff;box-shadow:0 0 0 1px #a58be0}
 .xh-sl.dg .ic{border-radius:50%;background:radial-gradient(circle at 40% 30%,#4a3d58,#17121c);box-shadow:inset 0 0 0 2px #a58be0,0 3px 10px rgba(0,0,0,.55);font:900 22px/46px ${KAI};text-align:center;color:#eadfff;text-shadow:0 0 8px #a58be0}
 .xh-sl.dg .cd{border-radius:50%}
 body.touch .xh-sl .ky,body.touch #xhBtns button i{display:none}
@@ -620,6 +622,12 @@ body.touch #xhSB .xh-sl[data-s=melee]{right:83px;bottom:83px}
 body.touch #xhSB .xh-sl[data-s=ranged]{right:161px;bottom:71px}
 body.touch #xhSB .xh-sl[data-s=buff]{right:71px;bottom:161px}
 body.touch #xhSB .xh-sl.pas{right:186px;bottom:186px;width:34px;height:34px;display:none}
+body.touch #xhSB .xh-sl.pl{right:4px;bottom:170px;width:46px;height:46px}
+/* touch: menu buttons need a real thumb target (the corner block is scaled .88 / .72 on phones) */
+body.touch #xhTR{align-items:flex-end}
+body.touch #xhBtns{flex-wrap:wrap;justify-content:flex-end;gap:10px;width:158px;margin-top:6px}
+body.touch #xhBtns button{width:46px;height:46px;font-size:21px;line-height:44px}
+@media (max-height:520px){body.touch #xhBtns{position:absolute;right:calc(100% + 12px);top:0;display:grid;grid-template-columns:56px 56px;gap:8px;width:auto;margin:0}body.touch #xhBtns button{width:56px;height:56px;font-size:25px;line-height:54px}}
 body.touch #xhPrompt{bottom:calc(270px + env(safe-area-inset-bottom));pointer-events:auto}
 body.touch #xhToasts{bottom:calc(400px + env(safe-area-inset-bottom))}
 @media (max-height:520px){body.touch #xhToasts{bottom:calc(10px + env(safe-area-inset-bottom))}}
@@ -697,7 +705,12 @@ function pumpBanner() {
   if (bBusy || !BQ.length) return;
   if (realmOn) { setTimeout(guard(pumpBanner, 'banner'), 600); return; }
   const b = BQ.shift(); bBusy = true;
+  // long event names (e.g. Lv.20 "開靈脈・踏仙途（…）") overflowed the screen: move the bracket part to the sub line, shrink the rest
+  const pm = /^(.+?)[（(](.+?)[）)]\s*$/.exec(b.title);
+  if (pm && b.title.length > 12) { b.title = pm[1]; b.sub = pm[2] + (b.sub ? '　' + b.sub : ''); }
   bTT.textContent = b.title; bSS.textContent = b.sub; bSS.style.display = b.sub ? '' : 'none';
+  bTT.style.fontSize = b.title.length > 9 ? 'min(' + (b.title.length > 12 ? 26 : 32) + 'px,' + (62 / b.title.length).toFixed(2) + 'vw)' : '';
+  bSS.style.whiteSpace = b.sub.length > 24 ? 'normal' : '';
   bEl.className = ''; void bEl.offsetWidth; bEl.className = 'on ' + b.kind;
   setTimeout(() => { bEl.classList.add('out'); setTimeout(guard(() => { bEl.className = ''; bBusy = false; pumpBanner(); }, 'banner'), 620); }, TUNE.bannerLife * 1000);
 }
@@ -891,7 +904,7 @@ function mkSlot(slot, cls) {
     if (slot === 'dodge') XX.press('dodge'); else if (SLOT[slot].act) XX.press(SLOT[slot].act); else if (s.id) openModal('book');
     if (slot !== 'passive') pulse(el, 'hit');
   }, 'slot'));
-  el.addEventListener('pointerenter', guard(e => { if (e.pointerType === 'mouse') { if (slot === 'dodge') showTipHTML(el, '<div class="n">瞬步</div><div class="d">朝移動方向閃身，期間免疫一切傷害（無敵 0.34 秒）。空中亦可施展。</div>'); else { const id = PL.equipped && PL.equipped[slot]; if (id) showSkillTip(el, id); } } }, 'tip'));
+  el.addEventListener('pointerenter', guard(e => { if (e.pointerType === 'mouse') { if (slot === 'pill') { let q = null; try { q = C.quickPillInfo && C.quickPillInfo(); } catch (er) { q = null; } if (q) showTipHTML(el, '<div class="n">' + esc(q.name) + '</div><div class="d">' + esc(q.pill.desc || '回復氣血') + '<br>至少回復三成氣血。每服一枚耗 ' + q.cost + ' 靈石，調息 ' + q.cdTotal + ' 秒。</div>'); } else if (slot === 'dodge') showTipHTML(el, '<div class="n">瞬步</div><div class="d">朝移動方向閃身，期間免疫一切傷害（無敵 0.34 秒）。空中亦可施展。</div>'); else { const id = PL.equipped && PL.equipped[slot]; if (id) showSkillTip(el, id); } } }, 'tip'));
   el.addEventListener('pointerleave', hideTip);
   return s;
 }
@@ -900,6 +913,7 @@ h('div', 'sep', null, sbEl);
 for (const slot of ['melee', 'ranged', 'buff']) { const s = mkSlot(slot); s.ky.textContent = keyName(slot); SL.push(s); }
 h('div', 'sep', null, sbEl);
 { const s = mkSlot('passive', 'pas'); s.ky.textContent = '被動'; SL.push(s); }
+const plS = mkSlot('pill', 'pl'); plS.ic.textContent = '丹'; plS.ky.textContent = keyName('pill'); plS.pid = null;
 function setCd(s, left, total) {
   const f = total > 0 ? left / total : 0, q = f > 0 ? Math.min(100, Math.ceil(f * 100)) : 0;
   if (q !== s.q) { if (s.q > 0 && q === 0) pulse(s.el, 'rdy'); if ((q > 0) !== (s.q > 0)) s.el.classList.toggle('cdon', q > 0); s.q = q; s.cd.style.setProperty('--p', q + '%'); }
@@ -925,10 +939,18 @@ function updSlots() {
   }
   const dcd = typeof MOVE !== 'undefined' && MOVE.dodgeCd > 0 ? MOVE.dodgeCd : .6;
   setCd(dg, Math.max(0, P.dcd || 0), dcd);
+  let q = null; try { q = C.quickPillInfo ? C.quickPillInfo() : null; } catch (e) { q = null; }
+  const show = !!q; if (show !== plS.show) { plS.show = show; plS.el.style.display = show ? '' : 'none'; }
+  if (q) {
+    setCd(plS, q.cdLeft, q.cdTotal);
+    if (q.cost !== plS.cost) { plS.cost = q.cost; plS.co.textContent = q.cost; }
+    const poor = !q.enough; if (poor !== plS.poor) { plS.poor = poor; plS.el.classList.toggle('poor', poor); }
+  }
 }
 const slotOf = name => SL.find(s => s.slot === name);
 XX.on('skillCast', (sk, slot) => { const s = slotOf(slot); if (s) pulse(s.el, 'hit'); });
-XX.on('castFail', slot => { const s = slotOf(slot); if (s) pulse(s.el, 'deny'); });
+XX.on('castFail', slot => { const s = slot === 'pill' ? plS : slotOf(slot); if (s) pulse(s.el, 'deny'); });
+XX.on('pillUsed', () => pulse(plS.el, 'hit'));
 XX.on('dodge', () => pulse(dg.el, 'hit'));
 
 // target card + boss bar
@@ -944,7 +966,7 @@ function updStatuses(o, e) {
 let bossRef = null;
 XX.on('bossStart', e => { bossRef = e; });
 XX.on('bossEnd', () => { bossRef = null; });
-XX.on('bossPhase', (e, ph) => { if (e) bossRef = e; pulse(bsEl, 'on'); void ph; });
+XX.on('bossPhase', (e, ph) => { if (e) bossRef = e; pulse(bsEl, 'on'); bs.cur = undefined; void ph; });   // bs.cur reset: updTarget re-syncs the 'on' class (it could stick when start/phase/end all happen between two HUD updates)
 function updTarget() {
   let b = bossRef; if (b && !b.alive) b = bossRef = null;
   if (!b && XX.enemySys) { const eb = XX.enemySys.boss; if (eb && eb.alive && eb.aggro) b = eb; }
@@ -1309,12 +1331,12 @@ paEl.addEventListener('click', guard(e => {
 function helpHTML() {
   const K = a => '<span class="xh-kbd">' + esc(a) + '</span>', row = (d, k) => '<div><span>' + d + '</span><span>' + k + '</span></div>';
   if (TOUCH) return '<h4>行動</h4>' + row('移動（推到底奔跑）', '左下搖桿') + row('轉動視角', '右側拖曳') + row('縮放', '雙指開合') + row('跳躍・二段跳・御劍', K('跳') + ' 連按') + row('御劍下降', K('▼')) + row('閃避（無敵）', K('閃')) +
-    '<h4>戰鬥</h4>' + row('普攻三連', K('攻')) + row('近戰・遠程・增益技', '圓形技能鈕') + row('鎖定・切換目標', K('鎖')) + row('打坐回復', K('坐')) +
+    '<h4>戰鬥</h4>' + row('普攻三連', K('攻')) + row('近戰・遠程・增益技', '圓形技能鈕') + row('服丹（耗靈石）', K('丹')) + row('鎖定・切換目標', K('鎖')) + row('打坐回復', K('坐')) +
     '<h4>卷宗</h4>' + row('技能書', K('技')) + row('角色與加點', K('人')) + row('輿圖', K('圖')) + row('選單', K('☰'));
   const k = a => K(keyName(a));
   return '<h4>行動</h4>' + row('移動', K('W') + K('A') + K('S') + K('D')) + row('奔跑', K('Shift')) + row('跳躍・二段跳', k('jump')) + row('御劍飛行', '空中再按 ' + k('jump')) +
     row('飛行升・降', k('jump') + ' / ' + k('descend')) + row('閃避（無敵）', k('dodge')) + row('轉動視角・縮放', '拖曳滑鼠・滾輪') + row('打坐回復', K(keyName('meditate') || 'Z')) +
-    '<h4>戰鬥</h4>' + row('普攻三連', '左鍵 / ' + k('attack')) + row('近戰技', k('melee')) + row('遠程技', k('ranged') + ' / 右鍵') + row('增益技', k('buff')) + row('鎖定・切換目標', k('lock') + ' / 中鍵') + row('互動', k('interact')) +
+    '<h4>戰鬥</h4>' + row('普攻三連', '左鍵 / ' + k('attack')) + row('近戰技', k('melee')) + row('遠程技', k('ranged') + ' / 右鍵') + row('增益技', k('buff')) + row('服丹（耗靈石）', k('pill')) + row('鎖定・切換目標', k('lock') + ' / 中鍵') + row('互動', k('interact')) +
     '<h4>卷宗</h4>' + row('技能書', k('skillBook')) + row('角色與加點', k('sheet')) + row('輿圖', k('map')) + row('選單・關閉', K('Esc'));
 }
 const hpEl = panel('xhHelp', '<div class="xh-ph"><div class="ttl"><span class="xh-seal">訣</span>操作說明</div></div><button type="button" class="xh-x" aria-label="關閉">✕</button><div class="xh-hr"></div><div class="gr"></div><button type="button" class="xh-btn pri ok">知道了</button>', oEl);
@@ -1326,6 +1348,9 @@ MAP.big = $('canvas', mpEl); M.panels.map = { el: mpEl, open() { setTimeout(guar
 onTap($('.xh-x', mpEl), () => closeModal());
 const dEl = h('div', null, '<div class="big">道消</div><div class="ln"></div><div class="sb">氣血歸零，一縷殘魂飄回雲夢宗……<br>大道漫漫，重整旗鼓再戰。</div><button type="button" class="xh-btn">回宗門復活</button>', D.body);
 dEl.id = 'xhDead'; shield(dEl);
+let deadAt = 0;
+XX.on('playerDead', () => { deadAt = performance.now(); });
+addEventListener('keydown', guard(e => { if (XX.state === 'dead' && PL.dead && dEl.classList.contains('on') && performance.now() - deadAt > 1500 && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space' || e.code === 'KeyF')) { e.preventDefault(); $('button', dEl).click(); } }, 'reviveKey'));
 onTap($('button', dEl), () => { if (!PL.dead && XX.state !== 'dead') { dEl.classList.remove('on'); return; } try { if (C.respawn) C.respawn(); else { XX.setState('play'); XX.respawn(); } } catch (e) { XX.logErr('hud.respawn', e); } dEl.classList.remove('on'); }, 'revive');
 
 // ---------------------------------------------------------------------------------------------------------------

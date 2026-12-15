@@ -12,7 +12,7 @@ const T = W.tune = {
   rocks: 1,            // rock density multiplier (build time)
   autumn: .26,         // share of gold / red broadleaf trees in the general wilds
   fallMist: 1,         // mist particle rate at the cold-pool fall (live)
-  grassH: .52,         // engine grass height S.gH (demo .75) — applied once at ready
+  grassH: .27,         // engine grass height S.gH (demo .75) — applied once at ready
   rockCool: .36,       // engine cliff shadow coolness S.rkCool (demo .55) — applied once at ready
   rescueDepth: 5,      // metres below the cloud top before a grounded player is carried back (live)
   paveTerrace: 31, paveGate: 16, pavePagoda: 11   // paved radii inside the flat pads
@@ -72,7 +72,7 @@ window.XX_mask = function worldMask(m) {
       if (inZone(sword, x, z, 10)) { fl *= .15; g *= .7; }
       if (inZone(cold, x, z)) fl *= .5;
       fn[k] = fl; fl *= g;
-      let dry = clamp(fbm(x * .006 + 90, z * .006 - 40, 2) * .7 + .25, 0, 1);
+      let dry = clamp(fbm(x * .009 + 90, z * .009 - 40, 2) * .42 + .14, 0, 1);   // [visual] softer, smaller dry blotches
       if (maple) dry = Math.max(dry, .85 * (1 - ss(maple.r * .7, maple.r + 25, hyp(x - maple.x, z - maple.z))));
       if (sword) dry = Math.max(dry, .9 * (1 - ss(sword.r * .8, sword.r + 30, hyp(x - sword.x, z - sword.z))));
       if (bamboo) dry *= ss(bamboo.r * .6, bamboo.r + 20, hyp(x - bamboo.x, z - bamboo.z));
@@ -124,14 +124,14 @@ window.XX_scatter = function worldScatter(ctx) {
   // 2. 靈竹林: dense bamboo clumps (type 1 + bamboo tint)
   if (bamboo) {
     let clumps = 0, tries = 0;
-    while (clumps < NT(36) && tries++ < 3000) {
+    while (clumps < NT(64) && tries++ < 5000) {
       const a = rnd() * 6.283, d = Math.sqrt(rnd()) * (bamboo.r + 14), cx = bamboo.x + Math.cos(a) * d, cz = bamboo.z + Math.sin(a) * d;
       if (groundOk(cx, cz, .4, 3.5, 4) < -1e8) continue;
-      const n = 6 + Math.floor(rnd() * 5); let m = 0;
+      const n = 7 + Math.floor(rnd() * 6); let m = 0;
       for (let k = 0; k < n * 3 && m < n; k++) {
         const b = rnd() * 6.283, r = Math.sqrt(rnd()) * 5, x = cx + Math.cos(b) * r, z = cz + Math.sin(b) * r, h = groundOk(x, z, .5, 3, 3);
-        if (h < -1e8 || near(x, z, 1.15)) continue;
-        tree(x, z, h, 1, 4, R(.8, 1.45)); m++;
+        if (h < -1e8 || near(x, z, .95)) continue;
+        tree(x, z, h, 1, 4, R(.85, 1.5)); m++;
       }
       clumps++;
     }

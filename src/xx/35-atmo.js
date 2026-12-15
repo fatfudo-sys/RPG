@@ -12,12 +12,12 @@ const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * 
 const DEF = {
   enabled: true,        // master switch for the light/fog grade (false = engine's analytic sky)
   sky: 1,               // 0..1 painted-sky amount
-  fog: 1,               // aerial-perspective density multiplier
-  mist: 1,              // height-mist density multiplier
+  fog: 1.08,            // aerial-perspective density multiplier
+  mist: 1.45,           // height-mist density multiplier  [visual] default morning moved toward the 'mist' preset
   mistFalloff: 20,      // metres for the height mist to thin by 1/e above the cloud top
   cloudSea: 1,          // 0 = off, 1 = on (opacity multiplier)
-  wisps: .65,           // mid-height drifting mist banks, 0..1.5
-  wispY: 30,            // metres above the cloud top
+  wisps: 1.0,           // mid-height drifting mist banks, 0..1.5
+  wispY: 22,            // metres above the cloud top
   post: true,           // whole post chain
   bloom: .5,            // bloom strength (0 = off)
   bloomThresh: .80,     // bright-pass threshold (display space)
@@ -25,7 +25,7 @@ const DEF = {
   sat: 1.06,            // extra saturation multiplier
   exposure: 1.04,
   vignette: .32,
-  shafts: .5,           // sun glow / light shafts strength (high+ quality only)
+  shafts: .68,           // sun glow / light shafts strength (high+ quality only)
   petals: 1, motes: 1, birds: 1, leaves: 1, fallMist: 1,   // ambient life densities 0..2
   cloud: .44,           // sky cloud cover (S.cloud)
   cycle: false,         // slow day cycle
@@ -42,10 +42,10 @@ const KEYS = [
   K(0, ...NIGHT),
   K(4.7, ...NIGHT),
   K(6.3, 'dawn', [.34, .44, .64], [.86, .70, .68], [.97, .73, .54], [.98, .64, .45], [.43, .42, .53], [.82, .72, .75], 1.15, 1.35, .55, .96),
-  K(8.5, 'morning', [.37, .64, .75], [.80, .87, .83], [.97, .88, .70], [1.04, .89, .66], [.43, .54, .60], [.86, .90, .89], 1, 1, 0, 1),
+  K(8.5, 'morning', [.37, .64, .75], [.82, .87, .82], [.99, .88, .68], [1.04, .89, .66], [.44, .54, .59], [.92, .925, .89], 1, 1, 0, 1),
   K(12.5, 'day', [.32, .58, .79], [.77, .86, .88], [.90, .90, .82], [1.0, .95, .84], [.46, .56, .63], [.87, .91, .93], .85, .8, 0, 1),
   K(15.8, 'afternoon', [.34, .57, .75], [.81, .85, .80], [.97, .87, .68], [1.04, .88, .66], [.45, .53, .60], [.88, .89, .86], .95, .9, 0, 1),
-  K(17.7, 'dusk', [.31, .36, .60], [.88, .64, .54], [.98, .60, .35], [1.0, .56, .33], [.43, .38, .50], [.82, .66, .64], 1.1, 1.2, .7, 1.02),
+  K(17.7, 'dusk', [.31, .36, .60], [.88, .66, .56], [.98, .62, .38], [.97, .66, .47], [.40, .40, .54], [.84, .70, .68], 1.1, 1.2, .7, .94),
   K(19.3, ...NIGHT),
   K(24, ...NIGHT)
 ];
@@ -136,7 +136,8 @@ const SEA_FS = `in vec2 vNdc;out vec4 o;uniform mat4 uInvVP;uniform highp sample
 uniform vec4 xaC;uniform vec4 xaD;uniform vec3 xaFwd;   // xaC: top y, thickness, opacity, quality  xaD: wisp y, wisp amount, time, -
 ${LIN}
 float xaF(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.1;a*=.5;}return s/.9375;}
-float xaH(vec2 p){vec2 w=uWind.xy*xaD.z;float n=xaF(p*.0085+w*.012)*.56+xaF(p*.027-w*.02+3.7)*.30+xaF(p*.071+w*.03+9.1)*.14;return smoothstep(.26,.76,n);}
+float xaH(vec2 p){vec2 w=uWind.xy*xaD.z;float big=xaF(p*.0042+w*.008+1.3);float n=big*.50+xaF(p*.0125-w*.016+3.7)*.32+xaF(p*.043+w*.03+9.1)*.18;
+ float h=smoothstep(.24,.74,n);return h*h*(1.6-.6*h)+.10*smoothstep(.55,.8,big);}   // [visual] puffier tops: broad banks with rounded cauliflower heads
 vec3 xaHz(vec3 rd){float sw=pow(clamp(dot(normalize(rd.xz+1e-5),normalize(uSunDir.xz+1e-5))*.5+.5,0.,1.),2.5);return mix(uHor,uHorSun,sw);}
 void main(){vec4 pf=uInvVP*vec4(vNdc,1.,1.);vec3 rd=normalize(pf.xyz/pf.w-uCam);
  float dep=texelFetch(uSceneD,ivec2(gl_FragCoord.xy),0).r;
@@ -144,32 +145,33 @@ void main(){vec4 pf=uInvVP*vec4(vNdc,1.,1.);vec3 rd=normalize(pf.xyz/pf.w-uCam);
  float top=xaC.x,th=xaC.y;vec4 acc=vec4(0.);vec3 hz=xaHz(rd);
  if(uCam.y>top){
   if(rd.y<-1e-4){float t0=(top-uCam.y)/rd.y;
-   if(t0<ts){float inv=1./max(-rd.y,.10);vec3 p=uCam+rd*t0;float h=xaH(p.xz);float t1=t0+(1.-h)*th*.55*inv;
-    if(xaC.w>.5){p=uCam+rd*t1;h=xaH(p.xz);t1=t0+(1.-h)*th*.55*inv;}
+   if(t0<ts){float inv=1./max(-rd.y,.10);vec3 p=uCam+rd*t0;float h=xaH(p.xz);float t1=t0+(1.-h)*th*.9*inv;
+    if(xaC.w>.5){p=uCam+rd*t1;h=xaH(p.xz);t1=t0+(1.-h)*th*.9*inv;p=uCam+rd*t1;h=mix(h,xaH(p.xz),.5);t1=t0+(1.-h)*th*.9*inv;}
     p=uCam+rd*t1;
     float a=1.-exp(-max(ts-t1,0.)*.11);
     float diff=.5;
     if(xaC.w>.5){float e=5.;float hx=xaH(p.xz+vec2(e,0.)),hz2=xaH(p.xz+vec2(0.,e));
-     vec3 N=normalize(vec3((h-hx)*th*4.5,e,(h-hz2)*th*4.5));diff=clamp(dot(N,uL)*.5+.5,0.,1.);diff=mix(diff,diff*diff*(3.-2.*diff),.6);}
-    float ao=mix(.56,1.,smoothstep(.0,.8,h));
+     vec3 N=normalize(vec3((h-hx)*th*7.,e,(h-hz2)*th*7.));diff=clamp(dot(N,uL)*.5+.5,0.,1.);diff=mix(diff,diff*diff*(3.-2.*diff),.6);}
+    float ao=mix(.40,1.,smoothstep(.0,.85,h));
     vec3 alb=mix(uXAMist,vec3(1.),.45);
-    vec3 col=alb*(uAmb*1.06*ao+uSunC*(.10+.66*diff)*ao);
-    float mu=max(dot(rd,uSunDir),0.);col+=uSunC*pow(mu,6.)*.16*h*(1.-uNight);
+    vec3 col=alb*(uAmb*mix(vec3(.84,.92,1.06),vec3(1.06),ao)*(.62+.44*ao)+uSunC*(.06+.74*diff)*ao);
+    float mu=max(dot(rd,uSunDir),0.);col+=uSunC*(pow(mu,6.)*.16*h+pow(mu,2.)*.10*smoothstep(.55,1.,h))*(1.-uNight);
     col=min(col,vec3(1.04));
     float f=1.-exp(-t1*.0011);col=mix(col,mix(hz,uXAMist,.35),f);
     acc=vec4(col*a,a)*xaC.z;}}
  }else{ // camera inside / under the layer: everything dissolves
   float a=1.-exp(-min(ts,4000.)*mix(.02,.09,clamp((top-uCam.y)/th,0.,1.)));acc=vec4(uXAMist*a,a)*xaC.z;}
- // drifting mist banks on a second, sparse plane
- float y2=xaD.x;float dy=y2-uCam.y;
+ // drifting mist banks on sparse planes: one low among the terraces / spire feet, one (med+) higher at hall level
+ for(int k=0;k<2;k++){if(k==1&&xaC.w<.5)break;
+ float y2=xaD.x+float(k)*xaD.w;float dy=y2-uCam.y;
  if(xaD.y>.01&&abs(rd.y)>1e-4&&uCam.y>top){float t2=dy/rd.y;
-  if(t2>0.&&t2<ts){vec3 p=uCam+rd*t2;vec2 w=uWind.xy*xaD.z;
-   float n=xaF(p.xz*vec2(.0052,.0075)+w*.02+11.)*.75+xaF(p.xz*.021-w*.01)*.25;
-   float cov=smoothstep(.50,.78,n)*smoothstep(.0,.25,vnoise(p.xz*.0016+5.)+.08);
-   float a=cov*.62*xaD.y*(1.-exp(-(ts-t2)*.035))*smoothstep(18.,70.,t2)*smoothstep(3.,22.,abs(dy))*smoothstep(2600.,700.,t2);
+  if(t2>0.&&t2<ts){vec3 p=uCam+rd*t2;vec2 w=uWind.xy*xaD.z*(1.+.5*float(k));float sd2=11.+float(k)*23.;
+   float n=xaF(p.xz*vec2(.0052,.0075)+w*.02+sd2)*.75+xaF(p.xz*.021-w*.01+sd2*.3)*.25;
+   float cov=smoothstep(.46-.0*float(k),.76,n)*smoothstep(.0,.25,vnoise(p.xz*.0016+5.+sd2)+.10-.07*float(k));
+   float a=cov*(.66-.22*float(k))*xaD.y*(1.-exp(-(ts-t2)*.035))*smoothstep(16.,64.,t2)*smoothstep(3.,20.,abs(dy))*smoothstep(2600.,700.,t2);
    a=clamp(a,0.,.85);
-   vec3 col=mix(uXAMist,vec3(1.),.35)*(uAmb*1.0+uSunC*.42);col=min(col,vec3(1.03));col=mix(col,hz,1.-exp(-t2*.0012));
-   if(dy<0.)acc=acc*(1.-a)+vec4(col*a,a);else acc=vec4(col*a,a);}}
+   vec3 col=mix(uXAMist,vec3(1.),.35)*(uAmb*1.0+uSunC*.46);col=min(col,vec3(1.03));col=mix(col,hz,1.-exp(-t2*.0012));
+   if(dy<0.)acc=acc*(1.-a)+vec4(col*a,a);else acc=vec4(col*a+acc.rgb*(1.-a),a+acc.a*(1.-a));}}}
  if(acc.a<.004)discard;
  o=acc;}`;
 
@@ -209,8 +211,8 @@ void main(){vec2 q[6]=vec2[6](vec2(-1,-1),vec2(1,-1),vec2(1,1),vec2(-1,-1),vec2(
   al=smoothstep(40.,90.,d)*.9;vC=vec4(.16,.18,.23,al);vT=sin(t*(5.5+2.*iS.y)+iS.x*40.);
  }else{ // waterfall mist puffs
   int fi=int(iS.w*3.999);vec4 f=xaFl[fi];float ph=fract(t*(.045+.03*iS.z)+iS.x);
-  float s=f.w*(.55+.9*ph)*(.7+.6*iS.y);
-  wp=f.xyz+vec3((iS.y-.5)*f.w*1.3+uWind.x*ph*5.,ph*f.w*.9+s*.25,(iS.z-.5)*f.w*1.3+uWind.y*ph*5.);
+  float s=f.w*(.75+1.15*ph)*(.7+.6*iS.y);
+  wp=f.xyz+vec3((iS.y-.5)*f.w*1.5+uWind.x*ph*5.,ph*f.w*1.15+s*.25,(iS.z-.5)*f.w*1.5+uWind.y*ph*5.);
   toC=normalize(uCam-wp);rt=normalize(cross(vec3(0,1,0),toC));up=cross(toC,rt);wp+=(rt*vQ.x+up*vQ.y)*s;
   al=smoothstep(0.,.18,ph)*(1.-ph)*(f.w>0.?1.:0.);vC=vec4(mix(uXAMist,vec3(1.),.4)*(uAmb*1.0+uSunC*.45),al);
  }
@@ -233,7 +235,7 @@ void main(){float sd=texelFetch(uSceneD,ivec2(gl_FragCoord.xy),0).r;if(gl_FragCo
   if(a<.02)discard;o=vec4(fog(vC.rgb*(uAmb+uSunC*.3),vW)*a,a);
  }else{ // mist puff, soft where it meets geometry
   if(r2>1.)discard;float a=exp(-r2*2.6)*(1.-r2)*(.6+.4*vnoise(vQ*1.6+vW.xz*.11+uTime*.1));
-  a*=clamp((xaLin(sd)-xaLin(gl_FragCoord.z))/2.5,0.,1.)*.30*vC.a;
+  a*=clamp((xaLin(sd)-xaLin(gl_FragCoord.z))/2.5,0.,1.)*.46*vC.a;
   if(a<.004)discard;o=vec4(fog(min(vC.rgb,vec3(1.02)),vW)*a,a);}
 }`;
 
@@ -291,7 +293,7 @@ function ensureRT(w, h) {
   return true;
 }
 
-const SEEDS = { petal: 320, mote: 150, bird: 27, mist: 28 };
+const SEEDS = { petal: 320, mote: 150, bird: 27, mist: 44 };
 const SPR = { vao: {}, n: {} };
 const FLOCK = new Float32Array(16), FALLS = new Float32Array(16);
 function initGL() {
@@ -409,8 +411,8 @@ XX.drawFxLate.push(function atmoSky(dt) {
       const fl = Math.hypot(fx, fy, fz) || 1; FWD[0] = fx / fl; FWD[1] = fy / fl; FWD[2] = fz / fl;
     }
     gl.uniformMatrix4fv(p.u('uInvVP'), false, invVP);
-    gl.uniform4f(p.u('xaC'), CS.y, CS.thickness || 14, clamp(cfg.cloudSea, 0, 1), q);
-    gl.uniform4f(p.u('xaD'), CS.y + cfg.wispY, cfg.wisps * (q ? 1 : .8), time, 0);
+    gl.uniform4f(p.u('xaC'), CS.y, (CS.thickness || 14) * 1.5, clamp(cfg.cloudSea, 0, 1), q);
+    gl.uniform4f(p.u('xaD'), CS.y + cfg.wispY, cfg.wisps * (q ? 1 : .8), time, 34);
     gl.uniform3fv(p.u('xaFwd'), FWD);
     gl.bindVertexArray(fsVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (typeof stats === 'object' && stats) stats.draws++;

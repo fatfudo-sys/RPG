@@ -362,7 +362,12 @@ XX.world = {
     // the falls below are resolved against the baked terrain at ready (x, z, top, v0 are filled in; ok:true when found)
     { id: 'cold', name: '寒潭瀑', kind: 'plunge', px: COLD_FALL.px, pz: COLD_FALL.pz, yaw: 2.556, top: 44, base: 0, width: 5 },
     { id: 'creek', name: '竹溪落雲', kind: 'spill', ax: -176, az: -134, yaw: -2.255, top: -.1, base: CLOUD_Y - 32, width: 6.5, v0: 2.4 },
-    { id: 'chasm', name: '斷雲瀑', kind: 'spill', ax: 50, az: -24, yaw: PI / 2, base: CLOUD_Y - 32, width: 2.8, v0: 1.8 }
+    { id: 'chasm', name: '斷雲瀑', kind: 'spill', ax: 50, az: -24, yaw: PI / 2, base: CLOUD_Y - 32, width: 2.8, v0: 1.8 },
+    // [visual] thin rim falls so that water is visible from the hall, the bridge and the gate as well (resolved at ready; skipped when no ledge is found)
+    { id: 'chasmN', name: '斷雲細瀑', kind: 'spill', ax: 50, az: 34, yaw: PI / 2, base: CLOUD_Y - 32, width: 1.8, v0: 1.5 },
+    { id: 'rimW', name: '西崖垂瀑', kind: 'spill', ax: -34, az: 20, yaw: -PI / 2, base: 1, width: 2.0, v0: 1.5 },
+    { id: 'gateS', name: '登仙垂瀑', kind: 'spill', ax: 12, az: -182, yaw: PI, base: CLOUD_Y - 32, width: 2.6, v0: 1.6 },
+    { id: 'terrS', name: '南崖垂瀑', kind: 'spill', ax: -24, az: -30, yaw: PI * .8, base: CLOUD_Y - 32, width: 1.8, v0: 1.5 }
   ],
   pois: [
     { id: 'vista', name: '觀瀑台', x: -40, z: -4, y: TERR_Y, note: '宗門廣場西緣，正對雲夢飛瀑' },

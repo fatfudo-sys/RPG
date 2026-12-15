@@ -690,3 +690,26 @@ XX.drawFxLate.push(function combatFx(dt) { … });      // blended VFX: after wa
 Checklist: name your callbacks; guard DOM/timer callbacks with `XX.safe`; never delete engine DOM ids; textures only
 through `XX.makeTex` / `XX.bindTex` (unit 7); blended VFX in `XX.drawFxLate`; time from `XX.time` / the tick `dt`;
 user-visible text in Traditional Chinese; run `node tools/shot.mjs --out … --eval …` and read the screenshot before handing over.
+
+
+---
+
+## Addendum — final integration pass (supersedes older text where they differ)
+
+- **Data pack path**: `data/json/*.json` (flattened from `data/data/json`). `node tools/gen-data.mjs` regenerates
+  `src/xx/20-data.js`; `--check` only validates. `DB.level(lv).sub` is always a string (rows whose sub-stage index is 0
+  used to decode as `undefined`).
+- **combat**: `XX.combat.quickPill() -> bool`, `XX.combat.quickPillInfo() -> {id,name,pill,cost,flat,heal,cdLeft,cdTotal,enough,ready}|null`,
+  key action `XX.keyMap.pill = ['Digit1']`; tune `swapCd` (2.5 s slot cooldown when swapping a skill in combat; the incoming
+  skill also inherits the outgoing skill's remaining cooldown), `pillPriceK` (.5), `pillCd` (10 s), `pillMinPct` (.3).
+  `XX.combat.autoRespawn` is a real accessor onto `tune.autoRespawn`; the HUD sets it `false` and revives with the
+  death-screen button or Enter / Space / F (enabled 1.5 s after death). `die()` clears the dash lock and ends sword flight.
+- **enemies**: mob HP = `300 + 80·lv + 9.5·lv²`; kills per level ≈ `5 + 1.1·lv`; boss HP ×22, attack ×1.2.
+  Enemy objects expose read-only `homeX/homeZ` (aliases of `hx/hz`).
+- **player camera**: zoom is clamped to 2.5–14 m (18 m in sword flight) in game mode; `#dev` keeps the engine's 2–90.
+- **engine**: `program(vs,fs,name)` stores `p.name` (used by profiling scripts). `drawRocks(p,cull,sm)` — third argument is the
+  shadow matrix: shadow-pass rocks outside the shadow frustum are skipped. Low quality in game mode uses a nearer tree LOD
+  ring (60 m instead of 90 m) and the 42 % card LOD for tree shadow casters.
+- **VFX primitives expire in the draw path** (`combatFx`), so `XX.debug.fxCount()` does not drop while a test only calls
+  `XX.debug.step` without rendered frames — that is not a leak.
+- **hud**: long level-event banner titles are split at the bracket and shrunk to fit; the boss bar re-syncs after `bossPhase`.

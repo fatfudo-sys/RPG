@@ -834,12 +834,12 @@ void main(){if(vPos.y<uClipY)discard;vec2 p=vPos.xz;float e=CELL;
   road*=1.-.14*rutK;road*=1.+.05*crown;road=mix(road,road*vec3(.92,.94,.9),bank*.6);
   road*=clamp(1.+cav*2.6,.84,1.08);
 ${XW?`  {// [XX world] stone paving: irregular flagstones (F2-F1 Voronoi joints), mossy towards the verge
-   vec2 fq=p*1.02,fi=floor(fq),ff=fract(fq);float m1=9.,m2=9.,fid=0.;
+   vec2 fq=p*1.7,fi=floor(fq),ff=fract(fq);float m1=9.,m2=9.,fid=0.;
    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o2=hash22(fi+g)*.76+.12;float dd=length(g+o2-ff);
     if(dd<m1){m2=m1;m1=dd;fid=hash12(fi+g+3.3);}else if(dd<m2)m2=dd;}
-   float jw=.05+.10*smoothstep(8.,60.,d);float joint=smoothstep(0.,jw,m2-m1);joint=mix(joint,1.,smoothstep(40.,110.,d));
+   float jw=.06+.12*smoothstep(6.,40.,d);float joint=smoothstep(0.,jw,m2-m1);joint=mix(joint,1.,smoothstep(26.,80.,d));
    vec3 st=mix(vec3(.53,.545,.535),vec3(.65,.65,.62),fid)*(.92+.12*gr)*(.92+.14*mot);
-   st=mix(st*.70,st,joint);
+   st=mix(st*.80,st,joint);
    float xst=smoothstep(.13,.26,length(vec2(Hx,Hz)));          // stairways: tread / riser banding along the contours (0.3 m steps)
    if(xst>.01){float sb=fract(vPos.y/.3),sw=clamp(fwidth(vPos.y)/.3,.02,.5);float riser=1.-smoothstep(.16,.16+sw*2.,sb);float nose=smoothstep(1.-.10-sw,1.-.04,sb);
     float fd=1.-smoothstep(.25,.5,sw);xst*=1.-smoothstep(RHW-.5,RHW+.1,ae);st=mix(st,st/mix(.70,1.,joint),xst*.75);st=mix(st,st*mix(1.,.66,riser)*(1.+.10*nose),xst*fd);st=mix(st,st*.90,xst*(1.-fd));}
@@ -913,7 +913,11 @@ ${XW?` {// [XX world] weathered limestone: cool/warm blotches, vertical streaks,
   rock*=mix(.66,1.04,smoothstep(.2,.8,xs1))*(.90+.14*xs2)*(.92+.10*xs3);
   float xmoss=smoothstep(.42,.66,fbm(p*.05+vPos.y*.03))*(1.-smoothstep(.3,.66,slope))*.8;
   float xdr=smoothstep(.60,.80,vnoise(vec2((p.x-p.y)*.11,vPos.y*.03)+7.)*.75+xs2*.25)*smoothstep(.2,.6,vnoise(p*.02+11.));   // hanging greenery on the walls
-  rock=mix(rock,vec3(.29,.40,.27)*(.8+.4*xs2),max(xmoss,xdr*.5));}`:''}
+  float xstr=vnoise(vec2(vPos.y*.85+xs1*3.5,(p.x+p.y)*.03)),xstr2=vnoise(vec2(vPos.y*2.6+xs2*2.,(p.x-p.y)*.05));   // [XX visual] horizontal strata, wet dark streaks, cooler grey
+  rock*=mix(.80,1.03,smoothstep(.30,.62,xstr))*mix(.90,1.02,smoothstep(.35,.7,xstr2));
+  float xwet=smoothstep(.55,.85,vnoise(vec2((p.x-p.y)*.42,vPos.y*.035)+2.))*smoothstep(.45,.2,N.y);rock*=mix(1.,.70,xwet);
+  rock=mix(rock,vec3(dot(rock,vec3(.3333)))*vec3(.86,.93,.98),.50)*.86;
+  rock=mix(rock,vec3(.27,.38,.26)*(.8+.4*xs2),max(xmoss,xdr*.62));}`:''}
  alb=mix(alb,rock,rockW);
  float ndl=dot(N,uL);
  float toonG=smoothstep(-.02,.22,ndl);
@@ -1145,6 +1149,7 @@ void main(){
  float clH=.72+.55*ch.x;
  float macro=vnoise(p*.035);
  float Hh=uGH*(.48+.68*r2.y)*clH*(.55+.45*dens)*(.8+.4*macro)*(1.-.45*M.a)*mix(.18,1.,pk*pk*(3.-2.*pk));
+ ${XW?'Hh*=mix(.30,1.,smoothstep(.7,2.8,distance(vec3(p.x,bh,p.y),uCam)));if(rw>.001)Hh*=mix(.62,1.,smoothstep(RHW+1.,RHW+6.,abs(rsd)));/*[XX visual]*/':''}
  float lf=smoothstep(uR.x*.7,uR.x,d)+smoothstep(uR.y*.7,uR.y,d)+smoothstep(uR.z*.7,uR.z,d);
  Hh*=mix(1.,fade,.65);
  float ct=texelFetch(uCut,ivec2(clamp(p+HALF,vec2(0),vec2(1023.))),0).r;float grow=clamp((uTime-ct)/22.,0.,1.);Hh*=mix(.08,1.,grow*grow*(3.-2.*grow));
@@ -1548,6 +1553,13 @@ void main(){if(vPos.y<uClipY)discard;
  float a=edge*clamp(.38+.30*silk+.45*froth+.5*bottom+.3*lip,0.,.96)*mix(1.,.6,uLayer);
  float white=clamp(sheen*.45+vein*.18*uFoamDetail+froth*.85+bottom*.8+lip*.25,0.,1.);
  vec3 deep=vec3(.24,.48,.54),light=vec3(.94,.98,.99);
+ ${XW?`{// [XX visual] broken silhouette: broad strands with rents between them, ragged eroded edges, white aerated water
+  float gapN=vnoise(vec2(sx*.5+uLayer*9.,e*.30))*.62+vnoise(vec2(sx*1.6+4.,e*.75+3.))*.38;
+  float gap=smoothstep(.30,.50,gapN+.10*lip-.06*y);
+  float er=(vnoise(vec2(vUV.x*13.+uLayer*3.,e*1.5))-.5)*.20+(vnoise(vec2(e*.9+uLayer*7.,2.))-.5)*.10;
+  edge=smoothstep(0.,.22,vUV.x+rag+er)*(1.-smoothstep(.78,1.,vUV.x-rag+er));
+  a=edge*clamp((.34+.30*silk+.5*froth+.35*lip)*mix(.36,1.,gap)+bottom*.62,0.,.97)*mix(1.,.72,uLayer);
+  white=clamp(.26+.40*y+sheen*.4+vein*.15*uFoamDetail+froth*.8+bottom*.8+lip*.3,0.,1.);deep=vec3(.46,.68,.72);}`:''}
  vec3 base=mix(deep,light,white)*mix(1.,.78,uLayer);
  vec3 col=base*(uAmb*.78+uSunC*.55);
  // Moving specular glints along the strands.
@@ -1626,7 +1638,7 @@ SRC.padMaskFS=`in vec3 vPos;in vec3 vN;in vec3 vL;in float vRim;in vec4 vI;out v
 SRC.lilyVS=`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aK;layout(location=3) in vec4 iA;layout(location=4) in vec4 iB;
 out vec3 vPos;out vec3 vN;out vec2 vK;out vec4 vI;
 void main(){float c=cos(iA.z),s=sin(iA.z),sc=iA.w,open=iB.z;
- vec3 p=aP;p.xz*=mix(.72,1.,open);p.y*=mix(1.45,1.,open);p*=sc;vec3 n=aN;
+ vec3 p=aP;p.xz*=mix(.72,1.,open);p.y*=mix(1.45,1.,open);p*=sc${XW?'*1.75':''};vec3 n=aN;
  p.xz=vec2(c*p.x-s*p.z,s*p.x+c*p.z);n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z);
  vec2 ctr=iA.xy;float dep=max(-hgt(ctr),0.);float fd=1.-smoothstep(140.,260.,distance(ctr,uCam.xz));
  vec3 wv=waveHD(ctr,dep)*fd+ripple(ctr)+rippleSim(ctr,.10)*uRK;
@@ -1644,6 +1656,7 @@ void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vPos);if(dot(N,V)<0.)N=-N
  float trans=pow(max(dot(-V,uL),0.),2.)*.45*float(vK.x<.5);
  vec3 col=alb*(uAmb*.9+uSunC*(wrap*.85+trans)*sh)*shTint(sh);
  col+=uSunC*pow(max(dot(N,normalize(V+uL)),0.),30.)*.08*sh;
+ ${XW?'col+=alb*vec3(1.,.72,.90)*uNight*.30*float(vK.x<.5);':''}
  o=vec4(fog(col,vPos),0.);}`;
 // ---- duckweed fronds: static instances (3 oval lobes each), pushed aside by the player / trample field ----
 SRC.duckVS=`layout(location=0) in vec4 iA;layout(location=1) in vec2 iB;
@@ -1710,7 +1723,7 @@ out vec3 vPos;out vec3 vN;out vec3 vCol;out vec2 vK;out float vSeed;out float vC
 void main(){float c=cos(iA.w),s=sin(iA.w);mat2 Rm=mat2(c,-s,s,c);
  vec3 p=aP*iB.xyz;p.xz=Rm*p.xz;
  vec3 n=aN/iB.xyz;n.xz=Rm*n.xz;          // inverse-transpose of the non-uniform scale
- vPos=iA.xyz+p;vN=normalize(n);vCol=iC;vK=aK;vSeed=iB.w;vC=aC;gl_Position=uVP*vec4(vPos,1.);}`;
+ vPos=iA.xyz+p;vN=normalize(n);vCol=iC;${XW?'vCol=mix(vCol,vec3(dot(vCol,vec3(.3333)))*vec3(.86,.92,.97),.55)*.80;/*[XX visual] cool grey boulders to match the cliffs*/':''}vK=aK;vSeed=iB.w;vC=aC;gl_Position=uVP*vec4(vPos,1.);}`;
 SRC.rockFS=`in vec3 vPos;in vec3 vN;in vec3 vCol;in vec2 vK;in float vSeed;in float vC;out vec4 o;
 uniform vec4 uHits[12];uniform int uNHits;
 // Impact cracks: radial jagged lines + one broken ring + lighter chipped crater, in world space around each hit.
@@ -1901,9 +1914,9 @@ float elPat(vec3 q,float id,float t){
  float y=q.y*9.+elN(q*3.)*1.6;return (1.-smoothstep(0.,.05,abs(fract(y)-.5)))*.8+(1.-smoothstep(0.,.05,abs(elN(q*11.)-.5)))*.4;}             // 土：岩層＋龜裂
 uniform sampler2D uTex;uniform int uHasTex;uniform vec4 uDiff;uniform float uSoft;uniform int uOutlinePass;uniform vec4 uEdgeCol;
 void main(){if(vPos.y<uClipY)discard;
- vec4 tx=uHasTex==1?texture(uTex,vUV):vec4(.86,.86,.88,1.);vec3 alb=tx.rgb*uDiff.rgb;if(tx.a*uDiff.a<.42)discard;
+ vec4 tx=uHasTex==1?texture(uTex,vUV):vec4(.86,.86,.88,1.);vec3 alb=tx.rgb*uDiff.rgb;if(uElK==3){if(tx.a<.97&&tx.a<=hash12(floor(gl_FragCoord.xy))*.92+.04)discard;}else if(tx.a*uDiff.a<.42)discard;   // [XX visual] silk: dithered alpha
  float elM=0.;vec3 elQ=vec3(0.);
- if(uElK>0){float L=dot(tx.rgb,vec3(.299,.587,.114));float skin=uElK==1?smoothstep(.06,.13,tx.r-tx.b)*smoothstep(.55,.7,tx.r):0.;
+ if(uElK>0&&uElK<3){float L=dot(tx.rgb,vec3(.299,.587,.114));float skin=uElK==1?smoothstep(.06,.13,tx.r-tx.b)*smoothstep(.55,.7,tx.r):0.;
   float Ls=uElK==2?clamp(L*1.08,0.,1.):L;vec3 gc=Ls<.5?mix(uElA,uElB,smoothstep(0.,.5,Ls)):mix(uElB,uElC,smoothstep(.5,1.,Ls));
   elM=(1.-skin);alb=mix(alb,gc*mix(1.,uDiff.r,.0),elM*uElP.z);elQ=uElS>0.?vRP*uElS:vec3(vUV.x*1.5,vUV.y*4.,0.);}
  if(uOutlinePass==1){vec3 ec=mix(uEdgeCol.rgb,alb*.32,.55);o=vec4(fog(ec*(uAmb*.6+uSunC*.5),vPos),1.);return;}
@@ -1917,7 +1930,15 @@ void main(){if(vPos.y<uClipY)discard;
  vec3 col=mix(shC,litC,lit);
  float rim=pow(1.-max(dot(N,V),0.),4.);col+=mix(uHor,uZen,.4)*rim*.22*(1.-uSoft*.6);
  col+=uSunC*pow(max(dot(N,normalize(V+uL)),0.),40.)*.06*lit;
- if(uElK>0){float T=uElP.x,pat=elPat(elQ,uElP.y,uTime);float rimE=pow(1.-max(dot(N,V),0.),3.);
+ if(uElK==3){ // [XX visual] silk robe: scene-lit, clamped albedo, darker lining, soft sheen, faint rim, sparse sparkle
+  vec3 a3=min(alb,vec3(.78))*(1.-.30*uNight);if(uElS!=0.&&(gl_FrontFacing==(uElS>0.)))a3*=vec3(.66,.60,.76);
+  float dif=smoothstep(-.30,.80,dot(N,uL))*mix(.30,1.,sh);
+  col=a3*(uAmb*(.92+.20*N.y)+uSunC*.54*dif)+a3*vec3(.04,.03,.045);
+  col+=uSunC*a3*pow(max(dot(N,normalize(V+uL)),0.),14.)*.16*dif;
+  float rimS=pow(1.-max(dot(N,V),0.),3.);col+=uElG*rimS*uElRim*(.22+.6*dot(uAmb,vec3(.333)));
+  vec2 sg=floor(vUV*vec2(760.,560.));float sh1=hash12(sg);
+  col+=vec3(1.,.84,.96)*step(.9955,sh1)*pow(.5+.5*sin(uTime*(1.5+sh1*3.)+sh1*900.),6.)*.6*(.35+dif);}
+ if(uElK>0&&uElK<3){float T=uElP.x,pat=elPat(elQ,uElP.y,uTime);float rimE=pow(1.-max(dot(N,V),0.),3.);
   float e=uElK==2?uElP.w*(.35+pat*(.4+.5*T))+rimE*uElRim*1.2:uElP.w*pat*elM+rimE*uElRim*(T>1.5?.7:T>.5?.25:0.)*elM;
   col+=uElG*e*(1.+.12*sin(uTime*3.+vRP.y*4.)*step(1.5,T));}
  o=vec4(fog(col,vPos),1.);}`;
@@ -2020,7 +2041,7 @@ uniform float uCardK;uniform float uTreeH;
 out vec3 vPos;out vec3 vN;out vec2 vUV;out vec4 vD;out float vHue;out vec3 vLN;out vec3 vTreeLocal;out float vScale;
 void main(){vec3 p=aP;if(aD.x>.5&&aD.x<1.5)p=aC+(aP-aC)*uCardK;
  float c=cos(iD.x),s=sin(iD.x);mat2 Rm=mat2(c,-s,s,c);
- if(iD.y>3.5){p.xz*=.6;p.y*=1.3;}/*[XX world] bamboo tint: slender and tall*/
+ if(iD.y>3.5){p.xz*=.44;p.y*=1.62;p.xz+=vec2(cos(iD.x*7.),sin(iD.x*7.))*aP.y*aP.y*.012;}/*[XX world] bamboo tint: slender and tall, slight lean*/
  p*=iP.w;p.xz=Rm*p.xz;vec3 n=aN;n.xz=Rm*n.xz;
  float h=aD.w;vec2 wd=uWind.xy;float g=gust(iP.xz);
  float sway=(uWind.z*(.12+.55*g)+.05*sin(uTime*1.1+iD.y*20.))*h*h*iP.w*.55;
@@ -2121,7 +2142,7 @@ function program(vs,fs,name){const p=gl.createProgram();
   gl.attachShader(p,compile(gl.VERTEX_SHADER,'#version 300 es\n'+COMMON+vs,name+'.vs'));
   gl.attachShader(p,compile(gl.FRAGMENT_SHADER,'#version 300 es\n'+COMMON+fs,name+'.fs'));
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){reportError('[link '+name+'] '+gl.getProgramInfoLog(p));throw new Error('link')}
-  p.c={};p.u=n=>(n in p.c)?p.c[n]:(p.c[n]=gl.getUniformLocation(p,n));
+  p.c={};p.name=name;p.u=n=>(n in p.c)?p.c[n]:(p.c[n]=gl.getUniformLocation(p,n));
   gl.useProgram(p);const a=p.u('uH'),b=p.u('uMask'),c=p.u('uRoad'),d=p.u('uTSM');if(a)gl.uniform1i(a,0);if(b)gl.uniform1i(b,1);if(c)gl.uniform1i(c,2);if(d)gl.uniform1i(d,3);[['uField',4],['uTrample',5],['uCut',6],['uSceneC',8],['uSceneD',9],['uRefl',10],['uPM',11],['uDW',12],['uRW',13]].forEach(([n,u])=>{const l=p.u(n);if(l)gl.uniform1i(l,u)});return p}
 function buf(d,t=gl.ARRAY_BUFFER,u=gl.STATIC_DRAW){const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,u);return b}
 function attr(loc,b,size,stride=0,off=0,div=0){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,stride,off);gl.vertexAttribDivisor(loc,div)}
@@ -3013,7 +3034,31 @@ function hfRecolorPx(d,kind){for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i
     else{const k=Math.pow(Math.min(1,L/.9),.85);c=L<.06?[.24,.30,.42]:hfMix([.42,.50,.64],[.97,.98,1],k)}
     for(let j=0;j<3;j++)d[i+j]=Math.round(255*Math.min(1,c[j]+(([r,g,b][j])-c[j])*skin))}}
 // ---- 服裝圖集 512²：A 內裙月白（u<.5）、B 外紗冰藍（.5–.75）、C 上 腰封銀紋／C 下 披帛 ----
-function hfAtlasPx(N){const d=new Uint8ClampedArray(N*N*4);
+// [XX visual] game atlas: white → lilac → pink silk, pleats, embroidery band, rose sash, fading ribbon (alpha = dithered in chrFS kind 3)
+function hfAtlasXX(N){const d=new Uint8ClampedArray(N*N*4),TAU=Math.PI*2,hs=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x+.5)/N,v=(y+.5)/N;let c,al=1;
+    if(u<.5){const uu=u/.5;c=hfMix([.97,.96,.98],[.91,.87,.98],hfSm(.30,.78,v));c=hfMix(c,[.98,.80,.89],hfSm(.80,.99,v));
+      const pl=.5+.5*Math.sin(uu*TAU*28+Math.sin(v*5)*.8),bf=.5+.5*Math.sin(uu*TAU*7+1.3),k=hfSm(.04,.55,v);
+      const shd=(1-.20*k*(1-pl)*(1-pl))*(.93+.07*bf*k+.07*(1-k));c=c.map(z=>z*shd);
+      // scattered plum blossoms
+      {const gx=uu*22,gy=v*17,ix=Math.floor(gx),iy=Math.floor(gy);if(hs(ix,iy)>.80&&v>.12&&v<.74){const px=gx-ix-.5,py=gy-iy-.5,r=Math.hypot(px,py),a=Math.atan2(py,px);
+        if(r<.20+.09*Math.cos(a*5+hs(iy,ix)*6))c=hfMix(c,[.99,.80,.90],.8);if(r<.07)c=[.96,.78,.56]}}
+      // embroidery band
+      if(v>.80&&v<.905){const gx=uu*16,px=gx-Math.floor(gx)-.5,py=(v-.8525)/.105,r=Math.hypot(px,py*1.0),a=Math.atan2(py,px);
+        if(r<.30+.12*Math.cos(a*6))c=hfMix(c,[.99,.86,.70],.85);if(r<.10)c=[.93,.60,.72];
+        const vn=Math.abs(py-.34*Math.sin(gx*TAU));if(vn<.05&&r>.44)c=hfMix(c,[.90,.76,.52],.8)}
+      if(Math.abs(v-.792)<.0045||Math.abs(v-.912)<.0045)c=[.88,.74,.50];
+      if(v>.955)c=[.74,.62,.90];if(v>.982)c=[.96,.92,.99]}
+    else if(u<.75){const uu=(u-.5)/.25,pl=.5+.5*Math.sin(uu*TAU*18+v*3);c=hfMix([.95,.93,.99],[.84,.77,.97],hfSm(.15,.95,v));c=hfMix(c,[.97,.76,.90],hfSm(.84,1,v));c=c.map(z=>z*(.90+.10*pl));
+      if(Math.abs(v-.93)<.006)c=[.95,.88,.99];
+      if(v>.955+.02*Math.sin(uu*TAU*14))al=0}
+    else if(v<.5){const uu=(u-.75)/.25,vv=v/.5,e=Math.sin(uu*TAU*10+vv*14)*.5+.5;
+      c=hfMix([.84,.56,.70],[.95,.72,.82],.35+.3*e+.35*Math.sin(Math.PI*vv));if(vv<.10||vv>.90)c=[.90,.76,.50];else if(vv<.15||vv>.85)c=[.62,.44,.66];
+      if(Math.abs(vv-.5)<.035&&Math.sin(uu*TAU*24)>.2)c=[.96,.86,.66]}
+    else{const uu=(u-.75)/.25,vv=(v-.5)/.5;c=hfMix([.93,.88,1],[.98,.70,.86],hfSm(.05,.9,vv));c=c.map(z=>z*(.94+.06*Math.sin(vv*90)));
+      if(uu<.10||uu>.90)c=[.98,.95,1];al=1-hfSm(.74,.99,vv)}
+    const o=(y*N+x)*4;d[o]=c[0]*255;d[o+1]=c[1]*255;d[o+2]=c[2]*255;d[o+3]=al*255}return d}
+function hfAtlasPx(N){if(XXG())return hfAtlasXX(N);const d=new Uint8ClampedArray(N*N*4);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x+.5)/N,v=(y+.5)/N;let c;
     if(u<.5){const uu=u/.5,pl=.5+.5*Math.sin(uu*Math.PI*2*24);c=[.965,.97,.985];c=c.map(z=>z*(.94+.06*pl));
       c=hfMix(c,[.80,.89,.985],hfSm(.6,.97,v));
@@ -3131,7 +3176,7 @@ function hfGenerate(md){const g=md.gc;if(!g)return null;const B=md.bones,bi=re=>
   // ===== 反算到靜止空間 =====
   const rest=[];for(let v=0;v<out.pos.length;v++){const ws=out.w[v];const Mb=new Float64Array(16);let s=0;for(const[b,w]of ws){const m=M(b);for(let i=0;i<16;i++)Mb[i]+=m[i]*w;s+=w}for(let i=0;i<16;i++)Mb[i]/=s||1;rest.push(hfMP(hfInv(Mb),out.pos[v]))}
   // v24：被內裙完全包住的身體三角形（臀／大腿上段），以版型姿勢判定；保留 15% 半徑安全邊距與下段小腿／靴
-  let hid=null;if(HF_CULL){hid=new Uint8Array(md.nv);const legB=new Set([ix.hip,ix.tL,ix.tR]),yLo=yTop+(yBot-yTop)*.62;
+  let hid=null;if(HF_CULL){hid=new Uint8Array(md.nv);const legB=new Set(XXG()?[ix.hip,ix.tL,ix.tR,ix.sL,ix.sR]:[ix.hip,ix.tL,ix.tR]),yLo=yTop+(yBot-yTop)*(XXG()?.88:.62);   // [XX visual] game: legs under the long skirt are culled further down (no poke-through)
     for(let v=0;v<P.length;v++){if(isArm[v])continue;const p=P[v];if(p[1]>yTop-.015||p[1]<yLo)continue;let bm=-1,bw=0;for(let k=0;k<4;k++){const w=md.bw[v*4+k];if(w>bw){bw=w;bm=md.bi[v*4+k]}}if(!legB.has(bm))continue;
       let rr=null;for(let j=0;j+1<smRows.length;j++){const A=smRows[j],C=smRows[j+1];if(p[1]<=A.y&&p[1]>=C.y){const f=(A.y-p[1])/((A.y-C.y)||1),k=((Math.round(Math.atan2(p[0]-cx,p[2]-cz)/(Math.PI*2)*NU)%NU)+NU)%NU;rr=A.sm[k]+(C.sm[k]-A.sm[k])*f;break}}
       if(rr&&Math.hypot(p[0]-cx,p[2]-cz)<rr*.85-.01)hid[v]=1}}
@@ -3179,7 +3224,8 @@ const RIB={on:true,chains:[],vao:null,vb:null,ib:null,nVert:0,nIdx:0,data:null,r
 function ribBoneW(a){const g=CH.md.gc,M=g.mat.subarray(a.b*16,a.b*16+16);return chToWorld(CH.model,hfMP(M,a.p))}
 function ribInit(){RIB.chains=[];RIB.ready=false;const md=CH.md;if(!md||!md.hf||!md.gc)return;const A=md.hf.anc,s=CH.scale;
   const mk=(a,b,len,n,w,bias,tw,gr=-3.2,fl=1)=>({a,b,n,seg:len/(n-1),w,bias,tw,gr,fl,p:new Float32Array(n*3),q:new Float32Array(n*3),init:false});
-  RIB.chains=[mk(A.eL,A.eR,1.5,24,.14,1,0,-1.6,1.8),mk(A.eL,null,.9,14,.13,.8,.6,-1.4,2),mk(A.eR,null,.9,14,.13,.8,-.6,-1.4,2),
+  RIB.chains=XXG()?[mk(A.eL,A.eR,1.35,20,.11,1,0,-1.9,1.5),mk(A.eL,null,1.05,14,.10,.8,.6,-1.5,1.8),mk(A.eR,null,1.05,14,.10,.8,-.6,-1.5,1.8),
+    mk(A.hairL,null,.62,10,.03,.5,.4,-2.4,1.3),mk(A.hairR,null,.62,10,.03,.5,-.4,-2.4,1.3),mk(A.tasL,null,.38,8,.022,.1,0,-6,.6),mk(A.tasR,null,.38,8,.022,.1,0,-6,.6)]:[mk(A.eL,A.eR,1.5,24,.14,1,0,-1.6,1.8),mk(A.eL,null,.9,14,.13,.8,.6,-1.4,2),mk(A.eR,null,.9,14,.13,.8,-.6,-1.4,2),
     mk(A.hairL,null,.72,12,.034,.5,.4,-2.4,1.3),mk(A.hairR,null,.72,12,.034,.5,-.4,-2.4,1.3),mk(A.tasL,null,.38,8,.022,.1,0,-6,.6),mk(A.tasR,null,.38,8,.022,.1,0,-6,.6)];
   let nv=0,ni=0;for(const c of RIB.chains){nv+=c.n*2;ni+=(c.n-1)*6}RIB.nVert=nv;RIB.nIdx=ni;RIB.data=new Float32Array(nv*12);
   const I=new Uint32Array(ni);let o=0,b=0;for(const c of RIB.chains){for(let i=0;i<c.n-1;i++){const v=b+i*2;I.set([v,v+1,v+3,v,v+3,v+2],o);o+=6}b+=c.n*2}
@@ -3209,12 +3255,15 @@ function ribUpdate(dt){if(!RIB.on||!CH.ok||!CH.md||!CH.md.hf)return;if(!RIB.read
           p[a]+=dx*e*wa/tot;p[a+1]+=dy*e*wa/tot;p[a+2]+=dz*e*wa/tot;p[b]-=dx*e*wb/tot;p[b+1]-=dy*e*wb/tot;p[b+2]-=dz*e*wb/tot}
         if(it>=2)for(let i=1;i<n;i++){if(Bp&&i===n-1)continue;const o=i*3;for(const s of cols){const dx=p[o]-s.c[0],dy=p[o+1]-s.c[1],dz=p[o+2]-s.c[2],d=Math.hypot(dx,dy,dz);if(d<s.r&&d>1e-6){const k=s.r/d;p[o]=s.c[0]+dx*k;p[o+1]=s.c[1]+dy*k;p[o+2]=s.c[2]+dz*k}}
           if(it===3&&typeof hAt==='function'){const gy=hAt(p[o],p[o+2])+.02;if(p[o+1]<gy)p[o+1]=gy}}}}}
+  // [XX visual] hard length limit: a chain can never be longer than its rest length (low fps / teleports used to leave metres-long planks)
+  if(XA)for(const c of RIB.chains){const n=c.n,p=c.p,L=c.seg*1.04;for(let i=1;i<n;i++){const a=(i-1)*3,b=i*3,dx=p[b]-p[a],dy=p[b+1]-p[a+1],dz=p[b+2]-p[a+2],d=Math.hypot(dx,dy,dz);if(d>L){const k=L/d;p[b]=p[a]+dx*k;p[b+1]=p[a+1]+dy*k;p[b+2]=p[a+2]+dz*k}}
+    if(c.b){const B2=ribBoneW(c.b);p.set(B2,(n-1)*3);for(let i=n-2;i>0;i--){const a=(i+1)*3,b=i*3,dx=p[b]-p[a],dy=p[b+1]-p[a+1],dz=p[b+2]-p[a+2],d=Math.hypot(dx,dy,dz);if(d>L){const k=L/d;p[b]=p[a]+dx*k;p[b+1]=p[a+1]+dy*k;p[b+2]=p[a+2]+dz*k}}}}
   // 建立帶狀網格（世界空間；骨 0 只含 yOff 平移，先扣掉）
   const D=RIB.data,yo=md.gc.yOff||0;let v=0;
   for(const c of RIB.chains){const n=c.n,p=c.p;let ps=null;
     for(let i=0;i<n;i++){const a=Math.max(0,i-1)*3,b=Math.min(n-1,i+1)*3;const T=hfN([p[b]-p[a],p[b+1]-p[a+1],p[b+2]-p[a+2]]);const o=[p[i*3]-hip[0],(p[i*3+1]-hip[1])*.3,p[i*3+2]-hip[2]];
       let sd=hfN(hfCr(T,hfN(o)));const tw=c.tw*Math.sin(time*1.3+i*.35)*.5;sd=hfN(hfAdd(sd,hfSc(hfCr(T,sd),tw)));if(ps&&hfDot(sd,ps)<0)sd=hfSc(sd,-1);ps=sd;const N=hfN(hfCr(sd,T));
-      const taper=c.b?1:(i===n-1?.55:1-.25*i/(n-1)),wv=c.w*taper*.5;const vv=.5+.49*(c.b?Math.abs(i/(n-1)*2-1):i/(n-1));
+      const taper=XA?(c.b?.6+.4*Math.sin(Math.PI*i/(n-1)):1-.78*Math.pow(i/(n-1),1.6)):(c.b?1:(i===n-1?.55:1-.25*i/(n-1))),wv=c.w*taper*.5;const vv=.5+.49*(c.b?Math.abs(i/(n-1)*2-1)*(XA?.3:1):i/(n-1));
       for(const side of[-1,1]){const k=v*12;D[k]=p[i*3]+sd[0]*wv*side;D[k+1]=p[i*3+1]+sd[1]*wv*side-yo;D[k+2]=p[i*3+2]+sd[2]*wv*side;D[k+3]=N[0];D[k+4]=N[1];D[k+5]=N[2];D[k+6]=.76+.23*(side+1)/2;D[k+7]=vv;D[k+8]=1;D[k+9]=0;D[k+10]=0;D[k+11]=0;v++}}}}
 const RIB_ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 function ribDraw(p){if(!RIB.on||RIB.skip||!RIB.ready||!RIB.vao||!CH.md||!CH.md.hf)return;const g=gl,t=CH.glTex[CH.md.hf.texI];if(!t)return;
@@ -4966,7 +5015,7 @@ function sfx(type,k=1){if(!S.sfx)return;try{AC=AC||new AudioContext();const t=AC
     o.frequency.exponentialRampToValueAtTime(45,t+.15);og.gain.setValueAtTime(.45*k,t);og.gain.exponentialRampToValueAtTime(.001,t+(type==='break'?.35:.16));
     o.connect(og).connect(AC.destination);o.start(t);o.stop(t+.4)}}catch(e){}}
 const SWING=.34;
-function swordBlade(P,bob){if(CH.ok&&CH.wristW&&$('cChOn').checked){const a=bladeAng(P),d=[Math.sin(a),-.38,Math.cos(a)],dl=Math.hypot(...d),w=CH.wristW;d[0]/=dl;d[1]/=dl;d[2]/=dl;const bl=1.05*elSw();return[w,[w[0]+d[0]*bl,w[1]+d[1]*bl,w[2]+d[2]*bl]]}
+function swordBlade(P,bob){if(CH.ok&&CH.wristW&&$('cChOn').checked){const a=bladeAng(P),d=[Math.sin(a),-.38,Math.cos(a)],dl=Math.hypot(...d),w=CH.wristW;d[0]/=dl;d[1]/=dl;d[2]/=dl;const bl=1.05*(XA?Math.max(elSw(),.9):elSw());return[w,[w[0]+d[0]*bl,w[1]+d[1]*bl,w[2]+d[2]*bl]]}
 const t=1-P.atk/SWING,e=Math.min(1,t/.5),ee=1-(1-e)*(1-e),th=P.yaw-1.55+2.65*ee;
   const hx=P.x+Math.sin(P.yaw)*.18,hz=P.z+Math.cos(P.yaw)*.18,hy=P.y+1.2+(bob||0)-.22*ee;
   return[[hx+Math.sin(th)*.32,hy,hz+Math.cos(th)*.32],[hx+Math.sin(th)*1.25,hy-.12*ee,hz+Math.cos(th)*1.25]]}
@@ -5022,13 +5071,14 @@ function rebuildRocks(){
 function initRocks(){buildMesaRocks();buildCliffRocks();rebuildRocks()}
 // Shard variants are narrower and taller; slabs wider and lower.
 const ROCK_SHAPE=[[1,1,.92],[1.18,.62,1.05],[.72,1.55,.72]];
-function drawRocks(p,cull){if(!S.facet||!ROCK.vars.length)return;gl.useProgram(p);setCommon(p);let drawn=0;
+function drawRocks(p,cull,sm){if(!S.facet||!ROCK.vars.length)return;gl.useProgram(p);setCommon(p);let drawn=0;   /*sm = shadow-map matrix: skip rocks whose bounding sphere projects outside the shadow frustum (exact in light-space xy)*/
   const nv=ROCK.vars.length,list=rockList(),bins=ROCK.bins||(ROCK.bins=[]);for(let v=0;v<nv;v++)(bins[v]||(bins[v]=[])).length=0;
   for(const rk of list)bins[rockVI(rk,nv)].push(rk);
   for(let vi=0;vi<nv;vi++){const V=ROCK.vars[vi],sh=ROCK_SHAPE[V.kind];let n=0;
     for(const rk of bins[vi]){if(n>=400)break;
       const gw=rk.grow??1,sx=rk.r*sh[0]*gw,sy=rk.sy*sh[1]*gw,sz=rk.r*.9*sh[2]*gw,R=Math.max(sx,sz);
       if(cull&&!boxVisible(rk.x-R,rk.y-sy,rk.z-R,rk.x+R,rk.y+sy*1.2,rk.z+R))continue;
+      if(sm){const rn=1+Math.hypot(R,sy*1.2)*1.5/SM.E;if(Math.abs(sm[0]*rk.x+sm[4]*rk.y+sm[8]*rk.z+sm[12])>rn||Math.abs(sm[1]*rk.x+sm[5]*rk.y+sm[9]*rk.z+sm[13])>rn)continue}
       let ox=0,oz=0,fl=0;if(rk.hitT){const t=time-rk.hitT;if(t<.45){const w=Math.exp(-t*11)*Math.sin(t*70)*.07*Math.min(1,1.4/Math.max(rk.r,.5));ox=rk.hitDir[0]*w;oz=rk.hitDir[1]*w;fl=Math.max(0,1-t/.11)}}
       ROCK.inst.set([rk.x+ox,rk.y,rk.z+oz,rk.rot,sx,sy,sz,rk.seed,(.66+rk.seed*.08)*(1+fl*1.3),(.64+rk.seed*.06)*(1+fl*1.3),.58*(1+fl*1.4)],n*11);n++}
     if(!n)continue;gl.bindVertexArray(V.vao);gl.bindBuffer(gl.ARRAY_BUFFER,V.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,ROCK.inst,0,n*11);
@@ -5039,7 +5089,7 @@ function drawTrees(){const p=progs.tree;gl.useProgram(p);setCommon(p);
   const cx=S.cam.pos[0],cz=S.cam.pos[2];
   for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);
     for(const far of (XW?[0,1,2]:[0,1])){let n=0;   /*[XX world] game mode: third LOD ring (>240 m) with fewer, larger cards*/
-      for(const t of trees){if(t.type!==ty)continue;const d=Math.hypot(t.x-cx,t.z-cz);if(XW?(d>240?2:d>90?1:0)!==far:(d>110)!==!!far)continue;
+      for(const t of trees){if(t.type!==ty)continue;const d=Math.hypot(t.x-cx,t.z-cz);if(XW?(d>240?2:d>(qName==='low'?40:90)?1:0)!==far:(d>110)!==!!far)continue;
         const R=5*t.s,Hh=m.H*t.s;if(!boxVisible(t.x-R,t.y-1,t.z-R,t.x+R,t.y+Hh+1,t.z+R))continue;
         if(n>=TREE_CAP)break;treeBuf.set([t.x,t.y,t.z,t.s,t.rot,t.seed,0,0],n*8);n++}
       if(!n)continue;
@@ -5080,16 +5130,17 @@ function renderTreeSM(){SM.on=false;SM.casters=0;if(!S.treeSM||!SM.fb)return;
   gl.bindFramebuffer(gl.FRAMEBUFFER,SM.fb);gl.viewport(0,0,SM.size,SM.size);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.1,2.);
-  const p=progs.treeDepth;gl.useProgram(p);setCommon(p);gl.uniform1f(p.u('uCardK'),1.);
+  const smLod=XW&&qName==='low';   /*[XX] low quality: shadow casters use the 42 % card LOD (larger cards) — halves the depth-pass triangles*/
+  const p=progs.treeDepth;gl.useProgram(p);setCommon(p);gl.uniform1f(p.u('uCardK'),smLod?1.45:1.);
   for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];let n=0;
     for(const t of trees){if(t.type!==ty)continue;if(Math.hypot(t.x-ctr[0],t.z-ctr[2])>E*1.45+6*t.s)continue;
       if(n>=TREE_CAP)break;treeBuf.set([t.x,t.y,t.z,t.s,t.rot,t.seed,0,0],n*8);n++}
     if(!n)continue;gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,treeBuf,0,n*8);
-    gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.itype,0,n);stats.draws++;SM.casters+=n}
+    gl.drawElementsInstanced(gl.TRIANGLES,smLod?m.trunkIdx+Math.floor(m.cardIdx*.42/6)*6:m.count,m.itype,0,n);stats.draws++;SM.casters+=n}
   {const pp=progs.propDepth;gl.useProgram(pp);setCommon(pp);const n=buildProps();gl.bindVertexArray(prop.vao);gl.bindBuffer(gl.ARRAY_BUFFER,prop.inst);
    gl.bufferSubData(gl.ARRAY_BUFFER,0,prop.data,0,n*13);gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,n);stats.draws++}
-  drawRocks(progs.rockDepth,false);mdDraw(progs.mdlDepth,false,true);bDraw(progs.bldDepth,null);
+  drawRocks(progs.rockDepth,false,SM.mat);mdDraw(progs.mdlDepth,false,true);bDraw(progs.bldDepth,null);
   drawRaft(progs.meshDepth);
   gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,SM.tex);gl.activeTexture(gl.TEXTURE0);
   SM.on=true;SM.ctr=ctr}
@@ -5658,7 +5709,7 @@ const duckR=()=>S.surf?[34,30,24,18,12][AQ.lvl]:0;
 const aqRegions=()=>SITES.map(s=>({x:s.x,z:s.z,h:s.half*1.15}));
 function duckAmtJS(x,z,depth){if(depth<.04)return 0;const zz=aquaZone(x,z,depth),sp=aquaSpeedJS(x,z);
   const a=(zz[0]*.85+zz[1]*.55)*(1-sstep(.1,.6,sp));if(a<.01)return 0;
-  const n=fbm(x*.09+40,z*.09-7,3)*.5+.5,eb=1-sstep(.15,1.2,depth);return a*sstep(.50,.64,n+eb*.18)}
+  const n=fbm(x*.09+40,z*.09-7,3)*.5+.5,eb=1-sstep(.15,1.2,depth);return a*(XW?sstep(.60,.72,n+eb*.18)*.7:sstep(.50,.64,n+eb*.18))}
 function duckAmtTex(x,z){const u=(x-DW.x0)/DW.res-.5,v=(z-DW.z0)/DW.res-.5,i=Math.floor(u),j=Math.floor(v);
   if(i<0||j<0||i>=DW.nx-1||j>=DW.nz-1)return 0;const fx=u-i,fz=v-j,D=DW.data,n=DW.nx,k=j*n+i;
   return lerp(lerp(D[k],D[k+1],fx),lerp(D[k+n],D[k+n+1],fx),fz)/255}
@@ -5670,13 +5721,13 @@ function buildAquatic(){
     const px=x+(rnd()-.5)*.4,pz=z+(rnd()-.5)*.4,depth=-hBase(px,pz);if(depth<.14)continue;
     const zz=aquaZone(px,pz,depth),A=zz[0],B=zz[1];if(A+B<.05)continue;
     const clus=fbm(px*.11+5,pz*.11-3,3)*.5+.5;
-    const pL=B*sstep(.46,.60,clus),pS=A*sstep(.50,.64,clus)*.6*sstep(.12,.25,depth),pF=(A*.7+B*.4)*.07;
+    const pL=B*sstep(.46,.60,clus),pS=A*sstep(.50,.64,clus)*(XW?.30:.6)*sstep(.12,.25,depth),pF=(A*.7+B*.4)*.07;/*[XX visual] fewer speck pads in game*/
     const u=rnd();let typ,rad;
     if(u<pL){typ=0;rad=.24+.20*rnd()}else if(u<pL+pS){typ=1;rad=.08+.06*rnd()}else if(u<pL+pS+pF){typ=2;rad=.07+.04*rnd()}else continue;
     if(near(px,pz,rad,typ===0?.86:.95))continue;
     if(pads.filter(q=>q.typ===typ).length>=PADMAX-1)continue;
     const q={rx:px,rz:pz,x:px,z:pz,vx:0,vz:0,rot:rnd()*6.283,w:0,rad,typ,seed:rnd(),age:Math.pow(rnd(),3),dens:rnd()*1.5,
-      flower:typ===0&&B>.4&&rnd()<.11,fcol:rnd()<.55?0:1,fa:rnd()*6.283,open:.55+.45*rnd(),nb:null};
+      flower:typ===0&&B>.4&&rnd()<(XW?.36:.11),fcol:rnd()<(XW?.26:.55)?0:1,/*[XX visual] lotus blossoms, mostly pink*/fa:rnd()*6.283,open:.55+.45*rnd(),nb:null};
     const k=Math.floor(px/G)+','+Math.floor(pz/G);(hash.get(k)||hash.set(k,[]).get(k)).push(q);pads.push(q)}
   for(const p of pads){p.nb=[];const cx=Math.floor(p.rx/G),cz=Math.floor(p.rz/G);
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=hash.get((cx+i)+','+(cz+j));if(L)for(const q of L)if(q!==p&&Math.hypot(q.rx-p.rx,q.rz-p.rz)<p.rad+q.rad+.35)p.nb.push(q)}}
@@ -6440,7 +6491,7 @@ function elScaleSword(g,M){const s=elSw();if(s===1||!g.sh)return M;const p=g.sh.
   for(let i=0;i<12;i++)o[i]=M[i]*(i%4===3?1:s);o[3]=M[3];o[7]=M[7];o[11]=M[11];
   for(let r=0;r<4;r++)o[12+r]=M[r]*p[0]*k+M[4+r]*p[1]*k+M[8+r]*p[2]*k+M[12+r];return o}
 function elKind(m){if(m._ek!=null)return m._ek;let k=0;if(/sword|weapon|blade/i.test(m.name||''))k=2;else if((m.flag&0x10)||(/body/i.test(m.name||'')&&CH.md&&/claris/i.test(CH.md.name||'')))k=1;return m._ek=k}
-function elMat(p,m,rib){const g=gl;let k=rib?1:elKind(m);const q=k===2?EL.w:k===1?EL.c:null;if(!q||q.e<0)k=0;g.uniform1i(p.u('uElK'),k);if(!k)return;const E=EL_LIST[q.e],T=EL_T[q.t];
+function elMat(p,m,rib){const g=gl;{const sk=window.XX_silk;if(sk&&sk.on&&(rib||(m&&m._ek===3))){g.uniform1i(p.u('uElK'),3);g.uniform1f(p.u('uElS'),m&&m._lin?m._lin:0);g.uniform3fv(p.u('uElG'),sk.G);g.uniform1f(p.u('uElRim'),sk.rim);return}}let k=rib?1:elKind(m);const q=k===2?EL.w:k===1?EL.c:null;if(!q||q.e<0)k=0;g.uniform1i(p.u('uElK'),k);if(!k)return;const E=EL_LIST[q.e],T=EL_T[q.t];
   g.uniform3fv(p.u('uElA'),E.A);g.uniform3fv(p.u('uElB'),E.B);g.uniform3fv(p.u('uElC'),E.C);g.uniform3fv(p.u('uElG'),E.G);
   const md=CH.md,hgt=md&&md.y1>md.y0?md.y1-md.y0:1;g.uniform1f(p.u('uElS'),rib?0:1.6/hgt);
   g.uniform4f(p.u('uElP'),q.t,q.e,T.rc,(k===2?T.sg:T.cg)*EL.glow);g.uniform1f(p.u('uElRim'),T.rim*EL.glow)}

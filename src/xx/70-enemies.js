@@ -20,10 +20,10 @@ const T = {
   respawn: 32, respawnElite: 90, respawnBoss: 240,
   spawnEvery: 1.6,               // seconds between top-up spawns
   eliteChance: .06,              // random elite variant of a normal mob
-  hpA: 190, hpB: 27, hpC: 1.6,   // normal mob HP = hpA + hpB·lv + hpC·lv²   (× type.hp, elite ×4, boss = type.hp)
+  hpA: 300, hpB: 80, hpC: 9.5,   // normal mob HP = hpA + hpB·lv + hpC·lv²   (× type.hp, elite ×4, boss = type.hp); ≈ 3-7 s of an equal-level rotation
   hitPct: .065,                  // raw hit ≈ this share of the reference player's HP after their defence (× attack mult)
   eliteHp: 4, eliteAtk: 1.3, eliteScale: 1.25,
-  expDiv: lv => 6 + 1.6 * lv,    // kills per level at equal level
+  expDiv: lv => 5 + 1.1 * lv,    // kills per level at equal level
   expElite: 4, expBoss: 40, stonesElite: 5, stonesBoss: 60,
   leash: 30, giveUp: 34,         // m from home / from the player before an enemy resets
   resetHeal: .35,                // share of hpMax per second while returning
@@ -134,7 +134,7 @@ const TYPES = {
     ]
   },
   canjian: {
-    name: '殘劍靈尊', title: '劍冢之主', element: 'metal', hp: 26, atk: 1.05, def: 1.5, mdef: 1.5, speed: 4.2, r: 1.9, h: 6.2, aggro: 30, reach: 5, stride: 1,
+    name: '殘劍靈尊', title: '劍冢之主', element: 'metal', hp: 22, atk: 1.2, def: 1.5, mdef: 1.5, speed: 4.2, r: 1.9, h: 6.2, aggro: 30, reach: 5, stride: 1,
     model: 'boss', boss: true, sa: 3, hover: .5, ghost: true,
     attacks: [
       { id: 'sweep', anim: 'sweep', shape: 'cone', min: 0, max: 7.5, cd: 4.5, wind: .95, act: .25, rec: .8, mult: 1.15, r: 9, angle: 150, kb: 5, w8: 2 },
@@ -216,6 +216,9 @@ function spawn(type, x, z, o) {
     onHit: onHit, onDeath: onDeath
   };
   e.top = e.y + e.h;
+  // documented read-only aliases of the leash anchor (hx / hz)
+  Object.defineProperty(e, 'homeX', { get() { return this.hx; }, enumerable: false, configurable: true });
+  Object.defineProperty(e, 'homeZ', { get() { return this.hz; }, enumerable: false, configurable: true });
   E.push(e); LIVE.push(e);
   if (e.zone && ZST[e.zone]) ZST[e.zone].n++;
   if (t.boss) boss = e;
@@ -790,7 +793,7 @@ void main(){
   vW=w; vN=n; vC=iCol; vPar=iPar; vY=aP.y; gl_Position=uVP*vec4(w,1.);
 }`;
   const DIS = `float xeDis(vec3 w,vec4 par,out float edge){ edge=0.; if(par.y<=0.)return 1.;
-  float n=vnoise(w.xy*5.+par.w*31.)*.55+vnoise(w.zy*9.-par.w*17.)*.45; float th=par.y*1.15-.08; if(n<th)return 0.; edge=1.-smoothstep(th,th+.06,n); return 1.; }\n`;
+  float n=vnoise(w.xy*11.+par.w*31.)*.42+vnoise(w.zy*17.-par.w*17.)*.36+vnoise(w.xz*29.+par.w*7.)*.22; float th=par.y*1.15-.08; if(n<th)return 0.; edge=1.-smoothstep(th,th+.035,n); return 1.; }\n`;
   const FS = `in vec3 vW; in vec3 vN; in vec4 vC; in vec4 vPar; in float vY; out vec4 o; uniform float xeEdge;
 ` + DIS + `void main(){
   if(vW.y<uClipY)discard;
@@ -799,12 +802,12 @@ void main(){
   if(xeEdge>0.){ if(dot(N,V)>.02)discard; vec3 oc=vC.rgb*.2*(uAmb*.8+uSunC*.4)+vC.rgb*vC.a*.15; oc=mix(oc,vec3(1.),vPar.x*.6); o=vec4(fog(oc,vW),1.); return; }
   if(dot(N,V)<0.)N=-N;
   float sh=treeSh1(vW,vec3(0.,1.,0.));
-  float lt=min(dot(N,uL)*.5+.5,mix(.35,1.,sh)); float lit=smoothstep(.40,.58,lt);
-  vec3 alb=vC.rgb*mix(.78,1.06,smoothstep(-.7,.9,vY));
+  float lt=min(dot(N,uL)*.5+.5,mix(.35,1.,sh)); float lit=smoothstep(.30,.70,lt);
+  vec3 alb=vC.rgb*mix(.66,1.08,smoothstep(-.7,.9,vY)); alb=mix(vec3(dot(alb,vec3(.3,.5,.2))),alb,.86);
   vec3 litC=alb*(uAmb*.5+uSunC*.82); vec3 shC=alb*(uAmb*1.12)*vec3(.9,.95,1.08)+alb*vec3(.05,.03,.045);
   vec3 col=mix(shC,litC,lit);
   float ndv=max(dot(N,V),0.); float rim=pow(1.-ndv,3.2);
-  col+=mix(uHor,uZen,.4)*rim*.22;
+  col+=mix(uHor,uZen,.4)*rim*.36; col*=.90+.16*N.y;
   col+=uSunC*pow(max(dot(N,normalize(V+uL)),0.),40.)*.1*lit;
   float rk=vPar.z; vec3 rc=rk>0.?vec3(1.,.74,.26):vec3(.72,.5,1.);
   col+=rc*pow(1.-ndv,2.)*abs(rk)*(.75+.25*sin(uTime*3.+vPar.w*20.));
