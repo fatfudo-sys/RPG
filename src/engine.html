@@ -443,6 +443,20 @@ function xxStrike(fn,label,e){try{if((fn.bad=(fn.bad||0)+1)>=3)fn.off=true}catch
 function xxKeyIs(c,v){return Array.isArray(v)?v.includes(c):c===v}
 function xxCall(name,a,b,c){if(xxBad[name]>=3)return;const x=window.XX;if(!x||x.game!==true)return;const f=window[name];if(typeof f!=='function')return;try{return f(a,b,c)}catch(e){xxErr(name,e)}}
 function xxM(name,a,b,c){const k='XX.'+name;if(xxBad[k]>=3)return;const x=window.XX;if(!x||x.game!==true)return;const f=x[name];if(typeof f!=='function')return;try{return f.call(x,a,b,c)}catch(e){xxErr(k,e)}}
+// [XX world] 雲夢仙山: XW = XX.worldData when it carries real-water capsules (game mode only), else null.
+// Gates every term that was hard-coded to the demo island: river / coast / sand / roads / weeds (JS + GLSL twins).
+const XW=(()=>{try{const d=XXWD();return d&&Array.isArray(d.WATER)?d:null}catch(e){return null}})();
+const XW_CY=XW&&typeof XW.CLOUD_Y==='number'?XW.CLOUD_Y:-1e4;
+function xwWet(x,z){if(!XW)return true;for(const c of XW.WATER){const dx=c.x1-c.x0,dz=c.z1-c.z0,l2=dx*dx+dz*dz;let t=l2>0?((x-c.x0)*dx+(z-c.z0)*dz)/l2:0;t=t<0?0:t>1?1:t;
+  if(Math.hypot(x-c.x0-dx*t,z-c.z0-dz*t)<c.r)return true}return false}
+const xwF=v=>{const t=(+v).toFixed(3);return t.indexOf('.')<0?t+'.':t};
+// GLSL: xwWetD(p) signed distance to the real-water regions (<0 inside); xwShore(p) 1 at water … 0 a few metres inland.
+const XW_GLSL=XW?`const float XW_CY=${xwF(XW_CY)};
+float xwSeg(vec2 p,vec4 s,float r){vec2 b=s.zw-s.xy;float t=clamp(dot(p-s.xy,b)/max(dot(b,b),1e-4),0.,1.);return length(p-s.xy-b*t)-r;}
+float xwWetD(vec2 p){float d=1e4;${XW.WATER.map(c=>`d=min(d,xwSeg(p,vec4(${xwF(c.x0)},${xwF(c.z0)},${xwF(c.x1)},${xwF(c.z1)}),${xwF(c.r)}));`).join('')}return d;}
+float xwShore(vec2 p){return 1.-smoothstep(-4.,1.,xwWetD(p));}
+`:`const float XW_CY=-1e4;float xwWetD(vec2 p){return -1e4;}float xwShore(vec2 p){return 1.;}
+`;
 // ===================== end [XX] gate =====================
 
 const N=512,CELL=2,HALF=512,RN=1024,RHW=1.75;
@@ -555,8 +569,8 @@ function hBase(x,z){const tx=clamp((x+HALF)/CELL,0,N-1.001),tz=clamp((z+HALF)/CE
 function roadFG(x,z){const tx=clamp(x+HALF,0,RN-1.001),tz=clamp(z+HALF,0,RN-1.001);const i=Math.floor(tx),j=Math.floor(tz),fx=tx-i,fz=tz-j,k=(j*RN+i)*2,kr=k+RN*2;
   return[lerp(lerp(RF[k],RF[k+2],fx),lerp(RF[kr],RF[kr+2],fx),fz),lerp(lerp(RF[k+1],RF[k+3],fx),lerp(RF[kr+1],RF[kr+3],fx),fz)]}
 function roadSD(x,z){const v=roadFG(x,z);return v[0]/Math.max(v[1],.0025)}
-const roadW=h=>sstep(3.5,5.5,h);
-function roadProf(sd){const a=Math.abs(sd);const tr=-(1-sstep(RHW*.5,RHW*1.3,a));const b=(a-RHW*1.35)/.5;const berm=.28*Math.exp(-b*b);
+const roadW=h=>XW?1:sstep(3.5,5.5,h); /*[XX world] paths at any height*/
+function roadProf(sd){if(XW)return 0;const a=Math.abs(sd);const tr=-(1-sstep(RHW*.5,RHW*1.3,a));const b=(a-RHW*1.35)/.5;const berm=.28*Math.exp(-b*b);
   const r1=(sd-.62)/.24,r2=(sd+.62)/.24;const rut=-.32*(Math.exp(-r1*r1)+Math.exp(-r2*r2))*(1-sstep(RHW*.55,RHW*.95,a));return(tr+berm+rut)*S.roadDepth}
 function hAt(x,z){const h=hBase(x,z),w=roadW(h);return w>.001?h+roadProf(roadSD(x,z))*w:h}
 
@@ -579,10 +593,10 @@ float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
  return mix(mix(hash12(i),hash12(i+vec2(1,0)),u.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),u.x),u.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vnoise(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.1;a*=.5;}return s;}
 float gust(vec2 p){vec2 q=(p-uWind.xy*uTime*(3.+8.*uWind.z))*.035;return smoothstep(.38,.85,vnoise(q)*.62+vnoise(q*2.3+3.7)*.38);}
-vec3 grassBase(vec2 p,float hue,float dry){
- vec3 a=vec3(.39,.59,.18),b=vec3(.56,.70,.24),c=vec3(.27,.48,.16);
+${XW_GLSL}vec3 grassBase(vec2 p,float hue,float dry){
+ ${XW?'vec3 a=vec3(.36,.50,.27),b=vec3(.51,.60,.33),c=vec3(.24,.40,.26);':'vec3 a=vec3(.39,.59,.18),b=vec3(.56,.70,.24),c=vec3(.27,.48,.16);'}
  vec3 g=mix(mix(c,a,smoothstep(.2,.8,vnoise(p*.02))),b,hue*.7);
- return mix(g,vec3(.66,.69,.30),dry*.42);}
+ return mix(g,${XW?'vec3(.60,.60,.39)':'vec3(.66,.69,.30)'},dry*.42);}
 float castShadow(vec2 p){float s=1.;for(int i=0;i<16;i++){if(i>=uNCast)break;vec4 c=uCast[i];float d=distance(p,c.xy);
  s=min(s,1.-c.w*(1.-smoothstep(c.z*.45,c.z,d)));}return s;}
 vec3 smCoord(vec3 p,vec3 n,float ndl){float off=uSMTex.y*(1.2+2.2*(1.-abs(ndl)));vec4 c=uSMat*vec4(p+n*off,1.);return c.xyz*.5+.5;}
@@ -621,12 +635,12 @@ vec3 fog(vec3 col,vec3 p){float d=distance(p,uCam);vec3 v=(p-uCam)/max(d,1e-3);
  vec3 ins=mix(uHor,uHorSun,pow(clamp(dot(vh,sh)*.5+.5,0.,1.),4.));
  ins=mix(ins,uZen,clamp(v.y*1.5,0.,.45));
  return col*T+ins*(1.-T);}
-float roadW(float h){return smoothstep(3.5,5.5,h);}
+float roadW(float h){return ${XW?'1.':'smoothstep(3.5,5.5,h)'};}
 vec2 roadFG(vec2 p){vec2 t=clamp(p+HALF,vec2(0),vec2(${RN-1}.0-.001));ivec2 i=ivec2(floor(t));vec2 f=fract(t);
  vec2 a=texelFetch(uRoad,i,0).rg,b=texelFetch(uRoad,i+ivec2(1,0),0).rg,c=texelFetch(uRoad,i+ivec2(0,1),0).rg,d=texelFetch(uRoad,i+ivec2(1,1),0).rg;
  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
 float roadSD(vec2 p){vec2 v=roadFG(p);return v.x/max(v.y,.0025);}
-float roadProf(float sd){float a=abs(sd);
+float roadProf(float sd){${XW?'return 0.;':''}float a=abs(sd);
  float tr=-(1.-smoothstep(RHW*.5,RHW*1.3,a));
  float berm=.28*exp(-sq((a-RHW*1.35)/.5));
  float rut=-.32*(exp(-sq((sd-.62)/.24))+exp(-sq((sd+.62)/.24)))*(1.-smoothstep(RHW*.55,RHW*.95,a));
@@ -637,14 +651,14 @@ uniform sampler2D uField;uniform sampler2D uTrample;uniform sampler2D uCut;unifo
 uniform vec4 uRip[16];uniform int uNRip;uniform vec4 uRing[4];uniform int uNRing;uniform float uWaveA;uniform float uFlowK;
 float riverZ(float x){return -110.+18.*sin(x*.018+.6)+8.*sin(x*.043+2.1);}
 float riverDZ(float x){return 18.*.018*cos(x*.018+.6)+8.*.043*cos(x*.043+2.1);}
-vec2 flowAt(vec2 p){float dz=riverDZ(p.x);float c=inversesqrt(1.+dz*dz);float d=abs(p.y-riverZ(p.x))*c;
+vec2 flowAt(vec2 p){${XW?'return vec2(0.);':''}float dz=riverDZ(p.x);float c=inversesqrt(1.+dz*dz);float d=abs(p.y-riverZ(p.x))*c;
  float k=smoothstep(-175.,-135.,p.x)*(1.-smoothstep(150.,230.,p.x));float s=1.7*max(0.,1.-sq(d/7.5))*k;
  return (vec2(c,dz*c)*s+vec2(0.,.22)*smoothstep(110.,140.,p.x))*uFlowK;}
 uniform vec4 uShoreLab;uniform float uFoamK;uniform float uFoamDrift;
 const float SH_TAU=6.28318530718;
 const float SH_RATE=SH_TAU/6.4;
 // Coast weight, mean elevation, amplitude and phase, shared by sand and water.
-vec4 shoreProfile(vec2 p,float h){
+vec4 shoreProfile(vec2 p,float h){${XW?'return vec4(0.);':''}
  if(p.x<104.||h< -2.35||h>.75)return vec4(0.);
  float coast=smoothstep(104.,124.,p.x)*mix(smoothstep(12.,28.,abs(p.y-riverZ(p.x))),1.,smoothstep(148.,171.,p.x));
  if(coast<.001)return vec4(0.);
@@ -684,11 +698,11 @@ vec3 ripple(vec2 p){vec3 r=vec3(0);
   float dh=env*(c*6.-s*2.*x/sw);vec2 dir=dist>1e-3?d/dist:vec2(0);r+=vec3(env*s,dh*dir);}
  return r;}
 // ---- W5 aquatic zones. Base river speed ignores the flow slider so zoning is stable.
-float aquaSpeed(vec2 p){float dz=riverDZ(p.x);float c=inversesqrt(1.+dz*dz);float d=abs(p.y-riverZ(p.x))*c;
+float aquaSpeed(vec2 p){${XW?'return 0.;':''}float dz=riverDZ(p.x);float c=inversesqrt(1.+dz*dz);float d=abs(p.y-riverZ(p.x))*c;
  float k=smoothstep(-175.,-135.,p.x)*(1.-smoothstep(150.,230.,p.x));return 1.7*max(0.,1.-sq(d/7.5))*k+.22*smoothstep(110.,140.,p.x);}
 // x = A slack shallows, y = B still pool, z = C clear channel, w = D rapids. Sea is excluded.
 vec4 aquaZoneS(float sp,vec2 p,float depth){
- float sea=1.-smoothstep(98.,112.,p.x);
+ float sea=${XW?'1.':'1.-smoothstep(98.,112.,p.x)'};
  float wfd=distance(p,vec2(${WF.ix.toFixed(3)},${WF.z.toFixed(3)}));
  float rap=max(1.-smoothstep(4.5,8.,wfd),smoothstep(-158.,-152.,p.x)*(1.-smoothstep(-140.,-128.,p.x))*smoothstep(.75,1.1,sp));
  float still=1.-smoothstep(.08,.40,sp),slow=1.-smoothstep(.30,.85,sp);
@@ -769,7 +783,7 @@ void main(){if(vPos.y<uClipY)discard;vec2 p=vPos.xz;float e=CELL;
  vec4 M=mask(p);float slope=1.-Nb.y;
  float bh=hgt(p);float rw=roadW(bh);
  float sd=99.,a=99.;vec2 rn=vec2(0);
- if(rw>.001){vec3 rf=roadBS(p);float gl2=max(length(rf.yz),.0025);sd=rf.x/gl2;rn=rf.yz/gl2;a=abs(sd);}
+ if(rw>.001){vec3 rf=roadBS(p);float gl2=max(length(rf.yz),.0025);${XW?'sd=rf.x;rn=vec2(0.);':'sd=rf.x/gl2;rn=rf.yz/gl2;'}a=abs(sd);}
  float edgeN=(vnoise(p*.35)-.5)*.7+(vnoise(p*1.6)-.5)*.25;float ae=a+edgeN;
  float dirtA=(1.-smoothstep(RHW-.15,RHW+.25,ae))*rw;
  float worn=(1.-smoothstep(RHW+.2,RHW+1.9,ae))*rw;
@@ -806,13 +820,25 @@ void main(){if(vPos.y<uClipY)discard;vec2 p=vPos.xz;float e=CELL;
   float bank=smoothstep(RHW*.45,RHW*1.15,a)*(1.-smoothstep(RHW*1.15,RHW*1.6,a));
   road*=1.-.14*rutK;road*=1.+.05*crown;road=mix(road,road*vec3(.92,.94,.9),bank*.6);
   road*=clamp(1.+cav*2.6,.84,1.08);
+${XW?`  {// [XX world] stone paving: irregular flagstones (F2-F1 Voronoi joints), mossy towards the verge
+   vec2 fq=p*1.02,fi=floor(fq),ff=fract(fq);float m1=9.,m2=9.,fid=0.;
+   for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o2=hash22(fi+g)*.76+.12;float dd=length(g+o2-ff);
+    if(dd<m1){m2=m1;m1=dd;fid=hash12(fi+g+3.3);}else if(dd<m2)m2=dd;}
+   float jw=.05+.10*smoothstep(8.,60.,d);float joint=smoothstep(0.,jw,m2-m1);joint=mix(joint,1.,smoothstep(40.,110.,d));
+   vec3 st=mix(vec3(.53,.545,.535),vec3(.65,.65,.62),fid)*(.92+.12*gr)*(.92+.14*mot);
+   st=mix(st*.70,st,joint);
+   float xst=smoothstep(.13,.26,length(vec2(Hx,Hz)));          // stairways: tread / riser banding along the contours (0.3 m steps)
+   if(xst>.01){float sb=fract(vPos.y/.3),sw=clamp(fwidth(vPos.y)/.3,.02,.5);float riser=1.-smoothstep(.16,.16+sw*2.,sb);float nose=smoothstep(1.-.10-sw,1.-.04,sb);
+    float fd=1.-smoothstep(.25,.5,sw);xst*=1.-smoothstep(RHW-.5,RHW+.1,ae);st=mix(st,st/mix(.70,1.,joint),xst*.75);st=mix(st,st*mix(1.,.66,riser)*(1.+.10*nose),xst*fd);st=mix(st,st*.90,xst*(1.-fd));}
+   float vg=smoothstep(RHW*.45,RHW+.3,ae);st=mix(st,mix(st,gm*.9,.55),vg*smoothstep(.35,.7,macro+mot*.3));
+   road=st;}`:''}
   vec3 wornC=mix(gm*.92,road,.46);
   alb=mix(alb,wornC,worn*worn*.86);alb=mix(alb,road,dirtA);
  }
- alb=mix(alb,sand,1.-smoothstep(1.2,2.8,vPos.y));vec4 coast=shoreProfile(p,bh);
+ float xsh=xwShore(p);alb=mix(alb,${XW?'vec3(.37,.41,.33)*(.85+.3*vnoise(p*.8))':'sand'},(1.-smoothstep(${XW?'.15,1.1':'1.2,2.8'},vPos.y))*xsh);vec4 coast=shoreProfile(p,bh);
   float age=shoreAge(coast,bh);
   float damp=coast.x*exp(-age*.52)*(.77+.23*vnoise(p*2.8+1.7))*uShoreLab.z;
-  alb=mix(alb,wet,max((1.-smoothstep(-.4,.4,vPos.y))*(1.-coast.x),damp*.88));
+  alb=mix(alb,${XW?'vec3(.36,.39,.33)':'wet'},max((1.-smoothstep(-.4,.4,vPos.y))*(1.-coast.x)*xsh,damp*.88));
  // ---- G5.1 cliff albedo / facets / caps (only where the slope reads as rock) ----
  vec3 Ncl=N;float g5on=uG5.x>.5&&rockW>.01?1.:0.;float g5rid=0.,g5cav=0.,g5cap=0.,g5lip=0.,g5base=0.,g5ndl=0.;
  if(g5on>.5){
@@ -867,6 +893,14 @@ void main(){if(vPos.y<uClipY)discard;vec2 p=vPos.xz;float e=CELL;
    ra=mix(ra*(1.-max(g5lip,0.)*.3),mix(gm*.95,mix(vec3(.34,.56,.17),vec3(.47,.66,.21),gn),.35),g5cap);}
   rock=ra;
  }
+${XW?` {// [XX world] weathered limestone: cool/warm blotches, vertical streaks, strata, moss where the rock lies back
+  float xs1=fbm(vec2((p.x+p.y)*.035,vPos.y*.05)+3.),xs2=vnoise(vec2((p.x-p.y)*.9,vPos.y*.06));
+  float xs3=smoothstep(.35,.65,vnoise(vec2(vPos.y*.22+xs1*2.,(p.x+p.y)*.01)));
+  rock=mix(rock*vec3(.80,.86,.93),rock*vec3(1.0,.97,.90),smoothstep(.25,.75,xs1));
+  rock*=mix(.66,1.04,smoothstep(.2,.8,xs1))*(.90+.14*xs2)*(.92+.10*xs3);
+  float xmoss=smoothstep(.42,.66,fbm(p*.05+vPos.y*.03))*(1.-smoothstep(.3,.66,slope))*.8;
+  float xdr=smoothstep(.60,.80,vnoise(vec2((p.x-p.y)*.11,vPos.y*.03)+7.)*.75+xs2*.25)*smoothstep(.2,.6,vnoise(p*.02+11.));   // hanging greenery on the walls
+  rock=mix(rock,vec3(.29,.40,.27)*(.8+.4*xs2),max(xmoss,xdr*.5));}`:''}
  alb=mix(alb,rock,rockW);
  float ndl=dot(N,uL);
  float toonG=smoothstep(-.02,.22,ndl);
@@ -898,9 +932,11 @@ void main(){if(vPos.y<uClipY)discard;vec2 p=vPos.xz;float e=CELL;
     col=mix(col,vec3(.84,.91,.85)*(uAmb*.61+uSunC*.69*sh),clamp(residue*uFoamK*.78,0.,.75));
    }
   }
-  if(vPos.y<.3){float wd=max(-vPos.y,0.);vec2 cq=p*.7;float tt=uTime*.5;vec2 w2=vec2(vnoise(cq*.8+tt*.3),vnoise(cq*.8-tt*.25+5.))*1.6;
+  if(vPos.y<.3&&xsh>.01){float wd=max(-vPos.y,0.);vec2 cq=p*.7;float tt=uTime*.5;vec2 w2=vec2(vnoise(cq*.8+tt*.3),vnoise(cq*.8-tt*.25+5.))*1.6;
   float cn=abs(vnoise(cq*1.5+w2+tt)-.5)*2.;float ca=pow(1.-cn,7.)*smoothstep(0.,.6,wd)*exp(-wd*.35);col+=uSunC*ca*.55*sh;}
  vec3 fcol=fog(col,vPos);
+${XW?` {// [XX world] everything under the cloud sea dissolves into mist (the atmosphere module draws the clouds on top)
+  float xm=smoothstep(XW_CY+7.,XW_CY-10.,vPos.y+3.*vnoise(p*.03));fcol=mix(fcol,mix(uHor,vec3(dot(uHor,vec3(.3333))),.25)*1.03+vec3(.012,.014,.02),xm);}`:''}
  if(uBrush.w>.5){float bd=distance(vPos.xz,uBrush.xy),aa=fwidth(bd)*1.5+.03;
   float ring=1.-smoothstep(aa*.5,aa*1.6+.05,abs(bd-uBrush.z));
   float inn=(1.-smoothstep(aa*.4,aa*1.2,abs(bd-uBrushIn)))*.45*step(.05,uBrush.z-uBrushIn);
@@ -1167,7 +1203,7 @@ void main(){ivec2 g=ivec2(floor(uOrig/uFS+.5))+ivec2(gl_InstanceID%uFN,gl_Instan
   d1=normalize(d1-up*dot(d1,up));vec3 d2=normalize(cross(up,d1));
   vec3 C=head+up*.004,A=head+d1*R*.45+d2*R*.32+up*R*.25,B=head+d1*R*.45-d2*R*.32+up*R*.25,T=head+d1*R+up*R*.45;
   int qq[6]=int[6](0,1,2,1,3,2);int k=qq[cr];pos=k==0?C:(k==1?A:(k==2?B:T));
-  vec3 pc=yel?vec3(1.,.84,.25):vec3(.99,.98,.93);c=k==0?vec3(1.,.82,.3):pc;}
+  vec3 pc=yel?vec3(1.,.84,.25):vec3(.99,.98,.93);${XW?'pc=r1.x<.28?vec3(.72,.58,.98):(r1.y<.45?vec3(1.,.62,.80):vec3(.99,.98,.96));':''}c=k==0?vec3(1.,.82,.3):pc;}
  vPos=pos;vN=n;vCol=c;vSh=castShadow(p)*treeSh1(pos,vec3(0,1,0));gl_Position=uVP*vec4(pos,1.);}`;
 SRC.flowerFS=`in vec3 vPos;in vec3 vN;in vec3 vCol;in float vSh;out vec4 o;
 void main(){vec3 N=normalize(vN);float toon=smoothstep(-.3,.3,abs(dot(N,uL)))*.8+.2;
@@ -1274,7 +1310,7 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
  vec4 sc0=texture(uSceneC,suv);float plant=1.-sc0.a;
  if(plant>.985){o=vec4(sc0.rgb,1.);return;}
  if(lS<lF-.02){if(plant>.002){o=vec4(sc0.rgb,1.);return;}discard;}
- vec2 p=vBase;float terrH=hgt(p);vec4 coast=shoreProfile(p,terrH);
+ vec2 p=vBase;float terrH=hgt(p);${XW?'if(terrH< -8.||xwWetD(p)>0.)discard;':''}vec4 coast=shoreProfile(p,terrH);
  float dSwash=vPos.y-terrH;float depV=max(dSwash,0.);float dist=distance(vPos,uCam);
  if(coast.x>.005&&dSwash<-.004)discard;
  float cover=mix(1.,smoothstep(-.004,.027,dSwash),smoothstep(.005,.15,coast.x));
@@ -1354,7 +1390,7 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
  }
  float pmN=uSurf>.5?padMask(p):0.;
  float dwN=uSurf>.5?duckTex(p)*(1.-.8*(1.-smoothstep(.5,1.1,distance(p,uPlayer.xz)))):0.;
- float riv=(1.-smoothstep(6.,14.,abs(p.y-riverZ(p.x))))*smoothstep(-175.,-135.,p.x)*(1.-smoothstep(110.,150.,p.x));
+ float riv=${XW?'0.':'(1.-smoothstep(6.,14.,abs(p.y-riverZ(p.x))))*smoothstep(-175.,-135.,p.x)*(1.-smoothstep(110.,150.,p.x))'};
  // Depth absorption preserves sand in the shallows; grazing angles pick up more sky.
    vec3 ext=mix(vec3(.39,.17,.13),vec3(.34,.17,.16),riv)*uMurk;
    vec3 Tr=exp(-ext*thick);
@@ -1970,6 +2006,7 @@ uniform float uCardK;uniform float uTreeH;
 out vec3 vPos;out vec3 vN;out vec2 vUV;out vec4 vD;out float vHue;out vec3 vLN;out vec3 vTreeLocal;out float vScale;
 void main(){vec3 p=aP;if(aD.x>.5&&aD.x<1.5)p=aC+(aP-aC)*uCardK;
  float c=cos(iD.x),s=sin(iD.x);mat2 Rm=mat2(c,-s,s,c);
+ if(iD.y>3.5){p.xz*=.6;p.y*=1.3;}/*[XX world] bamboo tint: slender and tall*/
  p*=iP.w;p.xz=Rm*p.xz;vec3 n=aN;n.xz=Rm*n.xz;
  float h=aD.w;vec2 wd=uWind.xy;float g=gust(iP.xz);
  float sway=(uWind.z*(.12+.55*g)+.05*sin(uTime*1.1+iD.y*20.))*h*h*iP.w*.55;
@@ -2007,7 +2044,9 @@ void main(){if(vPos.y<uClipY)discard;
   else if(uType==2){b0=vec3(.30,.26,.22);b1=vec3(.46,.39,.30);}
   else {b0=vec3(.34,.25,.18);b1=vec3(.50,.38,.27);}
   vec3 alb=mix(b0,b1,smoothstep(.3,.75,bark));
-  if(uType==1){float dash=step(.78,vnoise(vec2(vUV.x*9.,vUV.y*14.)))*smoothstep(.2,.8,vnoise(vec2(vUV.x*3.,vUV.y*40.)));alb=mix(alb,vec3(.18,.16,.15),dash*.85);}
+  float xTint=floor(vHue+.001);
+  if(uType==1&&xTint>3.5){float nd=smoothstep(.42,.5,abs(fract(vTreeLocal.y*1.15)-.5));alb=mix(vec3(.36,.52,.27),vec3(.52,.66,.34),smoothstep(.3,.75,bark));alb=mix(alb,vec3(.20,.30,.17),nd*.8);}
+  else if(uType==1){float dash=step(.78,vnoise(vec2(vUV.x*9.,vUV.y*14.)))*smoothstep(.2,.8,vnoise(vec2(vUV.x*3.,vUV.y*40.)));alb=mix(alb,vec3(.18,.16,.15),dash*.85);}
   float moss=smoothstep(.55,.85,N.y*.6+vnoise(bu*1.3+3.)*.6)*(1.-vD.w)*float(uType==0);
   alb=mix(alb,vec3(.30,.46,.18),moss*.7);
   float ao=vD.y;
@@ -2039,7 +2078,13 @@ void main(){if(vPos.y<uClipY)discard;
  if(uType==1){dk=vec3(.17,.35,.26);md=vec3(.39,.62,.34);lt=vec3(.70,.84,.48);}
  else if(uType==2){dk=vec3(.065,.19,.20);md=vec3(.15,.36,.35);lt=vec3(.38,.60,.48);}
  else {dk=vec3(.12,.30,.20);md=vec3(.34,.58,.21);lt=vec3(.76,.88,.36);}
- vec3 hueS=vec3(1.+(vHue-.5)*.10,1.,1.-(vHue-.5)*.18);dk*=hueS;md*=hueS;lt*=hueS;
+ float xTint=floor(vHue+.001),xHue=fract(vHue);
+ ${XW?`if(xTint<.5){if(uType==1){dk=vec3(.16,.33,.27);md=vec3(.36,.57,.37);lt=vec3(.64,.79,.52);}else if(uType==0){dk=vec3(.11,.28,.22);md=vec3(.30,.52,.27);lt=vec3(.66,.80,.42);}}
+ else if(xTint<1.5){dk=vec3(.52,.30,.07);md=vec3(.86,.62,.14);lt=vec3(1.,.87,.36);}
+ else if(xTint<2.5){dk=vec3(.40,.07,.06);md=vec3(.78,.20,.10);lt=vec3(.98,.50,.20);}
+ else if(xTint<3.5){dk=vec3(.62,.34,.46);md=vec3(.93,.66,.76);lt=vec3(1.,.90,.93);}
+ else {dk=vec3(.17,.36,.20);md=vec3(.40,.62,.30);lt=vec3(.70,.84,.46);}`:''}
+ vec3 hueS=vec3(1.+(xHue-.5)*.10,1.,1.-(xHue-.5)*.18);dk*=hueS;md*=hueS;lt*=hueS;
  vec3 alb=lit<.5?mix(dk,md,lit*2.):mix(md,lt,(lit-.5)*2.);
  float lh=hash12(vec2(lid,vD.z*31.));alb*=.9+.2*lh;alb*=1.-vein*.12;
  alb*=mix(.74,1.,ao);
@@ -2076,6 +2121,7 @@ function icosphere(sub){const t=(1+Math.sqrt(5))/2;let v=[[-1,t,0],[1,t,0],[-1,-
 
 
 // ---------- procedural tree meshes ----------
+const TREE_CAP=1400; /*[XX world] was 400 (unchecked in drawTrees)*/
 function treeRng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 function buildTreeMesh(type){
   const rnd=treeRng(type===0?911:type===1?4242:7777);
@@ -2156,12 +2202,12 @@ function buildTreeMesh(type){
   const solidIdx=trunkIdx+coreI.length;
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   attr(0,buf(new Float32Array(P)),3);attr(1,buf(new Float32Array(Nn)),3);attr(2,buf(new Float32Array(UV)),2);attr(3,buf(new Float32Array(D)),4);attr(4,buf(new Float32Array(C)),3);
-  const inst=buf(new Float32Array(400*8),gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);attr(5,inst,4,32,0,1);attr(6,inst,4,32,16,1);
+  const inst=buf(new Float32Array(TREE_CAP*8),gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);attr(5,inst,4,32,0,1);attr(6,inst,4,32,16,1);
   const big=P.length/3>65535;buf(big?new Uint32Array(I):new Uint16Array(I),gl.ELEMENT_ARRAY_BUFFER);
   gl.bindVertexArray(null);
   return{vao,inst,count:I.length,trunkIdx:solidIdx,cardIdx:I.length-solidIdx,itype:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,verts:P.length/3,cards:cards.length,H,shadowR:type===0?4.4:type===1?2.7:2.6}}
 let treeMeshes=[];const treeStats={near:0,far:0,cards:0};
-const treeBuf=new Float32Array(400*8);
+const treeBuf=new Float32Array(TREE_CAP*8);
 // ===================== G1 faceted rock meshes =====================
 // A unit icosphere is carved by random planes with a soft (rounded) projection, giving large flat facets
 // with slightly bevelled edges. Normals are averaged only across faces within the smoothing angle.
@@ -2242,11 +2288,13 @@ function slopeJ(x,z){const hx=hBase(x+1,z)-hBase(x-1,z),hz=hBase(x,z+1)-hBase(x,
 // Embedded boulders on steep terrain: give cliffs a broken 3D silhouette (G1 meshes, G2–G4 shading).
 function buildCliffRocks(){cliffRocks.length=0;let sd=24680;const rnd=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};
   const occ=new Set();
-  for(let z=-480;z<480;z+=3)for(let x=-480;x<480;x+=3){if(cliffRocks.length>=160)break;
-    const px=x+rnd()*3,pz=z+rnd()*3,h=hBase(px,pz);if(h<.8)continue;const sl=slopeJ(px,pz);if(sl<.3||rnd()>.22)continue;
+  const xwR=XW?330:480,xwMax=XW?260:160,xwP=XW?.075:.22;   /*[XX world] spread over the whole mountain instead of the first rows*/
+  for(let z=-xwR;z<xwR;z+=3)for(let x=-xwR;x<xwR;x+=3){if(cliffRocks.length>=xwMax)break;
+    const px=x+rnd()*3,pz=z+rnd()*3,h=hBase(px,pz);if(h<(XW?XW_CY+6:.8))continue;const sl=slopeJ(px,pz);if(sl<.3||rnd()>xwP)continue;
     const k=Math.floor(px/7)+','+Math.floor(pz/7);if(occ.has(k)||mesaNear(px,pz,1.5))continue;
     let gx=hBase(px+1,pz)-hBase(px-1,pz),gz=hBase(px,pz+1)-hBase(px,pz-1);const gl2=Math.hypot(gx,gz)||1;gx/=gl2;gz/=gl2;
     const r=1.5+rnd()*2.3,sy=r*(.95+rnd()*.6);
+    /*[XX world] hook 15: XX_rockOk(x,z,r) === false vetoes an auto-placed cliff boulder (paths, pads)*/if(XW&&xxCall('XX_rockOk',px,pz,r)===false)continue;
     const cx=px+gx*r*.42,cz=pz+gz*r*.42;
     if(hBase(px+gx*r*1.7,pz+gz*r*1.7)<h+sy*.55)continue;           // cliff must continue above the rock
     occ.add(k);cliffRocks.push({x:cx,z:cz,y:h-sy*.12,r,sy,seed:rnd(),rot:rnd()*6.283,cliff:true})}}
@@ -4076,7 +4124,7 @@ function bSave(){const c=[];for(const k of BD.set)c.push(k,BD.g[k]);return{cell:
 function bLoad(b){BD.era=b&&b.era?1:0;const es=document.getElementById('bdEra');if(es)es.value=BD.era;for(const k of[...BD.set])bSet(k,0);if(b&&b.n===BN&&Array.isArray(b.cells))for(let i=0;i<b.cells.length;i+=2)bSet(b.cells[i],b.cells[i+1]);bFlushMask();BD.dirty=true;bUI()}
 // ===================== 沙地腳印：人／馬踩出凹痕，隨時間慢慢消失（濕沙較快被抹平） =====================
 const FPN=900,FP={d:new Float32Array(FPN*6),t0:new Float32Array(FPN),life:new Float32Array(FPN),head:0,n:0,dist:0,side:1,lx:null,lz:null,prev:[],prog:null,vao:null,buf:null};
-function fpSand(x,z){const h=hAt(x,z);if(h>2.4)return 0;const d=waterH(x,z)-h;if(d>-.03)return 0;try{if(BD.g[bIdx(bCI(x),bCI(z))])return 0}catch(e){}return d>-.4?2:1}
+function fpSand(x,z){const h=hAt(x,z);if(h>2.4||(XW&&!xwWet(x,z)))return 0;const d=waterH(x,z)-h;if(d>-.03)return 0;try{if(BD.g[bIdx(bCI(x),bCI(z))])return 0}catch(e){}return d>-.4?2:1}
 function fpAdd(x,z,yaw,kind,scale){const s=fpSand(x,z);if(!s)return;const i=FP.head;FP.d.set([x,z,yaw,kind,0,scale*(.92+Math.random()*.16)],i*6);FP.t0[i]=time;FP.life[i]=s===2?16:75;FP.head=(i+1)%FPN;FP.n=Math.min(FPN,FP.n+1)}
 function fpUpdate(){const P=S.player;if(!$('cFoot')||!$('cFoot').checked)return;
   if(S.horse&&S.legs&&S.legs.length){S.legs.forEach((L,i)=>{if(L.contact&&FP.prev[i]===false)fpAdd(L.hoof[0],L.hoof[2],P.yaw,1,1);FP.prev[i]=L.contact});FP.lx=null;return}
@@ -4976,14 +5024,14 @@ function drawTrees(){const p=progs.tree;gl.useProgram(p);setCommon(p);
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);treeStats.near=treeStats.far=treeStats.cards=0;
   const cx=S.cam.pos[0],cz=S.cam.pos[2];
   for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);
-    for(const far of [0,1]){let n=0;
-      for(const t of trees){if(t.type!==ty)continue;const d=Math.hypot(t.x-cx,t.z-cz);if((d>110)!==!!far)continue;
+    for(const far of (XW?[0,1,2]:[0,1])){let n=0;   /*[XX world] game mode: third LOD ring (>240 m) with fewer, larger cards*/
+      for(const t of trees){if(t.type!==ty)continue;const d=Math.hypot(t.x-cx,t.z-cz);if(XW?(d>240?2:d>90?1:0)!==far:(d>110)!==!!far)continue;
         const R=5*t.s,Hh=m.H*t.s;if(!boxVisible(t.x-R,t.y-1,t.z-R,t.x+R,t.y+Hh+1,t.z+R))continue;
-        treeBuf.set([t.x,t.y,t.z,t.s,t.rot,t.seed,0,0],n*8);n++}
+        if(n>=TREE_CAP)break;treeBuf.set([t.x,t.y,t.z,t.s,t.rot,t.seed,0,0],n*8);n++}
       if(!n)continue;
       gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,treeBuf,0,n*8);
-      gl.uniform1f(p.u('uCardK'),far?1.45:1.);
-      const cnt=far?m.trunkIdx+Math.floor(m.cardIdx*.42/6)*6:m.count;
+      gl.uniform1f(p.u('uCardK'),far===2?2.05:far?1.45:1.);
+      const cnt=far===2?m.trunkIdx+Math.floor(m.cardIdx*.2/6)*6:far?m.trunkIdx+Math.floor(m.cardIdx*.42/6)*6:m.count;
       gl.drawElementsInstanced(gl.TRIANGLES,cnt,m.itype,0,n);stats.draws++;
       if(far)treeStats.far+=n;else treeStats.near+=n;treeStats.cards+=n*(cnt-m.trunkIdx)/6}}
   gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)}
@@ -5021,7 +5069,7 @@ function renderTreeSM(){SM.on=false;SM.casters=0;if(!S.treeSM||!SM.fb)return;
   const p=progs.treeDepth;gl.useProgram(p);setCommon(p);gl.uniform1f(p.u('uCardK'),1.);
   for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];let n=0;
     for(const t of trees){if(t.type!==ty)continue;if(Math.hypot(t.x-ctr[0],t.z-ctr[2])>E*1.45+6*t.s)continue;
-      if(n>=400)break;treeBuf.set([t.x,t.y,t.z,t.s,t.rot,t.seed,0,0],n*8);n++}
+      if(n>=TREE_CAP)break;treeBuf.set([t.x,t.y,t.z,t.s,t.rot,t.seed,0,0],n*8);n++}
     if(!n)continue;gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,treeBuf,0,n*8);
     gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.itype,0,n);stats.draws++;SM.casters+=n}
@@ -5034,7 +5082,7 @@ function renderTreeSM(){SM.on=false;SM.casters=0;if(!S.treeSM||!SM.fb)return;
 // ===================== M2 RUNTIME: water / river / interaction / bodies / raft =====================
 const WV=[[0,7.5,.16],[.5,4.6,.09],[-.62,3.1,.05],[1.15,1.9,.025]];
 function waveA(){return(.2+1.5*S.wind.s)*S.waveK}
-function waterH(x,z){const dep=-hBase(x,z);if(dep<=0)return 0;const aF=sstep(0,2.2,dep)*lerp(.45,1,sstep(2.6,4.5,dep));const A=waveA()*aF;if(A<=0)return 0;
+function waterH(x,z){const dep=-hBase(x,z);/*[XX world] dry abyss outside the real-water regions*/if(XW&&(dep>8||!xwWet(x,z)))return -1e3;if(dep<=0)return 0;const aF=sstep(0,2.2,dep)*lerp(.45,1,sstep(2.6,4.5,dep));const A=waveA()*aF;if(A<=0)return 0;
   let h=0;const th=S.wind.d;for(const[da,lam,am]of WV){const k=6.2832/lam,w=Math.sqrt(9.81*k);const ph=k*(Math.cos(th+da)*x+Math.sin(th+da)*z)-w*time;h+=am*A*(Math.exp(Math.sin(ph)-1)*2.2-1)}return h}
 function flowAt(x,z){const dz=riverDZ(x),c=1/Math.sqrt(1+dz*dz),d=Math.abs(z-riverZ(x))*c;const k=sstep(-175,-135,x)*(1-sstep(150,230,x));
   const s=XXF('noRiver')?0:1.7*Math.max(0,1-(d/7.5)**2)*k;const sea=XXF('noSea')?0:sstep(110,140,x);return[c*s*S.flowK,(dz*c*s+.22*sea)*S.flowK]}
@@ -5321,6 +5369,8 @@ async function buildWorld(){
   for(let j=0;j<RN;j++){const z=-HALF+j;for(let i=0;i<RN;i++)ff[j*RN+i]=fbm((-HALF+i)*.005+3,z*.005+8,2);if(j%64===0){setLoad(.33+.17*j/RN,'鋪設山徑 …');await nextFrame()}}
   for(let j=0;j<RN;j++)for(let i=0;i<RN;i++){const i0=Math.max(i-1,0),i1=Math.min(i+1,RN-1),j0=Math.max(j-1,0),j1=Math.min(j+1,RN-1);
     const gx=(ff[j*RN+i1]-ff[j*RN+i0])/(i1-i0),gz=(ff[j1*RN+i]-ff[j0*RN+i])/(j1-j0);const k=(j*RN+i)*2;RF[k]=ff[j*RN+i];RF[k+1]=Math.hypot(gx,gz)}
+  /*[XX world] hook 13: XX_roadField(RF,RN) — game paths replace the demo's noise roads. RF[2k] = distance (m) to the nearest path centre band (path where < RHW), RF[2k+1] = 1*/
+  if(XW){for(let k=0;k<RN*RN;k++){RF[k*2]=60;RF[k*2+1]=1}xxCall('XX_roadField',RF,RN,RHW)}
   let s=1234;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
   const nearRoad=(x,z,m)=>roadW(hBase(x,z))>.1&&Math.abs(roadSD(x,z))<RHW+m;
   // [XX] hook 2: XX_scatter(ctx) may push its own rocks/trees, change ctx.opt, and return true to skip the default scatter below.
@@ -5351,6 +5401,8 @@ async function buildWorld(){
     const dry=clamp(fbm(x*.006+90,z*.006-40,2)*.9+.35,0,1);
     const o=k*4;maskData[o]=g*255;maskData[o+1]=fl*255;maskData[o+2]=dry*255;maskData[o+3]=0}
     if(j%64===0){setLoad(.55+.15*j/N);await nextFrame()}}
+  /*[XX world] hook 14: XX_mask({data,N,CELL,HALF,H,gn,fn}) repaints the grass(R)/flower(G)/dry(B) mask before rocks and trees are stamped; keep ED.gn/ED.fn in sync if you change the noise*/
+  if(XXG())xxCall('XX_mask',{data:maskData,N,CELL,HALF,H,gn:ED.gn,fn:ED.fn});
   for(const r of rocks){const R=r.r*1.9,ci=(r.x+HALF)/CELL,cj=(r.z+HALF)/CELL,rr=R/CELL;
     for(let j=Math.floor(cj-rr);j<=Math.ceil(cj+rr);j++)for(let i=Math.floor(ci-rr);i<=Math.ceil(ci+rr);i++){if(i<0||j<0||i>=N||j>=N)continue;
       const d=Math.hypot(i-ci,j-cj)*CELL,o=(j*N+i)*4;maskData[o]=maskData[o]*sstep(r.r*.8,r.r*1.25,d);maskData[o+1]*=sstep(r.r*.8,r.r*1.4,d);
@@ -5480,10 +5532,10 @@ function boxVisible(x0,y0,z0,x1,y1,z1){for(let k=0;k<6;k++){const a=planes[k*4],
 const TILES=8;
 // River weed draw: band of instances along the river around the camera, sized by auto-quality.
 const WEED={dx:.42,dv:.38,nv:44,n:0};
-function aquaSpeedJS(x,z){const dz=riverDZ(x),c=1/Math.sqrt(1+dz*dz),d=Math.abs(z-riverZ(x))*c,k=sstep(-175,-135,x)*(1-sstep(150,230,x));
+function aquaSpeedJS(x,z){if(XW)return 0;const dz=riverDZ(x),c=1/Math.sqrt(1+dz*dz),d=Math.abs(z-riverZ(x))*c,k=sstep(-175,-135,x)*(1-sstep(150,230,x));
   return 1.7*Math.max(0,1-(d/7.5)**2)*k+.22*sstep(110,140,x)}
 // Same rules as aquaZoneS in GLSL: [A slack shallows, B still pool, C channel, D rapids].
-function aquaZone(x,z,depth){if(depth<=0)return[0,0,0,0];const sp=aquaSpeedJS(x,z),sea=1-sstep(98,112,x);
+function aquaZone(x,z,depth){if(depth<=0)return[0,0,0,0];const sp=aquaSpeedJS(x,z),sea=XW?1:1-sstep(98,112,x);
   const wfd=Math.hypot(x-WF.ix,z-WF.z),rap=Math.max(1-sstep(4.5,8,wfd),sstep(-158,-152,x)*(1-sstep(-140,-128,x))*sstep(.75,1.1,sp));
   const still=1-sstep(.08,.40,sp),slow=1-sstep(.30,.85,sp);
   const B=still*sstep(.45,.85,depth)*(1-rap),A=slow*(1-sstep(.55,.95,depth))*(1-rap)*(1-B),C=Math.max(0,1-A-B-rap);
@@ -5498,7 +5550,7 @@ function drawWeeds(){WEED.n=0;if(!S.weed||S.weedD<=0)return;
   gl.uniform1f(p.u('uWDens'),S.weedD);gl.uniform1f(p.u('uWH'),S.weedH);
   gl.bindVertexArray(emptyVAO);
   let band=[1,0,0];
-  if(!(Math.abs(cz-riverZ(cx))>R+12||cx<-172-R||cx>125+R)){
+  if(!XW&&!(Math.abs(cz-riverZ(cx))>R+12||cx<-172-R||cx>125+R)){
     const x0=Math.max(-172,cx-R),x1=Math.min(125,cx+R);
     if(x1>x0){const nx=Math.ceil((x1-x0)/dx)+1,n=nx*WEED.nv;
       gl.uniform1i(p.u('uMode'),0);gl.uniform1f(p.u('uX0'),x0);
