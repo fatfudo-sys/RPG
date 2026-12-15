@@ -91,7 +91,10 @@ window.XX_scatter = function worldScatter(ctx) {
   const maple = zoneById('maple'), bamboo = zoneById('bamboo'), sword = zoneById('swordTomb'), cold = zoneById('coldPool');
   const grid = new Map(), key = (x, z) => (Math.floor(x / 6) + 200) * 1000 + Math.floor(z / 6) + 200;
   const near = (x, z, d) => { const cx = Math.floor(x / 6), cz = Math.floor(z / 6); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = grid.get((cx + a + 200) * 1000 + cz + b + 200); if (L) for (const t of L) if (hyp(t.x - x, t.z - z) < d) return true; } return false; };
-  const add = (t) => { trees.push(t); const k = key(t.x, t.z); let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(t); };
+  // [integration] keep trees off the structures the arch module adds outside W.sites pads and open the view of 摘星樓
+  // (tower pad r 11: canopies of bamboo / pines within ~24 m hid the whole building)
+  const CLEAR = [[-224, -24, 24], [-40.9, -11.9, 8], [0, -3, 6]];
+  const add = (t) => { if (!t.hero) for (const c of CLEAR) if (hyp(t.x - c[0], t.z - c[1]) < c[2]) return; trees.push(t); const k = key(t.x, t.z); let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(t); };
   // keep the vista from the terrace towards the great waterfall open
   const vista = (x, z) => x < -28 && x > -72 && Math.abs(z + 2) < 20 + (-28 - x) * .25;
   function groundOk(x, z, maxSlope, pathM, padM) {

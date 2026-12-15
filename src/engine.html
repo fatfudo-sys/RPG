@@ -447,6 +447,7 @@ function xxM(name,a,b,c){const k='XX.'+name;if(xxBad[k]>=3)return;const x=window
 // Gates every term that was hard-coded to the demo island: river / coast / sand / roads / weeds (JS + GLSL twins).
 const XW=(()=>{try{const d=XXWD();return d&&Array.isArray(d.WATER)?d:null}catch(e){return null}})();
 const XW_CY=XW&&typeof XW.CLOUD_Y==='number'?XW.CLOUD_Y:-1e4;
+const XA=XXG(); /*[XX atmo] game mode: painterly sky gradient, layered height mist, cooler shadows (uniforms uXA/uXAMist, driven by L.xa/L.mist)*/
 function xwWet(x,z){if(!XW)return true;for(const c of XW.WATER){const dx=c.x1-c.x0,dz=c.z1-c.z0,l2=dx*dx+dz*dz;let t=l2>0?((x-c.x0)*dx+(z-c.z0)*dz)/l2:0;t=t<0?0:t>1?1:t;
   if(Math.hypot(x-c.x0-dx*t,z-c.z0-dz*t)<c.r)return true}return false}
 const xwF=v=>{const t=(+v).toFixed(3);return t.indexOf('.')<0?t+'.':t};
@@ -609,10 +610,11 @@ float treeSh1(vec3 p,vec3 n){if(uSMOn<.5)return 1.;vec3 s=smCoord(p,n,dot(n,uL))
  float r=s.z-.0007;float t=uSMTex.x*1.5;
  float acc=texture(uTSM,vec3(s.xy,r))*2.+texture(uTSM,vec3(s.xy+vec2(t,t),r))+texture(uTSM,vec3(s.xy-vec2(t,t),r));
  return mix(1.,acc*.25,ed);}
-vec3 shTint(float sh){return mix(vec3(.80,.86,1.06),vec3(1.),sh);}
+vec3 shTint(float sh){return mix(${XA?'vec3(.74,.90,1.05)':'vec3(.80,.86,1.06)'},vec3(1.),sh);}
 
 // ===== Atmosphere: analytic single scattering (Rayleigh + Mie + ozone), night sky, aerial perspective =====
 uniform vec3 uSunDir;uniform vec3 uMoonDir;uniform float uNight;uniform vec3 uHorSun;uniform float uMorn;
+uniform vec4 uXA;uniform vec3 uXAMist; // [XX atmo] uXA = (mist top y, mist density, 1/falloff metres, painted-sky amount)
 const vec3 A_BR=vec3(.13,.36,1.)*.62;const float A_KM=.020;const vec3 A_OZ=vec3(.12,.26,.01);
 float airM(float y){y=max(y,0.);return 1./(y+.035*exp(-y*8.)+.012);}
 vec3 skyDay(vec3 d,vec3 s){float mu=dot(d,s);vec3 ext=A_BR+A_KM;
@@ -624,6 +626,12 @@ vec3 skyDay(vec3 d,vec3 s){float mu=dot(d,s);vec3 ext=A_BR+A_KM;
  ins*=mix(vec3(1.),vec3(1.,.93,1.14),uMorn*(1.-smoothstep(.04,.4,s.y)));   // dawn: cooler, pinker than dusk
  vec3 c=1.-exp(-ins*1.3);float l=dot(c,vec3(.2126,.7152,.0722));return max(vec3(0.),l+(c-l)*1.35);}
 vec3 skyBase(vec3 d){d.y=max(d.y,0.);vec3 c=skyDay(d,uSunDir);
+${XA?` {// [XX atmo] painted sky: cream horizon -> pale teal zenith from the graded light colours, wide warm sun glow
+  float sw=pow(clamp(dot(normalize(d.xz+1e-5),normalize(uSunDir.xz+1e-5))*.5+.5,0.,1.),2.5);
+  vec3 hz=mix(uHor,uHorSun,sw*(1.-.6*d.y));float gy=pow(1.-d.y,3.2);
+  vec3 g=mix(uZen,hz,gy)+ (hz-uZen)*.18*exp(-d.y*5.);
+  float mu=max(dot(d,uSunDir),0.);g+=uHorSun*(pow(mu,5.)*.10+pow(mu,48.)*.30)*(1.-uNight)*smoothstep(-.12,.05,uSunDir.y);
+  c=mix(c,g,uXA.w);}`:''}
  float y=pow(d.y,.5);c+=mix(vec3(.05,.08,.15),vec3(.012,.025,.06),y)*uNight;
  float mm=max(dot(d,uMoonDir),0.);c+=vec3(.30,.38,.55)*(pow(mm,48.)*.30+pow(mm,6.)*.05)*uNight;
  return c;}
@@ -634,7 +642,12 @@ vec3 fog(vec3 col,vec3 p){float d=distance(p,uCam);vec3 v=(p-uCam)/max(d,1e-3);
  vec2 vh=normalize(v.xz+1e-5),sh=normalize(uSunDir.xz+1e-5);
  vec3 ins=mix(uHor,uHorSun,pow(clamp(dot(vh,sh)*.5+.5,0.,1.),4.));
  ins=mix(ins,uZen,clamp(v.y*1.5,0.,.45));
- return col*T+ins*(1.-T);}
+${XA?` vec3 c=col*T+ins*(1.-T);
+ // [XX atmo] layered height mist: exponential layer resting on the cloud sea, integrated along the view ray
+ float kk=clamp(uXA.z*(p.y-uCam.y),-9.,30.),fi=abs(kk)>1e-3?(1.-exp(-kk))/kk:1.;
+ float od=min(uXA.y*d*min(exp(-uXA.z*(uCam.y-uXA.x)),4.)*fi,8.);
+ float sw=pow(clamp(dot(vh,sh)*.5+.5,0.,1.),3.);
+ return mix(mix(uXAMist,uHorSun,sw*.35),c,mix(exp(-od),1.,.06));}`:` return col*T+ins*(1.-T);}`}
 float roadW(float h){return ${XW?'1.':'smoothstep(3.5,5.5,h)'};}
 vec2 roadFG(vec2 p){vec2 t=clamp(p+HALF,vec2(0),vec2(${RN-1}.0-.001));ivec2 i=ivec2(floor(t));vec2 f=fract(t);
  vec2 a=texelFetch(uRoad,i,0).rg,b=texelFetch(uRoad,i+ivec2(1,0),0).rg,c=texelFetch(uRoad,i+ivec2(0,1),0).rg,d=texelFetch(uRoad,i+ivec2(1,1),0).rg;
@@ -936,7 +949,7 @@ ${XW?` {// [XX world] weathered limestone: cool/warm blotches, vertical streaks,
   float cn=abs(vnoise(cq*1.5+w2+tt)-.5)*2.;float ca=pow(1.-cn,7.)*smoothstep(0.,.6,wd)*exp(-wd*.35);col+=uSunC*ca*.55*sh;}
  vec3 fcol=fog(col,vPos);
 ${XW?` {// [XX world] everything under the cloud sea dissolves into mist (the atmosphere module draws the clouds on top)
-  float xm=smoothstep(XW_CY+7.,XW_CY-10.,vPos.y+3.*vnoise(p*.03));fcol=mix(fcol,mix(uHor,vec3(dot(uHor,vec3(.3333))),.25)*1.03+vec3(.012,.014,.02),xm);}`:''}
+  float xm=smoothstep(XW_CY+7.,XW_CY-10.,vPos.y+3.*vnoise(p*.03));fcol=mix(fcol,${XA?'uXAMist':'mix(uHor,vec3(dot(uHor,vec3(.3333))),.25)*1.03+vec3(.012,.014,.02)'},xm);}`:''}
  if(uBrush.w>.5){float bd=distance(vPos.xz,uBrush.xy),aa=fwidth(bd)*1.5+.03;
   float ring=1.-smoothstep(aa*.5,aa*1.6+.05,abs(bd-uBrush.z));
   float inn=(1.-smoothstep(aa*.4,aa*1.2,abs(bd-uBrushIn)))*.45*step(.05,uBrush.z-uBrushIn);
@@ -945,7 +958,7 @@ ${XW?` {// [XX world] everything under the cloud sea dissolves into mist (the at
  o=vec4(fcol,1.);}`;
 SRC.fsVS=`layout(location=0) in vec2 aP;out vec2 vNdc;void main(){vNdc=aP;gl_Position=vec4(aP,1.,1.);}`;
 SRC.skyFS=`in vec2 vNdc;out vec4 o;uniform mat4 uInvVP;uniform vec2 uCloudW;uniform float uCloud;uniform vec3 uSunDisk;
-float cloudD(vec2 p,float cov){float n=fbm(p)*.72+fbm(p*2.6+5.3)*.28;return smoothstep(1.02-cov-.10,1.02-cov+.24,n);}
+float cloudD(vec2 p,float cov){${XA?'p*=vec2(.62,1.25);float n=fbm(p)*.78+fbm(p*2.3+5.3)*.22;return smoothstep(1.02-cov-.22,1.02-cov+.34,n)*.9;':'float n=fbm(p)*.72+fbm(p*2.6+5.3)*.28;return smoothstep(1.02-cov-.10,1.02-cov+.24,n);'}}
 void main(){vec4 pf=uInvVP*vec4(vNdc,1.,1.);vec3 rd=normalize(pf.xyz/pf.w-uCam);
  vec3 c=skyBase(rd);float up=smoothstep(-.01,.05,rd.y);
  // sun disk with limb darkening (coloured by its own transmittance)
@@ -967,13 +980,14 @@ void main(){vec4 pf=uInvVP*vec4(vNdc,1.,1.);vec3 rd=normalize(pf.xyz/pf.w-uCam);
    float lit=clamp(1.-(dl-den*.6)*1.6,0.,1.);float fwd=pow(max(dot(rd,kd),0.),8.)*(1.-den);
    vec3 amb=mix(uZen,uHor,.55)*.82+vec3(.04,.04,.05);
    vec3 cc=amb*(1.-.25*den)+uSunC*(lit*.95+fwd*1.4)*1.05;
+${XA?'   cc=mix(cc,mix(uHor,vec3(1.),.55)*(.84+.22*lit)+uSunC*fwd*.5,.75*(1.-uNight*.5));':''}
    cc=mix(cc,skyBase(rd),smoothstep(.22,0.,rd.y)*.55);
    c=mix(c,cc,den*smoothstep(0.,.10,rd.y));}
   // cirrus: high, thin, streaked along the wind; catches sunset colour
   vec2 wd=normalize(uWind.xy+1e-4),pd=vec2(-wd.y,wd.x);vec2 cq=rd.xz/(rd.y+.18)*.42+uCloudW*1.7;
   float ci=fbm(vec2(dot(cq,wd)*.7,dot(cq,pd)*3.2)+9.);float ca=smoothstep(.55,.82,ci)*.42*smoothstep(.0,.2,rd.y)*min(1.,uCloud*1.6);
   vec3 cic=uSunC*1.25+mix(uZen,uHor,.5)*.55;c=mix(c,cic,ca*(1.-den*.8));}
- if(rd.y<0.)c=mix(c,uHor*.92,smoothstep(0.,-.06,rd.y));
+ if(rd.y<0.)c=mix(c,${XA?'mix(mix(uHor,uHorSun,pow(clamp(dot(normalize(rd.xz+1e-5),normalize(uSunDir.xz+1e-5))*.5+.5,0.,1.),2.5)),uXAMist,smoothstep(0.,-.25,rd.y))':'uHor*.92'},smoothstep(0.,-.06,rd.y));
  o=vec4(c,1.);}`;
 SRC.propVS=`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;
 layout(location=2) in vec3 iPos;layout(location=3) in vec3 iScl;layout(location=4) in vec3 iCol;layout(location=5) in vec4 iPar;
@@ -1394,7 +1408,7 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
  // Depth absorption preserves sand in the shallows; grazing angles pick up more sky.
    vec3 ext=mix(vec3(.39,.17,.13),vec3(.34,.17,.16),riv)*uMurk;
    vec3 Tr=exp(-ext*thick);
-   vec3 scat=mix(mix(vec3(.14,.46,.43),vec3(.065,.30,.39),smoothstep(.35,3.8,depV)),vec3(.105,.32,.28),riv)
+   vec3 scat=mix(mix(${XA?'vec3(.20,.47,.40),vec3(.085,.31,.30)':'vec3(.14,.46,.43),vec3(.065,.30,.39)'},smoothstep(.35,3.8,depV)),vec3(.105,.32,.28),riv)
              *(uAmb*.86+uSunC*.54*mix(.52,1.,sh))*shTint(sh);
    vec3 body=refr*Tr+scat*(1.-Tr);
    float fr=.02+.98*pow(1.-clamp(dot(N,V),0.,1.),5.);
@@ -5466,14 +5480,14 @@ function updateLight(){
   L.zen=up.map((v,i)=>v+NZ[i]*night);L.hor=hor.map((v,i)=>v+NH[i]*night);L.horSun=hs.map((v,i)=>v+NH[i]*night);
   const dayA=hor.map((h,i)=>(h*.5+up[i]*.5)*.82),fill=[.07,.07,.08],nightA=[.10,.135,.23];
   L.amb=dayA.map((v,i)=>v+fill[i]*(1-night)+nightA[i]*night+[.04,.03,.015][i]*sunK);
-  /*[XX] hook 7: XX_light(L) may regrade L.sun/L.amb/L.hor/L.zen/L.horSun/L.disk and set L.fogK (fog density multiplier)*/L.fogK=1;xxCall('XX_light',L)}
+  /*[XX] hook 7: XX_light(L) may regrade L.sun/L.amb/L.hor/L.zen/L.horSun/L.disk and set L.fogK (fog density multiplier)*/L.fogK=1;L.xa=L.xa||[XW_CY,0,.05,0];L.mist=L.mist||[.9,.93,.95];xxCall('XX_light',L)}
 let VP,invVP,CLIPY=-1e9,lastPropN=0;
 function setCommon(p){let l;const u=n=>p.u(n);
   if(l=u('uVP'))gl.uniformMatrix4fv(l,false,VP);if(l=u('uBrush')){const hv=ED.hover;gl.uniform4f(l,hv?hv[0]:0,hv?hv[2]:0,ED.size,ED.on&&hv&&CLIPY<-1e8&&ED.tool!=='obj'?1:0);
     gl.uniform1f(u('uBrushIn'),ED.size*(1-Math.min(ED.soft,.97)));const hc=ED_TOOLS[ED.tool][1];gl.uniform3f(u('uBrushC'),parseInt(hc.slice(1,3),16)/255,parseInt(hc.slice(3,5),16)/255,parseInt(hc.slice(5,7),16)/255)}if(l=u('uClipY'))gl.uniform1f(l,CLIPY);if(l=u('uCam'))gl.uniform3fv(l,S.cam.pos);if(l=u('uTime'))gl.uniform1f(l,time);
   if(l=u('uL'))gl.uniform3fv(l,L.dir);if(l=u('uSunC'))gl.uniform3fv(l,L.sun);if(l=u('uAmb'))gl.uniform3fv(l,L.amb);
   if(l=u('uHor'))gl.uniform3fv(l,L.hor);if(l=u('uZen'))gl.uniform3fv(l,L.zen);if(l=u('uFogD'))gl.uniform1f(l,.0021*S.aer*(L.fogK==null?1:L.fogK));
-  if(l=u('uSunDir'))gl.uniform3fv(l,L.sunDir);if(l=u('uMoonDir'))gl.uniform3fv(l,L.moonDir);if(l=u('uNight'))gl.uniform1f(l,L.night);if(l=u('uHorSun'))gl.uniform3fv(l,L.horSun);if(l=u('uMorn'))gl.uniform1f(l,L.morn);
+  if(l=u('uSunDir'))gl.uniform3fv(l,L.sunDir);if(l=u('uMoonDir'))gl.uniform3fv(l,L.moonDir);if(l=u('uNight'))gl.uniform1f(l,L.night);if(l=u('uHorSun'))gl.uniform3fv(l,L.horSun);if(l=u('uMorn'))gl.uniform1f(l,L.morn);if(l=u('uXA'))gl.uniform4fv(l,L.xa);if(l=u('uXAMist'))gl.uniform3fv(l,L.mist);
   if(l=u('uWind'))gl.uniform4f(l,Math.cos(S.wind.d),Math.sin(S.wind.d),S.wind.s,0);if(l=u('uContrast'))gl.uniform1f(l,S.gC);
   if(l=u('uRoadDepth'))gl.uniform1f(l,S.roadDepth);if(l=u('uRoadDetail'))gl.uniform1f(l,S.roadDetail);
   if(l=u('uCast'))gl.uniform4fv(l,casters);if(l=u('uNCast'))gl.uniform1i(l,S.shadow?nCast:0);

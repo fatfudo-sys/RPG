@@ -21,7 +21,7 @@ const T = C.tune = {
   playerDotPower: lv => 6 + lv * 2.2,   // DoT power on the player when the applier gives none
   hpManaHpPct: .05,                     // hp_and_mana skills also burn this share of CURRENT hp
   hitStop: .045, hitStopHeavy: .085,
-  respawnDelay: 3.5, respawnInvuln: 2.5, autoRespawn: true,
+  respawnDelay: 3.5, respawnInvuln: 2.5, autoRespawn: true, fallPenalty: .1,
   bufferT: .35,                         // input buffer for skills pressed during another cast
   shatterKb: 4, shatterMult: 1.5,       // heavy hit on a frozen target
   shockSplash: .3, shockSplashR: 3.2,
@@ -768,9 +768,12 @@ function cast(slot, ev) {
   if (!sk.canMove) { XX.castLock(castT + rec); P.vx *= .2; P.vz *= .2; }
   P.atk = 0;
   for (const f of HOOKS.cast) f(sk, slot);
+  // [integration] the player module owns cast poses (clip choice, rate, lunge, hover, lotus); it must run before 'skillCast'
+  // so that its event fallback sees the pose as already handled.
+  try { const PF = XX.playerFx; if (PF && PF.castPose) { if (castT > .0001) CAST.posed = !!PF.castPose(sk, { phase: 'start', castT, recT: rec, yaw: aim.yaw }); else CAST.posedFire = !!PF.castPose(sk, { phase: 'fire', castT: 0, recT: rec, yaw: aim.yaw, tgt: aim.tgt }); } } catch (e) { XX.logErr('combat.castPose', e); }
   XX.emit('skillCast', sk, slot);
   try { fxCastStart(CAST); } catch (e) { XX.logErr('combat.fxCastStart', e); }
-  if (castT >= .3) XX.playClip('charge', 1, { hold: castT, force: true });
+  if (castT >= .3 && !CAST.posed) XX.playClip('charge', 1, { hold: castT, force: true });
   if (castT <= .0001) fireCast();
   return true;
 }
@@ -780,7 +783,9 @@ function fireCast() {
   const sk = c.sk;
   if (c.tgt && alive(c.tgt) && sk.slot !== 'buff') { c.yaw = Math.atan2(c.tgt.x - P.x, c.tgt.z - P.z); if (sk.params.targetPoint || sk.shape === 'ground_zone') { const d = hyp(c.tgt.x - P.x, c.tgt.z - P.z); if (d <= c.range + 1) { c.x = c.tgt.x; c.z = c.tgt.z; c.y = eY(c.tgt); } } P.yaw = c.yaw; }
   const clip = sk.slot === 'buff' ? 'release' : sk.slot === 'ranged' ? (sk.cast >= .3 ? 'release' : 'atk2') : sk.shape === 'dash_strike' ? 'atk3' : (sk.cast >= .3 ? 'release' : 'atk1');
-  XX.playClip(clip, sk.slot === 'buff' ? .9 : 1.25, { force: true, hold: Math.max(.25, c.recT + .15) });
+  let posed = !!c.posedFire;
+  if (!posed) try { const PF = XX.playerFx; if (PF && PF.castPose) posed = !!PF.castPose(sk, { phase: 'fire', castT: c.castT, recT: c.recT, yaw: c.yaw, tgt: c.tgt }); } catch (e) { XX.logErr('combat.castPose', e); }
+  if (!posed) XX.playClip(clip, sk.slot === 'buff' ? .9 : 1.25, { force: true, hold: Math.max(.25, c.recT + .15) });
   sfx('swing', 1.2);
   const ex = EXEC[sk.shape];
   try { if (ex) ex(sk, c.rank, c, c.slot); } catch (e) { XX.logErr('combat.exec:' + sk.id, e); }
@@ -2032,6 +2037,9 @@ Object.assign(XX.debug, {
     equipped: Object.assign({}, PL.equipped), buffs: PL.buffs.map(b => b.id + ':' + b.t.toFixed(1)), syn: ACTIVE_SYN.map(s => s.id), prims: PRIMS.length, proj: PROJ.length, zones: ZONES.length, cast: CAST ? CAST.sk.id : null }; },
   fxCount: () => PRIMS.length
 });
+
+// [integration] falling into the cloud sea (world module teleports the player back and emits 'cloudRescue'): a non-lethal toll
+XX.on('cloudRescue', () => { if (PL.dead || !(T.fallPenalty > 0)) return; const loss = Math.min(PL.hp - 1, PL.hpMax * T.fallPenalty); if (loss > 0) { PL.hp -= loss; floatAt(P.x, P.y + 1.7, P.z, '-' + Math.round(loss), '#ff8a70', 1); } });
 
 // ---- public API ----
 Object.assign(C, {

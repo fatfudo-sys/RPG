@@ -27,7 +27,7 @@ const T = {
   bank: 1.35, bankMax: .62, runLean: .45, runLeanMax: .16,
   // camera
   fov: 58, fovFly: 9, fovSprint: 3.5, fovDodge: 5, fovK: 4.5,
-  lagXZ: 15, lagY: 9, lagYAir: 6, lagMax: 1.7,
+  lagXZ: 15, lagY: 9, lagYAir: 6, lagMax: 1.4,
   shoulder: .46, lift: .2, lookAhead: .05,
   flyPull: .38, sprintPull: .08,
   autoRot: 1.15, autoRotDelay: 1.1,
@@ -35,7 +35,7 @@ const T = {
   colIn: 30, colOut: 3.5, colMargin: .3, colMinR: .7,
   shake: 1, defaultPitch: -.16, defaultDist: 6.2,
   // meditation
-  medHpPct: .03, medMpPct: .07, medDelay: .8, medHover: .26,
+  medHpPct: .03, medMpPct: .07, medDelay: .8, medHover: .24,
   // fx
   motes: 10, ghostLife: .42, ghostGap: .075, ghostMax: 5, ribbonLife: .5,
   colA: [.80, .58, 1.0],   // lilac
@@ -147,7 +147,7 @@ function lotusBurst(x, y, z, r1, life, k) {
 }
 const FLY = { exhausted: false, ban: false, banToast: 0, drainAcc: 0 };
 XX.on('doubleJump', () => {
-  lotusBurst(P.x, P.y + .02, P.z, 1.25, .62, 1.1);
+  lotusBurst(P.x, P.y + .02, P.z, 1.3, .8, 1.15);
   petals(P.x, P.y + .1, P.z, 12, 2.2, .6);
   for (let i = 0; i < Math.round(8 * qScale()); i++) { const a = rnd() * TAU; sparkle(P.x + Math.cos(a) * .3, P.y + .1, P.z + Math.sin(a) * .3, Math.cos(a) * 1.6, -.4 - rnd(), Math.sin(a) * 1.6, rnd() < .5 ? T.colA : T.colB, .03 + rnd() * .03, .5 + rnd() * .3, 1.5); }
 });
@@ -171,7 +171,9 @@ function flyTick(dt) {
   if (P.fly) {
     if (mpMax > 0 && XX.state === 'play') {
       const boost = (S.keys.has('ShiftLeft') || S.keys.has('ShiftRight')) && Math.hypot(P.vx, P.vz) > MOVE.fly * .7;
-      PL.mp = Math.max(0, (+PL.mp || 0) - mpMax * (T.flyDrainPct + (boost ? T.flyBoostPct : 0)) * dt);
+      // net drain: the combat module keeps regenerating the resource (PL.d.mpRegen per second), so cancel that first
+      const regen = PL.d && isFinite(PL.d.mpRegen) ? Math.max(0, +PL.d.mpRegen) : 0;
+      PL.mp = Math.max(0, (+PL.mp || 0) - (regen + mpMax * (T.flyDrainPct + (boost ? T.flyBoostPct : 0))) * dt);
       if (PL.mp <= 0 && !FLY.exhausted) {
         FLY.exhausted = true; MOVE0.flyUp = MOVE.flyUp; MOVE0.flySink = MOVE.flySink;
         XX.ui.toast('靈力耗盡——飛劍緩緩降落');
@@ -285,8 +287,8 @@ function castPose(sk, o) {
     else if (shape === 'circle_aoe' || (sk.hits || 1) >= 3) { clip = 'atk3'; t0 = .08; }
     else { clip = (POSE.alt++ & 1) ? 'atk2' : 'atk1'; t0 = .1; }
   }
-  const hold = Math.max(.25, rec + .12), dur = clipDur(clip) * (1 - t0);
-  res.clip = clip; res.rate = clamp(dur * .92 / hold, slot === 'buff' ? .7 : .85, 2.3); res.hold = hold;
+  const hold = Math.max(slot === 'buff' ? .6 : .25, rec + .12), dur = clipDur(clip) * (1 - t0);
+  res.clip = clip; res.rate = slot === 'buff' ? clamp(dur * .92 / hold, .7, 1.35) : clamp(dur * .92 / hold, .85, 2.3); res.hold = hold;
   if (wantClip) XX.playClip(clip, res.rate, { force: true, hold, t0 });
   if (wantMotion) {
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
@@ -403,7 +405,8 @@ function camTick(dt, raw) {
   if (cam.yaw !== C.lastYaw || cam.pitch !== C.lastPitch || cam.dist !== C.lastDist) C.idleT = 0; else C.idleT += cdt;
   const sp = Math.hypot(P.vx, P.vz), plock = document.pointerLockElement === canvas;
   // ---- lock-on steering / auto-rotate (they write cam.yaw / cam.pitch: the engine's own orbit state) ----
-  const tg = safeCall('target', () => XX.target()), hard = !!(tg && XX.isHardLock() && isFinite(tg.x) && isFinite(tg.z));
+  let tg = null, hard = false;
+  try { tg = XX.target(); hard = !!(tg && XX.isHardLock() && isFinite(tg.x) && isFinite(tg.z)); } catch (e) { tg = null; hard = false; }
   let lockX = 0, lockY = 0, lockD = 0;
   if (hard) {
     const dx = tg.x - P.x, dz = tg.z - P.z, d = Math.hypot(dx, dz);
@@ -428,7 +431,7 @@ function camTick(dt, raw) {
   C.lastYaw = cam.yaw; C.lastPitch = cam.pitch; C.lastDist = cam.dist;
   // ---- focus point with lag ----
   const eye = P.fly ? 1.12 : 1.42, la = Math.min(1, sp * T.lookAhead / (Math.hypot(P.vx, P.vz) * T.lookAhead + 1e-3)) * T.lookAhead;
-  const tx = P.x + P.vx * la, ty0 = P.y + eye + FX.hover + MED.w * T.medHover * .5, tz = P.z + P.vz * la;
+  const tx = P.x + P.vx * la, ty0 = P.y + eye + FX.hover + MED.w * (T.medHover - SIT.seat) * .8, tz = P.z + P.vz * la;
   if (!C.init || Math.hypot(P.x - C.px, P.z - C.pz) > 9) { C.init = true; C.fx = tx; C.fy = ty0; C.fz = tz; C.dist = cam.dist; C.sx = 0; }
   else {
     C.fx = damp(C.fx, tx, T.lagXZ, cdt); C.fz = damp(C.fz, tz, T.lagXZ, cdt);
@@ -548,7 +551,7 @@ XX.on('charReady', () => { safeCall('applyLook', applyLook); });
   chModelMatrix = function () {
     const M = _cmm();
     try {
-      const yOff = FX.hover + MED.w * (T.medHover + Math.sin(time * 1.6) * .035);
+      const yOff = FX.hover + MED.w * (T.medHover - SIT.seat + Math.sin(time * 1.6) * .03);
       if (yOff) M[13] += yOff;
       const r = FX.roll;
       if (Math.abs(r) > .004) {
@@ -566,52 +569,140 @@ XX.on('charReady', () => { safeCall('applyLook', applyLook); });
     return M;
   };
 }
-// seated pose for meditation: fold the legs under the skirt (local bone offsets on top of the playing clip)
-const SIT = { md: null, idx: null, thigh: [-1.45, 0, .5], shin: [2.1, 0, 0], foot: [.0, .42, .12], hip: -.0, spine: .06, arm: .0 };
-function qFromEuler(x, y, z, out) {
-  const cx = Math.cos(x / 2), sx = Math.sin(x / 2), cy = Math.cos(y / 2), sy = Math.sin(y / 2), cz = Math.cos(z / 2), sz = Math.sin(z / 2);
-  out[0] = sx * cy * cz - cx * sy * sz; out[1] = cx * sy * cz + sx * cy * sz; out[2] = cx * cy * sz - sx * sy * cz; out[3] = cx * cy * cz + sx * sy * sz; return out;
+// seated pose for meditation (lotus position). No sit clip exists, so the pose is built procedurally on top of the
+// clip player: blend the body to the bind pose, then aim thighs / shins / arms at model-space directions
+// (+x = her left, +y up, +z forward), put the feet (free IK targets) at the shin ends and the sword on her back.
+const SIT = {
+  md: null, I: null, seat: .5,                       // seat: height (m) of the folded legs' underside in the standing model
+  thigh: [.80, -.20, .56], shinL: [-.93, -.10, .10], shinR: [.93, -.24, -.04],
+  uarm: [.30, -.93, .10], farm: [.42, -.60, .68], hand: [.35, -.72, .6], bow: .09
+};
+const qT1 = [0, 0, 0, 1], qT2 = [0, 0, 0, 1], qT3 = [0, 0, 0, 1], qT4 = [0, 0, 0, 1], qT5 = [0, 0, 0, 1], vT1 = [0, 0, 0], vT2 = [0, 0, 0], vT3 = [0, 0, 0];
+function qMul(a, b, o) {
+  const x = a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], y = a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0];
+  const z = a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], w = a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
+  o[0] = x; o[1] = y; o[2] = z; o[3] = w; return o;
 }
-const QT1 = [0, 0, 0, 1];
-function qPost(R, d, w) {   // R = slerp(R, R*d, w) (nlerp is plenty here)
-  const x = R[3] * d[0] + R[0] * d[3] + R[1] * d[2] - R[2] * d[1], y = R[3] * d[1] - R[0] * d[2] + R[1] * d[3] + R[2] * d[0];
-  const z = R[3] * d[2] + R[0] * d[1] - R[1] * d[0] + R[2] * d[3], q = R[3] * d[3] - R[0] * d[0] - R[1] * d[1] - R[2] * d[2];
-  const sgn = (x * R[0] + y * R[1] + z * R[2] + q * R[3]) < 0 ? -1 : 1;
-  let a = R[0] + (x * sgn - R[0]) * w, b = R[1] + (y * sgn - R[1]) * w, c = R[2] + (z * sgn - R[2]) * w, e = R[3] + (q * sgn - R[3]) * w;
-  const l = Math.hypot(a, b, c, e) || 1; R[0] = a / l; R[1] = b / l; R[2] = c / l; R[3] = e / l;
+function qRot(q, v, o) {   // rotate v by unit quaternion q
+  const x = v[0], y = v[1], z = v[2], qx = q[0], qy = q[1], qz = q[2], qw = q[3];
+  const tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x);
+  o[0] = x + qw * tx + qy * tz - qz * ty; o[1] = y + qw * ty + qz * tx - qx * tz; o[2] = z + qw * tz + qx * ty - qy * tx; return o;
+}
+function qOfMat(m, o) {    // rotation of a (scaled) column-major 4x4
+  const sx = Math.hypot(m[0], m[1], m[2]) || 1, sy = Math.hypot(m[4], m[5], m[6]) || 1, sz = Math.hypot(m[8], m[9], m[10]) || 1;
+  const a = m[0] / sx, b = m[1] / sx, c = m[2] / sx, d = m[4] / sy, e = m[5] / sy, f = m[6] / sy, g = m[8] / sz, h = m[9] / sz, i = m[10] / sz, tr = a + e + i;
+  let x, y, z, w;
+  if (tr > 0) { const S2 = Math.sqrt(tr + 1) * 2; w = .25 * S2; x = (f - h) / S2; y = (g - c) / S2; z = (b - d) / S2; }
+  else if (a > e && a > i) { const S2 = Math.sqrt(1 + a - e - i) * 2; w = (f - h) / S2; x = .25 * S2; y = (d + b) / S2; z = (g + c) / S2; }
+  else if (e > i) { const S2 = Math.sqrt(1 + e - a - i) * 2; w = (g - c) / S2; x = (d + b) / S2; y = .25 * S2; z = (h + f) / S2; }
+  else { const S2 = Math.sqrt(1 + i - a - e) * 2; w = (b - d) / S2; x = (g + c) / S2; y = (h + f) / S2; z = .25 * S2; }
+  const l = Math.hypot(x, y, z, w) || 1; o[0] = x / l; o[1] = y / l; o[2] = z / l; o[3] = w / l; return o;
+}
+function qFromTo(ax, ay, az, bx, by, bz, o) {   // shortest rotation a -> b (any lengths)
+  const la = Math.hypot(ax, ay, az) || 1, lb = Math.hypot(bx, by, bz) || 1; ax /= la; ay /= la; az /= la; bx /= lb; by /= lb; bz /= lb;
+  const d = ax * bx + ay * by + az * bz;
+  if (d < -.9999) { o[0] = 1; o[1] = 0; o[2] = 0; o[3] = 0; if (Math.abs(ax) > .9) { o[0] = 0; o[1] = 1; } return o; }
+  const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, w = 1 + d, l = Math.hypot(x, y, z, w) || 1;
+  o[0] = x / l; o[1] = y / l; o[2] = z / l; o[3] = w / l; return o;
+}
+function qNlerp(R, q, w) {
+  const sgn = (R[0] * q[0] + R[1] * q[1] + R[2] * q[2] + R[3] * q[3]) < 0 ? -1 : 1;
+  const a = R[0] + (q[0] * sgn - R[0]) * w, b = R[1] + (q[1] * sgn - R[1]) * w, c = R[2] + (q[2] * sgn - R[2]) * w, e = R[3] + (q[3] * sgn - R[3]) * w, l = Math.hypot(a, b, c, e) || 1;
+  R[0] = a / l; R[1] = b / l; R[2] = c / l; R[3] = e / l;
+}
+// apply the model-space rotation D to node i (local R' = Pw^-1 · D · Pw · R), blended by w
+function worldRot(g, W, i, D, w) {
+  const R = g.R[i]; if (i < 0 || !R) return;
+  const p = g.par[i];
+  if (p >= 0 && W[p]) { qOfMat(W[p], qT2); qMul(D, qMul(qT2, R, qT3), qT3); qT2[0] = -qT2[0]; qT2[1] = -qT2[1]; qT2[2] = -qT2[2]; qMul(qT2, qT3, qT3); }
+  else qMul(D, R, qT3);
+  qNlerp(R, qT3, w);
+}
+// hang: optional bone-local "drape" direction (what pointed down in the bind pose, e.g. the wide sleeve): after the aim the
+// bone is twisted about its own axis so that this side hangs down again.
+function aimNode(g, W, i, cx, cy, cz, want, sx, w, hang) {
+  if (i < 0 || !(Math.hypot(cx, cy, cz) > 1e-5)) return;
+  const D = qFromTo(cx, cy, cz, want[0] * sx, want[1], want[2], qT1);
+  if (hang) {
+    let ax = want[0] * sx, ay = want[1], az = want[2]; const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
+    qRot(D, qRot(qOfMat(W[i], qT5), hang, vT3), vT3);                       // where the drape side points after the aim
+    let d = vT3[0] * ax + vT3[1] * ay + vT3[2] * az; const hx = vT3[0] - ax * d, hy = vT3[1] - ay * d, hz = vT3[2] - az * d;
+    d = -ay; const gx = -ax * d, gy = -1 - ay * d, gz = -az * d;             // straight down, projected off the bone axis
+    if (Math.hypot(hx, hy, hz) > .05 && Math.hypot(gx, gy, gz) > .15) { qFromTo(hx, hy, hz, gx, gy, gz, qT5); qMul(qT5, D, D); }
+  }
+  worldRot(g, W, i, D, w);
 }
 function sitIdx(md) {
-  if (SIT.md === md) return SIT.idx;
-  SIT.md = md; SIT.idx = null;
-  const N = md && md.gcx && md.gcx.J && md.gcx.J.nodes; if (!N) return null;
+  if (SIT.md === md) return SIT.I;
+  SIT.md = md; SIT.I = null;
+  const g = md && md.gc, N = md && md.gcx && md.gcx.J && md.gcx.J.nodes; if (!g || !N || !g.par || !g.rest) return null;
   const f = re => N.findIndex(n => re.test(n.name || ''));
-  const I = { tl: f(/^ThighBone\.L/), tr: f(/^ThighBone\.R/), sl: f(/^ShinBone\.L/), sr: f(/^ShinBone\.R/), fl: f(/^IkFootTarget\.L/), fr: f(/^IkFootTarget\.R/), hip: f(/^CenterBodyBone/), sp: f(/^UpperBodyBone/) };
-  if (I.tl < 0 || I.tr < 0 || I.sl < 0 || I.sr < 0) return null;
-  return SIT.idx = I;
+  const side = s => ({
+    th: f(new RegExp('^ThighBone\\.' + s)), sh: f(new RegExp('^ShinBone\\.' + s)), ik: f(new RegExp('^IkFootTarget\\.' + s)), ft: f(new RegExp('^footBone\\.' + s)), toe: f(new RegExp('^toeBone\\.' + s)),
+    ua: f(new RegExp('^upperArmBone\\.' + s)), fa: f(new RegExp('^lowerArmBone\\.' + s)), hd: f(new RegExp('^handBone\\.' + s)), fg: f(new RegExp('^upperFingersBone\\.' + s)),
+    len: .36, ax: [0, -1, 0], hang: [0, -1, 0]
+  });
+  const I = { L: side('L'), R: side('R'), head: f(/^headBone/), ub: f(/^UpperBodyBone/), body: [] };
+  for (const s of [I.L, I.R]) if (s.th < 0 || s.sh < 0 || s.ik < 0 || s.ft < 0 || g.par[s.ik] < 0) return null;
+  const re = /^(Root|CenterBody|hipBone|ThighBone|ShinBone|lowerBody|UpperBody|shoulderBone|upperArm|lowerArm|handBone|upperPointy|LowerPointy|upperFingers|lowerFingers|upperThumb|lowerThumb|neckBone|headBone|kneePole|IkFootTarget|footBone|toeBone)/;
+  N.forEach((n, i) => { const r = g.rest[i]; if (re.test(n.name || '') && r && !r.m && r.r && r.t && g.R[i] && g.T[i]) I.body.push(i); });
+  // shin axis / length from the bind pose (the ankle is the foot bone there)
+  const W = gcWorld(g, true);
+  for (const s of [I.L, I.R]) {
+    const k = W[s.sh], a = W[s.ft], dx = a[12] - k[12], dy = a[13] - k[13], dz = a[14] - k[14], l = Math.hypot(dx, dy, dz);
+    if (!(l > .05)) return null;
+    s.len = l; qOfMat(k, qT1); qT1[0] = -qT1[0]; qT1[1] = -qT1[1]; qT1[2] = -qT1[2]; vT1[0] = dx / l; vT1[1] = dy / l; vT1[2] = dz / l; qRot(qT1, vT1, s.ax);
+    if (s.fa >= 0) { qOfMat(W[s.fa], qT1); qT1[0] = -qT1[0]; qT1[1] = -qT1[1]; qT1[2] = -qT1[2]; vT1[0] = 0; vT1[1] = -1; vT1[2] = 0; qRot(qT1, vT1, s.hang); }
+  }
+  return SIT.I = I;
 }
-{
-  const _gm = gcMats;
-  gcMats = function (g) {
-    if (MED.w > .01 && g && g.R) {
-      try {
-        const I = sitIdx(CH.md), w = MED.w * MED.w * (3 - 2 * MED.w);
-        if (I) {
-          const th = SIT.thigh, sh = SIT.shin;
-          if (g.R[I.tl]) qPost(g.R[I.tl], qFromEuler(th[0], th[1], th[2], QT1), w);
-          if (g.R[I.tr]) qPost(g.R[I.tr], qFromEuler(th[0], -th[1], -th[2], QT1), w);
-          if (g.R[I.sl]) qPost(g.R[I.sl], qFromEuler(sh[0], sh[1], sh[2], QT1), w);
-          if (g.R[I.sr]) qPost(g.R[I.sr], qFromEuler(sh[0], -sh[1], -sh[2], QT1), w);
-          const ft = SIT.foot;
-          if (I.fl >= 0 && g.T[I.fl]) { g.T[I.fl][0] += ft[0] * w; g.T[I.fl][1] += ft[1] * w; g.T[I.fl][2] += ft[2] * w; }
-          if (I.fr >= 0 && g.T[I.fr]) { g.T[I.fr][0] -= ft[0] * w; g.T[I.fr][1] += ft[1] * w; g.T[I.fr][2] += ft[2] * w; }
-          if (I.hip >= 0 && g.T[I.hip] && SIT.hip) g.T[I.hip][1] += SIT.hip * w;
-          if (I.sp >= 0 && g.R[I.sp] && SIT.spine) qPost(g.R[I.sp], qFromEuler(SIT.spine, 0, 0, QT1), w);
-        }
-      } catch (e) { XX.logErr('player.sit', e); }
-    }
-    return _gm(g);
-  };
+function sitPose(g, w) {
+  const I = sitIdx(CH.md); if (!I) return;
+  // 1. towards the (symmetric, upright) bind pose
+  for (let n = 0; n < I.body.length; n++) {
+    const i = I.body[n], r = g.rest[i], Tn = g.T[i];
+    qNlerp(g.R[i], r.r, w); Tn[0] += (r.t[0] - Tn[0]) * w; Tn[1] += (r.t[1] - Tn[1]) * w; Tn[2] += (r.t[2] - Tn[2]) * w;
+  }
+  let W = gcWorld(g, false);
+  // 2. thighs out, upper arms down, a slight bow + breathing
+  for (let k = 0; k < 2; k++) {
+    const s = k ? I.R : I.L, sx = k ? -1 : 1;
+    let a = W[s.th], b = W[s.sh]; aimNode(g, W, s.th, b[12] - a[12], b[13] - a[13], b[14] - a[14], SIT.thigh, sx, w);
+    if (s.ua >= 0 && s.fa >= 0) { a = W[s.ua]; b = W[s.fa]; aimNode(g, W, s.ua, b[12] - a[12], b[13] - a[13], b[14] - a[14], SIT.uarm, sx, w); }
+  }
+  const br = Math.sin(time * 1.25) * .012;
+  if (I.ub >= 0) { qT4[0] = Math.sin(br); qT4[1] = 0; qT4[2] = 0; qT4[3] = Math.cos(br); worldRot(g, W, I.ub, qT4, w); }
+  if (I.head >= 0) { const hb = SIT.bow * .5; qT4[0] = Math.sin(hb); qT4[1] = 0; qT4[2] = 0; qT4[3] = Math.cos(hb); worldRot(g, W, I.head, qT4, w); }
+  W = gcWorld(g, false);
+  // 3. shins folded in, forearms resting towards the knees
+  for (let k = 0; k < 2; k++) {
+    const s = k ? I.R : I.L, sx = k ? -1 : 1;
+    qRot(qOfMat(W[s.sh], qT4), s.ax, vT2); aimNode(g, W, s.sh, vT2[0], vT2[1], vT2[2], k ? SIT.shinR : SIT.shinL, 1, w);
+    if (s.fa >= 0 && s.hd >= 0) { const a = W[s.fa], b = W[s.hd]; aimNode(g, W, s.fa, b[12] - a[12], b[13] - a[13], b[14] - a[14], SIT.farm, sx, w, s.hang); }
+  }
+  W = gcWorld(g, false);
+  // 4. feet at the shin ends (the feet are free IK targets under the root), toes relaxed, hands on the knees
+  for (let k = 0; k < 2; k++) {
+    const s = k ? I.R : I.L, sx = k ? -1 : 1, kn = W[s.sh];
+    qRot(qOfMat(kn, qT4), s.ax, vT2);
+    const fx = kn[12] + vT2[0] * s.len, fy = kn[13] + vT2[1] * s.len, fz = kn[14] + vT2[2] * s.len;
+    const inv = mInv(W[g.par[s.ik]]), Tn = g.T[s.ik];
+    Tn[0] = inv[0] * fx + inv[4] * fy + inv[8] * fz + inv[12]; Tn[1] = inv[1] * fx + inv[5] * fy + inv[9] * fz + inv[13]; Tn[2] = inv[2] * fx + inv[6] * fy + inv[10] * fz + inv[14];
+    if (s.toe >= 0) { const a = W[s.ft], b = W[s.toe]; vT1[0] = vT2[0] * .7; vT1[1] = vT2[1] * .7 - .45; vT1[2] = vT2[2] * .7 + .35; aimNode(g, W, s.ft, b[12] - a[12], b[13] - a[13], b[14] - a[14], vT1, 1, w); }
+    if (s.hd >= 0 && s.fg >= 0) { const a = W[s.hd], b = W[s.fg]; aimNode(g, W, s.hd, b[12] - a[12], b[13] - a[13], b[14] - a[14], SIT.hand, sx, w); }
+  }
+  if (g.sh) g.sh.w = Math.max(g.sh.w || 0, w);      // sword rests on her back
 }
+// The pose must be in place before the engine's hair physics runs (it solves the strands against the head's final
+// orientation), so hook clHairSim (called by gcUpdate right after the clip is sampled); gcMats is the fallback when the
+// hair physics is switched off.
+function sitApply(g) {
+  if (!(MED.w > .01) || !g || !g.R || !g.T || SIT.ok === false) return;
+  try { sitPose(g, MED.w * MED.w * (3 - 2 * MED.w)); }
+  catch (e) { SIT.ok = false; XX.logErr('player.sit', e); }
+}
+if (typeof clHairSim === 'function') { const _hs = clHairSim; clHairSim = function (g, dt) { sitApply(g); SIT.done = true; return _hs(g, dt); }; }
+{ const _gm = gcMats; gcMats = function (g) { if (!SIT.done) sitApply(g); SIT.done = false; return _gm(g); }; }
 
 // =====================================================================================================
 // 8. spirit FX — motes, lotus, light ribbons, speed lines (one dynamic buffer, one draw), dodge afterimages
@@ -684,7 +775,7 @@ float xpLin(float d){return 800./(5000.08-(d*2.-1.)*4999.92);}
 float xpPetal(vec2 q,float n,float r0,float r1,float rot){float r=length(q),th=atan(q.y,q.x)+rot;float u=fract(th*n/6.2831853)-.5;
  float t=clamp((r-r0)/(r1-r0),0.,1.);float w=.5*pow(max(sin(3.14159*pow(t,.72)),0.),.75);float d=w-abs(u);
  float m=step(r0,r)*step(r,r1);float inside=smoothstep(0.,.05,d)*m;float edge=smoothstep(.07,0.,abs(d))*m;
- return edge*.85+inside*(.16+.34*t)*(.7+.3*cos(u*12.566));}
+ return edge*.5+inside*(.22+.55*t*t)*(.72+.28*cos(u*12.566));}
 void main(){vec2 q=vUV*2.-1.;float a=0.;vec3 c=vC.rgb;float bias=.02,soft=.35;
  if(vK<.5){float r2=dot(q,q);a=exp(-r2*4.5)*.55+exp(-r2*38.)*1.3;a*=smoothstep(1.,.6,r2);}
  else if(vK<1.5){float r=length(q);float p1=xpPetal(q,8.,.36,.97,0.),p2=xpPetal(q,8.,.15,.6,.3927),p3=xpPetal(q,6.,.03,.3,.2);
@@ -742,15 +833,15 @@ function buildFx() {
   const cp = Math.cos(cam.pitch), dx = Math.sin(cam.yaw) * cp, dy = Math.sin(cam.pitch), dz = Math.cos(cam.yaw) * cp;
   let rx = -dz, rz = dx; const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
   VW.rx = rx; VW.ry = 0; VW.rz = rz; VW.ux = -rz * dy; VW.uy = rz * dx - rx * dz; VW.uz = rx * dy; VW.dx = dx; VW.dy = dy; VW.dz = dz;
-  const t = time, q = qScale(), px = P.x, py = P.y + FX.hover + MED.w * T.medHover, pz = P.z;
+  const t = time, q = qScale(), px = P.x, py = P.y + FX.hover, pz = P.z;
   const vis = !P.swim && XX.state !== 'title';
   // lotus at the feet (idle / meditation)
   if (FX.lotusK > .01 && vis) {
     const gy = P.y + .05, r = lerp(.95, 1.55, MED.w) * (1 + Math.sin(t * 1.3) * .02);
-    decal(px, gy, pz, r, t * .16, T.colA, FX.lotusK * (.55 + .08 * Math.sin(t * 2.1)));
-    if (MED.w > .05) decal(px, gy + .02, pz, r * 1.55, -t * .1, T.colB, MED.w * .22);
+    decal(px, gy, pz, r, t * .16, T.colA, FX.lotusK * (.44 + .06 * Math.sin(t * 2.1)));
+    if (MED.w > .05) decal(px, gy + .02, pz, r * 1.55, -t * .1, T.colB, MED.w * .16);
   }
-  for (const b of FX.bursts) if (b.on) { const k = b.t / b.life, e = 1 - (1 - k) * (1 - k); decal(b.x, b.y, b.z, lerp(b.r0, b.r1, e), b.rot + k * .8, T.colB, (1 - k) * (1 - k) * b.k * 1.1); }
+  for (const b of FX.bursts) if (b.on) { const k = b.t / b.life, e = 1 - (1 - k) * (1 - k); decal(b.x, b.y, b.z, lerp(b.r0, b.r1, e), b.rot + k * .8, T.colB, Math.pow(1 - k, 1.4) * b.k * .7); }
   // orbiting motes
   if (vis && FX.auraK > .01) {
     const n = Math.max(4, Math.round(T.motes * q * (1 + MED.w * .8)));
