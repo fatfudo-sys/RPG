@@ -144,6 +144,7 @@ assets/claris.glb         角色模型（CC BY-NC 4.0）
 data/                     技能／境界資料包（json、csv、企劃文件）
 tools/gen-data.mjs        data/json → src/xx/20-data.js
 tools/shot.mjs            無頭瀏覽器測試＋截圖
+tools/perf.mjs            效能量測（繪製呼叫、三角形、各算繪階段、JS 時間、GC、DOM）；tools/perf-inject.js 為其頁內探針
 docs/                     設計總綱（GAME_BRIEF）、引擎與 API 文件（XX_API、modules/*）
 ```
 
@@ -166,6 +167,21 @@ node tools/shot.mjs --steps steps.json                 # 一次啟動跑多個�
 - 邏輯測試請用 `XX.debug.step(n)`（固定步長、不算繪）與 `XX.debug.*`（`tp`、`setTod`、`cam`、`key`、`spawn`、`dummies`、`setLevel`、`give`、`newChar`…），不要依賴即時操作。
   注意：技能特效的回收在算繪路徑，只跑 `step` 不算繪時 `XX.debug.fxCount()` 不會下降。
 - 最終整合的里程碑截圖在 `.shots/final2/`（`.shots/` 不進版控）。
+
+### 效能量測
+
+```bash
+node tools/perf.mjs --help
+node tools/perf.mjs --out .perf/run.json                          # 10 個視點 × 4 個畫質，約 40 分鐘
+node tools/perf.mjs --views spawn,boss --quality med --detail     # 只量部分視點／畫質，並列出最重的繪製路徑
+node tools/perf.mjs --compare .perf/baseline.json .perf/run.json  # 與基準比較（不開瀏覽器）
+node tools/perf.mjs --print .perf/baseline.json --detail          # 重印已存結果
+```
+
+- 以虛擬 60 Hz 時鐘逐格驅動（固定亂數種子、自動畫質鎖在 Lv0），量測每格的繪製呼叫、三角形、實例數（依算繪階段與著色器分列）、
+  全螢幕階段與算繪目標尺寸、緩衝區／貼圖上傳、著色器切換、update／render 的 JS 時間、堆積成長、DOM 變動次數。
+- `swMs` 是 SwiftShader 軟體算繪的牆鐘時間，**只能當相對指標**（比較前後、排出各階段輕重），不是實機 GPU 的毫秒數。
+- 探針全部由工具注入頁面，不改動出貨的遊戲程式。基準結果存於 `.perf/baseline.json`（`.perf/` 不進版控）。
 
 ---
 
