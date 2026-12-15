@@ -2,7 +2,7 @@
 // Performance measurement harness for 雲夢仙途 (headless Chromium + SwiftShader, same launch flags as tools/shot.mjs).
 //
 //   node tools/perf.mjs --out .perf/run.json [--views spawn,hall,…] [--quality low,med,high,ultra] [--w 1280 --h 720]
-//                       [--frames 2] [--js-frames 60] [--steps 240] [--aq 0] [--no-sw] [--no-seg] [--seg-all] [--ablate]
+//                       [--frames 2] [--js-frames 60] [--steps 240] [--aq 0] [--no-sw] [--no-seg] [--seg-all] [--seg-cb] [--ablate]
 //                       [--shots dir] [--file built.html] [--keep] [--detail] [--list]
 //   node tools/perf.mjs --compare .perf/baseline.json .perf/run.json      (delta table, no browser)
 //   node tools/perf.mjs --print .perf/baseline.json [--detail]            (re-print the tables of a saved run)
@@ -22,6 +22,8 @@
 //           ONLY A RELATIVE PROXY: they over-weight vertex count and fill, know nothing about a real GPU's bandwidth,
 //           tiling or driver overhead. Use them to rank passes and to compare before/after, never as absolute ms.
 // Instrumentation lives in tools/perf-inject.js (injected into the page; the shipped game is not modified).
+// --seg-cb also syncs around every XX hook-list callback: seg["cb:<list>:<name>"] = its own SwiftShader ms (JSON only;
+//   print with --print … --detail or read the JSON). Use it to A/B a single module callback.
 // --ablate (default quality only) additionally re-times the frame with one pass skipped at a time (cross-check).
 // --shots dir saves one screenshot per view × quality so the viewpoints can be checked by eye.
 // Exit code 1 when the page reported errors (they are listed and stored in the JSON).
@@ -36,11 +38,11 @@ const require = createRequire(import.meta.url);
 const A = {}; const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i]; if (!a.startsWith('--')) continue; const k = a.slice(2);
-  if (['keep', 'help', 'no-sw', 'no-seg', 'seg-all', 'ablate', 'detail', 'list'].includes(k)) A[k] = true;
+  if (['keep', 'help', 'no-sw', 'no-seg', 'seg-all', 'seg-cb', 'ablate', 'detail', 'list'].includes(k)) A[k] = true;
   else if (k === 'compare') { A.compare = [argv[++i], argv[++i]]; }
   else A[k] = argv[++i];
 }
-if (A.help) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 28).join('\n')); process.exit(0); }
+if (A.help) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split("\n").slice(1, 29).join('\n')); process.exit(0); }
 
 // ------------------------------------------------------------------------------------------------ views
 // x,z,yaw = player; cam = [yaw,pitch,dist]; fly = metres above ground (sword flight); pre / sustain = page JS
@@ -65,7 +67,10 @@ const VIEWS = [
     sustain: KEEP_ALIVE + 'if(V.boss&&V.boss.alive){V.force();V.boss.hp=Math.max(V.boss.hp,V.boss.hpMax*.4)}' + CAST },
   { id: 'aerial', name: '御劍飛行俯瞰 (sword-flight overview)', x: 70, z: -130, yaw: -.6, cam: [-.6, -.42, 11], fly: 95,
     sustain: 'P.fly=true;P.air=true;if(P.y<V.flyY)P.y=V.flyY;P.vy=0;' },
-  { id: 'night', name: '夜晚廣場燈火 (plaza at night)', x: 0, z: -14, yaw: 0, cam: [0, -.06, 9], tod: 21 }
+  { id: 'night', name: '夜晚廣場燈火 (plaza at night)', x: 0, z: -14, yaw: 0, cam: [0, -.06, 9], tod: 21 },
+  // extra views (only with --views): not part of the default set, so full runs stay comparable with the baseline
+  { id: 'seaA', name: '御劍望雲海 (sword flight facing the open cloud sea)', extra: true, x: 31, z: -31, yaw: 2.2, cam: [2.2, -.12, 11], fly: 95,
+    sustain: 'P.fly=true;P.air=true;if(P.y<V.flyY)P.y=V.flyY;P.vy=0;' }
 ];
 if (A.list) { for (const v of VIEWS) console.log(v.id.padEnd(8), v.name); process.exit(0); }
 const QUALITIES = ['low', 'med', 'high', 'ultra'], DEFAULT_Q = 'med';
@@ -75,8 +80,8 @@ const TAGS = ['update', 'render', 'tickRock', 'waterfallFX', 'combatTick', 'edTi
   'updateLight', 'updateCasters', 'renderTreeSM', 'fieldStep', 'rippleStep', 'renderPadMask', 'ensureSceneFB', 'renderReflection',
   'drawTrees', 'drawGrass', 'drawWeeds', 'drawAquatic', 'buildProps', 'drawRaft', 'chUpdate', 'drawChar', 'drawKid', 'drawRabbits', 'drawGeo',
   'mdDraw', 'bDraw', 'drawRocks', 'drawCapGrass', 'drawFootprints', 'drawParticles', 'drawWaterfall', 'chgUpdate', 'drawCharge', 'drawSwordTrail',
-  'mdGizmo', 'packRock', 'tgUI', 'XX_drawOpaque', 'XX_drawFx', 'XX_afterResolve', 'XX_drawFxLate', 'XX_post', 'XX_overlay'];
-const LISTS = ['tick', 'lateTick', 'draw', 'drawFx', 'resolved', 'drawFxLate', 'post', 'overlay', 'drawUI'];
+  'mdGizmo', 'packRock', 'tgUI', 'XX_drawOccluders', 'XX_drawOpaque', 'XX_drawFx', 'XX_afterResolve', 'XX_drawFxLate', 'XX_post', 'XX_overlay'];
+const LISTS = ['tick', 'lateTick', 'drawOcc', 'draw', 'drawFx', 'resolved', 'drawFxLate', 'post', 'overlay', 'drawUI'];
 const ABLATE = ['renderTreeSM', 'renderReflection', 'drawTrees', 'drawGrass', 'drawCapGrass', 'drawRocks', 'bDraw', 'drawChar', 'drawParticles',
   'drawWaterfall', 'fieldStep', 'rippleStep', 'XX_drawOpaque', 'XX_drawFx', 'XX_afterResolve', 'XX_drawFxLate', 'XX_post', 'XX_overlay'];
 
@@ -108,7 +113,7 @@ function segBucket(k) {
   if (k === 'drawGrass' || k === 'drawCapGrass' || k === 'drawWeeds') return 'grass';
   if (k === 'gap:drawParticles>drawWaterfall') return 'sky';
   if (k === 'gap:packRock>drawParticles' || k === 'gap:renderReflection>packRock' || k === 'packRock') return 'water';
-  if (k === 'gap:ensureSceneFB>drawTrees') return 'terrain';                 // clear + terrain
+  if (k === 'gap:ensureSceneFB>drawTrees' || k === 'gap:ensureSceneFB>XX_drawOccluders') return 'terrain';                 // clear + terrain
   if (k === 'gap:XX_drawFx>XX_afterResolve') return 'post';          // MSAA resolve + copy to the canvas
   return 'opaque';                                                    // props, character, buildings, rocks, XX_drawOpaque …
 }
@@ -165,7 +170,7 @@ if (A.print) { printRun(JSON.parse(fs.readFileSync(A.print, 'utf8')), A.detail);
 
 // ------------------------------------------------------------------------------------------------ run
 const W = +(A.w || 1280), Hh = +(A.h || 720), NF = Math.max(1, +(A.frames || 2)), NJ = Math.max(10, +(A['js-frames'] || 60)), NS = Math.max(10, +(A.steps || 240)), AQ_PIN = +(A.aq || 0);
-const views = A.views ? A.views.split(',').map(id => { const v = VIEWS.find(v => v.id === id.trim()); if (!v) { console.error('[perf] unknown view ' + id); process.exit(1); } return v; }) : VIEWS;
+const views = A.views ? A.views.split(',').map(id => { const v = VIEWS.find(v => v.id === id.trim()); if (!v) { console.error('[perf] unknown view ' + id); process.exit(1); } return v; }) : VIEWS.filter(v => !v.extra);
 const quals = A.quality ? A.quality.split(',').map(s => s.trim()) : QUALITIES;
 for (const q of quals) if (!QUALITIES.includes(q)) { console.error('[perf] unknown quality ' + q); process.exit(1); }
 const outPath = path.resolve(A.out || path.join(ROOT, '.perf/run.json'));
@@ -240,7 +245,7 @@ try {
     await page.evaluate(({ v, q }) => { __PERF.go(v, q); __PERF.countFrames(2, __PERF.before); }, { v, q });       // 2 warm-up frames (FBO realloc, instance buffers)
     const g = await page.evaluate(n => { const g = __PERF.countFrames(n, __PERF.before); g.fbNames = __PERF.fbNames(); g.memory = __PERF.memory(); g.state = __PERF.state(); return g; }, NF);
     let sw = null, abl = null;
-    if (!A['no-sw']) sw = await page.evaluate(({ n, seg }) => __PERF.swFrames(n, __PERF.before, seg), { n: NF, seg: !A['no-seg'] && (q === DEFAULT_Q || !!A['seg-all'] || !quals.includes(DEFAULT_Q)) });
+    if (!A['no-sw']) sw = await page.evaluate(({ n, seg, cb }) => { __PERF.segCb = cb; return __PERF.swFrames(n, __PERF.before, seg); }, { n: NF, cb: !!A['seg-cb'], seg: !A['no-seg'] && (q === DEFAULT_Q || !!A['seg-all'] || !quals.includes(DEFAULT_Q)) });
     if (A.shots) { await page.evaluate(() => { __PERF.frame(); __PERF.syncCanvas(); }); await page.screenshot({ path: path.join(path.resolve(A.shots), `${v.id}_${q}.png`), timeout: 0 }); }
     if (A.ablate && q === DEFAULT_Q) abl = await page.evaluate(({ keys, n }) => __PERF.ablate(keys, n, __PERF.before), { keys: ABLATE, n: 2 });
     const js = await page.evaluate(n => __PERF.timeFrames(n, __PERF.before), NJ);

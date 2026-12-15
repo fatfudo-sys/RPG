@@ -713,3 +713,70 @@ user-visible text in Traditional Chinese; run `node tools/shot.mjs --out … --e
 - **VFX primitives expire in the draw path** (`combatFx`), so `XX.debug.fxCount()` does not drop while a test only calls
   `XX.debug.step` without rendered frames — that is not a leak.
 - **hud**: long level-event banner titles are split at the bracket and shrunk to fit; the boss bar re-syncs after `bossPhase`.
+
+---
+
+## Addendum — performance pass, modules lane
+
+- **`Math.hypot` fast path** (`00-core-early.js`, first statement, so it is in place before any module or the engine
+  captures `hyp = Math.hypot`): 2- and 3-argument calls compute `Math.sqrt(a*a+b*b[+c*c])`; any other arity (spread,
+  0/1/4+ args) goes to the native function. Differs from native by < 1e-12 relative; no Infinity/NaN corner cases
+  occur in game code. Applies in `#dev` too (00/05 run there).
+- **atmo cloud sea** (`35-atmo.js`), **opt-in**: `XX.atmo.set({seaTex:true})` switches the sea to value noise from a
+  baked 256×256 RGBA8 lattice texture (`G.nz`, texel = the 4 cell-corner values, `texelFetch` + smoothstep mix in full
+  precision; program `xaSeaT`, texture bound on **unit 7** for that draw) instead of 4 `hash12` per `vnoise`. Octaves,
+  rotations, weights, thresholds and quality branches are unchanged; billows sit elsewhere (different lattice values,
+  same statistics, look verified by screenshot). **Default off**: on SwiftShader it measured 17 % slower (seaA atmoSky
+  150 → 176 ms), so it is only worth enabling after an A/B on real hardware. Default program `xaSea` = original shader.
+- **atmo post**: the bloom screen-blend (`c + b·(1−c)`, levels A / C / shaft D) is folded into the grade pass. For that
+  one draw the grade program samples RT.a / RT.c / RT.d on **units 8 / 9 / 10** and immediately re-binds the engine's
+  `SF.ct` / `SF.dt` / `RFL.ct` there (the only place a module borrows engine units; guarded: when `SF` / `RFL` are not
+  reachable it falls back to the old blended add passes). Removes 1 (low), 2 (med) or 3 (high/ultra with shafts)
+  full-canvas read-modify-write passes per frame.
+- **arch light pools** (`40-arch.js`): near lights (camera within 1.6 R) draw a box of half-size R around the light
+  with `cullFace(FRONT)` (back faces only, depth test off) instead of a full-screen quad; far lights keep the
+  screen-aligned quad. 42 verts per instance (6 quad + 36 box) in a separate `poolVAO` that shares the halo instance
+  buffer. The fragment shader is unchanged (it already discards outside the sphere), so the output is identical.
+  Relies on the main pass's `frontFace(CCW)`; restores `cullFace(BACK)` and disables `CULL_FACE` afterwards.
+- **hud settings** (pause menu; title screen has 畫質 only): 畫質 **自動／低／中／高／極**, 動態解析度 開／關,
+  算繪解析度 自動／100%／85%／70%／50% (`XX.setRenderScale(v|null)`, persisted as `rscale`, not re-applied on software GL),
+  a grey readout line 「目前：中 · 解析度 85% · 倒影 1/3」 (refreshed once a second while the pause panel is open),
+  and 幀率顯示 開／關 (top-left `#xhFps`, own frame counter from the tick's raw dt, written twice a second).
+  Persisted in the `settings` save: `quality` (`'auto'` allowed), `dynRes` (bool), `fps` (bool).
+  - 自動 = `XX.setQuality(bootTier)` + dynamic resolution on, and sets `XX.qualityAuto = true` (read by the engine
+    governor, if it supports tier changes). Any explicit tier sets `XX.qualityAuto = false`.
+  - Engine API used **when present** (feature-detected; provided by the engine's governor block): `XX.setAuto('auto'|'off')`,
+    `XX.autoState()` → reads `on`, `mode`, `quality`, `scale`, `refl` (reflection divisor, 0 = off), and
+    `XX.setRenderScale(v|null)`. Without them the HUD falls back to `AQ.on` / `aqApply(0)` / `AQ_LV[AQ.lvl]` and hides
+    nothing (the 算繪解析度 row then does nothing).
+  - The pause list scrolls (`#xhPause .ls{overflow-y:auto}`) — it no longer fits 720 px in one column.
+  - The software-GL guard is kept: a saved tier is not applied on SwiftShader / llvmpipe.
+
+## Addendum — performance pass, engine lane + integration
+
+- **Quality governor** (engine, replaces the old 5-level AQ): an 8-rung ladder `AQ_RUNGS` (R0 全效果 … R7 60% · 水霧減量 · 水草關);
+  each rung maps to one coarse `AQ.lvl` 0..4 (what modules read via `AQ_LV`) and sets shadow-map cadence (`SM.every`),
+  reflection divisor (`AQ.reflDiv`, 0 = off), render scale (`AQ.scale`) and MSAA samples (`AQ.msaa`, 4 or 2).
+  It detects the display refresh rate, keeps a 120-frame ring (p50 / p90 / miss %), steps down after two missing
+  0.5 s windows or a slow median, and climbs back one rung at a time by probing (a failed probe doubles that rung's
+  back-off, up to 120 s of stable frames). Frames > 250 ms (tab switch, loading) are ignored.
+  - `XX.setAuto(mode[, rung])` — `'auto'` (governor on) | `'off'` (rung 0, governor off) | `'fixed'` (governor off,
+    hold `rung`, default the current one). `true` / `false` are accepted.
+  - `XX.autoState()` → `{on, mode, rung, rungs, lvl, label, quality, scale, px, refl, smEvery, msaa, p50, p90, miss,
+    vsyncHz, budgetMs, gpuMs, probing, override}`.
+  - `XX.setRenderScale(s|null)` — pin the render scale (.5…1, step .05); `null` hands it back to the rung.
+  - `XX.autoRungs()` → the rung labels.
+  - `XX.qualityAuto === true` (HUD 畫質「自動」): when the governor is already on the last rung and still missing frames
+    for 6 s, it drops ONE quality tier (ultra → high → med → low), restarts at rung 4 and waits at least 30 s before
+    another drop. It never raises the tier by itself. An explicit tier (`XX.qualityAuto = false`) is never changed.
+  - Pixel budget per tier (`PX_BUDGET`, megapixels): low 1.0, med 2.6, high 3.7, ultra 5.0 — HiDPI supersampling is
+    capped, never below one pixel per CSS pixel × the tier's dpr.
+- **Hook 4a `XX.drawOcc`** (`window.XX_drawOccluders`): main opaque pass only, called right after the terrain and
+  before trees / grass / props, same GL state contract as `XX.draw` (callbacks get `refl=false`). For big opaque
+  occluders so early-Z rejects what is behind them. `40-arch.js` draws its buildings here (`A.cfg.occFirst`, default
+  true) and only its reflection draw stays in `XX.draw`.
+- **Texture unit 7** is scratch: after the shadow pass it holds the engine's leaf atlas. Any module that samples
+  unit 7 must bind its own texture first (as `XX.bindTex(tex, 7)` does).
+- **Shadow map** re-renders every 2nd frame in game mode (every frame in `#dev`), and immediately when the light,
+  centre, quality, or a tree hit changes it (`SM.dirty = true` forces one).
+- **Paused frames**: while `XX.paused` and nothing changes, the engine skips the GL render (a redraw every 500 ms).

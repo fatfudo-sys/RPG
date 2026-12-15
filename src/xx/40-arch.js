@@ -23,6 +23,7 @@ const A = XX.arch = {
     pools: true,         // screen-space light pools around lanterns (drawFxLate; med+ quality, 'force' = always)
     poolGain: 1.25, poolRadius: 5.5, poolDist: 110,   // [integration] 2 -> 1.25: with the post bloom the pools clipped stone lanterns and rails to white at night
     drawDist: 1,         // multiplier on per-chunk far distances
+    occFirst: true,      // [perf] main pass: draw right after the terrain (engine hook 4a) as an early-Z occluder
     rim: 1
   },
   stats: { tris: 0, verts: 0, chunks: 0, colliders: 0, lights: 0, drawn: 0 }
@@ -1243,7 +1244,7 @@ void main(){
   o=vec4(fog(col,vW),1.);
 }`;
 
-let prog = null, vao = null, tex = null, haloProg = null, haloVAO = null, nHalo = 0, blobProg = null, blobVAO = null, nBlob = 0;
+let prog = null, vao = null, tex = null, haloProg = null, haloVAO = null, haloIB = null, poolVAO = null, nHalo = 0, blobProg = null, blobVAO = null, nBlob = 0;
 
 function makePlaqueTex() {
   try {
@@ -1319,7 +1320,7 @@ function initHalos() {
   haloVAO = gl.createVertexArray(); gl.bindVertexArray(haloVAO);
   const qb = buf(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])); attr(0, qb, 2, 8, 0);
   const ib = buf(d); attr(1, ib, 4, 32, 0, 1); attr(2, ib, 4, 32, 16, 1);
-  gl.bindVertexArray(null); nHalo = n;
+  gl.bindVertexArray(null); nHalo = n; haloIB = ib;
 }
 // ---- blobs: soft contact shadow under buildings (multiplied onto the flat pads) --------------------------
 const BVS = `layout(location=0) in vec2 aQ; layout(location=1) in vec4 aI; layout(location=2) in vec4 aS;
@@ -1346,14 +1347,18 @@ function initBlobs() {
 }
 
 // ---- light pools: screen-space point lights on whatever the scene depth holds (terrain, steps, walls) -----
-const PVS = `layout(location=0) in vec2 aQ; layout(location=1) in vec4 aI; layout(location=2) in vec4 aC;
+// [perf] per instance: 6 quad verts (aV.w=0, used when the camera is >= 1.6R away, as before) + 36 cube verts (aV.w=1, a
+// box of half-size R around the light, drawn with FRONT faces culled so a camera inside it still covers the sphere's
+// footprint exactly once). The box replaces the old full-screen fallback quad for near lights; PFS is unchanged.
+const PVS = `layout(location=0) in vec4 aV; layout(location=1) in vec4 aI; layout(location=2) in vec4 aC;
 uniform vec4 xaH; out vec3 vCol; out vec4 vL;
 void main(){
   vec3 c=aI.xyz; float R=aI.w*xaH.z; float k=mix(xaH.x,1.,aC.a*.6); float dc=distance(uCam,c);
   k*=1.-smoothstep(xaH.w*.7,xaH.w,dc);
   vec4 cp=uVP*vec4(c,1.);
-  vec4 gp=cp; gp.xy+=aQ*R*1.25*vec2(xaH.y,1.)*1.804; gp.z=0.;
-  if(dc<R*1.6)gp=vec4(aQ,0.,1.);
+  bool nr=dc<R*1.6; vec4 gp;
+  if(aV.w<.5){gp=cp; gp.xy+=aV.xy*R*1.25*vec2(xaH.y,1.)*1.804; gp.z=0.; if(nr)gp=vec4(2.,2.,2.,1.);}
+  else gp=nr?uVP*vec4(c+aV.xyz*R,1.):vec4(2.,2.,2.,1.);
   vCol=aC.rgb*k*(.9+.1*sin(uTime*5.+aI.x*3.1+aI.z*1.7)); vL=vec4(c,R);
   gl_Position=(k>.01&&(cp.w>-R))?gp:vec4(2.,2.,2.,1.);
 }`;
@@ -1368,7 +1373,7 @@ void main(){
 }`;
 let poolProg = null;
 function archPools() {
-  if (!A.ready || !A.cfg.enabled || !A.cfg.pools || !poolProg || !nHalo) return;
+  if (!A.ready || !A.cfg.enabled || !A.cfg.pools || !poolProg || !poolVAO || !nHalo) return;
   if (qTier() < 1 && A.cfg.pools !== 'force') return;
   const k = lampK();
   gl.useProgram(poolProg); setCommon(poolProg);
@@ -1376,7 +1381,24 @@ function archPools() {
   gl.uniform4f(poolProg.u('xaS'), 1 / canvas.width, 1 / canvas.height, A.cfg.poolGain, 0);
   gl.uniformMatrix4fv(poolProg.u('xaIVP'), false, invVP);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
-  gl.bindVertexArray(haloVAO); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nHalo);
+  gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);   // main pass: frontFace(CCW); CULL_FACE is reset by the engine
+  gl.bindVertexArray(poolVAO); gl.drawArraysInstanced(gl.TRIANGLES, 0, 42, nHalo);
+  gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE);
+}
+// 42 verts: CW screen quad (survives cullFace(FRONT)) + unit cube with outward CCW faces
+function initPoolVAO() {
+  const v = [-1, -1, 0, 0, 1, 1, 0, 0, 1, -1, 0, 0, -1, -1, 0, 0, -1, 1, 0, 0, 1, 1, 0, 0];
+  for (let ax = 0; ax < 3; ax++) for (const sg of [1, -1]) {
+    const n = [0, 0, 0], u = [0, 0, 0], w = [0, 0, 0];
+    n[ax] = sg; u[(ax + 1) % 3] = 1; w[(ax + 2) % 3] = 1;
+    if (sg < 0) u[(ax + 1) % 3] = -1;                        // keep u x w = n
+    const P = (a, b) => [n[0] + a * u[0] + b * w[0], n[1] + a * u[1] + b * w[1], n[2] + a * u[2] + b * w[2], 1];
+    for (const q of [P(-1, -1), P(1, -1), P(1, 1), P(-1, -1), P(1, 1), P(-1, 1)]) v.push(...q);
+  }
+  poolVAO = gl.createVertexArray(); gl.bindVertexArray(poolVAO);
+  attr(0, buf(new Float32Array(v)), 4, 16, 0);
+  attr(1, haloIB, 4, 32, 0, 1); attr(2, haloIB, 4, 32, 16, 1);
+  gl.bindVertexArray(null);
 }
 archPools.label = 'arch:pools';
 function lampK() {
@@ -1446,10 +1468,17 @@ XX.onReady(function archInit() {
   try { initGL(); } catch (e) { XX.logErr('arch:gl', e); prog = null; return; }
   try { initHalos(); } catch (e) { XX.logErr('arch:halo', e); haloProg = null; }
   try { initBlobs(); } catch (e) { XX.logErr('arch:blob', e); blobProg = null; }
-  try { poolProg = program(PVS, PFS, 'xaPool'); } catch (e) { XX.logErr('arch:pool', e); poolProg = null; }
+  try { poolProg = program(PVS, PFS, 'xaPool'); if (haloIB) initPoolVAO(); } catch (e) { XX.logErr('arch:pool', e); poolProg = null; }
   XX.groundFns.push(archGround);
   A.groundAt = archGround;   // [integration] (x,z,curY) -> deck height | null — enemies use it to stand on daises, bridges and steps
-  XX.draw.push(archDraw);
+  // [perf] main pass: drawn right after the terrain (engine hook 4a) so early-Z rejects the trees / grass behind the buildings;
+  // the reflection pass (and an engine without hook 4a) still draws it from XX.draw.
+  const archOcc = refl => { if (refl || !A.cfg.occFirst) return; A.occDone = true; archDraw(false); };
+  archOcc.label = 'arch:draw';
+  const archMain = refl => { if (refl) { archDraw(true); return; } if (!A.occDone) archDraw(false); A.occDone = false; };
+  archMain.label = 'arch:draw';
+  XX.drawOcc.push(archOcc);
+  XX.draw.push(archMain);
   XX.drawFxLate.push(archBlobs);
   XX.drawFxLate.push(archPools);
   XX.drawFxLate.push(archHalos);

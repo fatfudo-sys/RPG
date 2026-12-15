@@ -98,6 +98,7 @@ function flyEdge() { const f = !!P.fly; if (f !== wasFly) { wasFly = f; XX.emit(
 }
 // GL lists: the engine's xxGLReset() restores the pass state after EVERY callback (docs/XX_API.md §4.3)
 window.XX_drawOpaque = refl => run(XX.draw, 'draw', !!refl, undefined, xxGLReset);
+window.XX_drawOccluders = refl => run(XX.drawOcc, 'drawOcc', !!refl, undefined, xxGLReset);   // [perf] engine hook 4a
 window.XX_drawFx = dt => run(XX.drawFx, 'drawFx', dt || 0, undefined, xxGLReset);
 window.XX_afterResolve = (w, h) => run(XX.resolved, 'resolved', w, h, xxGLReset);
 window.XX_drawFxLate = dt => run(XX.drawFxLate, 'drawFxLate', dt || 0, undefined, xxGLReset);

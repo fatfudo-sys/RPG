@@ -1,6 +1,20 @@
 // 00-core-early.js — window.XX namespace. Runs BEFORE the engine's main script (see docs/XX_API.md).
 // Only data and tiny utilities live here; nothing may touch engine globals at load time (they do not exist yet).
 
+// Perf: V8's native Math.hypot is ~10x slower than sqrt(x*x+y*y) and allocates. This file is inlined before the engine
+// and every module, so the fast path is in place before anything captures `hyp = Math.hypot`. 2/3-arg calls only;
+// spread / other arities fall through to the native function. Results differ by < 1e-12 relative (no Infinity/NaN
+// corner cases occur in game code).
+{
+  const _h = Math.hypot;
+  Math.hypot = function hypot(a, b, c) {
+    const n = arguments.length;
+    if (n === 2) return Math.sqrt(a * a + b * b);
+    if (n === 3) return Math.sqrt(a * a + b * b + c * c);
+    return _h.apply(Math, arguments);
+  };
+}
+
 const dev = /(^|[#&,;])dev(?![\w-])/.test(location.hash || '');
 
 const XX = window.XX = {
@@ -11,6 +25,7 @@ const XX = window.XX = {
   tick: [],            // fn(dt)            before the engine update
   lateTick: [],        // fn(dt)            after the engine update (camera already placed)
   draw: [],            // fn(refl)          opaque pass (refl=true in the water-reflection pass)
+  drawOcc: [],         // fn(refl=false)    [perf] main opaque pass only, right after the terrain: big occluders (architecture) for early-Z
   drawFx: [],          // fn(dt)            VFX inside the MSAA scene buffer (real depth test) — BEFORE water: see drawFxLate
   drawFxLate: [],      // fn(dt)            blended VFX on the finished canvas, after water + mist (manual depth test vs uSceneD)
   resolved: [],        // fn(w,h)           scene resolved to SF.ct / SF.dt and blitted to the canvas, before water

@@ -217,6 +217,9 @@ body.xh-modal #xh{opacity:0}
 .xh-btn.wide{display:flex;width:100%}
 .xh-seg{display:inline-flex;border:1px solid rgba(60,45,25,.55);border-radius:2px;overflow:hidden;background:rgba(255,255,255,.25)}
 .xh-seg button{min-width:38px;height:30px;padding:0 10px;font:600 14px/1 ${SERIF};color:var(--ink2);background:none;border:0;border-left:1px solid rgba(60,45,25,.3);cursor:pointer;transition:background .15s,color .15s}
+.xh-row[data-r=tod]>span,.xh-row[data-r=q]>span{white-space:nowrap;flex:none}.xh-row[data-r=q] .xh-seg button,.xh-row[data-r=rs] .xh-seg button{min-width:0;padding:0 7px;letter-spacing:0}.xh-row[data-r=rs]>span{white-space:nowrap;flex:none}.xh-row[data-r=rs] .xh-seg button{font-size:12px}
+.xh-qinfo{font:500 12px/1.3 ${SERIF};letter-spacing:.08em;color:rgba(60,50,40,.62);text-align:right;padding:0 2px 2px;min-height:15px}
+#xhFps{position:fixed;left:50%;transform:translateX(-50%);top:3px;z-index:40;pointer-events:none;font:600 12px/1 ui-monospace,monospace;color:rgba(255,250,235,.86);text-shadow:0 1px 2px rgba(0,0,0,.6);display:none}#xhFps.on{display:block}
 .xh-row[data-r=tod]>span{white-space:nowrap;flex:none}.xh-row[data-r=tod] .xh-seg button{min-width:0;padding:0 6px;font-size:13px;white-space:nowrap;letter-spacing:0}
 .xh-seg button:first-child{border-left:0}.xh-seg button:hover{background:rgba(38,34,30,.12)}
 .xh-seg button.on{background:var(--cin);color:#fff3da}
@@ -542,7 +545,8 @@ body.xh-modal #xhToasts{bottom:auto;top:max(10px,env(safe-area-inset-top));flex-
 /* pause / help / map / confirm */
 #xhPause{width:min(390px,92vw);padding:0 0 22px}
 #xhPause .xh-ph{justify-content:center;padding:22px 24px 10px}
-#xhPause .ls{display:flex;flex-direction:column;gap:8px;padding:14px 34px 4px}
+#xhPause .ls{display:flex;flex-direction:column;gap:8px;padding:14px 34px 4px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#xhPause .ls>.xh-qinfo{margin-top:-6px}
 .xh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 14px/1 ${SERIF};letter-spacing:.24em;color:var(--ink2);padding:2px 2px}
 #xhHelp{width:min(760px,94vw);padding-bottom:20px}
 #xhHelp .gr{display:grid;grid-template-columns:1fr 1fr;gap:2px 30px;padding:10px 30px 6px;overflow-y:auto}
@@ -1239,15 +1243,66 @@ M.panels.confirm = { el: cfEl };
 onTap($('[data-a=y]', cfEl), () => { const f = confirmCb; confirmCb = null; closeOver(); if (f) f(); }, 'confirmY');
 onTap($('[data-a=n]', cfEl), () => { confirmCb = null; closeOver(); }, 'confirmN');
 function confirmBox(msg, yes, cb) { $('.msg', cfEl).textContent = msg; $('[data-a=y]', cfEl).textContent = yes || '確定'; openOver('confirm'); confirmCb = cb; }
-const QN = [['low', '低'], ['med', '中'], ['high', '高'], ['ultra', '極']], segs = [];
-function curQ() { try { return typeof qName === 'string' ? qName : 'med'; } catch (e) { return 'med'; } }
+// [perf] 畫質 自動 = the boot tier with the engine's governor free to move (including a tier change, where the engine
+// supports it); 動態解析度 = the engine auto-quality ladder (resolution / reflection) on or off. Both persisted.
+const QN = [['auto', '自動'], ['low', '低'], ['med', '中'], ['high', '高'], ['ultra', '極']], segs = [];
+const QLBL = { low: '低', med: '中', high: '高', ultra: '極' };
+let bootQ = 'med';
+try { if (typeof qName === 'string') bootQ = qName; } catch (e) { /* engine */ }
+function engQ() { try { return typeof qName === 'string' ? qName : 'med'; } catch (e) { return 'med'; } }
+function curQ() { return SET.quality === 'auto' ? 'auto' : engQ(); }
+function dynResOn() {
+  try { if (typeof XX.autoState === 'function') { const a = XX.autoState(); if (a && typeof a.on === 'boolean') return a.on; if (a && typeof a.mode === 'string') return a.mode !== 'off'; } } catch (e) { /* api */ }
+  try { return !!AQ.on; } catch (e) { return SET.dynRes !== false; }
+}
+function applyDynRes(on) {
+  try {
+    if (typeof XX.setAuto === 'function') { XX.setAuto(on ? 'auto' : 'off'); return; }
+    AQ.on = !!on; if (!on && typeof aqApply === 'function') aqApply(0);
+    try { const cb = D.getElementById('cAuto'); if (cb) cb.checked = !!on; } catch (e) { /* dev panel */ }
+  } catch (e) { XX.logErr('hud.dynRes', e); }
+}
+// 算繪解析度: 自動 = the governor / rung decides; a fixed value pins the render scale (engine XX.setRenderScale, if present)
+const RSN = [['auto', '自動'], [1, '100%'], [.85, '85%'], [.7, '70%'], [.5, '50%']];
+function applyRScale(v) { try { if (typeof XX.setRenderScale === 'function') XX.setRenderScale(v === 'auto' || v == null ? null : +v); } catch (e) { XX.logErr('hud.rscale', e); } }
+function setRScale(v) { SET.rscale = v === 'auto' ? null : +v; applyRScale(SET.rscale); saveSet(); updQInfo(); }
+function setDynRes(on) { SET.dynRes = !!on; applyDynRes(!!on); saveSet(); updQInfo(); }
+function applyQ(v) {
+  if (v === 'auto') {
+    XX.qualityAuto = true;
+    if (engQ() !== bootQ) XX.setQuality(bootQ);
+    if (SET.dynRes === false) { SET.dynRes = true; }
+    applyDynRes(true);
+    try { if (typeof XX.setAuto === 'function') XX.setAuto('auto'); } catch (e) { /* api */ }
+  } else { XX.qualityAuto = false; if (engQ() !== v) XX.setQuality(v); }
+}
+// one grey line under the quality rows, refreshed at most once per second while a settings panel is visible
+function qInfoText() {
+  let tier = engQ(), scale = null, refl = null;
+  try {
+    if (typeof XX.autoState === 'function') {
+      const a = XX.autoState() || {};
+      if (typeof a.quality === 'string') tier = a.quality; else if (typeof a.tier === 'string') tier = a.tier;
+      if (isFinite(a.scale)) scale = +a.scale;
+      if (a.refl != null) refl = a.refl; else if (a.reflDiv != null) refl = a.reflDiv;
+    } else if (typeof AQ === 'object' && typeof AQ_LV === 'object') {
+      const lv = AQ_LV[AQ.on ? AQ.lvl : 0] || {}; scale = lv.scale; refl = lv.reflDiv;
+    }
+  } catch (e) { /* api */ }
+  let t = '目前：' + (QLBL[tier] || tier);
+  if (scale != null) t += ' · 解析度 ' + Math.round(scale * 100) + '%';
+  if (refl != null) t += ' · 倒影 ' + (typeof refl === 'number' ? (refl > 0 ? '1/' + refl : '關') : refl);
+  return t;
+}
+const qInfos = [];
+function updQInfo() { try { if (!qInfos.length) return; const t = qInfoText(); for (const e of qInfos) if (e.textContent !== t) e.textContent = t; } catch (e) { /* never throw */ } }
 function mkSeg(parent, items, get, set) {
   const el = h('div', 'xh-seg', null, parent), bs2 = [];
   for (const [v, n] of items) { const b = h('button', null, esc(n), el); b.type = 'button'; onTap(b, () => { set(v); syncSegs(); }, 'seg'); bs2.push([b, v]); }
   const o = { sync() { const c = get(); for (const [b, v] of bs2) b.classList.toggle('on', v === c); } }; segs.push(o); o.sync(); return el;
 }
 function syncSegs() { for (const s of segs) s.sync(); }
-function setQ(v) { try { XX.setQuality(v); SET.quality = v; saveSet(); } catch (e) { XX.logErr('hud.quality', e); } }
+function setQ(v) { try { applyQ(v); SET.quality = v; saveSet(); updQInfo(); } catch (e) { XX.logErr('hud.quality', e); } }
 function setSfx(on) { SET.sfx = !!on; try { S.sfx = !!on; } catch (e) { /* engine */ } saveSet(); }
 const pfSet = k => { try { return !!(XX.playerFx && XX.playerFx.settings && XX.playerFx.settings[k]); } catch (e) { return false; } };
 const pfPut = (k, v) => { try { if (XX.playerFx && XX.playerFx.setSetting) XX.playerFx.setSetting(k, v); } catch (e) { XX.logErr('hud.pset', e); } };
@@ -1307,11 +1362,30 @@ XX.tick.push(function hudTitleCam(dt, raw) {
 const paEl = panel('xhPause', '<div class="xh-ph"><div class="ttl"><span class="xh-seal">歇</span>暫歇</div></div><div class="xh-hr"></div><div class="ls">' +
   '<button type="button" class="xh-btn wide pri" data-a="resume">繼續修行</button><button type="button" class="xh-btn wide" data-a="book">技能書</button><button type="button" class="xh-btn wide" data-a="sheet">角色</button>' +
   '<button type="button" class="xh-btn wide" data-a="help">操作說明</button>' +
-  '<div class="xh-row" data-r="q"><span>畫質</span></div><div class="xh-row" data-r="s"><span>音效</span></div><div class="xh-row" data-r="h"><span>指引</span></div>' +
+  '<div class="xh-row" data-r="q"><span>畫質</span></div><div class="xh-row" data-r="dr"><span>動態解析度</span></div>' +
+  '<div class="xh-row" data-r="rs"><span>算繪解析度</span></div><div class="xh-qinfo"></div>' +
+  '<div class="xh-row" data-r="fps"><span>幀率顯示</span></div><div class="xh-row" data-r="s"><span>音效</span></div><div class="xh-row" data-r="h"><span>指引</span></div>' +
   '<div class="xh-row" data-r="ar"><span>鏡頭回正</span></div><div class="xh-row" data-r="sh"><span>鏡頭震動</span></div><div class="xh-row" data-r="iy"><span>反轉俯仰</span></div>' +
   '<div class="xh-row" data-r="tod"><span>天色</span></div><div class="xh-row" data-r="pp"><span>柔光後製</span></div>' +
   '<button type="button" class="xh-btn wide" data-a="title">回標題</button></div>');
 mkSeg($('[data-r=q]', paEl), QN, curQ, setQ);
+mkSeg($('[data-r=dr]', paEl), ONOFF, dynResOn, setDynRes);
+mkSeg($('[data-r=rs]', paEl), RSN, () => (SET.rscale == null ? 'auto' : SET.rscale), setRScale);
+mkSeg($('[data-r=fps]', paEl), ONOFF, () => !!SET.fps, v => { SET.fps = !!v; saveSet(); fpsEl.classList.toggle('on', !!v); });
+qInfos.push($('.xh-qinfo', paEl));
+setInterval(() => { try { if (M.cur === 'pause') updQInfo(); } catch (e) { /* never throw */ } }, 1000);
+// optional FPS readout (top-left): own frame counter from the tick's raw dt, DOM written twice a second at most
+const fpsEl = h('div', null, '', D.body); fpsEl.id = 'xhFps';
+const FPS = { n: 0, t: 0, worst: 0 };
+XX.tick.push(function hudFps(dt, raw) {
+  if (!SET.fps) return;
+  const r = raw || dt || 0; FPS.n++; FPS.t += r; if (r > FPS.worst) FPS.worst = r;
+  if (FPS.t >= .5) {
+    let t = Math.round(FPS.n / FPS.t) + ' FPS · ' + (FPS.t * 1000 / FPS.n).toFixed(1) + ' ms';
+    try { if (typeof XX.autoState === 'function') { const a = XX.autoState(); if (a && isFinite(a.scale)) t += ' · ' + Math.round(a.scale * 100) + '%'; } } catch (e) { /* api */ }
+    fpsEl.textContent = t; FPS.n = 0; FPS.t = 0; FPS.worst = 0;
+  }
+});
 mkSeg($('[data-r=s]', paEl), ONOFF, () => { try { return !!S.sfx; } catch (e) { return !!SET.sfx; } }, setSfx);
 mkSeg($('[data-r=h]', paEl), ONOFF, () => !!SET.hints, v => { SET.hints = v; if (v) SET.tut = {}; saveSet(); });
 mkSeg($('[data-r=ar]', paEl), ONOFF, () => pfSet('autoRotate'), v => pfPut('autoRotate', v));
@@ -1322,7 +1396,7 @@ const TODN = [['dawn', '破曉'], ['morning', '晨光'], ['day', '白晝'], ['du
 const atmoGet = () => { try { return XX.atmo ? XX.atmo.get() : null; } catch (e) { return null; } };
 mkSeg($('[data-r=tod]', paEl), TODN, () => { const a = atmoGet(); return (a && a.preset) || SET.tod || 'morning'; }, v => { try { if (XX.atmo && XX.atmo.preset(v)) { SET.tod = v; saveSet(); } } catch (e) { XX.logErr('hud.tod', e); } });
 mkSeg($('[data-r=pp]', paEl), ONOFF, () => { const a = atmoGet(); return a ? !!a.post : SET.post !== false; }, v => { try { XX.atmo && XX.atmo.set({ post: !!v }); SET.post = !!v; saveSet(); } catch (e) { XX.logErr('hud.post', e); } });
-M.panels.pause = { el: paEl, open: syncSegs };
+M.panels.pause = { el: paEl, open() { syncSegs(); updQInfo(); } };
 paEl.addEventListener('click', guard(e => {
   const b = e.target.closest ? e.target.closest('[data-a]') : null; if (!b) return; const a = b.dataset.a;
   if (a === 'resume') closeModal(); else if (a === 'book' || a === 'sheet') openModal(a); else if (a === 'help') openOver('help');
@@ -1643,7 +1717,10 @@ XX.drawUI.push(function hudFrame() {
 });
 XX.onReady(function hudInit() {
   try { buildMapLayer(); } catch (e) { XX.logErr('hud.map', e); }
-  try { if (SET.quality && SET.quality !== curQ() && !/swiftshader|llvmpipe|software/i.test(typeof gpuName === 'string' ? gpuName : '')) XX.setQuality(SET.quality); } catch (e) { XX.logErr('hud.q', e); }
+  try { if (SET.quality && SET.quality !== curQ() && !/swiftshader|llvmpipe|software/i.test(typeof gpuName === 'string' ? gpuName : '')) applyQ(SET.quality); } catch (e) { XX.logErr('hud.q', e); }
+  try { if (SET.quality === 'auto') XX.qualityAuto = true; if (SET.dynRes === false) applyDynRes(false); } catch (e) { XX.logErr('hud.dynRes', e); }
+  try { if (SET.rscale != null && isFinite(SET.rscale) && !/swiftshader|llvmpipe|software/i.test(typeof gpuName === 'string' ? gpuName : '')) applyRScale(SET.rscale); } catch (e) { XX.logErr('hud.rscale', e); }
+  try { fpsEl.classList.toggle('on', !!SET.fps); } catch (e) { /* dom */ }
   try { if (SET.sfx === false) S.sfx = false; } catch (e) { /* engine */ }
   try { if (XX.atmo) { if (SET.tod && SET.tod !== 'morning') XX.atmo.preset(SET.tod); if (SET.post === false) XX.atmo.set({ post: false }); } } catch (e) { XX.logErr('hud.atmo', e); }
   try { if ('autoRespawn' in C) C.autoRespawn = false; } catch (e) { /* combat missing */ }

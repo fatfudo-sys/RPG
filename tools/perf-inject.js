@@ -45,7 +45,19 @@
     depth--; path = pathStack[depth];
   }
   function swMark(key) { PERF.sync(); const t = realNow(); swSeg[key] = (swSeg[key] || 0) + (t - swLast); swLast = t; }
-  const tagFn = (name, f) => function () { const t0 = enter(name); try { return f.apply(this, arguments); } finally { exit(name, t0); } };
+  // --seg-cb: in sw mode, additionally sync around every XX hook-list callback ("list:name") and record its own
+  // software-GL wall time under seg["cb:list:name"] (the extra syncs add a little to the enclosing segment)
+  const tagFn = (name, f) => {
+    const isCb = name.indexOf(':') > 0;
+    return function () {
+      let c0 = 0; if (isCb && PERF.mode === 'sw' && PERF.segCb) { PERF.sync(); c0 = realNow(); }
+      const t0 = enter(name);
+      try { return f.apply(this, arguments); } finally {
+        exit(name, t0);
+        if (c0) { PERF.sync(); const k = 'cb:' + name; swSeg[k] = (swSeg[k] || 0) + (realNow() - c0); }
+      }
+    };
+  };
 
   // engine globals (function declarations of the classic script are rebindable window properties)
   const savedGlobals = Object.create(null); PERF.skip = Object.create(null);

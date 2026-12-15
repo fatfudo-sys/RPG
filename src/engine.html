@@ -468,6 +468,7 @@ const QUALITY={
   ultra:{s:.075,R:[22,48,90,160], seg:[7,5,3,2],bw:.048,dpr:1.5,label:'Ultra'}
 };
 let qName='med',Q=QUALITY.med;
+const GMX={b:8,n:0,m:null,dirty:true};   /*[perf] grass mask max grid (see drawGrass)*/
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -573,7 +574,7 @@ function roadSD(x,z){const v=roadFG(x,z);return v[0]/Math.max(v[1],.0025)}
 const roadW=h=>XW?1:sstep(3.5,5.5,h); /*[XX world] paths at any height*/
 function roadProf(sd){if(XW)return 0;const a=Math.abs(sd);const tr=-(1-sstep(RHW*.5,RHW*1.3,a));const b=(a-RHW*1.35)/.5;const berm=.28*Math.exp(-b*b);
   const r1=(sd-.62)/.24,r2=(sd+.62)/.24;const rut=-.32*(Math.exp(-r1*r1)+Math.exp(-r2*r2))*(1-sstep(RHW*.55,RHW*.95,a));return(tr+berm+rut)*S.roadDepth}
-function hAt(x,z){const h=hBase(x,z),w=roadW(h);return w>.001?h+roadProf(roadSD(x,z))*w:h}
+function hAt(x,z){const h=hBase(x,z);if(XW)return h;/*[perf] game mode: roadProf ≡ 0, skip the road field lookup*/const w=roadW(h);return w>.001?h+roadProf(roadSD(x,z))*w:h}
 
 const COMMON=`precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;
 uniform mat4 uVP;uniform vec3 uCam;uniform float uTime;uniform float uClipY;
@@ -2133,7 +2134,31 @@ void main(){if(vPos.y<uClipY)discard;
 {const m=SRC.treeFS.match(/mat2 rot[\s\S]*?return best;\}/);
 SRC.treeDepthFS=`in vec3 vPos;in vec3 vN;in vec2 vUV;in vec4 vD;in float vHue;in vec3 vLN;in vec3 vTreeLocal;in float vScale;out vec4 o;uniform int uType;
 ${m[0]}
-void main(){if(vD.x>.5&&vD.x<1.5){float l,v;if(leafSD(vUV,vD.z,l,v)<0.)discard;}o=vec4(1);}`;}
+void main(){if(vD.x>.5&&vD.x<1.5){float l,v;if(leafSD(vUV,vD.z,l,v)<0.)discard;}o=vec4(1);}`;
+// [perf] baked leaf SDF for the shadow-depth pass: leafSD() is a 9-16 iteration loop per card fragment and >70 % of the shadow-map cost.
+// The atlas holds, per tree type, 16 hash variants of the leaf cluster SDF in the card's rotated frame (q = (uv-.5)·rot(seed), |q| ≤ .6);
+// the per-card rotation stays continuous, only the per-leaf jitter is picked from 16 variants. Only the sign matters in the depth pass.
+const mq=m[0].replace(/float leafSD\(vec2 uv,float seed,out float lid,out float vein\)\{\s*vec2 q=\(uv-\.5\)\*rot\(seed\*6\.283\);/,'float leafSDq(vec2 q,float seed,out float lid,out float vein){');
+SRC.leafBakeFS=mq===m[0]?null:`out vec4 o;uniform int uType;
+${mq}
+void main(){vec2 t=fract(gl_FragCoord.xy/128.);float v=floor(gl_FragCoord.x/128.);float l,vn;float sd=leafSDq((t-.5)*1.2,(v+.5)/16.,l,vn);o=vec4(clamp(sd*4.+.5,0.,1.),0.,0.,1.);}`;
+SRC.treeDepthAFS=`in vec3 vPos;in vec3 vN;in vec2 vUV;in vec4 vD;in float vHue;in vec3 vLN;in vec3 vTreeLocal;in float vScale;out vec4 o;uniform int uType;uniform sampler2D uLeafA;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float leafA(vec2 uv,float seed){vec2 t=(uv-.5)*rot(seed*6.283)/1.2+.5;if(t.x<0.||t.y<0.||t.x>1.||t.y>1.)return -1.;
+ float v=clamp(floor(fract(seed*7.31)*16.),0.,15.);t=clamp(t,vec2(.5/128.),vec2(1.-.5/128.));
+ return (texture(uLeafA,vec2((v+t.x)/16.,(float(uType)+t.y)/3.)).r-.5)*.25;}
+void main(){if(vD.x>.5&&vD.x<1.5){if(leafA(vUV,vD.z)<0.)discard;}o=vec4(1);}`;}
+const LEAFA={tex:null,ok:false};
+function bakeLeafAtlas(){LEAFA.ok=false;if(!SRC.leafBakeFS)return;let fb=null;
+  try{const bp=program(SRC.fsVS,SRC.leafBakeFS,'leafBake');progs.treeDepthA=program(SRC.treeVS,SRC.treeDepthAFS,'treeDepthA');
+    gl.activeTexture(gl.TEXTURE7);LEAFA.tex=makeTex(2048,384,gl.R8,gl.RED,gl.UNSIGNED_BYTE,null,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);
+    fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,LEAFA.tex,0);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('leaf atlas fb incomplete');
+    gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(bp);gl.bindVertexArray(fsVAO);
+    for(let ty=0;ty<3;ty++){gl.viewport(0,ty*128,2048,128);gl.uniform1i(bp.u('uType'),ty);gl.drawArrays(gl.TRIANGLES,0,3)}
+    gl.useProgram(progs.treeDepthA);gl.uniform1i(progs.treeDepthA.u('uLeafA'),7);LEAFA.ok=true}
+  catch(e){reportError('[leaf atlas] '+(e.message||e)+' – analytic shadow leaves')}
+  finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(fb)gl.deleteFramebuffer(fb);gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,canvas.width,canvas.height)}}
 // ---------- GL helpers ----------
 function compile(type,src,name){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(s);const ls=src.split('\n');const m=/ERROR: \d+:(\d+)/.exec(log);
@@ -2235,20 +2260,34 @@ function buildTreeMesh(type){
     for(const f of ico.f)I.push(base+f[0],base+f[1],base+f[2])}
   const cardI=I.slice(trunkIdx,coreStart),coreI=I.slice(coreStart);I.length=trunkIdx;I.push(...coreI,...cardI);
   const solidIdx=trunkIdx+coreI.length;
+  // [perf] far-LOD block appended after the full mesh: main trunk only (5 sides, no branch tubes — hidden in the canopy beyond 90 m) +
+  // icosphere(0) cores (20 instead of 80 triangles, same centres / radii / attributes) + a copy of the card list, so a far ring is one
+  // contiguous range [farSolid][card prefix] drawn with an index offset.
+  const farOff=I.length;tube(sp,sr,5,type===0?.9:.5);
+  {const ic0=icosphere(0);for(const cl of clumps){const base=P.length/3;const k=type===2?.56:.59;const sy=cl.flat?.45:.85;
+    for(const v of ic0.v){const j=1+perlin(v[0]*3.7+cl.c[0]*.8,v[2]*3.7+cl.c[1]*.8)*.30+perlin(v[1]*7.1,v[0]*6.2)*.12;
+      const vp=[cl.c[0]+v[0]*cl.r*k*j,cl.c[1]+v[1]*cl.r*k*sy*j,cl.c[2]+v[2]*cl.r*k*j];
+      const sN=nrm([(vp[0]-canC[0])/canR[0],(vp[1]-canC[1])/canR[1],(vp[2]-canC[2])/canR[2]]);
+      const n=nrm(add(mul(sN,.45),mul(v,.55)));
+      const dc=[(vp[0]-canC[0])/canR[0],(vp[1]-canC[1])/canR[1],(vp[2]-canC[2])/canR[2]];
+      const outer=clamp(Math.hypot(...dc),0,1.2),hf=clamp((vp[1]-(canC[1]-canR[1]))/(2*canR[1]),0,1);
+      P.push(...vp);Nn.push(...n);UV.push(.5,.5);D.push(2,clamp(.3+.5*sstep(.2,1,outer)+.2*hf,0,1),0,clamp(vp[1]/H,0,1));C.push(...vp)}
+    for(const f of ic0.f)I.push(base+f[0],base+f[1],base+f[2])}}
+  const farSolid=I.length-farOff;I.push(...cardI);
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   attr(0,buf(new Float32Array(P)),3);attr(1,buf(new Float32Array(Nn)),3);attr(2,buf(new Float32Array(UV)),2);attr(3,buf(new Float32Array(D)),4);attr(4,buf(new Float32Array(C)),3);
   const inst=buf(new Float32Array(TREE_CAP*8),gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);attr(5,inst,4,32,0,1);attr(6,inst,4,32,16,1);
   const big=P.length/3>65535;buf(big?new Uint32Array(I):new Uint16Array(I),gl.ELEMENT_ARRAY_BUFFER);
   gl.bindVertexArray(null);
-  return{vao,inst,count:I.length,trunkIdx:solidIdx,cardIdx:I.length-solidIdx,itype:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,verts:P.length/3,cards:cards.length,H,shadowR:type===0?4.4:type===1?2.7:2.6}}
+  return{vao,inst,count:farOff,trunkIdx:solidIdx,cardIdx:cardI.length,farOff,farSolid,ib:big?4:2,itype:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,verts:P.length/3,cards:cards.length,H,shadowR:type===0?4.4:type===1?2.7:2.6}}
 let treeMeshes=[];const treeStats={near:0,far:0,cards:0};
 const treeBuf=new Float32Array(TREE_CAP*8);
 // ===================== G1 faceted rock meshes =====================
 // A unit icosphere is carved by random planes with a soft (rounded) projection, giving large flat facets
 // with slightly bevelled edges. Normals are averaged only across faces within the smoothing angle.
 const ROCK={kinds:[0,0,0,0,1,1,1,2,2],vars:[],meshes:null,inst:new Float32Array(400*11),n:0,tris:0};
-function buildRockVariant(kind,seed,nCut,bev,angDeg){
-  const rnd=treeRng(seed),ico=icosphere(3);
+function buildRockVariant(kind,seed,nCut,bev,angDeg,sub){
+  const rnd=treeRng(seed),ico=icosphere(sub||3);
   const V=ico.v.map(v=>{const j=1+.06*perlin(v[0]*1.7+seed*.01,v[2]*1.7+v[1]*1.3);return[v[0]*j,v[1]*j,v[2]*j]});
   const planes=[];
   const P=(n,d)=>planes.push({n:V3.norm(n),d});
@@ -2862,8 +2901,9 @@ function gcWorld(g,useRest){if(!g.Wb){g.Wb=[];g.Lb=[];for(let i=0;i<g.nn;i++){g.
   const W=g.Wb;for(const i of g.order){const r=g.rest[i];let L;if(r.m)L=r.m;else L=useRest?gcQTo(g.Lb[i],r.r,r.s,r.t):gcQTo(g.Lb[i],g.R[i],g.S[i],g.T[i]);
     if(g.par[i]<0)W[i].set(L);else gcMulTo(W[i],W[g.par[i]],L)}
   const o=g.Wo;for(let i=0;i<g.nn;i++){o[i]=W[i];g.W[i]=W[i]}return o}
-function gcMats(g){const W=gcWorld(g,false),M=g.mat,f=[-1,1,-1,1];if(g.sh&&g.sh.w>0)W[g.sh.node]=gcSheathBlend(g,W);if(g.sh&&g.sh.wf>0)W[g.sh.node]=gcFlyBlend(g,W);if(g.sh&&typeof elSw==='function'&&elSw()!==1)W[g.sh.node]=elScaleSword(g,W[g.sh.node]);
-  for(let k=0;k<g.nb;k++){const o=k*16;let A;if(k===0)A=mI();else A=mMul(W[g.joints[k-1]],g.inv[k]);
+const GCM={A:new Float32Array(16),I:new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),f:[-1,1,-1,1]};   /*[perf] scratch: no per-joint Float32Array (same arithmetic as mMul)*/
+function gcMats(g){const W=gcWorld(g,false),M=g.mat,f=GCM.f;if(g.sh&&g.sh.w>0)W[g.sh.node]=gcSheathBlend(g,W);if(g.sh&&g.sh.wf>0)W[g.sh.node]=gcFlyBlend(g,W);if(g.sh&&typeof elSw==='function'&&elSw()!==1)W[g.sh.node]=elScaleSword(g,W[g.sh.node]);
+  for(let k=0;k<g.nb;k++){const o=k*16;let A;if(k===0)A=GCM.I;else{A=GCM.A;gcMulTo(A,W[g.joints[k-1]],g.inv[k])}
     for(let c=0;c<4;c++)for(let r=0;r<4;r++)M[o+c*4+r]=g.flip?A[c*4+r]*f[r]*f[c]:A[c*4+r];M[o+13]+=g.yOff}}
 function gcPlay(g,clip,rate,loop,t0){if(g.cur&&g.cur.clip===clip){g.cur.rate=rate;g.cur.loop=loop;return}
   g.prev=g.cur;g.fw=g.prev?0:1;g.cur={clip,t:t0||0,rate,loop}}
@@ -3399,7 +3439,7 @@ function edMaskCell(i,j){const k=j*N+i,h=H[k];
   const t=ED.T[k]/255,o=k*4,bb=1-ED.B[k]/255;maskData[o]=g*ED.rg[k]*(1-t*.94)*bb*255;maskData[o+1]=fl*ED.rf[k]*(1-t)*bb*255}
 function edObjs(){const mdi=MD.inst.filter(i=>i.ground);const L=rocks.concat(trees);if(typeof cliffRocks!=='undefined')L.push(...cliffRocks);if(typeof mesaRocks!=='undefined')L.push(...mesaRocks);L.push(...mdi);return L}
 // Upload changed rows to the GPU and recompute the grass mask around them.
-function edRefresh(i0,j0,i1,j1){if(BD.set.size)BD.dirty=true;i0=Math.max(0,i0-1);j0=Math.max(0,j0-1);i1=Math.min(N-1,i1+1);j1=Math.min(N-1,j1+1);
+function edRefresh(i0,j0,i1,j1){GMX.dirty=true;if(BD.set.size)BD.dirty=true;i0=Math.max(0,i0-1);j0=Math.max(0,j0-1);i1=Math.min(N-1,i1+1);j1=Math.min(N-1,j1+1);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)edMaskCell(i,j);
   if(typeof gl!=='undefined'&&gl&&hTex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,hTex);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,j0,N,j1-j0+1,gl.RED,gl.FLOAT,H,j0*N);
@@ -4729,7 +4769,7 @@ function drawRabbits(refl){if(!RB.list.length)return;if(!KID.prog){try{kidInit()
   for(const r of RB.list){if(r.dead)continue;const dd=Math.hypot(r.x-c[0],r.z-c[2]);if(dd>75)continue;
     // 視錐剔除：投影到裁切空間，畫面外（含身後）就跳過
     if(VP){const x=r.x,y=r.y+.2,z=r.z,w=VP[3]*x+VP[7]*y+VP[11]*z+VP[15],cx=VP[0]*x+VP[4]*y+VP[8]*z+VP[12],cy=VP[1]*x+VP[5]*y+VP[9]*z+VP[13],m=.6+w*.08;if(w<-.5||cx<-w-m||cx>w+m||cy<-w-m||cy>w+m)continue}
-    const M=rbMats(r);
+    const M=r._mf===FRAME_N&&r._M?r._M:(r._mf=FRAME_N,r._M=rbMats(r));   /*[perf] matrices built once per frame (main + reflection pass)*/
     for(const pass of refl||dd>28?[0]:[1,0]){gl.uniform1f(p.u('uEdge'),pass?.0014:0);gl.uniform1f(p.u('uGlow'),pass?0:r.flash*.8);for(const[k,m]of M){const pt=KID.parts[k];if(!pt)continue;gl.uniformMatrix4fv(p.u('uM'),false,m);gl.bindVertexArray(pt.vao);gl.drawArrays(gl.TRIANGLES,0,pt.n);stats.draws++}}}
   gl.bindVertexArray(null)}
 {const _dh=doHit;doHit=function(){if(rbHit())return;return _dh()}}
@@ -5060,51 +5100,66 @@ function combatTick(dt){if(HIT.stop>0)dt*=.06;const P=S.player;
 function sunDirXZ(){const u=(typeof L!=='undefined'&&L.dir)?L.dir:[.5,.7,.5];const l=Math.hypot(u[0],u[2])||1;return[u[0]/l,u[2]/l]}
 function rebuildRocks(){
   const nC=S.rkCuts,bev=S.rkBev,ang=S.rkAng;
-  for(const v of ROCK.vars){gl.deleteVertexArray(v.vao);for(const b of v.bufs)gl.deleteBuffer(b)}
+  for(const v of ROCK.vars){gl.deleteVertexArray(v.vao);if(v.lo)gl.deleteVertexArray(v.lo.vao);for(const b of v.bufs)gl.deleteBuffer(b)}
   ROCK.meshes=[];ROCK.vars=ROCK.kinds.map((kind,i)=>{const m=buildRockVariant(kind,1301+i*7919,nC+(i%3)-1,bev,ang);ROCK.meshes.push(m);
     const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     const b0=buf(new Float32Array(m.pos)),b1=buf(new Float32Array(m.nrm)),b2=buf(new Float32Array(m.kk));
     attr(0,b0,3);attr(1,b1,3);attr(2,b2,2);const b3=buf(new Float32Array(m.curv));attr(6,b3,1);
     const ib=buf(new Float32Array(400*11),gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);attr(3,ib,4,44,0,1);attr(4,ib,4,44,16,1);attr(5,ib,3,44,32,1);
-    gl.bindVertexArray(null);return{vao,inst:ib,count:m.count,kind,bufs:[b0,b1,b2,b3,ib]}});
+    gl.bindVertexArray(null);
+    /*[perf] far LOD: the same variant from icosphere(2) (320 instead of 1280 triangles; same seed, cuts and bevel), main + reflection pass only*/
+    const ml=buildRockVariant(kind,1301+i*7919,nC+(i%3)-1,bev,ang,2),vl=gl.createVertexArray();gl.bindVertexArray(vl);
+    const c0=buf(new Float32Array(ml.pos)),c1=buf(new Float32Array(ml.nrm)),c2=buf(new Float32Array(ml.kk)),c3=buf(new Float32Array(ml.curv));
+    attr(0,c0,3);attr(1,c1,3);attr(2,c2,2);attr(6,c3,1);const il=buf(new Float32Array(400*11),gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);attr(3,il,4,44,0,1);attr(4,il,4,44,16,1);attr(5,il,3,44,32,1);
+    gl.bindVertexArray(null);return{vao,inst:ib,count:m.count,kind,lo:{vao:vl,inst:il,count:ml.count},bufs:[b0,b1,b2,b3,ib,c0,c1,c2,c3,il]}});
   ROCK.tris=ROCK.vars[0].count/3;buildCapGrass()}
 function initRocks(){buildMesaRocks();buildCliffRocks();rebuildRocks()}
 // Shard variants are narrower and taller; slabs wider and lower.
 const ROCK_SHAPE=[[1,1,.92],[1.18,.62,1.05],[.72,1.55,.72]];
-function drawRocks(p,cull,sm){if(!S.facet||!ROCK.vars.length)return;gl.useProgram(p);setCommon(p);let drawn=0;   /*sm = shadow-map matrix: skip rocks whose bounding sphere projects outside the shadow frustum (exact in light-space xy)*/
+function drawRocks(p,cull,sm,maxD){if(!S.facet||!ROCK.vars.length)return;gl.useProgram(p);setCommon(p);let drawn=0;const cpx=S.cam.pos[0],cpz=S.cam.pos[2],md2=maxD?maxD*maxD:0,RI=ROCK.inst;   /*maxD: [perf] reflection pass skips rocks farther than maxD (sub-pixel in the half-res mirror)*/   /*sm = shadow-map matrix: skip rocks whose bounding sphere projects outside the shadow frustum (exact in light-space xy)*/
   const nv=ROCK.vars.length,list=rockList(),bins=ROCK.bins||(ROCK.bins=[]);for(let v=0;v<nv;v++)(bins[v]||(bins[v]=[])).length=0;
   for(const rk of list)bins[rockVI(rk,nv)].push(rk);
-  for(let vi=0;vi<nv;vi++){const V=ROCK.vars[vi],sh=ROCK_SHAPE[V.kind];let n=0;
-    for(const rk of bins[vi]){if(n>=400)break;
+  for(let vi=0;vi<nv;vi++){const V=ROCK.vars[vi],sh=ROCK_SHAPE[V.kind];let n=0,nl=0;const RL=ROCK.instLo||(ROCK.instLo=new Float32Array(400*11)),lod=!sm&&!!V.lo;
+    for(const rk of bins[vi]){if(n+nl>=400)break;
       const gw=rk.grow??1,sx=rk.r*sh[0]*gw,sy=rk.sy*sh[1]*gw,sz=rk.r*.9*sh[2]*gw,R=Math.max(sx,sz);
+      if(md2){const dx=rk.x-cpx,dz=rk.z-cpz;if(dx*dx+dz*dz>md2+R*R*4)continue}
       if(cull&&!boxVisible(rk.x-R,rk.y-sy,rk.z-R,rk.x+R,rk.y+sy*1.2,rk.z+R))continue;
       if(sm){const rn=1+Math.hypot(R,sy*1.2)*1.5/SM.E;if(Math.abs(sm[0]*rk.x+sm[4]*rk.y+sm[8]*rk.z+sm[12])>rn||Math.abs(sm[1]*rk.x+sm[5]*rk.y+sm[9]*rk.z+sm[13])>rn)continue}
       let ox=0,oz=0,fl=0;if(rk.hitT){const t=time-rk.hitT;if(t<.45){const w=Math.exp(-t*11)*Math.sin(t*70)*.07*Math.min(1,1.4/Math.max(rk.r,.5));ox=rk.hitDir[0]*w;oz=rk.hitDir[1]*w;fl=Math.max(0,1-t/.11)}}
-      ROCK.inst.set([rk.x+ox,rk.y,rk.z+oz,rk.rot,sx,sy,sz,rk.seed,(.66+rk.seed*.08)*(1+fl*1.3),(.64+rk.seed*.06)*(1+fl*1.3),.58*(1+fl*1.4)],n*11);n++}
-    if(!n)continue;gl.bindVertexArray(V.vao);gl.bindBuffer(gl.ARRAY_BUFFER,V.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,ROCK.inst,0,n*11);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,V.count,n);stats.draws++;drawn+=n}
+      let A=RI,o;if(lod){const dx=rk.x-cpx,dz=rk.z-cpz,M=45*Math.max(sx,sy,sz);if(dx*dx+dz*dz>M*M&&!rk.hits?.length&&!rk.hitT){A=RL;o=nl*11;nl++}else{o=n*11;n++}}else{o=n*11;n++}   /*far: projected size < ~1/45 rad*/
+      A[o]=rk.x+ox;A[o+1]=rk.y;A[o+2]=rk.z+oz;A[o+3]=rk.rot;A[o+4]=sx;A[o+5]=sy;A[o+6]=sz;A[o+7]=rk.seed;A[o+8]=(.66+rk.seed*.08)*(1+fl*1.3);A[o+9]=(.64+rk.seed*.06)*(1+fl*1.3);A[o+10]=.58*(1+fl*1.4)}
+    if(n){gl.bindVertexArray(V.vao);gl.bindBuffer(gl.ARRAY_BUFFER,V.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,ROCK.inst,0,n*11);
+      gl.drawArraysInstanced(gl.TRIANGLES,0,V.count,n);stats.draws++;drawn+=n}
+    if(nl){gl.bindVertexArray(V.lo.vao);gl.bindBuffer(gl.ARRAY_BUFFER,V.lo.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,RL,0,nl*11);
+      gl.drawArraysInstanced(gl.TRIANGLES,0,V.lo.count,nl);stats.draws++;drawn+=nl}}
   if(cull)ROCK.n=drawn}
-function drawTrees(){const p=progs.tree;gl.useProgram(p);setCommon(p);
+// [perf] one pass over the trees per draw: ring + frustum test, tree indices binned per (type, ring) into a preallocated table,
+// then per bin the instance data is written with indexed stores (no per-tree array literals). Same order, caps, LOD and draws as before.
+// refl = reflection pass: every ring uses at least the 42 % card LOD (the mirror image is half resolution and wave-distorted).
+const TB={idx:new Int32Array(9*TREE_CAP),cnt:new Int32Array(9)};
+function treeFill(b){const n=TB.cnt[b],I=TB.idx,o0=b*TREE_CAP;for(let j=0;j<n;j++){const t=trees[I[o0+j]],o=j*8;treeBuf[o]=t.x;treeBuf[o+1]=t.y;treeBuf[o+2]=t.z;treeBuf[o+3]=t.s;treeBuf[o+4]=t.rot;treeBuf[o+5]=t.seed;treeBuf[o+6]=0;treeBuf[o+7]=0}return n}
+function drawTrees(refl){const p=progs.tree;gl.useProgram(p);setCommon(p);
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);treeStats.near=treeStats.far=treeStats.cards=0;
-  const cx=S.cam.pos[0],cz=S.cam.pos[2];
-  for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);
-    for(const far of (XW?[0,1,2]:[0,1])){let n=0;   /*[XX world] game mode: third LOD ring (>240 m) with fewer, larger cards*/
-      for(const t of trees){if(t.type!==ty)continue;const d=Math.hypot(t.x-cx,t.z-cz);if(XW?(d>240?2:d>(qName==='low'?40:90)?1:0)!==far:(d>110)!==!!far)continue;
-        const R=5*t.s,Hh=m.H*t.s;if(!boxVisible(t.x-R,t.y-1,t.z-R,t.x+R,t.y+Hh+1,t.z+R))continue;
-        if(n>=TREE_CAP)break;treeBuf.set([t.x,t.y,t.z,t.s,t.rot,t.seed,0,0],n*8);n++}
-      if(!n)continue;
+  const cx=S.cam.pos[0],cz=S.cam.pos[2],nearR=qName==='low'?40:90,cnt=TB.cnt,I=TB.idx;cnt.fill(0);
+  for(let i=0;i<trees.length;i++){const t=trees[i],ty=t.type;if(ty!==0&&ty!==1&&ty!==2)continue;const dx=t.x-cx,dz=t.z-cz,d=Math.sqrt(dx*dx+dz*dz);   /*[XX world] game mode: third LOD ring (>240 m) with fewer, larger cards*/
+    const far=XW?(d>240?2:d>nearR?1:0):(d>110?1:0),b=ty*3+far;if(cnt[b]>=TREE_CAP)continue;
+    const R=5*t.s,Hh=treeMeshes[ty].H*t.s;if(!boxVisible(t.x-R,t.y-1,t.z-R,t.x+R,t.y+Hh+1,t.z+R))continue;I[b*TREE_CAP+cnt[b]++]=i}
+  for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];let bound=false;
+    for(let far=0;far<(XW?3:2);far++){const b=ty*3+far;if(!cnt[b])continue;const n=treeFill(b);
+      if(!bound){gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);bound=true}
       gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,treeBuf,0,n*8);
-      gl.uniform1f(p.u('uCardK'),far===2?2.05:far?1.45:1.);
-      const cnt=far===2?m.trunkIdx+Math.floor(m.cardIdx*.2/6)*6:far?m.trunkIdx+Math.floor(m.cardIdx*.42/6)*6:m.count;
-      gl.drawElementsInstanced(gl.TRIANGLES,cnt,m.itype,0,n);stats.draws++;
-      if(far)treeStats.far+=n;else treeStats.near+=n;treeStats.cards+=n*(cnt-m.trunkIdx)/6}}
+      const lf=refl&&!far?1:far;
+      gl.uniform1f(p.u('uCardK'),lf===2?2.05:lf?1.45:1.);
+      const nc=lf===2?Math.floor(m.cardIdx*.2/6)*6:lf?Math.floor(m.cardIdx*.42/6)*6:m.cardIdx;
+      if(lf)gl.drawElementsInstanced(gl.TRIANGLES,m.farSolid+nc,m.itype,m.farOff*m.ib,n);else gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.itype,0,n);stats.draws++;
+      if(far)treeStats.far+=n;else treeStats.near+=n;treeStats.cards+=n*nc/6}}
   gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)}
 
 
 // ---------- real-time tree shadow map ----------
 const SM={size:0,E:48,tex:null,fb:null,mat:new Float32Array(16),on:false,casters:0,texel:0};
 const SMQ={low:{size:1024,E:38},med:{size:2048,E:48},high:{size:2048,E:56},ultra:{size:4096,E:64}};
-function initTreeSM(){const q=SMQ[qName]||SMQ.med;const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);SM.size=Math.min(q.size,max);SM.E=q.E;
+function initTreeSM(){const q=SMQ[qName]||SMQ.med;SM.dirty=true;const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);SM.size=Math.min(q.size,max);SM.E=q.E;
   if(SM.tex)gl.deleteTexture(SM.tex);if(SM.fb)gl.deleteFramebuffer(SM.fb);
   gl.activeTexture(gl.TEXTURE3);SM.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,SM.tex);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,SM.size,SM.size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
@@ -5117,9 +5172,24 @@ function initTreeSM(){const q=SMQ[qName]||SMQ.med;const max=gl.getParameter(gl.M
   if(!ok){reportError('[shadow] depth framebuffer incomplete – tree shadows disabled');S.treeSM=false}
   gl.clearDepth(1);gl.activeTexture(gl.TEXTURE0)}
 function ortho(l,r,b,t,n,f){return new Float32Array([2/(r-l),0,0,0,0,2/(t-b),0,0,0,0,-2/(f-n),0,-(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1])}
-function renderTreeSM(){SM.on=false;SM.casters=0;if(!S.treeSM||!SM.fb)return;
+// [perf] shadow-map cadence: receivers sample through SM.mat in world space and the casters are static (apart from wind sway), so the
+// last map stays exact while it is reused. Re-rendered every SM.every-th frame (1 in '#dev', 2 in game mode, more at high AQ rungs) and at
+// once when the snapped centre moved > 2 % of the extent, the light turned > .3°, a rock broke, the quality changed or SM.dirty was set.
+// Caster cards: a uniform 45 % subset (cards are pre-shuffled, the opaque cores keep canopies closed) at ×1.08 — the depth pass is
+// card-fill bound, so this is the lever (the old 'low' variant kept the card area and saved nothing).
+// [verify] Only on the 'low' tier and on governor rungs >= 1: at full quality the thinned set visibly breaks big canopy shadows into
+// separate blobs (bamboo grove A/B), so rung 0 of med/high/ultra keeps every card.
+const SMC={age:1e9,ld:[0,0,0],cx:0,cz:0,ver:-1,q:'',size:0},SM_CARD_F=.45,SM_CARD_K=1.08;
+function renderTreeSM(){SM.casters=SM.casters||0;if(!S.treeSM||!SM.fb){SM.on=false;return}
   const P=S.player,Ld=L.dir,E=SM.E;
   const fx=Math.sin(S.cam.yaw),fz=Math.cos(S.cam.yaw);const ctr=[P.x+fx*E*.35,hAt(P.x,P.z),P.z+fz*E*.35];
+  SMC.age++;
+  const cf=(AQ.rung>0||qName==='low')?SM_CARD_F:1,ck=cf<1?SM_CARD_K:1;
+  const every=Math.max(1,(SM.every|0)||(XW?2:1));
+  if(SM.on&&SMC.age<every&&!SM.dirty&&SMC.cf===cf&&SMC.q===qName&&SMC.size===SM.size&&SMC.ver===HIT.ver&&Ld[0]*SMC.ld[0]+Ld[1]*SMC.ld[1]+Ld[2]*SMC.ld[2]>.999986&&Math.abs(ctr[0]-SMC.cx)+Math.abs(ctr[2]-SMC.cz)<E*.02){
+    gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,SM.tex);gl.activeTexture(gl.TEXTURE0);SM.reused=(SM.reused|0)+1;return}
+  SMC.age=0;SM.dirty=false;SMC.cf=cf;SMC.q=qName;SMC.size=SM.size;SMC.ver=HIT.ver;SMC.ld[0]=Ld[0];SMC.ld[1]=Ld[1];SMC.ld[2]=Ld[2];SMC.cx=ctr[0];SMC.cz=ctr[2];
+  SM.on=false;SM.casters=0;
   const up=Math.abs(Ld[1])>.97?[0,0,1]:[0,1,0];
   const lv=M4.lookAt([Ld[0]*300,Ld[1]*300,Ld[2]*300],[0,0,0],up);
   const cx=lv[0]*ctr[0]+lv[4]*ctr[1]+lv[8]*ctr[2]+lv[12],cy=lv[1]*ctr[0]+lv[5]*ctr[1]+lv[9]*ctr[2]+lv[13],cz=lv[2]*ctr[0]+lv[6]*ctr[1]+lv[10]*ctr[2]+lv[14];
@@ -5130,14 +5200,15 @@ function renderTreeSM(){SM.on=false;SM.casters=0;if(!S.treeSM||!SM.fb)return;
   gl.bindFramebuffer(gl.FRAMEBUFFER,SM.fb);gl.viewport(0,0,SM.size,SM.size);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.1,2.);
-  const smLod=XW&&qName==='low';   /*[XX] low quality: shadow casters use the 42 % card LOD (larger cards) — halves the depth-pass triangles*/
-  const p=progs.treeDepth;gl.useProgram(p);setCommon(p);gl.uniform1f(p.u('uCardK'),smLod?1.45:1.);
-  for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];let n=0;
-    for(const t of trees){if(t.type!==ty)continue;if(Math.hypot(t.x-ctr[0],t.z-ctr[2])>E*1.45+6*t.s)continue;
-      if(n>=TREE_CAP)break;treeBuf.set([t.x,t.y,t.z,t.s,t.rot,t.seed,0,0],n*8);n++}
-    if(!n)continue;gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);
+  const la=LEAFA.ok&&S.leafA!==false,p=la?progs.treeDepthA:progs.treeDepth;if(la){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,LEAFA.tex);gl.activeTexture(gl.TEXTURE0)}   /*unit 7 = scratch (docs/XX_API.md §5.4)*/
+  gl.useProgram(p);setCommon(p);gl.uniform1f(p.u('uCardK'),ck);
+  const cnt=TB.cnt,I=TB.idx;cnt.fill(0);const R0=E*1.45;
+  for(let i=0;i<trees.length;i++){const t=trees[i],ty=t.type;if(ty!==0&&ty!==1&&ty!==2)continue;const b=ty*3;if(cnt[b]>=TREE_CAP)continue;
+    const dx=t.x-ctr[0],dz=t.z-ctr[2],rr=R0+6*t.s;if(dx*dx+dz*dz>rr*rr)continue;I[b*TREE_CAP+cnt[b]++]=i}
+  for(let ty=0;ty<3;ty++){const m=treeMeshes[ty],b=ty*3;if(!cnt[b])continue;const n=treeFill(b);
+    gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,treeBuf,0,n*8);
-    gl.drawElementsInstanced(gl.TRIANGLES,smLod?m.trunkIdx+Math.floor(m.cardIdx*.42/6)*6:m.count,m.itype,0,n);stats.draws++;SM.casters+=n}
+    gl.drawElementsInstanced(gl.TRIANGLES,m.trunkIdx+Math.floor(m.cardIdx*cf/6)*6,m.itype,0,n);stats.draws++;SM.casters+=n}
   {const pp=progs.propDepth;gl.useProgram(pp);setCommon(pp);const n=buildProps();gl.bindVertexArray(prop.vao);gl.bindBuffer(gl.ARRAY_BUFFER,prop.inst);
    gl.bufferSubData(gl.ARRAY_BUFFER,0,prop.data,0,n*13);gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,n);stats.draws++}
   drawRocks(progs.rockDepth,false,SM.mat);mdDraw(progs.mdlDepth,false,true);bDraw(progs.bldDepth,null);
@@ -5406,9 +5477,9 @@ const FS=new Float32Array(64);let nFS=0;
 function setSlider(id,v){const el=$(id);el.value=v;el.dispatchEvent(new Event('input'))}
 // ---------- M2.2 scene buffer (MSAA → resolve colour + depth) for refraction ----------
 const SF={w:0,h:0,samples:0};
-function ensureSceneFB(w,h){if(SF.w===w&&SF.h===h)return;SF.w=w;SF.h=h;
+function ensureSceneFB(w,h){if(SF.w===w&&SF.h===h&&SF.want===AQ.msaa)return;SF.w=w;SF.h=h;SF.want=AQ.msaa;
   if(SF.ms){gl.deleteFramebuffer(SF.ms);gl.deleteFramebuffer(SF.res);gl.deleteRenderbuffer(SF.rbC);gl.deleteRenderbuffer(SF.rbD);gl.deleteTexture(SF.ct);gl.deleteTexture(SF.dt)}
-  const smp=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)||0);SF.samples=smp;
+  const smp=Math.min(AQ.msaa||4,gl.getParameter(gl.MAX_SAMPLES)||0);SF.samples=smp;   /*[perf] AQ.msaa: 4, or 2 on the lowest governor rungs*/
   SF.rbC=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,SF.rbC);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,smp,gl.RGBA8,w,h);
   SF.rbD=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,SF.rbD);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,smp,gl.DEPTH_COMPONENT24,w,h);
   SF.ms=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SF.ms);
@@ -5490,15 +5561,20 @@ function initGL(){
   fsVAO=gl.createVertexArray();gl.bindVertexArray(fsVAO);attr(0,buf(new Float32Array([-1,-1,3,-1,-1,3])),2);
   emptyVAO=gl.createVertexArray();
   {const G=384,v=[],idx=[];for(let j=0;j<=G;j++)for(let i=0;i<=G;i++)v.push(i/G*2-1,j/G*2-1);
-   for(let j=0;j<G;j++)for(let i=0;i<G;i++){const a=j*(G+1)+i;idx.push(a,a+G+1,a+1,a+1,a+G+1,a+G+2)}
+   /*[perf] quads emitted centre-outward (Chebyshev ring order): the grid is centred on the camera, so this is front-to-back in every view direction → early-Z for the heavy terrain FS. Same triangles, same count.*/
+   const qd=new Uint32Array(G*G),rk=new Float32Array(G*G);for(let j=0;j<G;j++)for(let i=0;i<G;i++){const q=j*G+i;qd[q]=q;rk[q]=Math.max(Math.abs(i+.5-G/2),Math.abs(j+.5-G/2))+(Math.abs(i+.5-G/2)+Math.abs(j+.5-G/2))*1e-4}
+   qd.sort((x,y)=>rk[x]-rk[y]);for(let k=0;k<qd.length;k++){const j=(qd[k]/G)|0,i=qd[k]-j*G,a=j*(G+1)+i;idx.push(a,a+G+1,a+1,a+1,a+G+1,a+G+2)}
    terrainVAO=gl.createVertexArray();gl.bindVertexArray(terrainVAO);attr(0,buf(new Float32Array(v)),2);buf(new Uint32Array(idx),gl.ELEMENT_ARRAY_BUFFER);terrainCount=idx.length}
   {const s=icosphere(2),p=[],n=[],idx=[];for(const v of s.v){p.push(...v);n.push(...v)}for(const f of s.f)idx.push(...f);
    prop={vao:gl.createVertexArray(),count:idx.length,max:900,data:new Float32Array(900*13)};gl.bindVertexArray(prop.vao);
    attr(0,buf(new Float32Array(p)),3);attr(1,buf(new Float32Array(n)),3);prop.inst=buf(prop.data,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);
    attr(2,prop.inst,3,52,0,1);attr(3,prop.inst,3,52,12,1);attr(4,prop.inst,3,52,24,1);attr(5,prop.inst,4,52,36,1);buf(new Uint16Array(idx),gl.ELEMENT_ARRAY_BUFFER)}
   gl.bindVertexArray(null);
+  /*[perf] main-pass terrain variant without the reflection clip discard: a shader that can discard loses early depth test/write on many GPUs
+    (Intel, mobile); only the reflection pass (CLIPY=0) needs it. Same code otherwise.*/
+  {const fs=SRC.terrainFS.replace('void main(){if(vPos.y<uClipY)discard;','void main(){');progs.terrainM=fs!==SRC.terrainFS?program(SRC.terrainVS,fs,'terrainMain'):progs.terrain}
   treeMeshes=[0,1,2].map(buildTreeMesh);
-  initTreeSM();
+  initTreeSM();bakeLeafAtlas();
   initM2GL();initAquaticGL();initRippleGL();initRocks();
   {const GX=18,GY=44,v=[],idx=[];for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++)v.push(i/GX,j/GY);
    for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const a=j*(GX+1)+i;idx.push(a,a+GX+1,a+1,a+1,a+GX+1,a+GX+2)}
@@ -5533,31 +5609,47 @@ function updateLight(){
   L.amb=dayA.map((v,i)=>v+fill[i]*(1-night)+nightA[i]*night+[.04,.03,.015][i]*sunK);
   /*[XX] hook 7: XX_light(L) may regrade L.sun/L.amb/L.hor/L.zen/L.horSun/L.disk and set L.fogK (fog density multiplier)*/L.fogK=1;L.xa=L.xa||[XW_CY,0,.05,0];L.mist=L.mist||[.9,.93,.95];xxCall('XX_light',L)}
 let VP,invVP,CLIPY=-1e9,lastPropN=0;
+// [perf] setCommon uploads through a last-value cache stored on each uniform location (locations are per program), so values that did not
+// change since the last upload to that program (light, fog, wind, rock paint, foam … most of the ~70 common uniforms) cost no GL call.
+// Nothing else sets these names except uFoamHard/uFoamDetail, which are always set to the same S values.
+function cU1f(l,v){if(!l||l._v===v)return;l._v=v;gl.uniform1f(l,v)}
+function cU1i(l,v){if(!l||l._v===v)return;l._v=v;gl.uniform1i(l,v)}
+function cU2f(l,a,b){if(!l)return;const c=l._c||(l._c=[NaN,NaN]);if(c[0]===a&&c[1]===b)return;c[0]=a;c[1]=b;gl.uniform2f(l,a,b)}
+function cU3f(l,a,b,d){if(!l)return;const c=l._c||(l._c=[NaN,NaN,NaN]);if(c[0]===a&&c[1]===b&&c[2]===d)return;c[0]=a;c[1]=b;c[2]=d;gl.uniform3f(l,a,b,d)}
+function cU4f(l,a,b,d,e){if(!l)return;const c=l._c||(l._c=[NaN,NaN,NaN,NaN]);if(c[0]===a&&c[1]===b&&c[2]===d&&c[3]===e)return;c[0]=a;c[1]=b;c[2]=d;c[3]=e;gl.uniform4f(l,a,b,d,e)}
+function cUv(l,k,v){if(!l)return;const n=v.length;let c=l._c,same=!!c&&c.length===n;if(same)for(let i=0;i<n;i++)if(c[i]!==v[i]){same=false;break}
+  if(same)return;if(!c||c.length!==n)c=l._c=new Array(n);for(let i=0;i<n;i++)c[i]=v[i];
+  if(k===0)gl.uniformMatrix4fv(l,false,v);else if(k===3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v)}
 function setCommon(p){let l;const u=n=>p.u(n);
-  if(l=u('uVP'))gl.uniformMatrix4fv(l,false,VP);if(l=u('uBrush')){const hv=ED.hover;gl.uniform4f(l,hv?hv[0]:0,hv?hv[2]:0,ED.size,ED.on&&hv&&CLIPY<-1e8&&ED.tool!=='obj'?1:0);
-    gl.uniform1f(u('uBrushIn'),ED.size*(1-Math.min(ED.soft,.97)));const hc=ED_TOOLS[ED.tool][1];gl.uniform3f(u('uBrushC'),parseInt(hc.slice(1,3),16)/255,parseInt(hc.slice(3,5),16)/255,parseInt(hc.slice(5,7),16)/255)}if(l=u('uClipY'))gl.uniform1f(l,CLIPY);if(l=u('uCam'))gl.uniform3fv(l,S.cam.pos);if(l=u('uTime'))gl.uniform1f(l,time);
-  if(l=u('uL'))gl.uniform3fv(l,L.dir);if(l=u('uSunC'))gl.uniform3fv(l,L.sun);if(l=u('uAmb'))gl.uniform3fv(l,L.amb);
-  if(l=u('uHor'))gl.uniform3fv(l,L.hor);if(l=u('uZen'))gl.uniform3fv(l,L.zen);if(l=u('uFogD'))gl.uniform1f(l,.0021*S.aer*(L.fogK==null?1:L.fogK));
-  if(l=u('uSunDir'))gl.uniform3fv(l,L.sunDir);if(l=u('uMoonDir'))gl.uniform3fv(l,L.moonDir);if(l=u('uNight'))gl.uniform1f(l,L.night);if(l=u('uHorSun'))gl.uniform3fv(l,L.horSun);if(l=u('uMorn'))gl.uniform1f(l,L.morn);if(l=u('uXA'))gl.uniform4fv(l,L.xa);if(l=u('uXAMist'))gl.uniform3fv(l,L.mist);
-  if(l=u('uWind'))gl.uniform4f(l,Math.cos(S.wind.d),Math.sin(S.wind.d),S.wind.s,0);if(l=u('uContrast'))gl.uniform1f(l,S.gC);
-  if(l=u('uRoadDepth'))gl.uniform1f(l,S.roadDepth);if(l=u('uRoadDetail'))gl.uniform1f(l,S.roadDetail);
-  if(l=u('uCast'))gl.uniform4fv(l,casters);if(l=u('uNCast'))gl.uniform1i(l,S.shadow?nCast:0);
-  if(l=u('uGrassFar'))gl.uniform1f(l,S.grass?Q.R[3]:.01);if(l=u('uPlayer'))gl.uniform3f(l,S.player.x,S.player.y,S.player.z);
-  if(l=u('uSMat'))gl.uniformMatrix4fv(l,false,SM.mat);if(l=u('uSMOn'))gl.uniform1f(l,SM.on?1:0);if(l=u('uSMTex'))gl.uniform2f(l,1/Math.max(SM.size,1),SM.texel||.05);
-  if(l=u('uField0'))gl.uniform4f(l,field.origin[0],field.origin[1],FIELD_SIZE,FIELD_RES);if(l=u('uWaveA'))gl.uniform1f(l,waveA());if(l=u('uFlowK'))gl.uniform1f(l,S.flowK);
-  if(l=u('uRip'))gl.uniform4fv(l,ripU);if(l=u('uNRip'))gl.uniform1i(l,RIP.length);if(l=u('uRing'))gl.uniform4fv(l,ringU);if(l=u('uNRing'))gl.uniform1i(l,nRing);
-  if(l=u('uShoreLab'))gl.uniform4f(l,shoreLab.swash,shoreLab.foam,shoreLab.wet,shoreLab.clock);if(l=u('uFoamK'))gl.uniform1f(l,S.foamK);if(l=u('uFoamDrift'))gl.uniform1f(l,shoreLab.drift);
-  if(l=u('uRW0'))gl.uniform4f(l,RW.ox,RW.oz,RW.size,RW.res);if(l=u('uRWOn'))gl.uniform1f(l,RW.on?1:0);if(l=u('uRK'))gl.uniform1f(l,S.ripK);if(l=u('uRkToon'))gl.uniform1f(l,S.rkToon?1:0);if(l=u('uG5'))gl.uniform4f(l,S.g5?1:0,S.g5S,S.g5T,AQ.lvl<3?1:0);if(l=u('uG5R'))gl.uniform1f(l,S.g5R);if(l=u('uHits'))gl.uniform4fv(l,HIT.u);if(l=u('uNHits'))gl.uniform1i(l,HIT.nu);if(l=u('uBroken'))gl.uniform4fv(l,HIT.bu);if(l=u('uNBroken'))gl.uniform1i(l,HIT.nb);if(l=u('uRkG4'))gl.uniform1f(l,S.rkG4?1:0);if(l=u('uG4'))gl.uniform4f(l,S.g4E,S.g4C,S.g4A,0);if(l=u('uG4G'))gl.uniform2f(l,S.g4G,S.g4F);if(l=u('uRkPaint'))gl.uniform1f(l,S.rkPaint?1:0);if(l=u('uRkP'))gl.uniform4f(l,S.rpB,S.rpS,S.rpG,S.rpD);if(l=u('uRkLayer'))gl.uniform1f(l,S.rpL);if(l=u('uRkHard'))gl.uniform1f(l,S.rkHard);if(l=u('uRkBands'))gl.uniform1f(l,S.rkBands);if(l=u('uRkCool'))gl.uniform1f(l,S.rkCool);if(l=u('uRkWarm'))gl.uniform1f(l,S.rkWarm);if(l=u('uRkShade'))gl.uniform1f(l,S.rkShade);if(l=u('uCaust'))gl.uniform1f(l,S.caust?1:0);if(l=u('uCaustK'))gl.uniform1f(l,S.caustK);
-  if(l=u('uFoamHard'))gl.uniform1f(l,S.foamHard);if(l=u('uFoamDetail'))gl.uniform1f(l,S.foamDetail);if(l=u('uGH'))gl.uniform1f(l,S.gH);if(l=u('uDens'))gl.uniform1f(l,S.gD);if(l=u('uDebug'))gl.uniform1i(l,S.debug)}
+  if(l=u('uVP'))cUv(l,0,VP);if(l=u('uBrush')){const hv=ED.hover;cU4f(l,hv?hv[0]:0,hv?hv[2]:0,ED.size,ED.on&&hv&&CLIPY<-1e8&&ED.tool!=='obj'?1:0);
+    cU1f(u('uBrushIn'),ED.size*(1-Math.min(ED.soft,.97)));const hc=ED_TOOLS[ED.tool][1];cU3f(u('uBrushC'),parseInt(hc.slice(1,3),16)/255,parseInt(hc.slice(3,5),16)/255,parseInt(hc.slice(5,7),16)/255)}if(l=u('uClipY'))cU1f(l,CLIPY);if(l=u('uCam'))cUv(l,3,S.cam.pos);if(l=u('uTime'))cU1f(l,time);
+  if(l=u('uL'))cUv(l,3,L.dir);if(l=u('uSunC'))cUv(l,3,L.sun);if(l=u('uAmb'))cUv(l,3,L.amb);
+  if(l=u('uHor'))cUv(l,3,L.hor);if(l=u('uZen'))cUv(l,3,L.zen);if(l=u('uFogD'))cU1f(l,.0021*S.aer*(L.fogK==null?1:L.fogK));
+  if(l=u('uSunDir'))cUv(l,3,L.sunDir);if(l=u('uMoonDir'))cUv(l,3,L.moonDir);if(l=u('uNight'))cU1f(l,L.night);if(l=u('uHorSun'))cUv(l,3,L.horSun);if(l=u('uMorn'))cU1f(l,L.morn);if(l=u('uXA'))cUv(l,4,L.xa);if(l=u('uXAMist'))cUv(l,3,L.mist);
+  if(l=u('uWind'))cU4f(l,Math.cos(S.wind.d),Math.sin(S.wind.d),S.wind.s,0);if(l=u('uContrast'))cU1f(l,S.gC);
+  if(l=u('uRoadDepth'))cU1f(l,S.roadDepth);if(l=u('uRoadDetail'))cU1f(l,S.roadDetail);
+  if(l=u('uCast'))cUv(l,4,casters);if(l=u('uNCast'))cU1i(l,S.shadow?nCast:0);
+  if(l=u('uGrassFar'))cU1f(l,S.grass?Q.R[3]:.01);if(l=u('uPlayer'))cU3f(l,S.player.x,S.player.y,S.player.z);
+  if(l=u('uSMat'))cUv(l,0,SM.mat);if(l=u('uSMOn'))cU1f(l,SM.on?1:0);if(l=u('uSMTex'))cU2f(l,1/Math.max(SM.size,1),SM.texel||.05);
+  if(l=u('uField0'))cU4f(l,field.origin[0],field.origin[1],FIELD_SIZE,FIELD_RES);if(l=u('uWaveA'))cU1f(l,waveA());if(l=u('uFlowK'))cU1f(l,S.flowK);
+  if(l=u('uRip'))cUv(l,4,ripU);if(l=u('uNRip'))cU1i(l,RIP.length);if(l=u('uRing'))cUv(l,4,ringU);if(l=u('uNRing'))cU1i(l,nRing);
+  if(l=u('uShoreLab'))cU4f(l,shoreLab.swash,shoreLab.foam,shoreLab.wet,shoreLab.clock);if(l=u('uFoamK'))cU1f(l,S.foamK);if(l=u('uFoamDrift'))cU1f(l,shoreLab.drift);
+  if(l=u('uRW0'))cU4f(l,RW.ox,RW.oz,RW.size,RW.res);if(l=u('uRWOn'))cU1f(l,RW.on?1:0);if(l=u('uRK'))cU1f(l,S.ripK);if(l=u('uRkToon'))cU1f(l,S.rkToon?1:0);if(l=u('uG5'))cU4f(l,S.g5?1:0,S.g5S,S.g5T,AQ.lvl<3?1:0);if(l=u('uG5R'))cU1f(l,S.g5R);if(l=u('uHits'))cUv(l,4,HIT.u);if(l=u('uNHits'))cU1i(l,HIT.nu);if(l=u('uBroken'))cUv(l,4,HIT.bu);if(l=u('uNBroken'))cU1i(l,HIT.nb);if(l=u('uRkG4'))cU1f(l,S.rkG4?1:0);if(l=u('uG4'))cU4f(l,S.g4E,S.g4C,S.g4A,0);if(l=u('uG4G'))cU2f(l,S.g4G,S.g4F);if(l=u('uRkPaint'))cU1f(l,S.rkPaint?1:0);if(l=u('uRkP'))cU4f(l,S.rpB,S.rpS,S.rpG,S.rpD);if(l=u('uRkLayer'))cU1f(l,S.rpL);if(l=u('uRkHard'))cU1f(l,S.rkHard);if(l=u('uRkBands'))cU1f(l,S.rkBands);if(l=u('uRkCool'))cU1f(l,S.rkCool);if(l=u('uRkWarm'))cU1f(l,S.rkWarm);if(l=u('uRkShade'))cU1f(l,S.rkShade);if(l=u('uCaust'))cU1f(l,S.caust?1:0);if(l=u('uCaustK'))cU1f(l,S.caustK);
+  if(l=u('uFoamHard'))cU1f(l,S.foamHard);if(l=u('uFoamDetail'))cU1f(l,S.foamDetail);if(l=u('uGH'))cU1f(l,S.gH);if(l=u('uDens'))cU1f(l,S.gD);if(l=u('uDebug'))cU1i(l,S.debug)}
 
 const casters=new Float32Array(64);let nCast=0;
-function updateCasters(){const list=[];const P=S.player;const L0=L.dir;const k=Math.min(1/Math.max(L0[1],.25),3);
-  const off=(h)=>[-L0[0]*k*h*.55,-L0[2]*k*h*.55];
-  const smOn=S.treeSM&&SM.fb;
-  if(!smOn||CH.ok){const o=off(1.6);list.push([P.x+o[0]*.6,P.z+o[1]*.6,.75,.55,0])}
-  for(const r of rocks){if(r.broken)continue;if(smOn&&Math.hypot(r.x-P.x,r.z-P.z)<SM.E*.8)continue;const o=off(r.sy);list.push([r.x+o[0],r.z+o[1],r.r*1.45,.42,Math.hypot(r.x-P.x,r.z-P.z)])}
-  for(const t of trees){if(S.treeSM&&SM.fb&&Math.hypot(t.x-P.x,t.z-P.z)<SM.E*.8)continue;const hh=(t.type===0?6.3:t.type===1?7.4:5.5)*t.s,rr=(t.type===0?4.4:t.type===1?2.7:2.6)*t.s;const o=off(hh);list.push([t.x+o[0],t.z+o[1],rr,.30,Math.hypot(t.x-P.x,t.z-P.z)])}
-  list.sort((a,b)=>a[4]-b[4]);nCast=Math.min(16,list.length);for(let i=0;i<nCast;i++)casters.set(list[i].slice(0,4),i*4)}
+// [perf] nearest 16 casters kept with an insertion buffer (early reject against the current 16th distance; ties keep the earlier entry,
+// as the stable sort did) — no per-rock/per-tree arrays, no sort. Same uCast content.
+const CB={x:new Float64Array(16),z:new Float64Array(16),r:new Float64Array(16),s:new Float64Array(16),d:new Float64Array(16),n:0};
+function cbPush(x,z,r,s,d){const B=CB,K=16;if(B.n===K&&d>=B.d[K-1])return;let i=B.n<K?B.n++:K-1;
+  while(i>0&&B.d[i-1]>d){B.x[i]=B.x[i-1];B.z[i]=B.z[i-1];B.r[i]=B.r[i-1];B.s[i]=B.s[i-1];B.d[i]=B.d[i-1];i--}B.x[i]=x;B.z[i]=z;B.r[i]=r;B.s[i]=s;B.d[i]=d}
+function updateCasters(){const P=S.player,L0=L.dir,k=Math.min(1/Math.max(L0[1],.25),3),ox=-L0[0]*k*.55,oz=-L0[2]*k*.55;
+  const smOn=!!(S.treeSM&&SM.fb),E2=(SM.E*.8)*(SM.E*.8);CB.n=0;
+  if(!smOn||CH.ok)cbPush(P.x+ox*1.6*.6,P.z+oz*1.6*.6,.75,.55,0);
+  for(const r of rocks){if(r.broken)continue;const dx=r.x-P.x,dz=r.z-P.z,d2=dx*dx+dz*dz;if(smOn&&Math.sqrt(d2)<SM.E*.8)continue;const d=Math.sqrt(d2);if(CB.n===16&&d>=CB.d[15])continue;cbPush(r.x+ox*r.sy,r.z+oz*r.sy,r.r*1.45,.42,d)}
+  for(const t of trees){const dx=t.x-P.x,dz=t.z-P.z,d2=dx*dx+dz*dz;if(smOn&&d2<E2*1.0001&&Math.sqrt(d2)<SM.E*.8)continue;const d=Math.sqrt(d2);if(CB.n===16&&d>=CB.d[15])continue;
+    const hh=(t.type===0?6.3:t.type===1?7.4:5.5)*t.s,rr=(t.type===0?4.4:t.type===1?2.7:2.6)*t.s;cbPush(t.x+ox*hh,t.z+oz*hh,rr,.30,d)}
+  nCast=CB.n;for(let i=0;i<nCast;i++){casters[i*4]=CB.x[i];casters[i*4+1]=CB.z[i];casters[i*4+2]=CB.r[i];casters[i*4+3]=CB.s[i]}}
 
 function buildProps(){const d=prop.data;let n=0;const put=(x,y,z,sx,sy,sz,r,g,b,seed,type,rot)=>{if(n>=prop.max)return;d.set([x,y,z,sx,sy,sz,r,g,b,seed,type,rot,0],n*13);n++};
   if(rockLab.b){const b=rockLab.b;put(b.x,-.15,b.z,b.r,b.sy,b.r*.94,.60,.58,.54,.56,0,.32);}
@@ -5790,26 +5882,33 @@ function initAquaticGL(){
   PM.ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);
   if(!PM.ok)reportError('[aquatic] pad mask framebuffer incomplete – leaf shadows off')}
 // Floating leaves: spring back to their rest spot, pushed by the player, raft and floating bodies, gently collide.
+// [perf] resting pads sleep (snapped to rest once velocity, offset and spin are below 1e-4): no spring/integration work, no per-pad
+// closure. A sleeping pad wakes when a hitter's box reaches it (the same AABB test that gates the push) or a neighbour pushes it.
+const AQH={x:new Float64Array(64),z:new Float64Array(64),r:new Float64Array(64),vx:new Float64Array(64),vz:new Float64Array(64),n:0,ax:0,az:0};
+function aquaHitter(x,z,r,vx,vz){const H=AQH;if(H.n>=64)return;const i=H.n++;H.x[i]=x;H.z[i]=z;H.r[i]=r;H.vx[i]=vx;H.vz[i]=vz}
 function aquaUpdate(dt){const pads=AQP.pads;if(!pads.length)return;
   const P=S.player,R=RAFT,h=Math.min(dt,1/30),inW=!P.onRaft&&waterH(P.x,P.z)-hAt(P.x,P.z)>.08,pr=S.horse?.75:P.swim?.55:.36;
-  const raftOn=R.draft>.01,floats=BODY.filter(b=>Math.abs(b.y-waterH(b.x,b.z))<b.r*1.2);
+  const raftOn=R.draft>.01,H=AQH;H.n=0;
+  if(inW)aquaHitter(P.x,P.z,pr,P.vx,P.vz);
+  if(raftOn)aquaHitter(R.X[0],R.X[2],1.5,R.v[0],R.v[2]);
+  for(const b of BODY)if(Math.abs(b.y-waterH(b.x,b.z))<b.r*1.2)aquaHitter(b.x,b.z,b.r,b.vx,b.vz);
+  const nh=H.n;
   for(const p of pads){
+    if(p.sl){let near=false;for(let k=0;k<nh;k++){const e=H.r[k]+p.rad;if(Math.abs(p.x-H.x[k])<=e&&Math.abs(p.z-H.z[k])<=e){near=true;break}}if(!near)continue;p.sl=false}
     let ax=-1.1*(p.x-p.rx)-1.6*p.vx,az=-1.1*(p.z-p.rz)-1.6*p.vz;
-    const hit=(cx,cz,cr,vx,vz)=>{const dx=p.x-cx,dz=p.z-cz;if(Math.abs(dx)>cr+p.rad||Math.abs(dz)>cr+p.rad)return;
-      const d=Math.hypot(dx,dz)||1e-3,m=cr+p.rad*.85;if(d>=m)return;const f=(m-d)/m,nx=dx/d,nz=dz/d;
-      const sd=(nx*vz-nz*vx)>=0?1:-1,lat=.7*sd;ax+=(nx-nz*lat)*f*11+vx*f*1.4;az+=(nz+nx*lat)*f*11+vz*f*1.4;p.w+=(nx*vz-nz*vx)*f*h*6};
-    if(inW)hit(P.x,P.z,pr,P.vx,P.vz);
-    if(raftOn)hit(R.X[0],R.X[2],1.5,R.v[0],R.v[2]);
-    for(const b of floats)hit(b.x,b.z,b.r,b.vx,b.vz);
+    for(let k=0;k<nh;k++){const cx=H.x[k],cz=H.z[k],cr=H.r[k],vx=H.vx[k],vz=H.vz[k];const dx=p.x-cx,dz=p.z-cz;if(Math.abs(dx)>cr+p.rad||Math.abs(dz)>cr+p.rad)continue;
+      const d=Math.hypot(dx,dz)||1e-3,m=cr+p.rad*.85;if(d>=m)continue;const f=(m-d)/m,nx=dx/d,nz=dz/d;
+      const sd=(nx*vz-nz*vx)>=0?1:-1,lat=.7*sd;ax+=(nx-nz*lat)*f*11+vx*f*1.4;az+=(nz+nx*lat)*f*11+vz*f*1.4;p.w+=(nx*vz-nz*vx)*f*h*6}
     p.vx+=ax*h;p.vz+=az*h;const vs=Math.hypot(p.vx,p.vz);if(vs>1.8){p.vx*=1.8/vs;p.vz*=1.8/vs}}
-  for(const p of pads){const sp=Math.abs(p.vx)+Math.abs(p.vz);if(sp<.02)continue;
+  for(const p of pads){if(p.sl)continue;const sp=Math.abs(p.vx)+Math.abs(p.vz);if(sp<.02)continue;
     for(const q of p.nb){const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1e-3,m=(p.rad+q.rad)*.88;if(d>=m)continue;
-      const o=(m-d)*.5,nx=dx/d,nz=dz/d;p.x-=nx*o;p.z-=nz*o;q.x+=nx*o;q.z+=nz*o;
+      const o=(m-d)*.5,nx=dx/d,nz=dz/d;p.x-=nx*o;p.z-=nz*o;q.x+=nx*o;q.z+=nz*o;q.sl=false;
       const t=(p.vx-q.vx)*nx+(p.vz-q.vz)*nz;if(t>0){p.vx-=t*nx*.5;p.vz-=t*nz*.5;q.vx+=t*nx*.5;q.vz+=t*nz*.5}}}
   const c=S.cam.pos;
-  for(const p of pads){p.x+=p.vx*h;p.z+=p.vz*h;const ox=p.x-p.rx,oz=p.z-p.rz,ol=Math.hypot(ox,oz);if(ol>1.6){p.x=p.rx+ox/ol*1.6;p.z=p.rz+oz/ol*1.6}
+  for(const p of pads){if(p.sl)continue;p.x+=p.vx*h;p.z+=p.vz*h;const ox=p.x-p.rx,oz=p.z-p.rz,ol=Math.hypot(ox,oz);if(ol>1.6){p.x=p.rx+ox/ol*1.6;p.z=p.rz+oz/ol*1.6}
     p.w*=Math.exp(-1.2*h);p.rot+=p.w*h;
-    const sp=Math.hypot(p.vx,p.vz);if(sp>.22&&time-AQP.rippleT>.2&&Math.hypot(p.x-c[0],p.z-c[2])<25){addRipple(p.x,p.z,.012);AQP.rippleT=time}}}
+    const sp=Math.hypot(p.vx,p.vz);if(sp>.22&&time-AQP.rippleT>.2&&Math.hypot(p.x-c[0],p.z-c[2])<25){addRipple(p.x,p.z,.012);AQP.rippleT=time}
+    if(Math.abs(p.vx)+Math.abs(p.vz)<1e-4&&Math.abs(p.x-p.rx)+Math.abs(p.z-p.rz)<1e-4&&Math.abs(p.w)<1e-4){p.vx=p.vz=0;p.x=p.rx;p.z=p.rz;p.w=0;p.sl=true}}}
 function packPads(mask){let nl=0,nr=0,nf=0;const cx=mask?PM.cx:S.cam.pos[0],cz=mask?PM.cz:S.cam.pos[2],lim=S.surfD,F=PADBUF;
   for(const p of AQP.pads){if(p.dens>lim)continue;
     if(mask){if(Math.abs(p.x-cx)>PM.E+1||Math.abs(p.z-cz)>PM.E+1)continue}
@@ -5848,6 +5947,20 @@ function drawAquatic(){AQP.duckDrawn=0;AQP.nLily=AQP.nRound=AQP.nFlower=0;if(!S.
     gl.vertexAttribPointer(0,4,gl.FLOAT,false,24,c.start*24);gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,c.start*24+16);
     gl.drawArraysInstanced(gl.TRIANGLES,0,54,c.count);stats.draws++;AQP.duckDrawn+=c.count}
   gl.bindVertexArray(null)}
+// [perf] coarse max-of-mask.R grid (8×8-texel blocks): a grass tile whose footprint (+ blade jitter + one texel for LINEAR filtering) has
+// zero density everywhere is not drawn — bladeVS would reject every instance anyway (dens = M.r·…). Game mode only; rebuilt when the mask is edited.
+function gmxBuild(){const B=GMX.b,n=Math.ceil(N/B),m=new Uint8Array(n*n);
+  for(let j=0;j<N;j++){const bj=(j/B|0)*n;for(let i=0;i<N;i++){const v=maskData[(j*N+i)*4];if(v>m[bj+(i/B|0)])m[bj+(i/B|0)]=v}}GMX.n=n;GMX.m=m;GMX.dirty=false}
+function gmxEmpty(x0,z0,x1,z1,pad){if(!XW||!maskData)return false;if(GMX.dirty)gmxBuild();const B=GMX.b,n=GMX.n,m=GMX.m;
+  const i0=clamp(Math.floor((x0-pad+HALF)/CELL)-1,0,N-1),i1=clamp(Math.ceil((x1+pad+HALF)/CELL)+1,0,N-1),j0=clamp(Math.floor((z0-pad+HALF)/CELL)-1,0,N-1),j1=clamp(Math.ceil((z1+pad+HALF)/CELL)+1,0,N-1);
+  for(let bj=(j0/B|0);bj<=(j1/B|0);bj++)for(let bi=(i0/B|0);bi<=(i1/B|0);bi++)if(m[bj*n+bi])return false;return true}
+// [perf] game mode (static terrain): tile height bounds from a precomputed 4 m lattice of hBase (min/max over the lattice points around the
+// tile) instead of 9 hBase calls per tile per frame; denser than the old 3×3 sampling, so the cull is as or more conservative.
+const GH={n:0,c:4,h:null,r:[0,0]};
+function ghRange(x0,z0,x1,z1){if(!GH.h){const c=GH.c,n=Math.ceil(2*HALF/c)+1,h=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)h[j*n+i]=hBase(-HALF+i*c,-HALF+j*c);GH.n=n;GH.h=h}
+  const c=GH.c,n=GH.n,h=GH.h,i0=clamp(Math.floor((x0+HALF)/c),0,n-1),i1=clamp(Math.ceil((x1+HALF)/c),0,n-1),j0=clamp(Math.floor((z0+HALF)/c),0,n-1),j1=clamp(Math.ceil((z1+HALF)/c),0,n-1);
+  let mn=1e9,mx=-1e9;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const v=h[j*n+i];if(v<mn)mn=v;if(v>mx)mx=v}
+  if(mn>mx){mn=mx=hBase((x0+x1)/2,(z0+z1)/2)}GH.r[0]=mn;GH.r[1]=mx;return GH.r}
 function drawGrass(){if(!S.grass)return;const p=progs.blade;gl.useProgram(p);setCommon(p);
   gl.uniform1f(p.u('uS'),Q.s);gl.uniform4f(p.u('uR'),...Q.R);gl.uniform1f(p.u('uBW'),Q.bw*S.gW);gl.bindVertexArray(emptyVAO);
   const cx=S.cam.pos[0],cz=S.cam.pos[2],snap=Q.s*8;stats.inst=0;stats.tiles=0;
@@ -5860,8 +5973,9 @@ function drawGrass(){if(!S.grass)return;const p=progs.blade;gl.useProgram(p);set
       const x0=ox-HALF+ti*tw,z0=oz-HALF+tj*tw,x1=x0+tw,z1=z0+tw;
       const dx=Math.max(x0-cx,0,cx-x1),dz=Math.max(z0-cz,0,cz-z1);if(Math.hypot(dx,dz)>R)continue;
       const fx=Math.max(Math.abs(x0-cx),Math.abs(x1-cx)),fz=Math.max(Math.abs(z0-cz),Math.abs(z1-cz));if(Math.hypot(fx,fz)<rin)continue;
-      let mn=1e9,mx=-1e9;for(let a=0;a<=2;a++)for(let b=0;b<=2;b++){const h=hBase(lerp(x0,x1,a/2),lerp(z0,z1,b/2));mn=Math.min(mn,h);mx=Math.max(mx,h)}
+      let mn=1e9,mx=-1e9;if(XW){const r=ghRange(x0,z0,x1,z1);mn=r[0];mx=r[1]}else for(let a=0;a<=2;a++)for(let b=0;b<=2;b++){const h=hBase(lerp(x0,x1,a/2),lerp(z0,z1,b/2));mn=Math.min(mn,h);mx=Math.max(mx,h)}
       if(!boxVisible(x0,mn-3,z0,x1,mx+3+S.gH*1.6,z1))continue;
+      if(gmxEmpty(x0,z0,x1,z1,sp*8+Q.s*8))continue;
       gl.uniform2i(tl,ti,tj);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,2*Q.seg[Lv]+1,TS*TS);stats.draws++;stats.inst+=TS*TS;stats.tiles++}}
   if(S.flowers){const f=progs.flower;gl.useProgram(f);setCommon(f);const FS=.42,FR=Math.min(26,Q.R[1]);const ox=Math.floor((cx+HALF-FR)/FS)*FS,oz=Math.floor((cz+HALF-FR)/FS)*FS,FN=Math.ceil(2*FR/FS)+2;
     gl.uniform2f(f.u('uOrig'),ox,oz);gl.uniform1i(f.u('uFN'),FN);gl.uniform1f(f.u('uFS'),FS);gl.uniform1f(f.u('uFR'),FR);
@@ -5993,21 +6107,44 @@ function drawWaterfall(){if(!WF.vao||XXF('noWaterfall'))return;const c=S.cam.pos
   gl.bindVertexArray(WF.vao);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   for(const L of [1,0]){gl.uniform1f(p.u('uLayer'),L);gl.drawElements(gl.TRIANGLES,WF.count,gl.UNSIGNED_SHORT,0);stats.draws++}
   gl.disable(gl.BLEND)}
-// Mirror the opaque world about y = 0 into a half-resolution texture.
-function renderReflection(w,h){S.reflDone=false;const rd=AQ_LV[AQ.lvl].reflDiv;if(!S.refl||!rd||S.cam.pos[1]<.05)return;
-  ensureReflFB(Math.max(2,Math.floor(w/rd)),Math.max(2,Math.floor(h/rd)));if(!RFL.ok)return;
+// [perf] game mode: real water exists only inside the XW.WATER capsules (the water FS discards everything else), so the reflection pass
+// and the water grid are only needed when a capsule's box is in the view frustum. Returns {any, rect}: rect = padded NDC rectangle
+// [x0,y0,x1,y1] of the visible capsules (null = whole screen). '#dev' (XW null): always {any:true, rect:null}.
+const WVIS={any:true,rect:null,r:[0,0,0,0]};
+function waterVis(){WVIS.any=true;WVIS.rect=null;if(!XW||!XW.WATER||!XW.WATER.length)return WVIS;
+  let any=false,full=false,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const m=VP;
+  for(const c of XW.WATER){const ax=Math.min(c.x0,c.x1)-c.r-2,bx=Math.max(c.x0,c.x1)+c.r+2,az=Math.min(c.z0,c.z1)-c.r-2,bz=Math.max(c.z0,c.z1)+c.r+2;
+    if(!boxVisible(ax,-2.5,az,bx,2.5,bz))continue;any=true;if(full)continue;
+    for(let k=0;k<8;k++){const x=k&1?bx:ax,y=k&2?2.5:-2.5,z=k&4?bz:az;const cw=m[3]*x+m[7]*y+m[11]*z+m[15];if(cw<.05){full=true;break}
+      const nx=(m[0]*x+m[4]*y+m[8]*z+m[12])/cw,ny=(m[1]*x+m[5]*y+m[9]*z+m[13])/cw;if(nx<x0)x0=nx;if(nx>x1)x1=nx;if(ny<y0)y0=ny;if(ny>y1)y1=ny}}
+  WVIS.any=any;if(any&&!full){const P=.26;   /*pad: wave-slope refraction offset of the reflection lookup (≤ .055·slope in uv) + wave height*/
+    x0=Math.max(-1,x0-P);y0=Math.max(-1,y0-P);x1=Math.min(1,x1+P);y1=Math.min(1,y1+P);
+    if(x1>x0&&y1>y0&&(x1-x0)*(y1-y0)<3.6){const r=WVIS.r;r[0]=x0;r[1]=y0;r[2]=x1;r[3]=y1;WVIS.rect=r}}
+  return WVIS}
+// Mirror the opaque world about y = 0 into a half-resolution texture. rect (NDC, optional): only that part of the screen can show water —
+// the draws are scissored to it and the side frustum planes tightened to it so objects outside are not submitted.
+// [perf] reflection-lite: trees use at least the 42 % card LOD, rocks beyond 60 m and the small props are skipped (sub-pixel in the
+// half-resolution, wave-distorted mirror image).
+function renderReflection(w,h,rect){S.reflDone=false;const rd=AQ.reflDiv;if(!S.refl||!rd||S.cam.pos[1]<.05)return;
+  const rq=rd*Math.max(1,Q.dpr);   /*[perf] reflection size from CSS pixels: high/ultra (tier dpr 1.25/1.5) no longer pay 1.56×/2.25× mirror fill; med/low unchanged*/
+  ensureReflFB(Math.max(2,Math.floor(w/rq)),Math.max(2,Math.floor(h/rq)));if(!RFL.ok)return;
   const saveVP=VP,savePos=S.cam.pos,M=RFL.M||(RFL.M=new Float32Array(16));M.set(VP);for(let k=4;k<8;k++)M[k]=-M[k];
   VP=M;S.cam.pos=[savePos[0],-savePos[1],savePos[2]];CLIPY=0;extractPlanes(VP);
   gl.bindFramebuffer(gl.FRAMEBUFFER,RFL.fb);gl.viewport(0,0,RFL.w,RFL.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(rect){const sx0=Math.floor((rect[0]*.5+.5)*RFL.w),sy0=Math.floor((rect[1]*.5+.5)*RFL.h),sx1=Math.ceil((rect[2]*.5+.5)*RFL.w),sy1=Math.ceil((rect[3]*.5+.5)*RFL.h);
+    gl.enable(gl.SCISSOR_TEST);gl.scissor(sx0,sy0,Math.max(1,sx1-sx0),Math.max(1,sy1-sy0));
+    const m=M,X0=rect[0],X1=rect[2],Y0=rect[1],Y1=rect[3];   /*NDC x ≥ X0 ⇔ row0 − X0·row3 ≥ 0, etc. (replaces the four side planes)*/
+    for(let c=0;c<4;c++){const r0=m[c*4],r1=m[c*4+1],r3=m[c*4+3];planes[c]=r0-X0*r3;planes[4+c]=X1*r3-r0;planes[8+c]=r1-Y0*r3;planes[12+c]=Y1*r3-r1}}
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.frontFace(gl.CW);
   try{let p=progs.terrain;gl.useProgram(p);setCommon(p);const sn=8;gl.uniform2f(p.u('uCenter'),Math.round(savePos[0]/sn)*sn,Math.round(savePos[2]/sn)*sn);
     gl.bindVertexArray(terrainVAO);gl.drawElements(gl.TRIANGLES,terrainCount,gl.UNSIGNED_INT,0);stats.draws++;
-    drawTrees();
-    p=progs.prop;gl.useProgram(p);setCommon(p);gl.bindVertexArray(prop.vao);gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,lastPropN);stats.draws++;
-    drawRocks(progs.rock,true);mdDraw(progs.mdl,false,true);bDraw(progs.bld,progs.bldG);drawRaft(progs.mesh);if(AQ.lvl<2){drawChar(true);drawKid(true);drawRabbits(true)}
+    drawTrees(!!XW);
+    if(!XW){p=progs.prop;gl.useProgram(p);setCommon(p);gl.bindVertexArray(prop.vao);gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,lastPropN);stats.draws++}
+    drawRocks(progs.rock,true,null,XW?60:0);mdDraw(progs.mdl,false,true);bDraw(progs.bld,progs.bldG);drawRaft(progs.mesh);if(AQ.lvl<2){drawChar(true);drawKid(true);drawRabbits(true)}
     /*[XX] hook 4 (reflection pass: VP mirrored about y=0, CLIPY=0, frontFace CW, target RFL.fb)*/xxDraw('XX_drawOpaque',RFL.fb,RFL.w,RFL.h,true);
+    if(rect){gl.enable(gl.SCISSOR_TEST)}   /*xxGLReset disables the scissor*/
     drawWaterfall();S.reflDone=true;
-  }finally{gl.frontFace(gl.CCW);VP=saveVP;S.cam.pos=savePos;CLIPY=-1e9;extractPlanes(VP);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1)}}
+  }finally{gl.disable(gl.SCISSOR_TEST);gl.frontFace(gl.CCW);VP=saveVP;S.cam.pos=savePos;CLIPY=-1e9;extractPlanes(VP);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1)}}
 // [XX] draw hooks: call window[name](a,b) guarded. xxGLReset() puts back the GL state documented for the pass (docs/XX_API.md §4.3): it runs before the hook,
 // after EVERY callback (10-core calls it from its list runner) and after the hook. nd = pass without a depth buffer (late FX on the canvas).
 let xxPass=null;
@@ -6016,16 +6153,26 @@ function xxTex012(){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,r
 function xxGLReset(){const s=xxPass;if(!s)return;gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.viewport(0,0,s.w,s.h);gl.bindVertexArray(null);xxTex012();gl.disable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);
   if(s.nd){gl.disable(gl.DEPTH_TEST);gl.depthMask(false)}else{gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true)}
 function xxDraw(name,fb,vw,vh,a,b,nd){if(!XXG()||typeof window[name]!=='function')return;xxPass={fb,w:vw,h:vh,nd:!!nd};try{xxGLReset();xxCall(name,a,b);xxGLReset()}finally{xxPass=null}}
-function render(dt){stats.draws=0;const w=canvas.width,h=canvas.height;const P=S.player;/*[XX] heal units 0-2 once per frame*/if(XXG())xxTex012();
+// [perf] while the game is paused (menus / modals: XX.paused, time frozen) the 3D frame would be redrawn identical every rAF. Skip the GL
+// passes when nothing that affects the image changed (the canvas keeps showing its last presented frame; the HUD is a separate 2D canvas
+// drawn by the XX drawUI hooks, which still run). Forced redraw every .5 s and on any change of the signature.
+const PZ={sig:'',t:0};
+function pausedSkip(){if(!XXG()||!XX.paused){PZ.sig='';return false}const c=S.cam.pos,P=S.player;
+  const sig=canvas.width+','+canvas.height+','+qName+','+AQ.rung+','+S.tod+','+c[0]+','+c[1]+','+c[2]+','+P.x+','+P.y+','+P.z+','+S.cam.yaw+','+S.cam.pitch+','+XX.state+','+time;
+  const now=performance.now();if(sig!==PZ.sig||now-PZ.t>500){PZ.sig=sig;PZ.t=now;return false}return true}
+let FRAME_N=0;
+function render(dt){if(pausedSkip())return;FRAME_N++;stats.draws=0;const w=canvas.width,h=canvas.height;const P=S.player;/*[XX] heal units 0-2 once per frame*/if(XXG())xxTex012();
   updateLight();updateCasters();renderTreeSM();fieldStep(dt||0);rippleStep(dt||0);renderPadMask();ensureSceneFB(w,h);
   const proj=M4.persp(58*Math.PI/180,w/h,.08,5000);const view=M4.lookAt(S.cam.pos,[P.x,P.y+eyeH(),P.z],[0,1,0]);
-  VP=M4.mul(proj,view);invVP=invert(VP);extractPlanes(VP);
+  VP=M4.mul(proj,view);invVP=invert(VP);extractPlanes(VP);const wv=waterVis();   /*[perf] water capsules in view (main frustum)*/
   // ---- opaque pass → MSAA scene buffer ----
   gl.bindFramebuffer(gl.FRAMEBUFFER,SF.ms);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
   const q=gpuBegin();
-  let p=progs.terrain;gl.useProgram(p);setCommon(p);const sn=8;gl.uniform2f(p.u('uCenter'),Math.round(S.cam.pos[0]/sn)*sn,Math.round(S.cam.pos[2]/sn)*sn);
+  let p=progs.terrainM||progs.terrain;gl.useProgram(p);setCommon(p);const sn=8;gl.uniform2f(p.u('uCenter'),Math.round(S.cam.pos[0]/sn)*sn,Math.round(S.cam.pos[2]/sn)*sn);
   gl.bindVertexArray(terrainVAO);gl.drawElements(gl.TRIANGLES,terrainCount,gl.UNSIGNED_INT,0);stats.draws++;
+  /*[XX] hook 4a (main opaque pass, target SF.ms, right after the terrain, before trees/grass): big opaque occluders drawn here (e.g. the
+    architecture) let early-Z reject the trees/grass behind them. Same GL state contract as XX_drawOpaque; window.XX_drawOccluders(refl=false)*/xxDraw('XX_drawOccluders',SF.ms,w,h,false);
   drawTrees();
   drawGrass();
   drawWeeds();
@@ -6050,11 +6197,14 @@ function render(dt){stats.draws=0;const w=canvas.width,h=canvas.height;const P=S
   gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   /*[XX] hook 5b (scene resolved to SF.ct/SF.dt and copied to the canvas; water, mist particles not drawn yet)*/xxDraw('XX_afterResolve',null,w,h,w,h);
-  renderReflection(w,h);
+  if(wv.any)renderReflection(w,h,wv.rect);else S.reflDone=false;
   gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,SF.ct);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,SF.dt);
   if(RFL.ct){gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,RFL.ct);}gl.activeTexture(gl.TEXTURE0);
   // ---- water: samples the scene for refraction / thickness, manual depth test ----
   gl.disable(gl.DEPTH_TEST);gl.depthMask(false);
+  if(!wv.any){/*[perf] no real-water capsule in view: the water FS would discard every fragment; its only other effect is alpha=1 on
+    plant-marked pixels (rgb unchanged), reproduced by clearing the canvas alpha*/gl.colorMask(false,false,false,true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.colorMask(true,true,true,true)}
+  else{
   p=progs.water;gl.useProgram(p);setCommon(p);const ws=waterGrid.snap;gl.uniform2f(p.u('uWC'),Math.round(S.cam.pos[0]/ws)*ws,Math.round(S.cam.pos[2]/ws)*ws);
   gl.uniform2f(p.u('uNF'),.08,5000);gl.uniform2f(p.u('uScr'),w,h);gl.uniform1f(p.u('uMurk'),S.murk);gl.uniform1f(p.u('uRefrK'),S.refrK);gl.uniform4fv(p.u('uFS'),FS);gl.uniform1i(p.u('uNFS'),nFS);
   const nr=packRock(), b=rockLab.b;gl.uniform1i(p.u('uNRock'),nr);
@@ -6065,7 +6215,7 @@ function render(dt){stats.draws=0;const w=canvas.width,h=canvas.height;const P=S
    gl.uniform1f(p.u('uSurf'),S.surf?1:0);gl.uniform1f(p.u('uSurfD'),S.surfD);gl.uniform1f(p.u('uZoneDbg'),S.zoneDbg?1:0);gl.uniform1f(p.u('uPadSh'),PM.on?1:0);gl.uniform3f(p.u('uPM0'),PM.cx,PM.cz,PM.E);gl.uniform4f(p.u('uDW0'),DW.x0,DW.z0,DW.w,DW.h);gl.uniform1f(p.u('uDuckR'),Math.max(duckR(),1));
    const near=!XXF('noWaterfall')&&Math.hypot(S.cam.pos[0]-WF.x,S.cam.pos[2]-WF.z)<260;gl.uniform4f(p.u('uWF'),WF.ix,WF.z,3.4,near?1:0);}
     gl.uniform4fv(p.u('uWA'),WA);gl.uniform4fv(p.u('uWB'),WB);gl.uniform1i(p.u('uNW'),$('cWake').checked?nWake:0);
-  gl.bindVertexArray(waterGrid.vao);gl.drawElements(gl.TRIANGLES,waterGrid.count,gl.UNSIGNED_SHORT,0);stats.draws++;
+  gl.bindVertexArray(waterGrid.vao);gl.drawElements(gl.TRIANGLES,waterGrid.count,gl.UNSIGNED_SHORT,0);stats.draws++;}
   drawParticles(1);mdGizmo();
   /*[XX] hook 5d: late blended VFX on the finished canvas (after water + mist). No depth buffer: DEPTH_TEST off, depth write off; SF.ct/SF.dt on units 8/9 for manual occlusion*/xxDraw('XX_drawFxLate',null,w,h,dt||0,undefined,true);
   gl.depthMask(true);
@@ -6109,7 +6259,7 @@ function hud(raw){ft.push(raw*1000);if(ft.length>240)ft.shift();hudT+=raw;if(hud
      let bi=-1,bv=.05;zz.forEach((v,i)=>{if(v>bv){bv=v;bi=i}});$('pZone').textContent=bi<0?'—（無水）':nm[bi]+' '+(bv*100|0)+'% · '+aquaSpeedJS(P.x,P.z).toFixed(2)+' m/s'}
     $('pG5').textContent=(S.g5?'岩壁 G5 · 突出岩塊 '+(S.clad?cliffRocks.length:0):'岩壁 off')+' · 草葉 '+CAPG.drawn+' / '+CAPG.n+'（石頂 '+CAPG.rockN+' · 崖頂 '+CAPG.rimN+'）';
     bUI();$('pMdl').textContent=MD.inst.length?MD.inst.length+' 物件 · '+mdTris.toLocaleString()+' △':'—';$('pRock').textContent=S.facet?('擊碎 '+HIT.broken+' · '+ROCK.n+' / '+rockList().length+' · '+ROCK.vars.length+' 造型 · '+ROCK.tris+' tri/顆'):'舊版圓石';
-    $('pAuto').textContent=AQ.on?(AQ_LV[AQ.lvl].label+' · avg '+AQ.ema.toFixed(1)+' ms'):'off'}
+    $('pAuto').textContent=AQ.on?(AQ_RUNGS[AQ.rung].label+' · p50 '+AQ.p50.toFixed(1)+' ms · miss '+(AQ.miss*100).toFixed(0)+'%'):'off'}
 const rockLab={b:null,on:true,t:0,carry:0,list:[],lastHUD:-1};
 const rockData=new Float32Array(44*4);
 function rockVelocity(x,y,on){
@@ -6172,32 +6322,95 @@ function loop(now){const raw=(now-last)/1000;let dt=Math.min(raw,.1);/*[XX] XX.p
   if(S.todFlow){S.tod=(S.tod+dt*S.todSp/60)%24;todUI+=dt;if(todUI>.25){todUI=0;$('tod').value=S.tod;$('todV').textContent=fmtT(S.tod)}}if(!shoreLab.paused)shoreLab.clock=(shoreLab.clock+dt)%640;
   try{if(!shoreLab.paused)tickRock(dt);waterfallFX(dt);combatTick(dt);update(dt);edTick(dt);render(dt)}catch(e){reportError('[frame] '+(e.stack||e));return}autoQuality(raw);profTick(raw);hud(raw);requestAnimationFrame(loop)}
 
-// ---------- auto quality: frame-time EMA with hysteresis and exponential back-off ----------
-// Levels shed the most expensive optional work first (reflection pass), then resolution, then mist.
+// ---------- auto quality: windowed, vsync-aware governor ----------
+// AQ_LV = the coarse level 0..4 that the modules read (AQ.lvl: mist, weeds, ripples, cap grass, module VFX shed at lvl ≥ 2/3/4).
+// AQ_RUNGS = the fine ladder the governor walks, cheapest visual loss first; each rung maps to one AQ.lvl and sets the engine knobs
+// directly (shadow-map cadence, reflection divisor, render scale, MSAA samples). Rung 0 = full quality (what the reference shots show).
 const AQ_LV=[
   {scale:1,  reflDiv:2,mist:1,  weed:1,  weedDens:1,  weedSeg:7,rip:256,label:'Lv0 全效果'},
   {scale:1,  reflDiv:3,mist:.7, weed:1,  weedDens:1,  weedSeg:6,rip:256,label:'Lv1 倒影 1/3'},
   {scale:.88,reflDiv:4,mist:.55,weed:.8, weedDens:.65,weedSeg:5,rip:192,label:'Lv2 88% · 倒影 1/4'},
   {scale:.78,reflDiv:0,mist:.4, weed:.6, weedDens:.4, weedSeg:4,rip:128,label:'Lv3 78% · 倒影關 · 水草半'},
   {scale:.66,reflDiv:0,mist:.25,weed:0,  weedDens:0,  weedSeg:3,rip:0,label:'Lv4 66% · 水霧減量 · 水草關'}];
-const AQ={on:true,target:1000/60,lvl:0,ema:16.7,gpu:null,over:0,under:0,backoff:4,lastChange:0,hist:[]};
-function aqApply(lv){if(lv===AQ.lvl)return;const down=lv>AQ.lvl;AQ.lvl=lv;AQ.lastChange=time;
-  if(down)AQ.backoff=Math.min(AQ.backoff*1.6,30);resize();AQ.over=AQ.under=0}
-function autoQuality(raw){const ms=raw*1000;if(ms>250)return; // ignore tab switches / loading stalls
-  AQ.ema=lerp(AQ.ema,ms,.06);AQ.gpu=gq.last;
-  if(!AQ.on){if(AQ.lvl)aqApply(0);return}
-  const T=AQ.target,dt=raw;
-  // Downgrade quickly when sustained over budget (+15%); single spikes are filtered by the EMA.
-  if(AQ.ema>T*1.15){AQ.over+=dt;AQ.under=0}else AQ.over=Math.max(0,AQ.over-dt*2);
-  // Upgrade slowly: needs headroom. With a GPU timer use it; otherwise rely on frame time at the cap.
-  const head=AQ.gpu!=null?AQ.gpu<T*.62:AQ.ema<T*1.04;
-  if(head&&AQ.ema<T*1.06){AQ.under+=dt}else AQ.under=0;
-  if(AQ.over>.6&&AQ.lvl<AQ_LV.length-1)aqApply(AQ.lvl+1);
-  else if(AQ.under>AQ.backoff&&AQ.lvl>0){aqApply(AQ.lvl-1)}
-  if(AQ.lvl===0&&time-AQ.lastChange>20)AQ.backoff=Math.max(4,AQ.backoff*.8)}
-$('cAuto').addEventListener('change',e=>{AQ.on=e.target.checked;if(!AQ.on)aqApply(0)});
-$('aqT').addEventListener('change',e=>{AQ.target=1000/+e.target.value;AQ.over=AQ.under=0});
-function resize(){const d=Math.min(devicePixelRatio||1,IS_TOUCH?1.5:2)*Q.dpr*AQ_LV[AQ.lvl].scale;canvas.width=Math.max(320,Math.floor(innerWidth*d));canvas.height=Math.max(200,Math.floor(innerHeight*d))}
+const AQ_RUNGS=[
+  {lvl:0,sm:0,refl:2,scale:1,  msaa:4,label:'R0 全效果'},
+  {lvl:1,sm:3,refl:3,scale:1,  msaa:4,label:'R1 陰影隔幀 · 倒影 1/3'},
+  {lvl:1,sm:3,refl:3,scale:.9, msaa:4,label:'R2 解析度 90%'},
+  {lvl:2,sm:3,refl:4,scale:.85,msaa:4,label:'R3 85% · 倒影 1/4'},
+  {lvl:3,sm:4,refl:0,scale:.8, msaa:4,label:'R4 80% · 倒影關'},
+  {lvl:3,sm:4,refl:0,scale:.75,msaa:2,label:'R5 75% · MSAA×2'},
+  {lvl:3,sm:4,refl:0,scale:.7, msaa:2,label:'R6 70%'},
+  {lvl:4,sm:4,refl:0,scale:.6, msaa:2,label:'R7 60% · 水霧減量 · 水草關'}];
+// sm 0 = default cadence: every frame in '#dev' (pristine demo), every 2nd frame in game mode (see renderTreeSM).
+const AQ={on:true,mode:'auto',target:1000/60,lvl:0,rung:0,ema:16.7,gpu:null,scale:1,reflDiv:2,msaa:4,scaleOverride:null,
+  ring:new Float32Array(120),rn:0,ri:0,win:0,hold:0,vs:[],vsync:0,p50:16.7,p90:16.7,miss:0,missRun:0,stable:0,
+  probe:null,fail:[],lastResize:-1e9,pendingScale:null,t:0,lastChange:0,hist:[],over:0,under:0,backoff:4};
+function aqRung(r,why){r=clamp(r|0,0,AQ_RUNGS.length-1);const R=AQ_RUNGS[r],prevScale=AQ.scale,prevMsaa=AQ.msaa;
+  AQ.rung=r;AQ.lvl=R.lvl;AQ.reflDiv=R.refl;AQ.msaa=R.msaa;SM.every=R.sm||(XW?2:1);AQ.lastChange=time;AQ.stable=0;
+  AQ.hist.push([+time.toFixed(1),r,why||'']);if(AQ.hist.length>40)AQ.hist.shift();
+  AQ.ring.fill(0);AQ.rn=0;AQ.ri=0;AQ.missRun=0;AQ.hold=.6;   /*fresh window after every change*/
+  const sc=AQ.scaleOverride!=null?AQ.scaleOverride:R.scale;
+  if(sc!==prevScale||AQ.msaa!==prevMsaa){AQ.scale=sc;resize()}}
+// legacy entry (perf tool, HUD, '#dev' panel): coarse level 0..4 → the first rung with that level
+function aqApply(lv){lv=clamp(lv|0,0,AQ_LV.length-1);let r=0;for(let i=0;i<AQ_RUNGS.length;i++)if(AQ_RUNGS[i].lvl===lv){r=i;break}if(r!==AQ.rung)aqRung(r,'set')}
+function aqResetWindow(hold){AQ.ring.fill(0);AQ.rn=0;AQ.ri=0;AQ.missRun=0;AQ.hold=Math.max(AQ.hold,hold||2);AQ.probe=null}
+function aqBusy(){try{if(!XXG())return false;if(XX.state==='boss'||XX.boss)return true;const L=XX.enemySys&&XX.enemySys.list;if(L){let n=0;for(const e of L)if(e.aggro&&++n>=3)return true}}catch(e){}return false}
+function autoQuality(raw){const ms=raw*1000;AQ.gpu=gq.last;
+  if(!(ms>0)||ms>250){AQ.hold=Math.max(AQ.hold,.5);return} // tab switches / loading stalls
+  if(XXG()&&XX.paused){AQ.hold=Math.max(AQ.hold,.5);return} // [perf] paused menus skip the GL render (pausedSkip): their frame times say nothing about the scene
+  AQ.ema=lerp(AQ.ema,ms,.06);
+  if(AQ.hold>0){AQ.hold-=raw;return}
+  // vsync estimate: 5th percentile of the first ~3 s of intervals, snapped to a common refresh rate
+  // refresh-rate estimate (only ever loosens the budget below 60 Hz). 30 Hz is NOT a candidate: on a 60 Hz display every GPU-bound
+  // frame between 16.7 and 33 ms is presented at exactly 33.3 ms, which would read as a 30 Hz screen and switch the governor off.
+  if(!AQ.vsync){AQ.vs.push(ms);if(AQ.vs.length>=150){const v=AQ.vs.slice().sort((a,b)=>a-b)[Math.floor(AQ.vs.length*.05)];let best=60,bd=1e9;
+      for(const hz of [48,50,60,75,90,100,120,144,165,240]){const d=Math.abs(1000/hz-v);if(d<bd){bd=d;best=hz}}AQ.vsync=best;AQ.vs.length=0}}
+  AQ.ring[AQ.ri]=ms;AQ.ri=(AQ.ri+1)%AQ.ring.length;if(AQ.rn<AQ.ring.length)AQ.rn++;
+  AQ.win+=raw;AQ.t+=raw;if(AQ.win<.5)return;AQ.win=0;
+  if(AQ.rn<20)return;
+  const n=AQ.rn,arr=Array.from(AQ.ring.subarray(0,n)).sort((a,b)=>a-b);AQ.p50=arr[n>>1];AQ.p90=arr[Math.floor(n*.9)];
+  if(AQ.vsync&&arr[Math.floor(n*.05)]<850/AQ.vsync){AQ.vsync=0;AQ.vs.length=0}   // [verify] frames faster than the assumed refresh: the estimate was taken under load — measure again
+  const T=Math.max(AQ.target,AQ.vsync?1000/AQ.vsync:0)*1.0;let miss=0;for(let i=0;i<n;i++)if(AQ.ring[i]>T*1.5)miss++;AQ.miss=miss/n;
+  if(!AQ.on){if(AQ.mode!=='fixed'&&AQ.rung)aqRung(0,'off');return}
+  const last=AQ_RUNGS.length-1;
+  // probe in flight (no GPU timer): keep or revert after 1.5 s
+  if(AQ.probe){if(AQ.t-AQ.probe.t<1.5&&AQ.miss<=.08)return;const pr=AQ.probe;AQ.probe=null;
+    if(AQ.miss>.08||AQ.p50>T*1.15){AQ.fail[pr.to]=Math.min(120,(AQ.fail[pr.to]||5)*2);aqRung(pr.from,'probe-fail')}else{AQ.fail[pr.to]=5}return}
+  // down: sustained misses (2 windows) or a slow median
+  if(AQ.miss>.12)AQ.missRun++;else AQ.missRun=0;
+  if((AQ.missRun>=2||AQ.p50>T*1.25)&&AQ.rung<last){aqRung(AQ.rung+1,'down');return}
+  // [perf] HUD 畫質「自動」(XX.qualityAuto): still missing at the last rung for 6 s → one quality tier down (never up, 30 s cooldown)
+  if(AQ.rung===last&&window.XX&&window.XX.qualityAuto===true&&(AQ.missRun>=2||AQ.p50>T*1.25)){AQ.tierRun=(AQ.tierRun||0)+.5;
+    if(AQ.tierRun>=6&&AQ.t-(AQ.tierT==null?-1e9:AQ.tierT)>30){const L=['low','med','high','ultra'],i=L.indexOf(qName);AQ.tierRun=0;
+      if(i>0){AQ.tierT=AQ.t;const n=L[i-1];try{if(typeof window.XX.setQuality==='function')window.XX.setQuality(n);else setQuality(n)}catch(e){}aqRung(4,'tier-'+n);aqResetWindow(2)}}
+    return}else AQ.tierRun=0;
+  if(AQ.miss<.03&&AQ.p50<T*1.06)AQ.stable+=.5;else AQ.stable=0;
+  if(AQ.rung===0||aqBusy())return;
+  const to=AQ.rung-1;
+  if(AQ.gpu!=null){if(AQ.gpu<T*.6&&AQ.stable>=6)aqRung(to,'up-gpu');return}
+  const P=AQ.fail[to]||5;if(AQ.stable>=P){const from=AQ.rung;aqRung(to,'probe');AQ.hold=.3;AQ.probe={from,to,t:AQ.t}}}
+$('cAuto').addEventListener('change',e=>{AQ.on=e.target.checked;AQ.mode=AQ.on?'auto':'off';if(!AQ.on)aqRung(0,'off')});
+$('aqT').addEventListener('change',e=>{AQ.target=1000/+e.target.value;aqResetWindow(1)});
+// Render pixels: device-pixel ratio × tier dpr × governor scale. [perf] pixel budget per tier: on HiDPI screens the DPR supersampling is
+// capped (never below one pixel per CSS pixel × tier dpr, so DPR-1 screens are unchanged); scale quantised to 1/32, so resizes do not jitter.
+const PX_BUDGET={low:1.0,med:2.6,high:3.7,ultra:5.0};
+function resize(){const css=Math.max(1,innerWidth*innerHeight),dpr=Math.min(devicePixelRatio||1,IS_TOUCH?1.5:2);let d=dpr*Q.dpr;
+  const B=(PX_BUDGET[qName]||2.6)*1e6;if(css*d*d>B)d=Math.max(Math.min(d,Q.dpr),Math.sqrt(B/css));d=Math.round(d*32)/32;
+  d*=AQ.scale;AQ.px=d;canvas.width=Math.max(320,Math.floor(innerWidth*d));canvas.height=Math.max(200,Math.floor(innerHeight*d))}
+// [XX] governor / render-scale API (the HUD settings show and override it)
+//  XX.setAuto(mode[,rung]) mode 'auto' (governor on) | 'off' (rung 0, governor off) | 'fixed' (governor off, hold rung)
+//  XX.autoState() → {on,mode,rung,rungs,lvl,label,quality,scale,px,refl,smEvery,msaa,p50,p90,miss,vsyncHz,budgetMs,gpuMs,probing,override}
+//  XX.setRenderScale(s|null) manual render scale .5…1 (null = governor/rung decides); XX.autoRungs() → rung labels
+if(typeof window.XX==='object'&&window.XX){
+  XX.setAuto=(mode,rung)=>{mode=mode==='off'||mode===false?'off':mode==='fixed'?'fixed':'auto';AQ.mode=mode;AQ.on=mode==='auto';
+    if(mode==='off')aqRung(0,'off');else if(mode==='fixed')aqRung(rung==null?AQ.rung:rung,'fixed');else aqResetWindow(1);
+    try{const cb=$('cAuto');if(cb)cb.checked=AQ.on}catch(e){}return AQ.mode};
+  XX.autoState=()=>{const R=AQ_RUNGS[AQ.rung];return{on:AQ.on,mode:AQ.mode,rung:AQ.rung,rungs:AQ_RUNGS.length,lvl:AQ.lvl,label:R.label,quality:qName,
+    scale:AQ.scale,px:AQ.px,refl:AQ.reflDiv,smEvery:SM.every||(XW?2:1),msaa:SF.samples||AQ.msaa,p50:+AQ.p50.toFixed(2),p90:+AQ.p90.toFixed(2),miss:+AQ.miss.toFixed(3),
+    vsyncHz:AQ.vsync||null,budgetMs:+Math.max(AQ.target,AQ.vsync?1000/AQ.vsync:0).toFixed(2),gpuMs:gq.last,probing:!!AQ.probe,override:AQ.scaleOverride}};
+  XX.setRenderScale=s=>{AQ.scaleOverride=s==null||!isFinite(s)?null:clamp(Math.round(+s*20)/20,.5,1);const sc=AQ.scaleOverride!=null?AQ.scaleOverride:AQ_RUNGS[AQ.rung].scale;if(sc!==AQ.scale){AQ.scale=sc;resize()}return AQ.scale};
+  XX.autoRungs=()=>AQ_RUNGS.map(r=>r.label);
+}
 addEventListener('resize',resize);
 function setQuality(n){qName=n;Q=QUALITY[n];if(SM.fb)initTreeSM();document.querySelectorAll('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===n));resize()}
 document.querySelectorAll('#qSeg button').forEach(b=>b.addEventListener('click',()=>setQuality(b.dataset.q)));
@@ -6700,13 +6913,14 @@ function tgInfo(T){const P=S.player,touch=document.body.classList.contains('touc
 function tgUI(){if(!TGT.ui)tgUIInit();const U=TGT.ui,T=TGT.cur;
   if(!T||(typeof ED!=='undefined'&&ED.on)){if(U.vis){U.R.style.display=U.C.style.display='none';U.vis=false}return}
   const cw=canvas.width,ch=canvas.height;if(!TGT.rect||time>TGT.rectT){TGT.rect=canvas.getBoundingClientRect();TGT.rectT=time+.5}const rc=TGT.rect;
-  const P=S.player,proj=M4.persp(58*Math.PI/180,cw/ch,.08,5000),M=M4.mul(proj,M4.lookAt(S.cam.pos,[P.x,P.y+eyeH(),P.z],[0,1,0]));
+  const P=S.player,P5=1/Math.tan(29*Math.PI/180),M=VP&&VP.length===16?VP:M4.mul(M4.persp(58*Math.PI/180,cw/ch,.08,5000),M4.lookAt(S.cam.pos,[P.x,P.y+eyeH(),P.z],[0,1,0]));   /*[perf] VP = this frame's camera matrix (same projection)*/
   const x=T.x,y=T.y+T.h*.55,z=T.z,w=M[3]*x+M[7]*y+M[11]*z+M[15];
   let sx,sy,on=w>.15,size=56;if(on){sx=rc.left+(M[0]*x+M[4]*y+M[8]*z+M[12])/w*.5*rc.width+rc.width/2;sy=rc.top+(-(M[1]*x+M[5]*y+M[9]*z+M[13])/w*.5+.5)*rc.height;
-    size=clamp(Math.max(T.rad,T.h*.6)*2.2/w*proj[5]*.5*rc.height,40,190);if(sx<-80||sy<-80||sx>innerWidth+80||sy>innerHeight+80)on=false}
+    size=clamp(Math.max(T.rad,T.h*.6)*2.2/w*P5*.5*rc.height,40,190);if(sx<-80||sy<-80||sx>innerWidth+80||sy>innerHeight+80)on=false}
   if(!U.vis){U.R.style.display=U.C.style.display='block';U.vis=true}
   const cls=(TGT.go?'go ':'')+(T.atk?'atk ':'')+(TGT.hard?'hard':'');if(cls!==U.cls){U.R.className=cls;U.cls=cls}
   if(on){if(Math.abs(size-U.rs)>1){U.R.style.width=U.R.style.height=size.toFixed(0)+'px';U.rs=size}U.R.style.transform=`translate3d(${(sx-size/2).toFixed(1)}px,${(sy-size/2).toFixed(1)}px,0)`;U.R.style.opacity=1}else U.R.style.opacity=0;
+  /*[perf] game mode hides #tgCard (80-hud CSS): no innerHTML / forced layout / transform writes for it*/if(XXG())return;
   if(time>TGT.txtT){TGT.txtT=time+.15;let h=tgInfo(T);const hh=h;h=(TGT.hard?'<span class="lk">🔒 手動</span>':'<span class="lk">自動</span>')+hh;if(h!==TGT.txt){U.C.innerHTML=h;TGT.txt=h;U.cw=U.C.offsetWidth;U.chh=U.C.offsetHeight}}
   const cwid=U.cw||170,chh=U.chh||90;let cx,cy;
   if(on){cx=sx+size/2+10;cy=sy-chh/2;if(cx+cwid>innerWidth-8)cx=sx-size/2-10-cwid}else{cx=innerWidth/2-cwid/2;cy=innerHeight*.14}
