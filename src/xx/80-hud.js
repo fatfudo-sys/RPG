@@ -640,6 +640,54 @@ body.touch #xhHint{top:auto;bottom:calc(252px + env(safe-area-inset-bottom));max
 #xhMid:has(#xhRealm.on) #xhBanner{opacity:0!important}
 @media (max-height:520px){body:has(#xhBanner.on) #xhHint,body:has(#xhRealm.on) #xhHint{opacity:0!important}}
 body.touch:has(#xhPrompt.on) #xhHint{opacity:0!important}
+
+/* ---- [XX town] 煙雨鎮: dialog scroll, coins, quest tracker, new-game choice, fade ---- */
+body.touch #xpPrompt{pointer-events:auto}
+#xhCoin{display:none;align-items:center;gap:7px;padding:2px 14px 3px 10px;font:600 13px/1.2 ${SERIF};font-variant-numeric:tabular-nums;color:#fff6e2;background:${B_DARK2} center/100% 100% no-repeat;text-shadow:0 1px 2px #000}
+#xhCoin.on{display:flex}#xhCoin.pop span{display:inline-block;animation:xhPop .4s}
+#xhCoin::before{content:'';width:12px;height:12px;border-radius:50%;background:linear-gradient(#3a2a12,#3a2a12) center/4px 4px no-repeat,radial-gradient(circle,#f6e2a0,#c8963a 70%,#8a6020);box-shadow:0 0 5px rgba(240,200,110,.55),inset 0 0 0 1px rgba(90,60,20,.6)}
+#xhCoin em{font-style:normal;font-size:11px;opacity:.85;letter-spacing:.1em}
+#xhQuest{display:none;align-self:flex-end;max-width:230px;margin-top:14px;padding:8px 14px 9px 10px;gap:9px;align-items:flex-start;background:${B_DARK} center/100% 100% no-repeat;color:#fff6e2;text-shadow:0 1px 2px #000;pointer-events:none}
+#xhQuest.on{display:flex}#xhQuest.pop{animation:xhQpop .9s}
+@keyframes xhQpop{0%{transform:translateX(16px);opacity:0}40%{transform:none;opacity:1;filter:brightness(1.5)}}
+#xhQuest .xh-seal{font-size:13px;margin-top:1px}
+#xhQuest b{display:block;font:700 14px/1.3 ${KAI};letter-spacing:.18em;color:#ecd391}
+#xhQuest em{display:block;font:500 12.5px/1.45 ${SERIF};font-style:normal;letter-spacing:.06em;margin-top:2px}
+#xhQuest i{display:block;font:600 11px/1.3 ${SERIF};font-style:normal;color:rgba(255,246,226,.72);margin-top:2px;letter-spacing:.1em}
+#xhM:has(#xhTalk.on){background:linear-gradient(180deg,rgba(10,7,5,0) 30%,rgba(10,7,5,.55))}
+#xhTalk{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100vw - 32px));max-height:min(78vh,560px);padding:20px 26px 18px 96px}
+#xhTalk.on{animation:xhTalkIn .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes xhTalkIn{from{opacity:0;transform:translate(-50%,18px)}}
+#xhTalk .tk-seal{position:absolute;left:24px;top:20px;width:54px;height:54px;font-size:32px;border-radius:6px;transform:rotate(-4deg)}
+#xhTalk .tk-hd{display:flex;align-items:baseline;gap:12px;padding-right:40px}
+#xhTalk .tk-nm{font:900 23px/1.2 ${KAI};letter-spacing:.24em;color:var(--ink)}
+#xhTalk .tk-ti{font:600 13px/1 ${SERIF};letter-spacing:.2em;color:var(--ink3)}
+#xhTalk .tk-coin{margin-left:auto;font:600 13px/1 ${SERIF};letter-spacing:.08em;color:#7a5a24;white-space:nowrap}
+#xhTalk .tk-tx{margin-top:9px;min-height:3.6em;font:500 16.5px/1.85 ${SERIF};letter-spacing:.08em;color:#2b241d;white-space:pre-line;overflow-y:auto;max-height:30vh}
+#xhTalk .tk-tx .cur{display:inline-block;width:.5em;height:1em;vertical-align:-2px;background:${B_INK} center/100% 100% no-repeat;opacity:.6}
+#xhTalk .tk-ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;overflow-y:auto}
+#xhTalk .tk-ch .xh-btn{letter-spacing:.12em;text-indent:0;padding:7px 14px 7px 10px;font-size:14.5px;min-height:38px;justify-content:flex-start;flex:1 1 200px;max-width:100%;text-align:left}
+#xhTalk .tk-ch .xh-btn .k{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;font:700 11px/1 ${SERIF};color:#fff3da;background:#5a4130;border-radius:2px;letter-spacing:0}
+#xhTalk .tk-ch .xh-btn .p{margin-left:auto;font-size:12.5px;color:#7a5a24;letter-spacing:.04em;white-space:nowrap}
+#xhTalk .tk-ch .xh-btn:hover .p{color:#ecd391}
+#xhTalk .tk-ch .xh-btn.dis{opacity:.5;cursor:default}
+#xhTalk .tk-ch .xh-btn.dis:hover{background:rgba(255,255,255,.28);color:var(--ink)}
+#xhTalk .tk-ch .xh-btn.dis .p{color:#8c3a2c}
+#xhTalk .tk-ch .xh-btn.leave{flex:0 0 auto;margin-left:auto}
+#xhTalk .tk-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;flex-basis:100%}
+#xhTalk .tk-cols h5{margin:0 0 4px;font:900 15px/1.4 ${KAI};letter-spacing:.4em;color:var(--cin);border-bottom:1px solid rgba(110,84,40,.35)}
+#xhTalk .tk-cols .xh-btn{display:flex;width:100%;flex:none;margin-bottom:5px;min-height:34px;font-size:13.5px}
+#xhTalk .tk-cols .xh-btn small{font-size:11px;color:var(--ink3);margin-left:6px;letter-spacing:0}
+#xhTalk .tk-cols .none{font:500 13px/1.6 ${SERIF};color:var(--ink3);letter-spacing:.1em}
+#xhTalk .tk-why{flex-basis:100%;font:500 12.5px/1.5 ${SERIF};color:#8c3a2c;letter-spacing:.08em}
+@media (max-width:760px){#xhTalk{width:100vw;left:0;transform:none;bottom:0;border-radius:0;padding:16px 14px 14px 74px;max-height:72vh}#xhTalk.on{animation:none}#xhTalk .tk-seal{left:12px;top:16px;width:46px;height:46px;font-size:27px}#xhTalk .tk-nm{font-size:20px}#xhTalk .tk-tx{font-size:15px}#xhTalk .tk-cols{grid-template-columns:1fr}#xhTalk .tk-ch .xh-btn{flex-basis:100%}}
+#xhNewG{width:min(520px,92vw);padding:24px 26px 20px}
+#xhNewG .opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin-top:10px;padding:12px 16px;text-align:left;letter-spacing:.1em;text-indent:0}
+#xhNewG .opt b{font:900 19px/1.3 ${KAI};letter-spacing:.3em}
+#xhNewG .opt span{font:500 13px/1.6 ${SERIF};letter-spacing:.06em;opacity:.85}
+#xhNewG .bt{display:flex;justify-content:center;margin-top:14px}
+#xhFade{position:fixed;inset:0;z-index:30;background:#0d0a08;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility 0s .45s}
+#xhFade.on{opacity:1;visibility:visible;transition:opacity .45s}
 @media (prefers-reduced-motion:reduce){#xhRealm .rays{animation:none}}
 `;
 h('style', null, null, D.head).textContent = CSS;
@@ -654,7 +702,8 @@ const root = h('div', null,
   '<div class="xh-bar hp"><u></u><i></i><s></s><b>氣血</b><span></span></div>' +
   '<div class="xh-bar mp"><i></i><b>內力</b><span></span></div>' +
   '<div class="xp"><div class="xh-bar"><i></i></div><em></em></div></div></div><div id="xhBuffs"></div></div>' +
-  '<div id="xhTR"><div id="xhMapW" title="輿圖"><canvas id="xhMap"></canvas></div><div id="xhZone"></div><div id="xhStone" title="靈石"><span>0</span></div><div id="xhBtns"></div></div>' +
+  '<div id="xhTR"><div id="xhMapW" title="輿圖"><canvas id="xhMap"></canvas></div><div id="xhZone"></div><div id="xhStone" title="靈石"><span>0</span></div><div id="xhCoin" title="銅錢"><span>0</span><em>文</em></div><div id="xhBtns"></div>' +
+  '<div id="xhQuest"><span class="xh-seal">主</span><div><b></b><em></em><i></i></div></div></div>' +
   '<div id="xhBoss"><div class="ti"></div><div class="nm"></div><div class="bw"><div class="xh-bar"><u></u><i></i><em style="left:33%"></em><em style="left:66%"></em><span></span></div></div><div class="st"></div></div>' +
   '<div id="xhTg"><div class="t"><span class="el"></span><span class="nm"></span><span class="xh-chip lv"></span><span class="xh-chip eli">精英</span><span class="lk"></span></div>' +
   '<div class="xh-bar"><u></u><i></i><span></span></div><div class="st"></div></div>' +
@@ -848,7 +897,41 @@ function drawOverlay(dt, show) {
   if (cvDirty) g2.clearRect(0, 0, cvW, cvH);
   let n = 0;
   sprN++; n += drawBars(dt); n += drawFloats(dt);
+  try { n += drawQuestMark(); } catch (e) { XX.logErr('hud.qmark', e); }
   cvDirty = n > 0;
+}
+// [XX town] quest world marker: gold ◆ with a soft halo over the target's head; edge-of-screen arrow when off screen
+function drawQuestMark() {
+  const t = XX.townLife; if (!t || !t.quest) return 0;
+  const q = t.quest(); if (!q || q.hidden || !q.target || !isFinite(q.target.x)) return 0;
+  const M = typeof VP !== 'undefined' ? VP : null; if (!M) return 0;
+  const tg = q.target, x = tg.x, z = tg.z, y = (isFinite(tg.y) ? tg.y : P.y) + (tg.h || 2.45);
+  const dist = Math.hypot(x - P.x, z - P.z); if (dist < 2.2) return 0;
+  let w = M[3] * x + M[7] * y + M[11] * z + M[15], cx = M[0] * x + M[4] * y + M[8] * z + M[12], cy = M[1] * x + M[5] * y + M[9] * z + M[13];
+  const r = XX.canvasRect(), now = performance.now(), gold = '#ecd391';
+  const behind = w < .08; if (behind) { cx = -cx; cy = -cy; w = Math.max(.08, -w); }
+  const nx = cx / w, ny = cy / w, on = !behind && nx > -.94 && nx < .94 && ny > -.9 && ny < .94;
+  if (on) {
+    const sx = r.left + (nx * .5 + .5) * r.width, sy = r.top + (.5 - ny * .5) * r.height + Math.sin(now / 380) * 3 - 4;
+    const sc = clamp(16 / w, .62, 1.15), R = 9 * sc;
+    const hg = g2.createRadialGradient(sx, sy, 0, sx, sy, R * 2.8); hg.addColorStop(0, 'rgba(255,236,170,.55)'); hg.addColorStop(1, 'rgba(255,236,170,0)');
+    g2.fillStyle = hg; g2.beginPath(); g2.arc(sx, sy, R * 2.8, 0, 7); g2.fill();
+    g2.beginPath(); g2.moveTo(sx, sy - R * 1.35); g2.lineTo(sx + R * .85, sy); g2.lineTo(sx, sy + R * 1.35); g2.lineTo(sx - R * .85, sy); g2.closePath();
+    g2.fillStyle = gold; g2.fill(); g2.lineWidth = 1.6; g2.strokeStyle = 'rgba(60,36,10,.9)'; g2.stroke();
+    g2.fillStyle = '#b23a2c'; g2.fillRect(sx - 1.6 * sc, sy - 1.6 * sc, 3.2 * sc, 3.2 * sc);
+    if (dist > 12) { const sp = textSprite(Math.round(dist / 3.3) + ' 丈', 12, '#fff3cf', 'rgba(16,10,6,.85)', 3, null); g2.drawImage(sp.c, sx - sp.w / 2, sy + R * 1.5, sp.w, sp.h); }
+    return 1;
+  }
+  // off screen: arrow on an inset ellipse pointing towards the target
+  let dx = nx, dy = -ny; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+  const hw = r.width / 2 - 46, hh = r.height / 2 - 46, k = 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+  const ax = r.left + r.width / 2 + dx * k, ay = r.top + r.height / 2 + dy * k, a = Math.atan2(dy, dx);
+  g2.save(); g2.translate(ax, ay); g2.rotate(a);
+  g2.globalAlpha = .8 + .2 * Math.sin(now / 300);
+  g2.beginPath(); g2.moveTo(15, 0); g2.lineTo(-6, -10); g2.lineTo(-1, 0); g2.lineTo(-6, 10); g2.closePath();
+  g2.fillStyle = gold; g2.fill(); g2.lineWidth = 1.5; g2.strokeStyle = 'rgba(60,36,10,.9)'; g2.stroke();
+  g2.restore(); g2.globalAlpha = 1;
+  return 1;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -894,6 +977,8 @@ function updBuffs() {
   let n = 0; const bs = PL.buffs, ss = PL.statuses;
   if (bs) for (let i = 0; i < bs.length && n < chips.length; i++) { const b = bs[i]; setChip(chips, n++, 'xh-bf', 'b' + b.id, b.sk ? glyphChar(b.sk) : (b.name || '益')[0], 'buf', b.t, 0, b.name); }
   if (ss) for (let i = 0; i < ss.length && n < chips.length; i++) { const s = ss[i]; setChip(chips, n++, 'xh-bf', 's' + s.id, (s.name || '?')[0], STAT_CAT[s.def && s.def.category] || 'deb', s.t, s.stacks, s.name); }
+  const tl = XX.townLife, tb = tl && tl.buffList ? tl.buffList() : null;     // [XX town] 酒菜・清茶・土地庇佑・磨刀石
+  if (tb) for (let i = 0; i < tb.length && n < chips.length; i++) { const b = tb[i]; setChip(chips, n++, 'xh-bf', 't' + b.id, b.ch, 'buf', b.t, 0, b.name + '　' + (b.desc || '')); }
   if (n < chipN) hideChips(chips, n, chipN, 'xh-bf'); chipN = n;
 }
 // skill bar
@@ -947,7 +1032,8 @@ function updSlots() {
   const show = !!q; if (show !== plS.show) { plS.show = show; plS.el.style.display = show ? '' : 'none'; }
   if (q) {
     setCd(plS, q.cdLeft, q.cdTotal);
-    if (q.cost !== plS.cost) { plS.cost = q.cost; plS.co.textContent = q.cost; }
+    const ck = q.carried ? '×' + q.carried : q.cost;           // [XX town] carried pills show the count instead of the 靈石 price
+    if (ck !== plS.cost) { plS.cost = ck; plS.co.textContent = ck; }
     const poor = !q.enough; if (poor !== plS.poor) { plS.poor = poor; plS.el.classList.toggle('poor', poor); }
   }
 }
@@ -1004,9 +1090,10 @@ function updTarget() {
 // stones / zone / buttons
 const stEl = $('#xhStone'), stTx = $('span', stEl), znEl = $('#xhZone'), btBox = $('#xhBtns'); let stV = -1, znV = null;
 const BTN = {};
-for (const [k, ch, act, ttl] of [['book', '技', 'skillBook', '技能書'], ['sheet', '人', 'sheet', '角色'], ['map', '圖', 'map', '輿圖'], ['pause', '☰', 'pause', '選單']].concat(TOUCH ? [['med', '坐', 'meditate', '打坐']] : [])) {
+XX.keyMap.bag = XX.keyMap.bag || ['KeyI'];   // [XX town] 行囊
+for (const [k, ch, act, ttl] of [['book', '技', 'skillBook', '技能書'], ['sheet', '人', 'sheet', '角色'], ['bag', '囊', 'bag', '行囊'], ['map', '圖', 'map', '輿圖'], ['pause', '☰', 'pause', '選單']].concat(TOUCH ? [['med', '坐', 'meditate', '打坐']] : [])) {
   const b = h('button', null, esc(ch) + '<i>' + esc(keyName(act)) + '</i>', btBox); b.type = 'button'; b.title = ttl + (keyName(act) ? '（' + keyName(act) + '）' : ''); b.setAttribute('aria-label', ttl);
-  onTap(b, () => { if (k === 'med') XX.press('meditate'); else openModal(k); }, 'btn'); BTN[k] = b;
+  onTap(b, () => { if (k === 'med') XX.press('meditate'); else if (k === 'bag') openBag(); else openModal(k); }, 'btn'); BTN[k] = b;
 }
 shield(btBox); shield($('#xhMapW')); onTap($('#xhMapW'), () => openModal('map'), 'map');
 function updSlow() {
@@ -1015,6 +1102,26 @@ function updSlow() {
   BTN.book.classList.toggle('dot', (PL.skillPts | 0) > 0 && bookHasLearnable());
   BTN.sheet.classList.toggle('dot', (PL.statPts | 0) > 0);
   try { const it = XX.playerFx && XX.playerFx.currentInteractable && XX.playerFx.currentInteractable(); void it; } catch (e) { /* optional */ }
+  try { updTown(); } catch (e) { XX.logErr('hud.town', e); }
+}
+// [XX town] coin chip (銅錢) + main-quest tracker, both driven by XX.townLife (absent = hidden)
+const TLf = () => { const t = XX.townLife; return t && typeof t === 'object' && t.state ? t : null; };
+const coEl = $('#xhCoin'), coTx = $('span', coEl), qtEl = $('#xhQuest'), qt = { b: $('#xhQuest b'), em: $('#xhQuest em'), i: $('#xhQuest i'), key: '', on: false, d: '' };
+let coV = -1, coShowT = 0;
+function updTown() {
+  const t = TLf();
+  if (!t) { if (coEl.classList.contains('on')) coEl.classList.remove('on'); if (qt.on) { qt.on = false; qtEl.classList.remove('on'); } return; }
+  const cv0 = t.coins() | 0, now = performance.now();
+  if (cv0 !== coV) { if (coV >= 0) { pulse(coEl, 'pop'); coShowT = now + 6000; } coV = cv0; coTx.textContent = fmt(cv0); }
+  const showC = !!(t.showCoins && t.showCoins()) || now < coShowT; if (showC !== coEl.classList.contains('on')) coEl.classList.toggle('on', showC);
+  const q = t.quest ? t.quest() : null, on = !!(q && !q.hidden && q.text);
+  if (on !== qt.on) { qt.on = on; qtEl.classList.toggle('on', on); }
+  if (!on) return;
+  const key = q.stage + '|' + q.title + '|' + q.text;
+  if (key !== qt.key) { const first = !!qt.key; qt.key = key; qt.b.textContent = q.title; qt.em.textContent = q.text; if (first) pulse(qtEl, 'pop'); }
+  let d = '';
+  if (q.target && isFinite(q.target.x)) { const m = Math.hypot(q.target.x - P.x, q.target.z - P.z), zh = m / 3.3; if (zh > 8) d = '約 ' + Math.round(zh) + ' 丈'; }
+  if (d !== qt.d) { qt.d = d; qt.i.textContent = d; }
 }
 let learnCache = { key: '', v: false };
 function bookHasLearnable() {
@@ -1086,7 +1193,7 @@ function showSkillTip(anchor, id) {
 // ---------------------------------------------------------------------------------------------------------------
 const MAP = { N: 1024, k: 1, layer: null, cv: $('#xhMap'), g: null, acc: 1, big: null };
 const mX = x => MAP.N / 2 - x * MAP.k, mY = z => MAP.N / 2 - z * MAP.k;
-const ZC = { safe: [63, 141, 120], wild: [150, 110, 50], scenic: [70, 130, 170], boss: [178, 58, 44] };
+const ZC = { safe: [63, 141, 120], wild: [150, 110, 50], scenic: [70, 130, 170], boss: [178, 58, 44], town: [176, 124, 62] };   // [XX town] warm ochre
 function siteGlyph(g, s, sc) {
   const x = mX(s.x), y = mY(s.z);
   g.save(); g.translate(x, y); g.scale(sc, sc); g.lineWidth = 1.6; g.lineJoin = 'round';
@@ -1101,6 +1208,22 @@ function siteGlyph(g, s, sc) {
     default: break;
   }
   g.restore();
+}
+const TOWN_SEAL = { home: '家', hall: '祠', dojo: '武', board: '鏢', inn: '客', smith: '鐵', clinic: '醫', shop: '貨', tea: '茶', pawn: '當', temple: '廟', ferry: '渡', gate: '坊' };
+// [XX town] canals, basins, bridges and building footprints of 煙雨鎮 as vectors (the 4 m terrain raster is too coarse for 7 m canals)
+function drawTownLayer(g) {
+  const T = XX.world && XX.world.town; if (!T) return;
+  const k = MAP.k, wc = 'rgb(118,168,176)';
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = wc; g.fillStyle = wc;
+  for (const c of T.canals || []) { if (!c.pts || c.pts.length < 2) continue; g.lineWidth = Math.max(2, (c.hw || 3) * 2 * k); g.beginPath(); c.pts.forEach((q, i) => { const x = mX(q[0]), y = mY(q.length > 2 ? q[2] : q[1]); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); }
+  for (const b of T.basins || []) { if (!(b.r > 0)) continue; g.beginPath(); g.arc(mX(b.x), mY(b.z), b.r * k, 0, 7); g.fill(); }
+  for (const L of T.lots || []) {
+    const f = [Math.sin(L.yaw || 0), Math.cos(L.yaw || 0)], rt = [f[1], -f[0]], hw = (L.w || 6) / 2, hd = (L.d || 6) / 2;
+    g.beginPath();
+    [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach((q, i) => { const x = L.x + rt[0] * hw * q[0] + f[0] * hd * q[1], z = L.z + rt[1] * hw * q[0] + f[1] * hd * q[1]; if (i) g.lineTo(mX(x), mY(z)); else g.moveTo(mX(x), mY(z)); });
+    g.closePath(); g.fillStyle = 'rgba(64,60,58,.82)'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(246,240,226,.9)'; g.stroke();
+  }
+  for (const b of T.bridges || []) { if (!b.a || !b.b) continue; g.lineCap = 'butt'; g.lineWidth = Math.max(2.5, (b.w || 3) * k); g.strokeStyle = '#8a6a44'; g.beginPath(); g.moveTo(mX(b.a[0]), mY(b.a[1])); g.lineTo(mX(b.b[0]), mY(b.b[1])); g.stroke(); g.lineWidth = 1; g.strokeStyle = '#f4ead2'; g.stroke(); g.lineCap = 'round'; }
 }
 function buildMapLayer() {
   const W = XX.world || {}, N = MAP.N; MAP.k = N / 1024;
@@ -1140,6 +1263,7 @@ function buildMapLayer() {
     g.lineWidth = Math.max(2.4, (p.w || 4) * .42 * MAP.k); g.strokeStyle = 'rgba(250,244,228,.9)'; g.stroke();
     g.lineWidth = 1; g.strokeStyle = 'rgba(80,60,34,.75)'; if (p.stairs) g.setLineDash([2, 3]); g.stroke(); g.setLineDash([]);
   }
+  try { drawTownLayer(g); } catch (e) { XX.logErr('hud.townLayer', e); }
   for (const s of W.sites || []) {
     if (s.kind === 'bridge' && s.a && s.b) { g.lineWidth = 4; g.strokeStyle = '#7a5a34'; g.beginPath(); g.moveTo(mX(s.a[0]), mY(s.a[2])); g.lineTo(mX(s.b[0]), mY(s.b[2])); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = '#f4ead2'; g.stroke(); }
     else siteGlyph(g, s, 1.15);
@@ -1154,7 +1278,7 @@ function drawMini() {
   if (MAP.layer) g.drawImage(MAP.layer, mX(P.x) - R * MAP.k, mY(P.z) - R * MAP.k, 2 * R * MAP.k, 2 * R * MAP.k, 0, 0, px, px);
   const list = XX.enemies;
   if (list) for (let i = 0; i < list.length; i++) {
-    const e = list[i]; if (!e || !e.alive) continue;
+    const e = list[i]; if (!e || !e.alive || e.noMap) continue;
     const dx = e.x - P.x, dz = e.z - P.z; if (dx * dx + dz * dz > R * R) continue;
     const x = h2 - dx * s, y = h2 - dz * s, r = (e.boss ? 4.6 : e.elite ? 3.3 : 2.4) * dpr;
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = e.boss ? '#7a1a10' : e.elite ? '#c9962c' : e.aggro ? '#d43a2a' : 'rgba(150,60,46,.8)'; g.fill();
@@ -1166,6 +1290,19 @@ function drawMini() {
     const dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz); if (d < R * .96) continue;
     const ux = -dx / d, uy = -dz / d, x = h2 + ux * (h2 - 7 * dpr), y = h2 + uy * (h2 - 7 * dpr);
     g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.beginPath(); g.moveTo(5 * dpr, 0); g.lineTo(-3 * dpr, -4 * dpr); g.lineTo(-3 * dpr, 4 * dpr); g.closePath(); g.fillStyle = q.c; g.fill(); g.lineWidth = dpr; g.strokeStyle = '#fff6e2'; g.stroke(); g.restore();
+  }
+  // [XX town] quest target + rumour places: pin inside the range, rim pointer outside
+  const tl = XX.townLife, mk = tl && tl.markers ? tl.markers() : null;
+  if (mk) for (let i = mk.length - 1; i >= 0; i--) {
+    const m = mk[i], dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz), qk = m.kind === 'quest', col = qk ? '#e2b84c' : '#3f8d78';
+    if (d < R * .9) {
+      const x = h2 - dx * s, y = h2 - dz * s, rr = (qk ? 5.2 : 3.6) * dpr;
+      g.beginPath(); g.moveTo(x, y - rr * 1.3); g.lineTo(x + rr, y); g.lineTo(x, y + rr * 1.3); g.lineTo(x - rr, y); g.closePath();
+      g.fillStyle = col; g.fill(); g.lineWidth = 1.2 * dpr; g.strokeStyle = '#2a1d08'; g.stroke();
+    } else {
+      const ux = -dx / d, uy = -dz / d, x = h2 + ux * (h2 - 7 * dpr), y = h2 + uy * (h2 - 7 * dpr), k2 = qk ? 1.25 : .9;
+      g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.beginPath(); g.moveTo(5 * dpr * k2, 0); g.lineTo(-3 * dpr * k2, -4 * dpr * k2); g.lineTo(-3 * dpr * k2, 4 * dpr * k2); g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = dpr; g.strokeStyle = '#fff6e2'; g.stroke(); g.restore();
+    }
   }
   // camera cone + player arrow
   const cy = S.cam.yaw;
@@ -1180,10 +1317,11 @@ function drawBigMap() {
   const c = MAP.big; if (!c) return;
   const css = c.clientWidth || 480, dpr = Math.min(window.devicePixelRatio || 1, 2), px = Math.round(css * dpr);
   if (c.width !== px) c.width = c.height = px;
-  const g = c.getContext('2d'), E = 292, s = px / (2 * E), W = XX.world || {}, used = [];
-  const X = x => px / 2 - x * s, Y = z => px / 2 - z * s;
+  // [XX town] centred a little south and widened so the 煙雨鎮 shelf (z −196…−378) fits with the whole mountain
+  const g = c.getContext('2d'), E = (XX.world && XX.world.town) ? 336 : 292, CZ = (XX.world && XX.world.town) ? -40 : 0, s = px / (2 * E), W = XX.world || {}, used = [];
+  const X = x => px / 2 - x * s, Y = z => px / 2 - (z - CZ) * s;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px);
-  if (MAP.layer) g.drawImage(MAP.layer, mX(E), mY(E), 2 * E * MAP.k, 2 * E * MAP.k, 0, 0, px, px);
+  if (MAP.layer) g.drawImage(MAP.layer, mX(E), mY(CZ + E), 2 * E * MAP.k, 2 * E * MAP.k, 0, 0, px, px);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const label = (t, x, y, f, col, sw, opt) => {
     g.font = f; const hw = g.measureText(t).width / 2 + 3 * dpr, hh = 8 * dpr;
@@ -1196,6 +1334,21 @@ function drawBigMap() {
     if (!z.safe && z.lv) label(z.lv[0] + '–' + z.lv[1] + ' 級', X(zx), Y(zz) + off + 15 * dpr, '600 ' + Math.round(10 * dpr) + 'px ' + SERIF, '#7a5a34', 2.5 * dpr);
   }
   for (const st of W.sites || []) { if (!st.name || /stairs|lanternPath/.test(st.kind)) continue; label(st.name, X(st.x), Y(st.z) + 13 * dpr, '600 ' + Math.round(10.5 * dpr) + 'px ' + SERIF, '#4a3f33', 2.5 * dpr, true); }
+  // [XX town] site seals (家 祠 武 鏢 客 鐵 醫 貨 茶 當 廟 渡 坊), rumour pins, quest pin
+  const WT = W.town;
+  if (WT && WT.sites) for (const st of WT.sites) {
+    const ch = TOWN_SEAL[st.id]; if (!ch) continue;
+    const sx = X(st.x), sy = Y(st.z), q = 6.5 * dpr;
+    g.fillStyle = '#b23a2c'; g.fillRect(sx - q, sy - q, q * 2, q * 2); g.lineWidth = dpr; g.strokeStyle = 'rgba(255,240,210,.85)'; g.strokeRect(sx - q + 1.5 * dpr, sy - q + 1.5 * dpr, q * 2 - 3 * dpr, q * 2 - 3 * dpr);
+    g.font = '900 ' + Math.round(9.5 * dpr) + 'px ' + KAI; g.fillStyle = '#fff3da'; g.fillText(ch, sx, sy + .5 * dpr);
+  }
+  const tl = XX.townLife, mk = tl && tl.markers ? tl.markers() : null;
+  if (mk) for (let i = mk.length - 1; i >= 0; i--) {
+    const m = mk[i], qk = m.kind === 'quest', mx = X(m.x), my = Y(m.z), rr = (qk ? 7 : 5) * dpr;
+    g.beginPath(); g.moveTo(mx, my - rr * 1.35); g.lineTo(mx + rr, my); g.lineTo(mx, my + rr * 1.35); g.lineTo(mx - rr, my); g.closePath();
+    g.fillStyle = qk ? '#e2b84c' : '#3f8d78'; g.fill(); g.lineWidth = 1.4 * dpr; g.strokeStyle = '#2a1d08'; g.stroke();
+    if (m.name) label(m.name, mx, my - rr * 1.35 - 9 * dpr, '700 ' + Math.round(11 * dpr) + 'px ' + SERIF, qk ? '#7a5a1c' : '#2d6a5a', 2.5 * dpr);
+  }
   const b = XX.enemySys && XX.enemySys.boss; if (b && b.alive) { g.beginPath(); g.arc(X(b.x), Y(b.z), 5 * dpr, 0, 7); g.fillStyle = '#7a1a10'; g.fill(); g.lineWidth = 1.5 * dpr; g.strokeStyle = '#fff3cf'; g.stroke(); }
   const x = X(P.x), y = Y(P.z);
   g.beginPath(); g.arc(x, y, 13 * dpr, 0, 7); g.strokeStyle = 'rgba(178,58,44,.55)'; g.lineWidth = 2 * dpr; g.stroke();
@@ -1316,7 +1469,8 @@ const tEl = h('div', null, '<div class="veil"></div><div class="name">' + vert('
   '<div class="ft">雲夢仙途・試煉卷</div>', D.body);
 tEl.id = 'xhTitle'; shield(tEl);
 mkSeg($('.q', tEl), QN, curQ, setQ);
-const hasSave = () => { try { const s = XX.save.get('player', null); return !!(s && s.lv >= 1 && (s.lv > 1 || s.exp > 0 || (s.stones | 0) > 0 || Object.keys(s.learned || {}).length > 4)); } catch (e) { return false; } };
+const hasSave = () => { try { const s = XX.save.get('player', null); if (s && s.lv >= 1 && (s.lv > 1 || s.exp > 0 || (s.stones | 0) > 0 || Object.keys(s.learned || {}).length > 4)) return true;
+  const t = XX.save.get('town', null); return !!(t && typeof t === 'object' && t.born === 'town' && ((t.main | 0) > 0 || (t.coins | 0) > 0)); } catch (e) { return false; } };   // [XX town] a mortal mid-prologue counts too
 let camSave = null, started = false;
 function showTitle() {
   const sv = hasSave(), bc = $('[data-a=cont]', tEl), bn = $('[data-a=new]', tEl);
@@ -1324,26 +1478,41 @@ function showTitle() {
   bn.textContent = sv ? '重入仙途' : '開始修行';
   tEl.classList.add('on'); syncSegs();
 }
-function doStart(isNew) {
+function doStart(isNew, opt) {
   if (isNew) { try { if (XX.debug && XX.debug.newChar) XX.debug.newChar(); } catch (e) { XX.logErr('hud.newChar', e); } SET.tut = {}; SET.hints = true; saveSet(); }
+  // [XX town] the town life module picks the start (prologue in 煙雨鎮 / 跳過序章 / resume) and the respawn point before we place the player
+  let tb = null; try { const t = XX.townLife; if (t && t.begin) tb = t.begin(!!isNew, opt || {}) || null; } catch (e) { XX.logErr('hud.townBegin', e); }
   tEl.classList.remove('on');
   XX.setState('play');
   const sp = (XX.world && XX.world.spawn) || {};
-  if (isNew && started) { try { XX.respawn(); } catch (e) { XX.logErr('hud.respawn', e); } camSave = null; }
+  if (isNew && (started || (tb && tb.teleport))) { try { XX.respawn(); } catch (e) { XX.logErr('hud.respawn', e); } camSave = null; }
   const c = camSave || { yaw: sp.yaw || 0, pitch: sp.pitch != null ? sp.pitch : -.2, dist: sp.dist || 6.5 };
   S.cam.yaw = c.yaw; S.cam.pitch = c.pitch; S.cam.dist = c.dist; camSave = null;
   try { XX.cam && XX.cam.snap && XX.cam.snap(); } catch (e) { /* optional */ }
   // [integration] 繼續修行 resumes where the last session stopped (saved while standing on safe, solid ground)
   if (!isNew && !started) { try { const ps = XX.save.get('pos', null); if (ps && isFinite(ps.x) && isFinite(ps.z) && XX.teleport) { XX.teleport(ps.x, ps.z, ps.yaw || 0, isFinite(ps.y) ? ps.y : undefined); S.cam.yaw = ps.cy != null ? ps.cy : (ps.yaw || 0); XX.cam && XX.cam.snap && XX.cam.snap(); } } catch (e) { XX.logErr('hud.resumePos', e); } }
+  if (!isNew && tb && tb.teleport) { let ps = null; try { ps = XX.save.get('pos', null); } catch (e) { ps = null; } if (!(ps && isFinite(ps.x))) { try { XX.respawn(); S.cam.yaw = sp.yaw || 0; XX.cam && XX.cam.snap && XX.cam.snap(); } catch (e) { XX.logErr('hud.respawn', e); } } }
   if (isNew) { try { XX.save.set('pos', null); } catch (e) { /* guarded */ } }
   started = true; hint.next = performance.now() + 2500;
-  setTimeout(guard(() => { const z = XX.zone; if (z && XX.state === 'play') zoneBanner(z); }, 'startBanner'), 900);
+  setTimeout(guard(() => { if (XX.state !== 'play') return; if (tb && tb.banner) { lastZone = (XX.zone && XX.zone.name) || lastZone; banner(tb.banner[0], tb.banner[1]); return; } const z = XX.zone; if (z) zoneBanner(z); }, 'startBanner'), 900);
 }
+// [XX town] new-game choice: the prologue in 煙雨鎮 (as a mortal) or 跳過序章 (straight into the sect, the pre-town start)
+const ngEl = panel('xhNewG', '<div class="xh-ph" style="padding:0 0 6px"><div class="ttl"><span class="xh-seal">始</span>新的修行</div></div><div class="xh-hr"></div>' +
+  '<button type="button" class="xh-btn pri opt" data-a="prologue"><b>自凡塵起</b><span>序章・煙雨鎮：以凡人之身自沈家小院出發，習武、走鏢、求得薦書，登階拜入雲夢宗。</span></button>' +
+  '<button type="button" class="xh-btn opt" data-a="skip"><b>跳過序章</b><span>直入雲夢宗：以外門弟子之身自宗門廣場開始修行。</span></button>' +
+  '<div class="bt"><button type="button" class="xh-btn" data-a="back">再想想</button></div>', oEl);
+M.panels.newg = { el: ngEl };
+ngEl.addEventListener('click', guard(e => {
+  const b = e.target.closest ? e.target.closest('[data-a]') : null; if (!b) return; const a = b.dataset.a;
+  closeOver(); if (XX.state !== 'title') return;
+  if (a === 'prologue') doStart(true, { skip: false }); else if (a === 'skip') doStart(true, { skip: true });
+}, 'newGame'));
+function newGame() { if (XX.townLife && XX.townLife.begin && XX.world && XX.world.town) openOver('newg'); else doStart(true); }
 tEl.addEventListener('click', guard(e => {
   const b = e.target.closest ? e.target.closest('[data-a]') : null; if (!b || XX.state !== 'title') return;
   const a = b.dataset.a;
   if (a === 'cont') doStart(false);
-  else if (a === 'new') { if (hasSave()) confirmBox('重入仙途將捨棄現有的修為、功法與靈石。確定從頭修行？', '從頭修行', () => doStart(true)); else doStart(true); }
+  else if (a === 'new') { if (hasSave()) confirmBox('重入仙途將捨棄現有的修為、功法與靈石。確定從頭修行？', '從頭修行', () => setTimeout(guard(newGame, 'newGame'), 0)); else newGame(); }
   else if (a === 'help') openOver('help');
 }, 'title'));
 let titleT = 0;
@@ -1405,25 +1574,32 @@ paEl.addEventListener('click', guard(e => {
 function helpHTML() {
   const K = a => '<span class="xh-kbd">' + esc(a) + '</span>', row = (d, k) => '<div><span>' + d + '</span><span>' + k + '</span></div>';
   if (TOUCH) return '<h4>行動</h4>' + row('移動（推到底奔跑）', '左下搖桿') + row('轉動視角', '右側拖曳') + row('縮放', '雙指開合') + row('跳躍・二段跳・御劍', K('跳') + ' 連按') + row('御劍下降', K('▼')) + row('閃避（無敵）', K('閃')) +
-    '<h4>戰鬥</h4>' + row('普攻三連', K('攻')) + row('近戰・遠程・增益技', '圓形技能鈕') + row('服丹（耗靈石）', K('丹')) + row('鎖定・切換目標', K('鎖')) + row('打坐回復', K('坐')) +
-    '<h4>卷宗</h4>' + row('技能書', K('技')) + row('角色與加點', K('人')) + row('輿圖', K('圖')) + row('選單', K('☰'));
+    '<h4>戰鬥</h4>' + row('普攻三連', K('攻')) + row('近戰・遠程・增益技', '圓形技能鈕') + row('服丹（耗靈石）', K('丹')) + row('鎖定・切換目標', K('鎖')) + row('打坐回復', K('坐')) + row('交談・查看', '點擊畫面提示') +
+    '<h4>卷宗</h4>' + row('技能書', K('技')) + row('行囊', K('囊')) + row('角色與加點', K('人')) + row('輿圖', K('圖')) + row('選單', K('☰'));
   const k = a => K(keyName(a));
   return '<h4>行動</h4>' + row('移動', K('W') + K('A') + K('S') + K('D')) + row('奔跑', K('Shift')) + row('跳躍・二段跳', k('jump')) + row('御劍飛行', '空中再按 ' + k('jump')) +
     row('飛行升・降', k('jump') + ' / ' + k('descend')) + row('閃避（無敵）', k('dodge')) + row('轉動視角・縮放', '拖曳滑鼠・滾輪') + row('打坐回復', K(keyName('meditate') || 'Z')) +
-    '<h4>戰鬥</h4>' + row('普攻三連', '左鍵 / ' + k('attack')) + row('近戰技', k('melee')) + row('遠程技', k('ranged') + ' / 右鍵') + row('增益技', k('buff')) + row('服丹（耗靈石）', k('pill')) + row('鎖定・切換目標', k('lock') + ' / 中鍵') + row('互動', k('interact')) +
-    '<h4>卷宗</h4>' + row('技能書', k('skillBook')) + row('角色與加點', k('sheet')) + row('輿圖', k('map')) + row('選單・關閉', K('Esc'));
+    '<h4>戰鬥</h4>' + row('普攻三連', '左鍵 / ' + k('attack')) + row('近戰技', k('melee')) + row('遠程技', k('ranged') + ' / 右鍵') + row('增益技', k('buff')) + row('服丹（耗靈石）', k('pill')) + row('鎖定・切換目標', k('lock') + ' / 中鍵') + row('互動・交談', k('interact')) +
+    '<h4>卷宗</h4>' + row('技能書', k('skillBook')) + row('行囊', k('bag')) + row('角色與加點', k('sheet')) + row('輿圖', k('map')) + row('選單・關閉', K('Esc'));
 }
 const hpEl = panel('xhHelp', '<div class="xh-ph"><div class="ttl"><span class="xh-seal">訣</span>操作說明</div></div><button type="button" class="xh-x" aria-label="關閉">✕</button><div class="xh-hr"></div><div class="gr"></div><button type="button" class="xh-btn pri ok">知道了</button>', oEl);
 M.panels.help = { el: hpEl, open() { $('.gr', hpEl).innerHTML = helpHTML(); } };
 onTap($('.xh-x', hpEl), closeOver); onTap($('.ok', hpEl), closeOver);
 const mpEl = panel('xhMapP', '<div class="xh-ph"><div class="ttl"><span class="xh-seal">圖</span>雲夢仙山</div></div><button type="button" class="xh-x" aria-label="關閉">✕</button><canvas></canvas>' +
-  '<div class="lg"><span><i style="background:#3f8d78"></i>淨地</span><span><i style="background:#966e32"></i>妖獸野地</span><span><i style="background:#4682aa"></i>勝境</span><span><i style="background:#b23a2c"></i>首領凶地</span></div>');
+  '<div class="lg"><span><i style="background:#3f8d78"></i>淨地</span><span><i style="background:#966e32"></i>妖獸野地</span><span><i style="background:#4682aa"></i>勝境</span><span><i style="background:#b23a2c"></i>首領凶地</span><span><i style="background:#b07c3e"></i>凡塵水鄉</span><span><i style="background:#e2b84c"></i>主線</span></div>');
 MAP.big = $('canvas', mpEl); M.panels.map = { el: mpEl, open() { setTimeout(guard(drawBigMap, 'bigmap'), 0); } };
 onTap($('.xh-x', mpEl), () => closeModal());
 const dEl = h('div', null, '<div class="big">道消</div><div class="ln"></div><div class="sb">氣血歸零，一縷殘魂飄回雲夢宗……<br>大道漫漫，重整旗鼓再戰。</div><button type="button" class="xh-btn">回宗門復活</button>', D.body);
 dEl.id = 'xhDead'; shield(dEl);
 let deadAt = 0;
-XX.on('playerDead', () => { deadAt = performance.now(); });
+XX.on('playerDead', () => { deadAt = performance.now(); deathText(); });
+// [XX town] before joining the sect the soul goes home / to the 土地廟; texts follow XX.townLife.respawnLabel()
+const DEAD0 = { sb: $('.sb', dEl).innerHTML, btn: $('button', dEl).textContent };
+function deathText() {
+  let r = null; try { r = XX.townLife && XX.townLife.respawnLabel ? XX.townLife.respawnLabel() : null; } catch (e) { r = null; }
+  const sb = r && r.sb ? esc(r.sb).replace(/\n/g, '<br>') : DEAD0.sb, bt = (r && r.btn) || DEAD0.btn;
+  const se = $('.sb', dEl), be = $('button', dEl); if (se.innerHTML !== sb) se.innerHTML = sb; if (be.textContent !== bt) be.textContent = bt;
+}
 addEventListener('keydown', guard(e => { if (XX.state === 'dead' && PL.dead && dEl.classList.contains('on') && performance.now() - deadAt > 1500 && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space' || e.code === 'KeyF')) { e.preventDefault(); $('button', dEl).click(); } }, 'reviveKey'));
 onTap($('button', dEl), () => { if (!PL.dead && XX.state !== 'dead') { dEl.classList.remove('on'); return; } try { if (C.respawn) C.respawn(); else { XX.setState('play'); XX.respawn(); } } catch (e) { XX.logErr('hud.respawn', e); } dEl.classList.remove('on'); }, 'revive');
 
@@ -1495,7 +1671,8 @@ function bookRefresh() {
   for (const id in BK.nodes) {
     const nd = BK.nodes[id], st = skState(nd.sk) + (id === BK.sel ? ' sel' : '');
     if (st !== nd.st) { nd.st = st; nd.el.className = 'bk-n' + (nd.sk.slot === 'passive' ? ' pas ' : ' ') + st; }
-    const r = rankOf(id), t = r ? (RANK_N[r] || r + ' 階') : st.startsWith('can') ? '可習得' : (PL.lv | 0) >= nd.sk.lv ? ((nd.sk.prereq || []).some(q => !rankOf(q)) ? '需習前置' : '技能點不足') : nd.sk.lv + ' 級解鎖';
+    let gate = false; if (!st.startsWith('can') && !rankOf(id)) { try { const cl = C.canLearn ? C.canLearn(id) : null; gate = !!(cl && cl.gate); } catch (e) { gate = false; } }   // [XX town] 入宗可習
+    const r = rankOf(id), t = r ? (RANK_N[r] || r + ' 階') : gate ? '入宗可習' : st.startsWith('can') ? '可習得' : (PL.lv | 0) >= nd.sk.lv ? ((nd.sk.prereq || []).some(q => !rankOf(q)) ? '需習前置' : '技能點不足') : nd.sk.lv + ' 級解鎖';
     if (nd.lv.textContent !== t) nd.lv.textContent = t;
   }
   for (const pe of BK.links) pe.setAttribute('class', rankOf(pe.dataset.a) && rankOf(pe.dataset.b) ? 'on' : '');
@@ -1630,6 +1807,7 @@ const nearEnemy = r => { const l = XX.enemies; if (!l) return false; for (let i 
 const HINTS = [
   { id: 'move', t: '行走江湖', d: () => TOUCH ? '左下拖曳搖桿移動，推到底即奔跑；右側拖曳轉動視角。' : K2('W') + K2('A') + K2('S') + K2('D') + ' 移動，按住 ' + K2('Shift') + ' 奔跑；拖曳滑鼠轉動視角，滾輪縮放。', ok: () => hintFlag.moved > 8 },
   { id: 'jump', t: '輕功', d: () => TOUCH ? '按 ' + K2('跳') + ' 躍起，空中再按可二段跳。' : K2(keyName('jump')) + ' 跳躍，空中再按一次可二段跳。', ok: () => hintFlag.jump },
+  { id: 'talk', t: '交談', when: () => { try { return !!(XX.playerFx && XX.playerFx.currentInteractable && XX.playerFx.currentInteractable()); } catch (e) { return false; } }, d: () => TOUCH ? '點一下畫面中央的提示，即可與人交談或查看物件。' : '靠近人物或物件時按 ' + K2(keyName('interact')) + ' 交談、查看。', ok: () => hintFlag.talk },   // [XX town]
   { id: 'atk', t: '出招', when: () => nearEnemy(26) || hintFlag.moved > 60, d: () => TOUCH ? '按 ' + K2('攻') + ' 施展普攻三連，命中可回復' + resName() + '。' : '點擊左鍵或 ' + K2(keyName('attack')) + ' 施展普攻三連，命中可回復' + resName() + '。', ok: () => hintFlag.atk },
   { id: 'skill', t: '功法', when: () => nearEnemy(22) || hintFlag.atk, d: () => TOUCH ? '右下的圓形技能鈕可施展近戰、遠程與增益功法。' : K2(keyName('melee')) + ' 近戰技、' + K2(keyName('ranged')) + ' 遠程技、' + K2(keyName('buff')) + ' 增益技，留意冷卻與' + resName() + '消耗。', ok: () => hintFlag.skill },
   { id: 'dodge', t: '瞬步', when: () => nearEnemy(14), d: () => (TOUCH ? '敵人蓄力時按 ' + K2('閃') : '敵人蓄力時按 ' + K2(keyName('dodge'))) + ' 閃避，瞬步期間免疫傷害。', ok: () => hintFlag.dodge },
@@ -1655,7 +1833,7 @@ function hintTick(raw) {
   if (now < hint.next) return;
   for (const hn of HINTS) { if (SET.tut[hn.id]) continue; if (hn.ok()) { SET.tut[hn.id] = 1; continue; } if (!hn.when || hn.when()) { hintShow(hn); break; } }
 }
-XX.on('jump', () => { hintFlag.jump = true; }); XX.on('doubleJump', () => { hintFlag.jump = true; });
+XX.on('jump', () => { hintFlag.jump = true; }); XX.on('doubleJump', () => { hintFlag.jump = true; }); XX.on('townTalk', () => { hintFlag.talk = true; });
 XX.on('dodge', () => { hintFlag.dodge = true; }); XX.on('skillCast', () => { hintFlag.skill = true; }); XX.on('flyStart', () => { hintFlag.fly = true; });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1663,7 +1841,7 @@ XX.on('dodge', () => { hintFlag.dodge = true; }); XX.on('skillCast', () => { hin
 // ---------------------------------------------------------------------------------------------------------------
 function zoneSub(z) {
   const lv = z.lv && !z.safe ? '　' + z.lv[0] + '–' + z.lv[1] + ' 級' : '';
-  return z.kind === 'boss' ? '凶地・首領盤踞' + lv : z.safe ? (z.kind === 'scenic' ? '山水勝境・妖邪不侵' : '宗門淨地・妖邪不侵') : z.kind === 'scenic' ? '山水勝境' + lv : '妖獸出沒' + lv;
+  return z.kind === 'boss' ? '凶地・首領盤踞' + lv : z.safe ? (z.kind === 'scenic' ? '山水勝境・妖邪不侵' : z.kind === 'town' ? '凡塵水鄉・妖邪不侵' : '宗門淨地・妖邪不侵') : z.kind === 'scenic' ? '山水勝境' + lv : '妖獸出沒' + lv;
 }
 let lastZone = '';
 function zoneBanner(z) { if (!z || !z.name) return; lastZone = z.name; banner(z.name, zoneSub(z), z.kind === 'boss' ? 'cin' : ''); }
@@ -1687,6 +1865,7 @@ const UI_ST = { states: ['play', 'paused'] };
 XX.bind('skillBook', () => { if (!M.over) openModal('book'); }, UI_ST);
 XX.bind('sheet', () => { if (!M.over) openModal('sheet'); }, UI_ST);
 XX.bind('map', () => { if (!M.over) openModal('map'); }, UI_ST);
+XX.bind('bag', () => { if (!M.over) { if (M.cur === 'talk' && TK.bag) closeModal(); else openBag(); } }, UI_ST);
 XX.on('state', (s, prev) => {
   D.body.dataset.xs = s;
   if (s === 'dead') { closeOver(); if (M.cur) closeModal(true); hideTip(); dEl.classList.add('on'); hintHide(); }
@@ -1728,13 +1907,90 @@ XX.onReady(function hudInit() {
 }, 'hudInit');
 try { toast = function (m) { m = String(m == null ? '' : m); if (/glTF|鎖定|手機操作|☰|介面/.test(m)) return; uiToast(m); }; } catch (e) { /* engine toast not rebindable */ }
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// [XX town] dialog scroll (talk): a dumb renderer — 85-town-life.js builds the content.
+//   XX.ui.talk(d) with d = { seal, name, title, text, coins, choices:[c], cols:[{head, items:[c], none}], why, bag }
+//   c = { label, note (price / count, right side), disabled, reason, pri, leave, act() -> next dialog | null (close) }
+// ---------------------------------------------------------------------------------------------------------------
+const tkEl = panel('xhTalk', '<span class="tk-seal xh-seal"></span><div class="tk-hd"><span class="tk-nm"></span><span class="tk-ti"></span><span class="tk-coin"></span></div>' +
+  '<button type="button" class="xh-x" aria-label="離開">✕</button><div class="tk-tx"></div><div class="tk-ch"></div>');
+const TK = { d: null, txt: '', n: 0, h: 0, keys: [], all: [], bag: false, openT: -1e9, seal: $('.tk-seal', tkEl), nm: $('.tk-nm', tkEl), ti: $('.tk-ti', tkEl), co: $('.tk-coin', tkEl), tx: $('.tk-tx', tkEl), ch: $('.tk-ch', tkEl) };
+M.panels.talk = { el: tkEl, close() { clearInterval(TK.h); const d = TK.d; TK.d = null; TK.bag = false; if (d && typeof d.onClose === 'function') { try { d.onClose(); } catch (e) { XX.logErr('hud.talkClose', e); } } } };
+function tkReveal(done) {
+  clearInterval(TK.h);
+  const L = TK.txt.length;
+  if (done || L <= 1) { TK.n = L; TK.tx.textContent = TK.txt; return; }
+  const step = Math.max(1, Math.ceil(L / 34));            // ≤ ~0.6 s whatever the length
+  TK.n = 0; TK.tx.textContent = '';
+  TK.h = setInterval(() => { try { TK.n = Math.min(L, TK.n + step); TK.tx.textContent = TK.txt.slice(0, TK.n); if (TK.n >= L) clearInterval(TK.h); } catch (e) { clearInterval(TK.h); } }, 17);
+}
+function tkBtn(c, parent, num) {
+  const b = h('button', 'xh-btn' + (c.pri ? ' pri' : '') + (c.disabled ? ' dis' : '') + (c.leave ? ' leave' : ''), (num ? '<span class="k">' + num + '</span>' : '') + '<span class="l">' + esc(c.label) + (c.small ? '<small>' + esc(c.small) + '</small>' : '') + '</span>' + (c.note ? '<span class="p">' + esc(c.note) + '</span>' : ''), parent);
+  b.type = 'button'; b.dataset.i = TK.all.length; TK.all.push(c);
+  if (c.disabled && c.reason) b.title = c.reason;
+  return b;
+}
+function talkShow(d) {
+  if (!d || typeof d !== 'object') { if (M.cur === 'talk') closeModal(); return false; }
+  const prev = TK.d; TK.d = d; TK.bag = !!d.bag; TK.all = []; TK.keys = [];
+  if (prev && prev !== d && typeof prev.onLeave === 'function') { try { prev.onLeave(); } catch (e) { XX.logErr('hud.talkLeave', e); } }
+  TK.seal.textContent = String(d.seal || (d.name || '　')[0]); TK.nm.textContent = d.name || ''; TK.ti.textContent = d.title || '';
+  TK.co.textContent = d.coins != null ? '銅錢 ' + fmt(d.coins) + ' 文' + (d.stones != null ? '　靈石 ' + fmt(d.stones) : '') : '';
+  const txt = String(d.text || ''); const same = txt === TK.txt && prev && prev.name === d.name; TK.txt = txt; tkReveal(same || d.instant);
+  TK.ch.innerHTML = ''; let num = 0;
+  if (d.cols && d.cols.length) {
+    const g = h('div', 'tk-cols', null, TK.ch);
+    for (const col of d.cols) { const box = h('div', null, '<h5>' + esc(col.head || '') + '</h5>', g); if (!col.items || !col.items.length) h('div', 'none', esc(col.none || '（無）'), box); else for (const c of col.items) tkBtn(c, box, 0); }
+  }
+  for (const c of d.choices || []) { const lv = !!c.leave; const b = tkBtn(c, TK.ch, lv ? 0 : (++num <= 9 ? num : 0)); if (!lv && num <= 9) TK.keys[num] = +b.dataset.i; }
+  if (d.why) h('div', 'tk-why', esc(d.why), TK.ch);
+  if (!(d.choices || []).some(c => c.leave)) tkBtn({ label: '離開', leave: true, act: () => null }, TK.ch, 0);
+  if (M.cur !== 'talk') { TK.openT = performance.now(); openModal('talk'); }
+  return true;
+}
+function tkPick(i) {
+  const c = TK.all[i]; if (!c) return;
+  if (TK.n < TK.txt.length) tkReveal(true);
+  if (c.disabled) { if (c.reason) uiToast(c.reason); return; }
+  let r = null; try { r = typeof c.act === 'function' ? c.act() : null; } catch (e) { XX.logErr('hud.talkAct', e); r = null; }
+  if (r && typeof r === 'object') talkShow(r); else if (M.cur === 'talk') closeModal();
+}
+tkEl.addEventListener('click', guard(e => {
+  const b = e.target.closest ? e.target.closest('button') : null;
+  if (!b) { if (TK.n < TK.txt.length) tkReveal(true); return; }
+  if (b.classList.contains('xh-x')) { closeModal(); return; }
+  if (b.dataset.i != null) tkPick(+b.dataset.i);
+}, 'talk'));
+addEventListener('keydown', guard(e => {
+  if (M.cur !== 'talk' || M.over || e.repeat) return;
+  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');
+  if (m) { const i = TK.keys[+m[1]]; if (i != null) { e.preventDefault(); tkPick(i); } return; }
+  // [L1] F / Enter / Space only finish the text; once it is shown, F / Enter close a dialog that has nothing to pick
+  // (no numbered choice). They never pick a choice — paid, travel and quest choices need a number key or a click.
+  // The key press that opened the dialog (same event, or a repeat within 250 ms) is ignored.
+  if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'KeyF') {
+    e.preventDefault();
+    if (performance.now() - TK.openT < 250) return;
+    if (TK.n < TK.txt.length) tkReveal(true);
+    else if (e.code !== 'Space' && TK.keys.length <= 1) closeModal();
+  }
+}, 'talkKeys'));
+function openBag() { try { const t = XX.townLife; if (t && t.openBag) return t.openBag(); } catch (e) { XX.logErr('hud.bag', e); } uiToast('行囊空空'); return false; }
+// fade to black and back (rest / ferry); mid() runs while the screen is black
+const fdEl = h('div', null, null, D.body); fdEl.id = 'xhFade';
+function fade(ms, mid) {
+  ms = Math.max(200, +ms || 900); fdEl.classList.add('on');
+  setTimeout(guard(() => { try { if (mid) mid(); } finally { setTimeout(() => fdEl.classList.remove('on'), Math.max(120, ms - 450)); } }, 'fadeMid'), 460);
+}
 // ---------------------------------------------------------------------------------------------------------------
 // public API
 // ---------------------------------------------------------------------------------------------------------------
 Object.assign(XX.ui, {
   toast: uiToast, floatText, banner, prompt, realmBanner, zoneBanner,
   open: openModal, close: () => { closeOver(); closeModal(); }, isOpen: () => M.over || M.cur || null, confirm: confirmBox,
-  skillIcon, showTip: showTipHTML, hideTip
+  skillIcon, showTip: showTipHTML, hideTip,
+  talk: talkShow, talkOpen: () => M.cur === 'talk', talkClose: () => { if (M.cur === 'talk') closeModal(); }, fade, deathText   // [XX town]
 });
 XX.hud = { prof: PROF, tune: TUNE, settings: SET, hints: HINTS, start: doStart, refresh() { pc.lv = -1; pc.hp = -1; pc.mp = -1; pc.exp = -1; for (const s of SL) s.id = undefined; if (M.cur === 'book') bookRefresh(); if (M.cur === 'sheet') renderSheet(); }, rebuildMap: buildMapLayer, float: { get live() { return ftLive; } } };
 D.body.dataset.xs = 'title';

@@ -17,7 +17,24 @@ const T = W.tune = {
   rescueDepth: 5,      // metres below the cloud top before a grounded player is carried back (live)
   paveTerrace: 31, paveGate: 16, pavePagoda: 11   // paved radii inside the flat pads
 };
-const PAVE = { terrace: T.paveTerrace, gatePlaza: T.paveGate, landing: 10, pagodaE: T.pavePagoda, pagodaW: 9, lakePav: 6, maplePav: 6.5, arena: 24, bridgeW: 5, bridgeE: 5, tower: 8, shrine: 4.5, fork: 5 };
+const PAVE = { terrace: T.paveTerrace, gatePlaza: T.paveGate, landing: 10, pagodaE: T.pavePagoda, pagodaW: 9, lakePav: 6, maplePav: 6.5, arena: 24, bridgeW: 5, bridgeE: 5, tower: 8, shrine: 4.5, fork: 5,
+  townSquare: 9, dojoYard: 5.5, hallYard: 4, ferryQuay: 4 };   // [XX town] 鎮口 square, 武館 yard, 祠堂 yard, 南渡口 quay
+// [XX town] 煙雨鎮 (docs/modules/town.md §1.7): no random scatter inside the shelf (+4 m); hand-placed hero trees only
+const TW = W.town || null;
+const townNear = (x, z, m) => !!TW && x > TW.bbox[0] - m && x < TW.bbox[1] + m && z > TW.bbox[2] - m && z < TW.bbox[3] + m && z < -199 + m && I.townE(x, z) < 1 + m / 64;
+const vegPlot = TW && TW.props.find(p => p.id === 'vegPlot');
+// [XX town] pre-town decision world (see XX_scatter): OLD inside I.PRE.win, NEW elsewhere; keepNew = the result fits the new world
+const PR = I.PRE || null, NEW = { hAt: (x, z) => hAt(x, z), inIsland: W.inIsland, isWater: W.isWater, padAt: W.padAt, pathDist: W.pathDist };
+const OLD = PR ? { hAt: PR.hAt, inIsland: (x, z) => PR.blobSD(x, z) < -6, isWater: (x, z) => PR.waterDist(x, z) < 0, padAt: PR.padAt, pathDist: PR.pathDist } : NEW;
+const WD = (x, z) => PR && PR.inWin(x, z) ? OLD : NEW;
+const keepNew = (x, z, m) => !(PR && PR.inWin(x, z)) || (Math.abs(PR.hAt(x, z) - hAt(x, z)) < .05 && !townNear(x, z, 4) && W.pathDist(x, z) >= (m || 1.5) && !W.padAt(x, z, 1) && !(hAt(x, z) < .9 && W.isWater(x, z)));
+// hero trees: [x, z, type, tint, scale] — tint 0 jade, 1 ginkgo gold, 3 blossom pink, 4 bamboo (type 1)
+// [XX town] Jiangnan palette: camphor domes (jade, type 0) instead of the sect's golden ginkgo, small plum / peach in two courtyards
+const TOWN_TREES = [
+  [-21.5, -213.5, 0, 0, 1.25], [-46, -311.5, 0, 3, .55], [24.5, -259, 0, 3, .6], [9, -294.5, 0, 0, 1.4], [-7.5, -213.5, 0, 0, 1.5],
+  [46.5, -250, 0, 0, 1.0], [44, -276, 0, 0, 1.1], [40, -302, 0, 0, 1.0], [-48, -218, 0, 0, 1.0], [-60, -290, 0, 0, 1.1], [-62, -306, 0, 0, 1.0]
+];
+const TOWN_BAMBOO = [[-18.8, -280.6, 1.0], [-58, -278, 2.2], [-60, -330, 2.2], [-30, -214, 2.0]];   // clump centre, radius ((-20,-279) of the spec is quay: moved 1.8 m)
 
 // meadows: flower-rich rings / patches {x,z,r0,r1,k}
 const MEADOWS = [
@@ -48,6 +65,13 @@ window.XX_roadField = function worldRoadField(RF, RN, RHW) {
     const r = PAVE[p.id]; if (!r) continue;
     put(p.x - r - M, p.x + r + M, p.z - r - M, p.z + r + M, (x, z) => Math.max(0, hyp(x - p.x, z - p.z) - (r - R)));
   }
+  // [XX town] paved round every town building (frontage + 1.4 m, the compound yards inside): no lawn strips between the
+  // quay streets and the plinths. Farms and the 沈家小院 keep packed earth (bare, see the mask).
+  if (TW) for (const L of I.TOWN_LOTS) {
+    if (L.style === 'farm' || L.style === 'court') continue;
+    const pm = L.style === 'temple' ? 3.4 : 1.4, mm = M + pm - 1.4;   // 土地廟: a small paved forecourt
+    put(L.bb[0] - mm, L.bb[1] + mm, L.bb[2] - mm, L.bb[3] + mm, (x, z) => Math.max(0, TW.lotDist(L.id, x, z) - (pm - R)));
+  }
   return true;
 };
 
@@ -62,12 +86,21 @@ window.XX_mask = function worldMask(m) {
       if (h < CY + 3) { data[o] = data[o + 1] = 0; data[o + 2] = 90; continue; }
       const hl = H[j * N + Math.max(i - 1, 0)], hr = H[j * N + Math.min(i + 1, N - 1)], hd = H[Math.max(j - 1, 0) * N + i], hu = H[Math.min(j + 1, N - 1) * N + i];
       const gx = (hr - hl) / (2 * CELL), gz = (hu - hd) / (2 * CELL), ny = 1 / Math.sqrt(1 + gx * gx + gz * gz);
-      let g = ss(.74, .88, ny) * ss(CY + 3, CY + 8, h);
+      let g = ss(.74, .88, ny) * ss(CY + 3, CY + 8, h), tn = 0;
       if (h < 1.2 && W.isWater(x, z)) g *= ss(.15, .9, h);
       const gnv = .6 + .4 * ss(-.45, -.05, fbm(x * .02 + 5, z * .02, 2)); gn[k] = gnv; g *= gnv;
+      // [XX town] bare under lots (+0.5 m), short lawn in the gardens, few flowers; vegetable plots bare and green
+      if (TW && x > TW.bbox[0] - 4 && x < TW.bbox[1] + 4 && z > TW.bbox[2] - 4 && z < TW.bbox[3] + 4 && townNear(x, z, 4)) {
+        let ld = 1e9; for (const L of I.TOWN_LOTS) { if (x < L.bb[0] - 2 || x > L.bb[1] + 2 || z < L.bb[2] - 2 || z > L.bb[3] + 2) continue; const e = TW.lotDist(L.id, x, z); if (e < ld) ld = e; }
+        const farm = x < -40 || x > 38;                                    // farm belts keep a lawn; the town core has none near buildings / water
+        g *= ld < 3 ? ss(1.5, 3, ld) * .4 : .4;
+        if (!farm) { const cd = TW.canalDist(x, z); g *= ss(5.5, 7.5, cd) * ss(3, 6, ld); }
+        tn = 1;
+        if (vegPlot && Math.abs(x - vegPlot.x) < 5.5 && Math.abs(z - vegPlot.z) < 4) { g = 0; tn = 2; }
+      }
       // paved pads stay bare
       for (const p of I.PADS) { const r = PAVE[p.id]; if (!r) continue; const d = hyp(x - p.x, z - p.z); if (d < r + 2) g *= ss(r - 1.5, r + 1.5, d); }
-      let fnv = ss(.1, .45, fbm(x * .018 + 30, z * .018, 2)) * .75; let fl = fnv;
+      let fnv = ss(.1, .45, fbm(x * .018 + 30, z * .018, 2)) * .75; if (tn) fnv *= .2; let fl = fnv;
       for (const q of MEADOWS) { const d = hyp(x - q.x, z - q.z); if (d < q.r1 + 6) { const w = ss(q.r0 - 3, q.r0 + 2, d) * (1 - ss(q.r1 - 2, q.r1 + 6, d)); fl = Math.max(fl, q.k * w); if (q.g) g *= lerp(1, q.g, w); } }
       if (inZone(sword, x, z, 10)) { fl *= .15; g *= .7; }
       if (inZone(cold, x, z)) fl *= .5;
@@ -76,6 +109,7 @@ window.XX_mask = function worldMask(m) {
       if (maple) dry = Math.max(dry, .85 * (1 - ss(maple.r * .7, maple.r + 25, hyp(x - maple.x, z - maple.z))));
       if (sword) dry = Math.max(dry, .9 * (1 - ss(sword.r * .8, sword.r + 30, hyp(x - sword.x, z - sword.z))));
       if (bamboo) dry *= ss(bamboo.r * .6, bamboo.r + 20, hyp(x - bamboo.x, z - bamboo.z));
+      if (tn === 2) dry = 0;
       data[o] = g * 255; data[o + 1] = fl * 255; data[o + 2] = dry * 255; data[o + 3] = 0;
     }
   }
@@ -87,28 +121,38 @@ window.XX_mask = function worldMask(m) {
 window.XX_scatter = function worldScatter(ctx) {
   const rnd = ctx.rnd, trees = ctx.trees, rocks = ctx.rocks;
   const R = (a, b) => a + rnd() * (b - a);
-  const slopeAt = (x, z, e) => hyp(hAt(x + e, z) - hAt(x - e, z), hAt(x, z + e) - hAt(x, z - e)) / (2 * e);
+  // [XX town] inside I.PRE.win every decision is made on the pre-town terrain / footprint / paths (OLD), so that the RNG
+  // sequences — and with them every tree and rock outside the town — stay exactly as before; a result that does not fit the
+  // new terrain is kept as a ghost (still blocks `near` / `rockOk`, like before) but not placed. New land gets its own pass.
+  const slopeAt = (x, z, e, w) => { const H = (w || WD(x, z)).hAt; return hyp(H(x + e, z) - H(x - e, z), H(x, z + e) - H(x, z - e)) / (2 * e); };
   const maple = zoneById('maple'), bamboo = zoneById('bamboo'), sword = zoneById('swordTomb'), cold = zoneById('coldPool');
   const grid = new Map(), key = (x, z) => (Math.floor(x / 6) + 200) * 1000 + Math.floor(z / 6) + 200;
   const near = (x, z, d) => { const cx = Math.floor(x / 6), cz = Math.floor(z / 6); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = grid.get((cx + a + 200) * 1000 + cz + b + 200); if (L) for (const t of L) if (hyp(t.x - x, t.z - z) < d) return true; } return false; };
   // [integration] keep trees off the structures the arch module adds outside W.sites pads and open the view of 摘星樓
   // (tower pad r 11: canopies of bamboo / pines within ~24 m hid the whole building)
   const CLEAR = [[-224, -24, 24], [-40.9, -11.9, 8], [0, -3, 6]];
-  const add = (t) => { if (!t.hero) for (const c of CLEAR) if (hyp(t.x - c[0], t.z - c[1]) < c[2]) return; trees.push(t); const k = key(t.x, t.z); let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(t); };
+  const add = (t) => {
+    if (!t.hero) for (const c of CLEAR) if (hyp(t.x - c[0], t.z - c[1]) < c[2]) return;
+    if (t.hero || t.nl || keepNew(t.x, t.z)) { if (!t.hero && !t.nl && PR && PR.inWin(t.x, t.z)) t.y = hAt(t.x, t.z) - .15 - .1 * t.s; trees.push(t); } else ghosts++;
+    const k = key(t.x, t.z); let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(t);
+  };
+  let ghosts = 0;
   // keep the vista from the terrace towards the great waterfall open
   const vista = (x, z) => x < -28 && x > -72 && Math.abs(z + 2) < 20 + (-28 - x) * .25;
-  function groundOk(x, z, maxSlope, pathM, padM) {
+  function groundOk(x, z, maxSlope, pathM, padM, w) {
     if (Math.abs(x) > 330 || Math.abs(z) > 330) return -1e9;
-    const h = hAt(x, z);
-    if (h < CY + 7 || !W.inIsland(x, z)) return -1e9;
-    if (h < .9 && W.isWater(x, z)) return -1e9;
-    if (slopeAt(x, z, 2) > maxSlope) return -1e9;
-    if (W.padAt(x, z, padM)) return -1e9;
-    if (W.pathDist(x, z) < pathM) return -1e9;
+    w = w || WD(x, z);
+    const h = w.hAt(x, z);
+    if (h < CY + 7 || !w.inIsland(x, z)) return -1e9;
+    if (h < .9 && w.isWater(x, z)) return -1e9;
+    if (slopeAt(x, z, 2, w) > maxSlope) return -1e9;
+    if (w.padAt(x, z, padM)) return -1e9;
+    if (w.pathDist(x, z) < pathM) return -1e9;
     if (W.chasmDist(x, z) < 15) return -1e9;
+    if (w === NEW && townNear(x, z, 4)) return -1e9;           // [XX town] no random scatter on the town shelf (new-land pass)
     return h;
   }
-  const tree = (x, z, h, type, tint, s, hero) => add({ x, z, y: h - .15 - .1 * s, s, seed: tint + rnd() * .98, rot: rnd() * 6.283, type, hero: !!hero });
+  const tree = (x, z, h, type, tint, s, hero, rg) => { const t = { x, z, y: h - .15 - .1 * s, s, seed: tint + (rg || rnd)() * .98, rot: (rg || rnd)() * 6.283, type, hero: !!hero }; if (rg) { t.nl = true; } add(t); if (t.nl) delete t.nl; };
   const NT = n => Math.round(n * T.trees);
 
   // 1. hand-placed: the great ginkgo on the terrace, blossom ring, gate pines
@@ -120,7 +164,6 @@ window.XX_scatter = function worldScatter(ctx) {
     [-218, -12, 2, 0, 1.1], [-232, -34, 2, 0, .95]
   ];
   for (const f of fixed) { const h = hAt(f[0], f[1]); if (h > CY + 6) tree(f[0], f[1], h, f[2], f[3], f[4], f[5]); }
-
   // 2. 靈竹林: dense bamboo clumps (type 1 + bamboo tint)
   if (bamboo) {
     let clumps = 0, tries = 0;
@@ -173,9 +216,9 @@ window.XX_scatter = function worldScatter(ctx) {
   {
     let n = 0, tries = 0;
     while (n < NT(46) && tries++ < 8000) {
-      const x = R(-320, 320), z = R(-320, 320), h = hAt(x, z);
-      if (h < 30 || !W.inIsland(x, z) || W.padAt(x, z, 4) || W.pathDist(x, z) < 4 || vista(x, z)) continue;
-      const sl = slopeAt(x, z, 2); if (sl > .8 || sl < .2 || near(x, z, 6)) continue;
+      const x = R(-320, 320), z = R(-320, 320), w = WD(x, z), h = w.hAt(x, z);
+      if (h < 30 || !w.inIsland(x, z) || w.padAt(x, z, 4) || w.pathDist(x, z) < 4 || vista(x, z)) continue;
+      const sl = slopeAt(x, z, 2, w); if (sl > .8 || sl < .2 || near(x, z, 6)) continue;
       tree(x, z, h, 2, 0, R(.85, 1.5)); n++;
     }
   }
@@ -186,7 +229,7 @@ window.XX_scatter = function worldScatter(ctx) {
     for (let k = 0; k < 40 && m < want; k++) {
       const a = rnd() * 6.283, d = Math.sqrt(rnd()) * sp.r * .95, x = sp.x + Math.cos(a) * d, z = sp.z + Math.sin(a) * d;
       if (Math.abs(x) > 490 || Math.abs(z) > 490) continue;
-      const h = hAt(x, z); if (h < CY + 26 || slopeAt(x, z, 2) > 1.25 || near(x, z, 4) || W.padAt(x, z, 4)) continue;
+      const w = WD(x, z), h = w.hAt(x, z); if (h < CY + 26 || slopeAt(x, z, 2, w) > 1.25 || near(x, z, 4) || w.padAt(x, z, 4)) continue;
       tree(x, z, h, 2, 0, R(.9, 1.7) * (sp.outer ? 1.25 : 1)); m++;
     }
   }
@@ -194,7 +237,7 @@ window.XX_scatter = function worldScatter(ctx) {
   // ---- rocks
   const rgrid = [];
   const rockOk = (x, z, r) => { for (const q of rgrid) if (hyp(q.x - x, q.z - z) < (q.r + r) * 1.1) return false; return true; };
-  const rock = (x, z, r, syK, vi, sink) => { const h = hAt(x, z); const o = { x, z, y: h - r * (sink == null ? .25 : sink), r, sy: r * syK, seed: rnd(), rot: rnd() * 6.283 }; if (vi != null) o.vi = vi; rocks.push(o); rgrid.push(o); return o; };
+  const rock = (x, z, r, syK, vi, sink, rg) => { rg = rg || rnd; const h = hAt(x, z); const o = { x, z, y: h - r * (sink == null ? .25 : sink), r, sy: r * syK, seed: rg(), rot: rg() * 6.283 }; if (vi != null) o.vi = vi; if (rg || keepNew(x, z, r + 1)) rocks.push(o); else ghosts++; rgrid.push(o); return o; };
   const NR = n => Math.round(n * T.rocks);
   // sword tomb: a ring of standing stone blades around the arena + scattered shards
   if (sword) {
@@ -215,8 +258,8 @@ window.XX_scatter = function worldScatter(ctx) {
   for (const [L, cnt] of [[W.lake, 15], [W.pool, 12]]) {
     let n = 0, tries = 0;
     while (n < NR(cnt) && tries++ < 800) {
-      const a = rnd() * 6.283, d = L.r + R(-4, 9), x = L.x + Math.cos(a) * d, z = L.z + Math.sin(a) * d, h = hAt(x, z);
-      if (h < -.9 || h > 4 || W.pathDist(x, z) < 2.5 || W.padAt(x, z, 2)) continue;
+      const a = rnd() * 6.283, d = L.r + R(-4, 9), x = L.x + Math.cos(a) * d, z = L.z + Math.sin(a) * d, w = WD(x, z), h = w.hAt(x, z);
+      if (h < -.9 || h > 4 || w.pathDist(x, z) < 2.5 || w.padAt(x, z, 2)) continue;
       const r = rnd() < .35 ? R(1.6, 3.2) : R(.6, 1.4); if (!rockOk(x, z, r)) continue;
       rock(x, z, r, R(.55, .9)); n++;
     }
@@ -232,11 +275,61 @@ window.XX_scatter = function worldScatter(ctx) {
       rock(x, z, r, R(.55, .9)); n++;
     }
   }
+  // 7. [XX town] new land (the shelf's margins, the farm belts, the scarp ends, the south rim) — own RNG, after everything else
+  if (PR) {
+    const rg = XX.rng ? XX.rng(20261216) : Math.random, Rg = (a, b) => a + rg() * (b - a), nl = W.newLand = { trees: 0, rocks: 0, ghosts };
+    let n = 0, tries = 0;
+    while (n < 26 && tries++ < 4000) {
+      const x = Rg(PR.win[0], PR.win[1]), z = Rg(PR.win[2], PR.win[3]);
+      if (Math.abs(PR.hAt(x, z) - hAt(x, z)) < .05) continue;                 // only where the terrain is new
+      const h = groundOk(x, z, .48, 3.5, 3.5, NEW); if (h < -1e8 || near(x, z, 7)) continue;
+      const u = rg(), type = u < .3 ? 2 : 0, t1 = rg(), sc = Rg(.8, 1.25);
+      if (TW && townNear(x, z, 40)) {   // [XX town] round the town: camphor domes and bamboo, never the sect's poplars / ginkgo
+        if (type === 2) { for (let b = 0; b < 4; b++) { const a = b * 1.7 + t1 * 6, bx = x + Math.cos(a) * 1.1, bz = z + Math.sin(a) * 1.1; tree(bx, bz, hAt(bx, bz), 1, 4, .75 + .1 * b, false, rg); } }
+        else tree(x, z, h, 0, 0, sc * 1.1, false, rg);
+      } else tree(x, z, h, type, type === 0 && t1 < .25 ? 1 : 0, sc, false, rg);
+      n++;
+    }
+    nl.trees = n; n = 0; tries = 0;
+    while (n < 10 && tries++ < 3000) {
+      const x = Rg(PR.win[0], PR.win[1]), z = Rg(PR.win[2], PR.win[3]);
+      if (Math.abs(PR.hAt(x, z) - hAt(x, z)) < .05) continue;
+      const h = groundOk(x, z, .7, 2.6, 2.5, NEW); if (h < -1e8) continue;
+      const r = rg() < .3 ? Rg(1.6, 3.2) : Rg(.5, 1.3); if (!rockOk(x, z, r) || near(x, z, r + 1.2)) continue;
+      rock(x, z, r, Rg(.55, .9), null, null, rg); n++;
+    }
+    nl.rocks = n;
+  }
+  // 1b. [XX town] hero trees and bamboo clumps of 煙雨鎮 (willows are meshed by the town module, not engine trees)
+  if (TW) {
+    const placed = TW.trees = [], rt = XX.rng ? XX.rng(5310) : Math.random;
+    for (const f of TOWN_TREES) { const h = hAt(f[0], f[1]); tree(f[0], f[1], h, f[2], f[3], f[4], true, rt); placed.push({ x: f[0], z: f[1], r: 2.5 * f[4], kind: 'tree', tint: f[3] }); }
+    for (const c of TOWN_BAMBOO) {
+      let m = 0; const n = c[2] > 1.5 ? 9 : 5;
+      for (let k = 0; k < 40 && m < n; k++) {
+        const b = rt() * 6.283, r = Math.sqrt(rt()) * c[2], x = c[0] + Math.cos(b) * r, z = c[1] + Math.sin(b) * r;
+        if (TW.reserved(x, z, .4) || near(x, z, .7)) continue;
+        tree(x, z, hAt(x, z), 1, 4, .7 + rt() * .35, true, rt); m++;
+      }
+      placed.push({ x: c[0], z: c[1], r: c[2] + .6, kind: 'bamboo' });
+    }
+    // Jiangnan palette round the town (+35 m): the sect's poplars / golden ginkgo / blossom become camphor domes (looks only:
+    // positions and the RNG sequence are untouched)
+    for (const t of trees) {
+      if (t.hero || !townNear(t.x, t.z, 35)) continue;
+      const fr = t.seed - Math.floor(t.seed);
+      if (t.type === 2) { t.type = 0; t.s *= .95; }
+      if (t.type === 0 && Math.floor(t.seed) !== 0) t.seed = fr;
+    }
+  }
+
   return true;       // skip the demo scatter
 };
 
 // hook 15: keep the engine's auto-placed cliff boulders off paths, stairs and pads
-window.XX_rockOk = function worldRockOk(x, z, r) { return !(W.pathDist(x, z) < r + 1.6 || W.padAt(x, z, r + 1)); };
+// (inside the town window the decision is the pre-town one; XX_rockKeep then vetoes boulders that no longer fit — the engine's RNG sequence is kept)
+window.XX_rockOk = function worldRockOk(x, z, r) { const w = WD(x, z); return !(w.pathDist(x, z) < r + 1.6 || w.padAt(x, z, r + 1)); };
+window.XX_rockKeep = function worldRockKeep(x, z, r) { return keepNew(x, z, r + 1.6) && !townNear(x, z, r + 4) && !(PR && PR.inWin(x, z) && Math.abs(PR.hAt(x + r, z) - hAt(x + r, z)) + Math.abs(PR.hAt(x - r, z) - hAt(x - r, z)) > .1); };
 
 // ------------------------------------------------------------------ runtime
 XX.onReady(function worldInit() {

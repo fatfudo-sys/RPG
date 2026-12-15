@@ -464,4 +464,6 @@ XX.DB = XX.DB || null;           // data tables (20-data.js)
 // documented event names (XX.on / XX.emit) — see docs/XX_API.md §Events
 XX.EVENTS = ['ready', 'charReady', 'spawn', 'respawn', 'state', 'escape', 'keydown', 'keyup', 'interact',
   'jump', 'doubleJump', 'flyStart', 'flyEnd', 'dodge', 'land',
-  'levelup', 'realm', 'enemyKilled', 'playerHit', 'playerDead', 'skillCast', 'equipChanged', 'statsChanged', 'enterZone'];
+  'levelup', 'realm', 'enemyKilled', 'playerHit', 'playerDead', 'skillCast', 'equipChanged', 'statsChanged', 'enterZone',
+  // [XX town] 煙雨鎮 (docs/modules/town.md §7.4): townReady (45-town), the rest from 85-town-life
+  'townReady', 'coinsChanged', 'bagChanged', 'questStage', 'townJob', 'joinSect', 'townTalk', 'basicHit', 'enemyHit'];

@@ -57,6 +57,7 @@ const MOD0 = () => ({});
 let MODS = {};                    // additive percentages gathered from passive / buffs / synergies (see recalc)
 const HOOKS = { dmg: [], critCh: [], critDmg: [], hit: [], crit: [], kill: [], hurt: [], cast: [], tick: [] };
 const D = PL.d = {};              // derived stats (XX.player.d)
+C.modSources = C.modSources || [];   // [XX town] () => mods object, summed into MODS by recalc (gear, town buffs)
 let dirty = true, saveT = 0;
 const CD = {};                    // skill id -> XX.time when ready
 const CDT = {};                   // skill id -> total cd of the running cooldown
@@ -104,6 +105,8 @@ function recalc() {
   if (psk) { const r = rankOf(pid), k = 1 + psk.rank.stat / 100 * (r - 1), def = effectOf(psk); addMods(def.mods, k); bindHooks(def, k, psk.rank.proc / 100 * (r - 1)); }
   // buffs
   for (const b of PL.buffs) { addMods(b.mods, 1); if (b.def) bindHooks(b.def, b.k, 0); }
+  // [XX town] extra flat / percentage sources (town gear 佩刀・衣 and town buffs, 85-town-life.js): functions returning a mods object
+  for (const f of C.modSources) { try { addMods(f()); } catch (e) { XX.logErr('combat.modSource', e); } }
   for (const st of PL.statuses) { const f = P_STATUS_MODS[st.id]; if (f) addMods(f, st.stacks); }
   // synergies (two passes: resonance depends on comprehension)
   const base = 10 + allBonus(PL.lv);
@@ -119,9 +122,9 @@ function recalc() {
   D.res = res; D.base = base;
   D.physAtk = s.strength * per('strength').physical_atk * (1 + (mod('physAtk') + mod('atk')) / 100) + mod('physAtkFlat');
   D.spellAtk = s.spirit * per('spirit').spell_atk * (1 + (mod('spellAtk') + mod('atk')) / 100) + mod('spellAtkFlat');
-  D.hpMax = Math.round((L.hp + s.vitality * per('vitality').max_hp) * (1 + mod('hp') / 100));
+  D.hpMax = Math.round((L.hp + s.vitality * per('vitality').max_hp) * (1 + mod('hp') / 100) + mod('hpFlat'));
   D.mpMax = Math.round((L.res + s.spirit * per('spirit').max_resource) * (1 + mod('mp') / 100));
-  D.pdef = s.vitality * per('vitality').physical_def * (1 + (mod('def') + mod('pdef')) / 100);
+  D.pdef = s.vitality * per('vitality').physical_def * (1 + (mod('def') + mod('pdef')) / 100) + mod('pdefFlat');
   D.mdef = s.spirit * per('spirit').magical_def * (1 + (mod('def') + mod('mdef')) / 100);
   D.hpRegen = s.vitality * per('vitality').hp_regen_per_sec * (1 + mod('hpRegen') / 100);
   D.mpRegen = s.spirit * per('spirit').resource_regen_per_sec * (1 + mod('mpRegen') / 100) + mod('mpRegenFlat');
@@ -206,6 +209,7 @@ function canLearn(id) {
   const sk = DB.skill(id);
   if (!sk) return { ok: false, reason: '查無此招' };
   if (rankOf(id)) return { ok: false, reason: '已習得' };
+  if (typeof C.learnGate === 'function') { let g = null; try { g = C.learnGate(sk); } catch (e) { XX.logErr('combat.learnGate', e); } if (g) return { ok: false, reason: String(g), gate: true }; }   // [XX town] 入宗可習
   if (PL.lv < sk.lv) return { ok: false, reason: '需達 Lv.' + sk.lv + '（' + sk.realm + '）' };
   for (const p of sk.prereq) if (!rankOf(p)) return { ok: false, reason: '需先習得「' + (DB.skill(p) ? DB.skill(p).name : p) + '」' };
   if (PL.skillPts < T.learnCost) return { ok: false, reason: '技能點不足' };
@@ -503,6 +507,7 @@ function damageEnemy(e, amount, o) {
     for (const n of near) if (n !== e) { damageEnemy(n, dmg * T.shockSplash, { element: 'lightning', splash: true, silent: false, noFx: true }); fxBolt(e.x, top - .5, e.z, n.x, (n.y || 0) + (n.h || 1.6) * .6, n.z, 'lightning', .7); }
   }
   if (typeof e.onHit === 'function') { try { e.onHit(dealt, { element: el, crit, dot: !!o.dot, kb, skill: sk }); } catch (err) { XX.logErr('enemy.onHit', err); } }
+  e.hitSlot = o.slot || ''; e.hitSk = sk ? sk.id : '';   // [XX town] XX.emit forwards 3 args: the slot / skill of this hit ride on the enemy
   XX.emit('enemyHit', e, dealt, crit);
   if (e.hp <= 0) killEnemy(e, o);
   return dealt;
@@ -590,7 +595,8 @@ function die() {
   if (P.fly) { P.fly = false; P.air = true; P.vy = Math.min(P.vy || 0, 0); }   // the body falls instead of hovering on the sword
   XX.emit('playerDead');
   XX.setState('dead');
-  XX.ui.banner('氣血歸零', '魂歸宗門，重整旗鼓');
+  let home = false; try { home = !!(XX.townLife && XX.townLife.respawnLabel && XX.townLife.respawnLabel()); } catch (e) { home = false; }   // [XX town] mortals go home / to the 土地廟
+  XX.ui.banner('氣血歸零', home ? '魂歸故里，重整旗鼓' : '魂歸宗門，重整旗鼓');
   saveNow();
 }
 function respawn() {
@@ -605,9 +611,9 @@ function respawn() {
 function addStones(n) { n = Math.round(+n || 0); if (!n) return PL.stones; PL.stones = Math.max(0, (PL.stones || 0) + n); saveT = Math.min(saveT, 2); XX.emit('stonesChanged', PL.stones, n); return PL.stones; }
 // usePill(id) — recovery pills from the data pack (XX.DB.pills); inventory is the HUD/loot module's business
 const pillCd = {};
-function usePill(id) {
+function usePill(id, force) {          // force: a carried (bought) pill — no level requirement ([XX town] 行囊)
   const p = DB.pill[id]; if (!p || PL.dead) return false;
-  if (PL.lv < p.lv || XX.time < (pillCd[id] || 0)) return false;
+  if ((!force && PL.lv < p.lv) || XX.time < (pillCd[id] || 0)) return false;
   pillCd[id] = XX.time + p.cd; const f = p.fx || {};
   let hp = (f.heal_hp || 0); if (f.heal_pct) hp = Math.max(hp, PL.hpMax * f.heal_pct); if (f.heal_hp_pct) hp += PL.hpMax * f.heal_hp_pct;
   let mp = (f.heal_res || 0) + (f.heal_res_pct ? PL.mpMax * f.heal_res_pct : 0);
@@ -624,8 +630,12 @@ let quickCd = 0;
 function quickPillInfo() {
   let best = null, bv = 0;
   for (const p of DB.pills) { const f = p.fx || {}; if (p.lv > PL.lv) continue; const v = (f.heal_hp || 0) + (f.hot_hp || 0) + ((f.heal_hp_pct || 0) + (f.heal_pct || 0)) * PL.hpMax; if (v > bv) { bv = v; best = p; } }
+  const left = Math.max(0, quickCd - XX.time);
+  // [XX town] a pill carried in the 行囊 is used first (no 靈石): C.carriedPill() -> {id, name, n, heal} | null
+  let cp = null; if (typeof C.carriedPill === 'function') { try { cp = C.carriedPill(); } catch (e) { cp = null; } }
+  if (cp && DB.pill[cp.id]) { const f = DB.pill[cp.id].fx || {}, v = (f.heal_hp || 0) + (f.hot_hp || 0); return { id: cp.id, name: cp.name || DB.pill[cp.id].name, pill: DB.pill[cp.id], cost: 0, carried: cp.n | 0, flat: v, heal: v, cdLeft: left, cdTotal: T.pillCd, enough: true, ready: left <= 0 && !PL.dead }; }
   if (!best) return null;
-  const cost = Math.max(1, Math.round((best.price || 10) * T.pillPriceK)), left = Math.max(0, quickCd - XX.time);
+  const cost = Math.max(1, Math.round((best.price || 10) * T.pillPriceK));
   return { id: best.id, name: best.name, pill: best, cost, flat: bv, heal: Math.max(bv, PL.hpMax * T.pillMinPct), cdLeft: left, cdTotal: T.pillCd, enough: (PL.stones || 0) >= cost, ready: left <= 0 && !PL.dead };
 }
 function quickPill() {
@@ -633,6 +643,13 @@ function quickPill() {
   if (q.cdLeft > 0) { XX.emit('castFail', 'pill', 'cd'); return false; }
   const qf = q.pill.fx || {}, healsMp = !!(qf.heal_res || qf.hot_res || qf.heal_res_pct);
   if (PL.hp >= PL.hpMax - 1 && (!healsMp || PL.mp >= PL.mpMax - 1)) { XX.ui.toast('氣血充盈，無需服丹'); XX.emit('castFail', 'pill', 'full'); return false; }
+  if (q.carried) {                       // [XX town] carried pill: consumed from the 行囊 by its owner, same shared cooldown
+    delete pillCd[q.id]; let ok = false;
+    try { ok = !!(C.carriedUse && C.carriedUse(q.id)); } catch (e) { XX.logErr('combat.carriedUse', e); }
+    if (!ok) return false;
+    quickCd = XX.time + T.pillCd; floatAt(P.x, P.y + 2.3, P.z, q.name, '#bff0c8', .95);
+    return true;
+  }
   if (!q.enough) { XX.ui.toast('靈石不足（' + q.name + '需 ' + q.cost + ' 靈石）'); XX.emit('castFail', 'pill', 'stones'); return false; }
   delete pillCd[q.id];
   if (!usePill(q.id)) return false;
@@ -724,6 +741,7 @@ XX.onPlayerHit = info => {
     resetOpt('melee', B.kb[i], P.x, P.z);
     if (damageEnemy(e, SPEC, OPT) > 0) { any = true; afterHit(e); }
   }
+  if (any) XX.emit('basicHit', i, list);                // [XX town] combo index of a landed basic swing (dojo drill)
   if (any) { restoreMp(B.gain[i]); HIT.stop = Math.max(HIT.stop, i === 2 ? T.hitStopHeavy : T.hitStop); HIT.shake = Math.max(HIT.shake, i === 2 ? .3 : .16); sfx('hit', i === 2 ? 1 : .8); }
   return any;                          // false: the engine may still chip rocks
 };
@@ -2015,10 +2033,11 @@ function dummies(n, o) {
   for (const d of DUMMIES) { d.alive = false; d.hp = 0; d.dead = true; const i = XX.enemies.indexOf(d); if (i >= 0) XX.enemies.splice(i, 1); }
   DUMMIES.length = 0;
   const dist = o.dist || 4.5, lv = o.lv || PL.lv, hp = o.hp || Math.round(400 + lv * 260);
+  const at = Array.isArray(o.at) ? o.at : null; if (at) n = Math.min(n, at.length);      // [XX town] at: [{x,z,yaw}] fixed posts
   for (let i = 0; i < n; i++) {
     const a = P.yaw + (n > 1 ? (i / (n - 1) - .5) * (o.spread != null ? o.spread : 1.3) : 0), dd = dist + (i % 2) * (o.stagger != null ? o.stagger : 1.2);
-    const x = P.x + Math.sin(a) * dd, z = P.z + Math.cos(a) * dd;
-    const d = { id: 'dummy' + i, type: 'dummy', name: '木人樁', lv, x, y: XX.groundY(x, z), z, yaw: a + PI, r: .5, h: 1.8, hp, hpMax: hp, alive: true, elite: !!o.elite, boss: !!o.boss, statuses: [], element: o.element || null, def: o.def, mdef: o.mdef, dummy: true, immortal: !!o.immortal };
+    const x = at ? +at[i].x : P.x + Math.sin(a) * dd, z = at ? +at[i].z : P.z + Math.cos(a) * dd, yw = at ? (at[i].yaw != null ? +at[i].yaw : 0) : a + PI;
+    const d = { id: 'dummy' + i, type: 'dummy', name: o.name || '木人樁', lv, x, y: XX.groundY(x, z), z, yaw: yw, keep: !!o.keep, noMap: !!o.keep, r: .5, h: 1.8, hp, hpMax: hp, alive: true, elite: !!o.elite, boss: !!o.boss, statuses: [], element: o.element || null, def: o.def, mdef: o.mdef, dummy: true, immortal: !!o.immortal };
     if (o.immortal) d.onHit = function () { if (this.hp < this.hpMax * .2) this.hp = this.hpMax; };
     refreshFlags(d); DUMMIES.push(d); XX.enemies.push(d);
   }
@@ -2030,6 +2049,7 @@ function dummies(n, o) {
   }
   return DUMMIES;
 }
+function clearDummies() { for (const d of DUMMIES) { d.alive = false; d.hp = 0; d.dead = true; const i = XX.enemies.indexOf(d); if (i >= 0) XX.enemies.splice(i, 1); } DUMMIES.length = 0; }
 function drawDummies(refl) {
   if (!DUMMIES.length) return;
   if (!dummyProg) {
@@ -2086,7 +2106,8 @@ Object.assign(C, {
   query: { circle: (x, z, r, y) => queryCircle(x, z, r, y), cone: (x, z, yaw, r, angleDeg, y) => queryCone(x, z, yaw, r, angleDeg, y), line: (x0, z0, x1, z1, w, y) => queryLine(x0, z0, x1, z1, w, y), nearest: queryNearest },
   pickTarget, enemyStrike, respawn, save: saveNow, load() { endAllBuffs(); const ok = loadSave(); recalc(); return ok; }, effectOf: id => { const sk = DB.skill(id); return sk ? effectOf(sk) : null; },
   isCasting: () => !!(CAST || DASH), casting: () => CAST, derived: () => { if (dirty) recalc(); return D; }, mods: () => MODS,
-  palette: PAL, elementColor: el => pal(el).css, quickPill, quickPillInfo
+  palette: PAL, elementColor: el => pal(el).css, quickPill, quickPillInfo,
+  dummies, clearDummies, dummyList: () => DUMMIES
 });
 // accessor (Object.assign would copy the getter's value): the HUD sets it false and owns the revive button
 Object.defineProperty(C, 'autoRespawn', { get() { return T.autoRespawn; }, set(v) { T.autoRespawn = !!v; }, enumerable: true, configurable: true });

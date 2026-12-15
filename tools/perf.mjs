@@ -70,7 +70,13 @@ const VIEWS = [
   { id: 'night', name: '夜晚廣場燈火 (plaza at night)', x: 0, z: -14, yaw: 0, cam: [0, -.06, 9], tod: 21 },
   // extra views (only with --views): not part of the default set, so full runs stay comparable with the baseline
   { id: 'seaA', name: '御劍望雲海 (sword flight facing the open cloud sea)', extra: true, x: 31, z: -31, yaw: 2.2, cam: [2.2, -.12, 11], fly: 95,
-    sustain: 'P.fly=true;P.air=true;if(P.y<V.flyY)P.y=V.flyY;P.vy=0;' }
+    sustain: 'P.fly=true;P.air=true;if(P.y<V.flyY)P.y=V.flyY;P.vy=0;' },
+  // [XX town] 煙雨鎮 views (extra: run with --views town,gateVista …)
+  { id: 'town', name: '煙雨鎮鎮口望玉帶河 (town square looking down the canal)', extra: true, x: 0, z: -226, yaw: Math.PI, cam: [Math.PI, -.1, 9] },
+  { id: 'gateVista', name: '望鎮台俯瞰煙雨鎮 (gate plaza rim over the town)', extra: true, x: 0, z: -195, yaw: Math.PI, cam: [Math.PI, -.2, 9] },
+  { id: 'townBridge', name: '玉帶巷望玉帶橋黃昏 (lane onto the arch bridge at dusk)', extra: true, x: 22, z: -262, yaw: -Math.PI / 2, cam: [-Math.PI / 2, -.08, 8], tod: 18.5 },
+  { id: 'townNight', name: '東岸回春堂夜燈 (east quay lanterns at night)', extra: true, x: 13, z: -256, yaw: Math.PI, cam: [Math.PI, -.06, 8], tod: 21.5 },
+  { id: 'townVista', name: '半山亭遠眺煙雨鎮 (mountain path over the town)', extra: true, x: 4, z: -101, yaw: Math.PI, cam: [Math.PI, -.12, 8] }
 ];
 if (A.list) { for (const v of VIEWS) console.log(v.id.padEnd(8), v.name); process.exit(0); }
 const QUALITIES = ['low', 'med', 'high', 'ultra'], DEFAULT_Q = 'med';
@@ -196,7 +202,7 @@ try {
   await page.goto(pathToFileURL(file).href, { waitUntil: 'load', timeout: 0 });
   for (let i = 0; i < 180; i++) { if (await page.evaluate(() => { const l = document.getElementById('loading'); return !l || getComputedStyle(l).display === 'none'; })) break; if (i === 179) throw new Error('boot: loading screen still visible after 180 s'); await sleep(1000); }
   log('booted; starting a new game through the title menu');
-  await page.evaluate(() => { const b = document.querySelector('[data-a=new]'); if (b) b.click(); });
+  await page.evaluate(() => { const b = document.querySelector('[data-a=new]'); if (b) b.click(); const k = document.querySelector('#xhNewG [data-a=skip]'); if (k) k.click(); });   // 跳過序章: the views assume the sect start
   for (let i = 0; i < 240; i++) { if (await page.evaluate(() => XX.state === 'play' && CH.ok && !!(CH.md && CH.md.gc))) break; if (i === 239) throw new Error('game did not reach state "play" with the character loaded'); await sleep(500); }
   await sleep(1500);
   // ---- switch to manual frames for good ----

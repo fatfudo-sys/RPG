@@ -37,7 +37,7 @@ const H = (x, z) => { try { return hAt(x, z); } catch (e) { return 0; } };
 // ====================================================================================================
 // 1. mesh builder
 // ====================================================================================================
-const VSZ = 32, MAXV = 520000, MAXI = 1500000;
+const VSZ = 32, MAXV = 680000, MAXI = 1500000;   // [XX town] MAXV 520 k -> 680 k (the town shares the buffer; CPU copy freed after upload)
 let AB = new ArrayBuffer(MAXV * VSZ), F = new Float32Array(AB), B = new Uint8Array(AB), I8 = new Int8Array(AB);
 let IX = new Uint32Array(MAXI), nv = 0, ni = 0, overflow = false;
 
@@ -203,6 +203,7 @@ let chunk = null;
 function beginChunk(name, o) {
   endChunk(); o = o || {};
   chunk = { name, i0: ni, n: 0, far: o.far || 700, refl: !!o.refl, x: 0, y: 0, z: 0, r: 0 };
+  if (o.farLow) chunk.farLow = o.farLow;   // [XX town] far distance at quality low
   bx0 = by0 = bz0 = 1e9; bx1 = by1 = bz1 = -1e9;
 }
 function endChunk() {
@@ -220,28 +221,33 @@ function endChunk() {
 const GP = [];      // ground prims
 const SP = [];      // stair paths
 let nCol = 0;
+let GPT = GP;       // [XX town] ground-prim target list (kit.groundTarget redirects gRamp / gBox / gCirc into a builder's own list)
+let colTag = null;  // [XX town] extra field stamped on colliders (e.g. 'town' -> {town:1})
+let lightNoPool = false;   // [XX town] lights registered while set get pool:false (halo only, no screen-space pool)
+function tagCol(c) { if (colTag) c[colTag] = 1; return c; }
 function wy(y) { return T.y + T.k * y; }
 function colCircle(x, z, r, y0, y1) {
-  const w = toW(x, 0, z); XX.colliders.push({ x: w[0], z: w[2], r: r * T.k, bot: wy(y0), top: wy(y1), arch: 1 }); nCol++;
+  const w = toW(x, 0, z); XX.colliders.push(tagCol({ x: w[0], z: w[2], r: r * T.k, bot: wy(y0), top: wy(y1), arch: 1 })); nCol++;
 }
 function colBox(x, z, hw, hd, a, y0, y1) {
-  const w = toW(x, 0, z); XX.colliders.push({ x: w[0], z: w[2], hw: hw * T.k, hd: hd * T.k, yaw: T.yaw + (a || 0), bot: wy(y0), top: wy(y1), arch: 1 }); nCol++;
+  const w = toW(x, 0, z); XX.colliders.push(tagCol({ x: w[0], z: w[2], hw: hw * T.k, hd: hd * T.k, yaw: T.yaw + (a || 0), bot: wy(y0), top: wy(y1), arch: 1 })); nCol++;
 }
 // oriented walkable rect; ya at local -hd end, yb at +hd end; n>0 = stepped; arch = parabolic rise in the middle
 function gRamp(x, z, hw, hd, a, ya, yb, n, arch) {
   const w = toW(x, 0, z), yaw = T.yaw + (a || 0);
-  GP.push({ x: w[0], z: w[2], c: Math.cos(yaw), s: Math.sin(yaw), hw: hw * T.k, hd: hd * T.k, ya: wy(ya), yb: wy(yb), n: n || 0, arch: (arch || 0) * T.k, r2: (hw * hw + hd * hd) * T.k * T.k + .01 });
+  GPT.push({ x: w[0], z: w[2], c: Math.cos(yaw), s: Math.sin(yaw), hw: hw * T.k, hd: hd * T.k, ya: wy(ya), yb: wy(yb), n: n || 0, arch: (arch || 0) * T.k, r2: (hw * hw + hd * hd) * T.k * T.k + .01 });
 }
 function gBox(x, z, hw, hd, y) { gRamp(x, z, hw, hd, 0, y, y, 0, 0); }
-function gCirc(x, z, r, y) { const w = toW(x, 0, z); GP.push({ circ: 1, x: w[0], z: w[2], r2: r * r * T.k * T.k, y: wy(y) }); }
+function gCirc(x, z, r, y) { const w = toW(x, 0, z); GPT.push({ circ: 1, x: w[0], z: w[2], r2: r * r * T.k * T.k, y: wy(y) }); }
 function light(x, y, z, r, color, k, kind, always) {
-  const w = toW(x, y, z); A.lights.push({ x: w[0], y: w[1], z: w[2], r: r * T.k, color, k: k || 1, kind: kind || 'lantern', always: !!always });
+  const w = toW(x, y, z), l = { x: w[0], y: w[1], z: w[2], r: r * T.k, color, k: k || 1, kind: kind || 'lantern', always: !!always };
+  if (lightNoPool) l.pool = false;
+  A.lights.push(l);
 }
 
-function archGround(x, z, curY) {
-  const lim = (curY === undefined || curY === null) ? 1e9 : curY + .5001; let best = null;
-  for (let i = 0; i < GP.length; i++) {
-    const g = GP[i], dx = x - g.x, dz = z - g.z; if (dx * dx + dz * dz > g.r2) continue;
+function evalPrims(GL, x, z, lim, best) {
+  for (let i = 0; i < GL.length; i++) {
+    const g = GL[i], dx = x - g.x, dz = z - g.z; if (dx * dx + dz * dz > g.r2) continue;
     let y;
     if (g.circ) y = g.y;
     else {
@@ -253,6 +259,11 @@ function archGround(x, z, curY) {
     }
     if (y <= lim && (best === null || y > best)) best = y;
   }
+  return best;
+}
+function archGround(x, z, curY) {
+  const lim = (curY === undefined || curY === null) ? 1e9 : curY + .5001;
+  let best = evalPrims(GP, x, z, lim, null);
   for (let i = 0; i < SP.length; i++) {
     const s = SP[i]; if (x < s.bb[0] || x > s.bb[1] || z < s.bb[2] || z > s.bb[3]) continue;
     const P = s.pts, C = s.cum; let bd = 1e9, bs = 0;
@@ -282,9 +293,14 @@ const C = {
 };
 const M = { PLAIN: 0, TILE: 1, STONE: 2, LATTICE: 3, WOOD: 4, GLOW: 5, DOUGONG: 6, GOLD: 7, CLOTH: 8, PLAQUE: 9, BEAM: 12, FLAME: 13, EAVE: 11 };
 
-// plaque atlas (names painted with canvas 2D), 3 x 4 cells
-const plaques = [];
-function plaqueId(name) { let i = plaques.indexOf(name); if (i < 0 && plaques.length < 12) { plaques.push(name); i = plaques.length - 1; } return Math.max(i, 0); }
+// plaque atlas (names painted with canvas 2D), [XX town] 4 x 8 cells (was 3 x 4; arch's own cells keep their indices)
+// st (optional, [XX town]): { bg, bg2, fg, border, shadow, v (vertical column: draw on a quad with p2=1), sq (one square glyph) }
+const plaques = [], plaqueSt = [];
+function plaqueId(name, st) {
+  const key = st && st.key ? name + '|' + st.key : name;
+  let i = plaques.indexOf(key); if (i < 0 && plaques.length < 48) { plaques.push(key); plaqueSt.push(st ? Object.assign({ text: name }, st) : null); i = plaques.length - 1; }
+  return Math.max(i, 0);
+}
 
 // ====================================================================================================
 // 3. architectural parts
@@ -314,7 +330,7 @@ function roofSkirt(out, inn, yE, yT, o) {
     const nu = us.length, nvr = vs.length, base = nv, nr = I.nrm[k];
     const run = hyp((inn[k][0] + inn[k1][0] - out[k][0] - out[k1][0]) / 2, (inn[k][1] + inn[k1][1] - out[k][1] - out[k1][1]) / 2), slopeLen = hyp(run, yT - yE);
     const mx = (out[k][0] + out[k1][0]) / 2, mz = (out[k][1] + out[k1][1]) / 2;
-    style(o.tile || C.tile, M.TILE);
+    style(o.tile || C.tile, M.TILE, 0, 0, o.p2 || 0);
     const a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0], d = [0, 0, 0], e = .01;
     for (let i = 0; i < nu; i++) for (let j = 0; j < nvr; j++) {
       const u = us[i], v = vs[j]; S(k, u, v, P);
@@ -374,7 +390,7 @@ function xieshan(cx, cz, hx, hz, yE, inset, rise, o) {
   const yR = yT + hR, d2 = v => v * (1 - s2) + s2 * (1 - (1 - v) * (1 - v));
   const xs = [-1, -.9, -.72, -.4, 0, .4, .72, .9, 1], vs = [0, .25, .5, .75, 1], slopeLen = hyp(ihz, hR), lift = t => .4 * Math.abs(t * t * t) * (o.ridgeLift === undefined ? 1 : o.ridgeLift);
   for (const sg of [1, -1]) {
-    style(o.tile || C.tile, M.TILE); const base = nv;
+    style(o.tile || C.tile, M.TILE, 0, 0, o.p2 || 0); const base = nv;
     for (let i = 0; i < xs.length; i++) for (let j = 0; j < vs.length; j++) {
       const v = vs[j], y = yR - hR * d2(v) + lift(xs[i]) * (1 - v), dy = hR * ((1 - s2) + 2 * s2 * (1 - v)) / ihz; const l = hyp(1, dy);
       V(cx + xs[i] * ihx, y, cz + sg * ihz * v, 0, 1 / l, sg * dy / l, xs[i] * ihx, v * slopeLen, .92);
@@ -476,7 +492,7 @@ function balustrade(pts, o) {
       if (o.collide) {
         const w0 = toW(p[0], p[1], p[2]), ax = w0[0], ay = w0[1], az = w0[2], w1 = toW(q[0], q[1], q[2]);
         const dx = w1[0] - ax, dz = w1[2] - az, l = hyp(dx, dz);
-        XX.colliders.push({ x: ax + dx / 2, z: az + dz / 2, hw: .15 * T.k, hd: l / 2 + .08, yaw: Math.atan2(dx, dz), bot: Math.min(ay, w1[1]) - .6, top: Math.max(ay, w1[1]) + (h + .15) * T.k, arch: 1 }); nCol++;
+        XX.colliders.push(tagCol({ x: ax + dx / 2, z: az + dz / 2, hw: .15 * T.k, hd: l / 2 + .08, yaw: Math.atan2(dx, dz), bot: Math.min(ay, w1[1]) - .6, top: Math.max(ay, w1[1]) + (h + .15) * T.k, arch: 1 })); nCol++;
       }
     }
   }
@@ -700,7 +716,7 @@ function buildPavilion(s, o) {
       style(C.verm, M.LATTICE, .02, 2, 8); const n = I.nrm[k];
       face([a[0], PH + .5, a[1]], [b[0], PH + .5, b[1]], [b[0], PH + .85, b[1]], [a[0], PH + .85, a[1]], 0, 0, 4, 1);
       style(C.vermDk, M.WOOD); const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; box(mx - n[0] * .12, PH, mz - n[1] * .12, .1, .42, .1);
-      const w0 = toW(mx, 0, mz); XX.colliders.push({ x: w0[0], z: w0[2], hw: .25 * T.k, hd: I.len[k] / 2 * T.k, yaw: T.yaw + Math.atan2(b[0] - a[0], b[1] - a[1]), bot: wy(PH - .2), top: wy(PH + .9), arch: 1 }); nCol++;
+      const w0 = toW(mx, 0, mz); XX.colliders.push(tagCol({ x: w0[0], z: w0[2], hw: .25 * T.k, hd: I.len[k] / 2 * T.k, yaw: T.yaw + Math.atan2(b[0] - a[0], b[1] - a[1]), bot: wy(PH - .2), top: wy(PH + .9), arch: 1 })); nCol++;
     }
     // beams, hanging frieze, brackets
     style(C.beam, M.BEAM, .02); band(cols, PH + HC - .5, PH + HC - .1, .1, .1, { ao0: .75, ao1: .6 });
@@ -1106,7 +1122,29 @@ function buildAll() {
     head('mapleClimb', '聽濤', false, { off: 4 });
   });
   endChunk();
+  // [XX town] registered builders run after arch's own content (sect stats snapshot first: arch output stays unchanged)
+  A.statsArch = { tris: ni / 3, verts: nv, chunks: A.chunks.length, colliders: nCol, lights: A.lights.length, ground: GP.length };
+  for (const b of builders) safeBuild(b.label, () => { b.fn(A.kit); endChunk(); });
+  GPT = GP; colTag = null; lightNoPool = false; T = { m: [1, 0, 0, 0, 1, 0, 0, 0, 1], x: 0, y: 0, z: 0, k: 1, yaw: 0 };
+  endChunk();
 }
+// [XX town] additive builder API (docs/modules/town.md §2.7): fn(kit) runs inside buildAll, after arch's own content
+const builders = [];
+A.addBuilder = function (label, fn) { if (typeof fn === 'function') builders.push({ label: String(label || 'builder'), fn }); };
+A.kit = {
+  sub, toW, V, Q, TRI, face, box, lathe, cyl, sweep, rectPoly, ngon, polyInfo, offsetPoly, band, polyTop, roofSkirt, xieshan, hipRoof, column, hangLantern,
+  stoneLantern, balustrade, stepsBlock, platform, plaque, banner, latticeWalls, chiwen, beginChunk, endChunk, style, col, mat, emis, ao, colBox, colCircle,
+  gRamp, gBox, gCirc, light, blob, plaqueId, C, M: Object.assign({}, M, { PLASTER: 14, WILLOW: 15, FLOAT: 16 }), H,
+  rnd: () => rnd(),
+  get nv() { return nv; }, get ni() { return ni; }, get T() { return T; },
+  groundTarget(list) { GPT = list || GP; },
+  plaqueTry(name, st) { const key = st && st.key ? name + '|' + st.key : name; if (plaques.indexOf(key) < 0 && plaques.length >= 48) return -1; return plaqueId(name, st); },
+  plaqueCount() { return plaques.length; },
+  groundEval(list, x, z, curY) { return evalPrims(list, x, z, (curY === undefined || curY === null) ? 1e9 : curY + .5001, null); },
+  colTag(tag) { colTag = tag || null; },
+  noPool(on) { lightNoPool = !!on; },
+  setEmis(e) { cE = clamp(e, 0, 255); }, setP(p1, p2) { if (p1 !== undefined) cP1 = clamp(p1, 0, 255); if (p2 !== undefined) cP2 = clamp(p2, 0, 255); }
+};
 
 // ====================================================================================================
 // 6. GL: shader, buffers, draw
@@ -1117,19 +1155,33 @@ void main(){
   vec3 p=aPos; vec3 m=aMat.xyz*255.;
   if(abs(m.x-8.)<.5){ float w=aMat.y; float ph=uTime*1.7+p.x*.6+p.z*.6+p.y*1.1; p+=normalize(aNor.xyz)*(sin(ph)*.16+sin(ph*2.3+1.)*.06)*w; p.y+=abs(sin(ph*.5))*.05*w; }
   if(abs(m.x-13.)<.5){ float w=clamp(aUV.y*1.2,0.,1.); float ph=uTime*7.+p.x*3.+p.z*2.; p.x+=sin(ph+p.y*4.)*.07*w; p.z+=cos(ph*1.3+p.y*5.)*.07*w; p.y+=sin(ph*1.7)*.06*w; }
+  if(m.x>14.5){                                                                                     // [XX town] willow strands / floating boats
+    if(m.x<15.5){ float w=aUV.y; float ph=uTime*1.05+m.y*.0246+p.x*.11+p.z*.07;
+      p.x+=(sin(ph)*.034+sin(ph*2.3+1.7)*.012)*w*w; p.z+=(cos(ph*.8+.6)*.026+sin(ph*1.9)*.01)*w*w; }
+    else if(m.x<16.5){ vec2 c0=p.xz-aUV; float ph=uTime+fract(sin(dot(floor(c0*2.),vec2(12.9898,78.233)))*43758.5)*6.28;
+      p.y+=sin(ph*1.3)*.03+sin(ph*.71+1.)*.015+(sin(ph*1.1)*aUV.x+cos(ph*.9)*aUV.y)*.022; }
+  }
   vW=p; vN=aNor.xyz; vAO=aNor.w; vUV=aUV; vC=aCol; vM=m; gl_Position=uVP*vec4(p,1.);
 }`;
 const FS = `in vec3 vW; in vec3 vN; in vec2 vUV; in vec4 vC; in float vAO; flat in vec3 vM; out vec4 o;
-uniform vec4 xaLamp; uniform highp sampler2D xaTex; uniform vec4 xaP;
+uniform vec4 xaLamp; uniform highp sampler2D xaTex; uniform vec4 xaP; uniform vec4 xaPl;
 void main(){
   if(vW.y<uClipY)discard;
+  float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  if(xaPl.w>0.&&vW.z<-195.){                                                                       // [XX town] see-through: dither out what stands between the camera and the player
+    vec3 sg=xaPl.xyz-uCam; float L2=max(dot(sg,sg),.01), t=dot(vW-uCam,sg)/L2, Ls=sqrt(L2);
+    float tmax=1.-.55/Ls;
+    if(t>0.&&t<tmax){ float dd=length(vW-uCam-sg*t), rr=mix(xaPl.w*1.25,xaPl.w,t);
+      float k=(1.-smoothstep(rr*.7,rr,dd))*(1.-smoothstep(tmax-.12,tmax,t)); if(ign<k*.82)discard; }
+    float cn=1.-smoothstep(.5,1.6,length(vW-uCam)); if(ign<cn*.9)discard;                              // props right at the lens fade instead of filling the screen
+  }
   vec3 N=normalize(vN); vec3 Vd=normalize(uCam-vW);
   bool back=dot(N,Vd)<0.; if(back)N=-N;
   int m=int(vM.x+.5); float p1=vM.y, p2=vM.z;
   vec3 c=vC.rgb; float em=vC.a; float spec=0.; float ao=vAO; vec3 glow=vec3(0.);
   float nz=vnoise(vW.xz*.9+vW.y*.7);
   if(m==1){
-    if(back){ float r=step(.5,fract(vUV.x*2.2)); c=mix(vec3(.30,.09,.07),vec3(.44,.13,.09),r); ao*=.62; }
+    if(back){ float r=step(.5,fract(vUV.x*2.2)); c=p2>.5?mix(vec3(.15,.11,.08),vec3(.23,.17,.12),r):mix(vec3(.30,.09,.07),vec3(.44,.13,.09),r); ao*=.62; }   // [XX town] p2: brown rafters
     else{
       float tu=fract(vUV.x/.44), rv=vUV.y/.4, rf=fract(rv);
       float rdg=abs(tu-.5)*2.;
@@ -1141,13 +1193,19 @@ void main(){
       spec=.55*(1.-smoothstep(.2,.6,rdg));
     }
   }else if(m==2){
-    vec2 sc=p1<.5?vec2(.9,.45):p1<1.5?vec2(1.4,.6):p1<2.5?vec2(1.6,3.):p1<3.5?vec2(1.25,1.25):p1<4.5?vec2(.5,2.):vec2(3.,1.6);
+    vec2 sc=p2>.5?vec2(.72,.36)*(1.+.25*step(.5,fract(floor(vUV.y/.36)*.37))):p1<.5?vec2(.9,.45):p1<1.5?vec2(1.4,.6):p1<2.5?vec2(1.6,3.):p1<3.5?vec2(1.25,1.25):p1<4.5?vec2(.5,2.):vec2(3.,1.6);
     float row=floor(vUV.y/sc.y); vec2 q=vec2(vUV.x/sc.x+mod(row,2.)*.5,vUV.y/sc.y); vec2 f=fract(q);
     float jw=.03/min(sc.x,sc.y);
     float j=smoothstep(0.,jw,f.x)*smoothstep(1.,1.-jw,f.x)*smoothstep(0.,jw*sc.x/sc.y,f.y)*smoothstep(1.,1.-jw*sc.x/sc.y,f.y);
     c*=mix(.7,1.,j)*(.9+.18*hash12(floor(q)+3.));
     c*=.9+.2*nz;
     if(p1>4.5){ c=mix(c,vec3(.36,.46,.38),.35*smoothstep(.4,.8,vnoise(vW.xz*.8+vW.y*.5))); }
+    if(p2>.5){                                                                                     // [XX town] canal revetment: wet below the waterline, moss band above it
+      float wl=.28+.08*vnoise(vW.xz*1.3);
+      c=mix(c,c*vec3(.42,.46,.42),1.-smoothstep(wl-.05,wl+.05,vW.y));
+      c=mix(c,vec3(.25,.33,.24),(1.-smoothstep(wl+.1,wl+.75+.4*vnoise(vW.xz*2.1),vW.y))*step(wl,vW.y)*.6);
+      c=mix(c,c*vec3(.75,.78,.74),smoothstep(.6,.9,vnoise(vec2(vUV.x*1.7,vW.y*.5)))*.5);
+    }
   }else if(m==3){
     float fu=fract(vUV.x), v=vUV.y, Hm=p2/20.;
     float fr=max(max(step(fu,.06),step(.94,fu)),max(step(v*Hm,.08),step(Hm-.1,v*Hm)));
@@ -1190,6 +1248,11 @@ void main(){
   }else if(m==7){
     if(p1>.5){ c*=.85+.3*nz; c=mix(c,vec3(.22,.42,.36),.3*smoothstep(.5,.85,vnoise(vW.xy*1.7+vW.z))); spec=.5; }
     else{ spec=1.2; c*=.95+.2*nz; glow=c*.10; }
+  }else if(m==8&&p2>2.5){                                                                          // [XX town] plain cloth (藍印花布 dots on indigo) or a glyph pennant (atlas cell p2-10)
+    if(p2>9.5){ float idx=p2-10.; vec2 uv=vec2(vUV.y,vUV.x); vec2 t=vec2((mod(idx,4.)+uv.x)/4.,(floor(idx/4.)+1.-uv.y)/12.); c=texture(xaTex,t).rgb; c*=c; }
+    else{ c*=.94+.06*sin(vUV.x*80.)*sin(vUV.y*64.);
+      if(c.b>c.r*1.3){ float cx2=floor(vUV.x*6.); vec2 q=fract(vec2(vUV.x*6.,vUV.y*8.+.5*mod(cx2,2.)))-.5; c=mix(c,vec3(.84,.85,.82),smoothstep(.2,.13,length(q))*.85); } }
+    c*=.9+.2*sin(vUV.y*9.+uTime*1.7+vW.x)*.5; ao=1.;
   }else if(m==8){
     float bd=max(step(vUV.x,.09),step(.91,vUV.x)); bd=max(bd,max(step(vUV.y,.03),step(.955,vUV.y)));
     vec3 body=c; c=mix(body,vec3(.95,.74,.30),bd);
@@ -1201,8 +1264,14 @@ void main(){
     c*=.9+.2*sin(vUV.y*9.+uTime*1.7+vW.x)*.5;
     ao=1.;
   }else if(m==9){
-    float idx=p1; vec2 t=vec2((mod(idx,3.)+vUV.x)/3.,(floor(idx/3.)+1.-vUV.y)/4.);
+    float idx=p1; vec2 uv=p2>.5?vec2(1.-vUV.y,vUV.x):vUV; vec2 t=vec2((mod(idx,4.)+uv.x)/4.,(floor(idx/4.)+1.-uv.y)/12.);
     c=texture(xaTex,t).rgb; c*=c; spec=.2; glow=c*vec3(1.,.8,.5)*.12*xaLamp.x;
+  }else if(m==11&&p1>.5){                                                                          // [XX town] small dark 瓦當 alternating with pointed 滴水
+    float uu=vUV.x/.2, fu=fract(uu), alt=mod(floor(uu),2.);
+    float dd=length(vec2((fu-.5)*.2,(vUV.y-.5)*.18)/.05);
+    float drip=step(abs(fu-.5)*2.,clamp((vUV.y-.12)/.6,0.,1.))*step(vUV.y,.78);
+    float disc=smoothstep(1.,.85,dd), ring=smoothstep(.75,.62,dd)*smoothstep(.4,.55,dd);
+    c*=mix(.78,1.0,alt>.5?drip:disc); c*=1.+.12*ring*(1.-alt);
   }else if(m==11){
     float fu=fract(vUV.x/.44); float d=length(vec2((fu-.5)*.44,(vUV.y-.5)*.2)/.1);
     c=mix(c*.8,c*1.35+vec3(.04,.05,.04),smoothstep(1.,.8,d));
@@ -1218,8 +1287,31 @@ void main(){
     c=mix(c,vec3(.74,.57,.26),clamp(gl,0.,1.)*.55);
     c=mix(c,vec3(.74,.57,.26),clamp(vb,0.,1.)*.32);
     c*=.86+.2*nz;
+  }else if(m==14){                                                                                 // [XX town] PLASTER lime wash
+    float hy=vUV.y, top=max(p2/20.,.5);
+    float n2=vnoise(vW.xz*.45+vW.y*.3+p1), n3=vnoise(vec2(vUV.x*2.3,vW.y*.6)+p1*.7);
+    float damp=1.-smoothstep(.2,1.25+.5*n2,hy);
+    c=mix(c,c*vec3(.56,.59,.54),damp*.85);
+    float st=smoothstep(.45,1.,vnoise(vec2(vUV.x*3.1+p1,1.7)))*smoothstep(top-3.2,top-.05,hy)*(.55+.45*n3);
+    st=max(st,smoothstep(.62,.95,vnoise(vec2(vUV.x*7.3+p1*1.3,hy*.35)))*smoothstep(top-1.8,top-.1,hy)*.8);  // drip streaks under the coping
+    c=mix(c,c*vec3(.60,.61,.60),st*.75);
+    c=mix(c,c*vec3(.68,.74,.64),smoothstep(.58,.9,n2)*.6);                                             // grey-green mould patches
+    c*=.95+.07*nz; c=min(c,vec3(.86));
+  }else if(m==15){                                                                                 // [XX town] WILLOW strands: fine lanceolate leaves
+    float cd=distance(vW,uCam); if(ign<1.-smoothstep(1.2,3.6,cd))discard;                       // fade strands right in front of the camera
+    float v=vUV.y, Lf=.085, sg=floor(v/Lf), q=fract(v/Lf), sd=mod(sg,2.)*2.-1.;
+    float cx=.5+sd*(.1+.26*q), lw=.15*sin(q*3.1416)*(1.-.3*q);
+    float leaf=max(step(abs(vUV.x-cx),lw),step(abs(vUV.x-.5),.035));
+    float fw=fwidth(v/Lf); leaf=mix(leaf,step(ign,.78),smoothstep(.35,.8,fw));                   // sub-pixel leaves: stable dither instead of shimmer
+    if(leaf<.5)discard;
+    c*=.84+.26*hash12(vec2(sg,p1))+.1*smoothstep(1.,3.,v);
+    float bl=pow(max(dot(-Vd,uL),0.),3.);
+    glow=uSunC*c*.45*bl*(1.-uNight);
+    ao=mix(ao,1.,.4); spec=.15;
+  }else if(m==16){                                                                                 // [XX town] FLOAT (boats; timber look)
+    c*=.92+.16*nz; spec=.1;
   }else if(m==13){
-    float t=clamp(vUV.y/1.2,0.,1.);
+    float t=clamp(vUV.y/(p1>.5&&p1<200.?p1/128.:1.2),0.,1.);                                            // [XX town] p1: small hearth flames (height p1/128 m)
     float fn=vnoise(vec2((vW.x+vW.z)*3.2,vW.y*2.4-uTime*3.6))*.7+vnoise(vec2((vW.x-vW.z)*7.,vW.y*5.-uTime*6.))*.3;
     if(fn<t*1.25-.22)discard;                       // [visual] ragged, licking flame tongues instead of a solid cone
     c=mix(vec3(1.,.84,.40),vec3(1.,.30,.06),clamp(t*1.2+(.5-fn)*.5,0.,1.));
@@ -1232,15 +1324,20 @@ void main(){
   float toon=smoothstep(-.12,.32,ndl);
   float occ=smoothstep(.25,.95,ao);
   float dir=toon*sh*mix(.35,1.,occ);
-  vec3 am=mix(uAmb,vec3(dot(uAmb,vec3(.3333)))*vec3(1.04,1.,.95),.38);          // [visual] less blue in the shade of stone and timber
+  vec3 am=mix(uAmb,vec3(dot(uAmb,vec3(.3333)))*vec3(1.04,1.,.95),m==14?.8:.38);                // [XX town] plaster: soft grey shade, not blue          // [visual] less blue in the shade of stone and timber
   vec3 lit=am*(.66+.34*N.y)*(.45+.55*ao)+uSunC*dir*.90;
   lit+=uAmb*vec3(.9,.8,.6)*.12*max(-N.y,0.)+uSunC*.09*(1.-toon)*(1.-.5*N.y)*ao;
+  if(m==14) lit+=am*.30*(.6+.4*ao)+uSunC*.05;                                                  // [XX town] lime plaster: soft bounce light in the shade
   vec3 col=c*lit*shTint(min(sh,mix(.5,1.,occ))*toon);
   float fres=pow(1.-max(dot(N,Vd),0.),3.);
   col+=fres*uHor*.16*xaP.x*(.4+.6*ao)*(.5+.5*N.y+.3);
   vec3 Hh=normalize(uL+Vd);
   col+=uSunC*spec*pow(max(dot(N,Hh),0.),36.)*dir*.6;
   col+=glow*xaLamp.z;
+  if(xaLamp.w>.5&&vW.z<-199.){                                                                      // [XX town] lantern-lit streets: warm low fill on walls near street level at night
+    float tn=xaLamp.x*(1.-smoothstep(.5,5.5,vW.y-1.6))*smoothstep(-199.,-203.,vW.z);
+    col+=c*vec3(1.,.58,.28)*.30*tn*(.55+.45*ao)*xaLamp.z;
+  }
   o=vec4(fog(col,vW),1.);
 }`;
 
@@ -1248,10 +1345,11 @@ let prog = null, vao = null, tex = null, haloProg = null, haloVAO = null, haloIB
 
 function makePlaqueTex() {
   try {
-    const cv = document.createElement('canvas'); cv.width = 768; cv.height = 512; const g = cv.getContext('2d');
-    g.fillStyle = '#10203a'; g.fillRect(0, 0, 768, 512);
-    for (let i = 0; i < 12; i++) {
-      const cx = (i % 3) * 256, cy = Math.floor(i / 3) * 128, name = plaques[i] || '';
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1536; const g = cv.getContext('2d');   // [XX town] 4 × 12 cells
+    g.fillStyle = '#10203a'; g.fillRect(0, 0, 1024, 1536);
+    for (let i = 0; i < 48; i++) {
+      const cx = (i % 4) * 256, cy = Math.floor(i / 4) * 128, name = plaques[i] || '';
+      if (plaqueSt[i]) { paintCell(g, cx, cy, plaqueSt[i]); continue; }   // [XX town] styled cells
       const gr = g.createLinearGradient(0, cy, 0, cy + 128); gr.addColorStop(0, '#14294a'); gr.addColorStop(1, '#0b1730');
       g.fillStyle = gr; g.fillRect(cx, cy, 256, 128);
       g.strokeStyle = '#e8b84a'; g.lineWidth = 5; g.strokeRect(cx + 7, cy + 7, 242, 114);
@@ -1272,6 +1370,30 @@ function makePlaqueTex() {
     gl.activeTexture(gl.TEXTURE0);
     return t;
   } catch (e) { try { gl.activeTexture(gl.TEXTURE0); } catch (e2) { } XX.logErr('arch:plaque', e); return null; }
+}
+
+// [XX town] styled plaque cell: lacquer sign boards, cloth 幌子 glyphs, vertical columns (rotated -90°, read with p2=1)
+function paintCell(g, cx, cy, st) {
+  const name = st.text || '', n = Math.max(name.length, 1);
+  g.save();
+  const gr = g.createLinearGradient(0, cy, 0, cy + 128); gr.addColorStop(0, st.bg || '#1a1410'); gr.addColorStop(1, st.bg2 || st.bg || '#0e0a08');
+  g.fillStyle = gr; g.fillRect(cx, cy, 256, 128);
+  if (st.cloth) { g.globalAlpha = .12; for (let k = 0; k < 40; k++) { g.fillStyle = k % 2 ? '#000' : '#fff'; g.fillRect(cx, cy + k * 3.2, 256, 1); } g.globalAlpha = 1; }
+  if (st.border) { g.strokeStyle = st.border; g.lineWidth = 6; g.strokeRect(cx + 6, cy + 6, 244, 116); g.lineWidth = 1.5; g.strokeRect(cx + 15, cy + 15, 226, 98); }
+  const font = (fs) => '900 ' + fs + 'px "Noto Serif TC","Noto Serif CJK TC","Songti TC","PMingLiU",serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = st.fg || '#f0c860';
+  if (st.shadow !== false) { g.shadowColor = st.shadow || 'rgba(0,0,0,.6)'; g.shadowBlur = 4; }
+  if (st.v) {         // vertical column: quad top -> cell left, quad left -> cell bottom
+    g.translate(cx + 128, cy + 64); g.rotate(-Math.PI / 2);
+    const fs = Math.min(100, 220 / n), sp = Math.min(fs * 1.05, 236 / n); g.font = font(fs);
+    for (let k = 0; k < name.length; k++) g.fillText(name[k], 0, (k - (n - 1) / 2) * sp + 4);
+  } else if (st.sq) { // one glyph on a square quad
+    g.translate(cx + 128, cy + 64); g.scale(1.9, 1); g.font = font(98); g.fillText(name[0] || '', 0, 3);   // [XX town] the 256×128 cell lands on a square quad: pre-STRETCH x so the glyph reads square
+  } else {
+    const fs = Math.min(84, 210 / n), sp = Math.min(fs * 1.08, 216 / n); g.font = font(fs);
+    for (let k = 0; k < name.length; k++) g.fillText(name[k], cx + 128 + (k - (n - 1) / 2) * sp, cy + 67);
+  }
+  g.restore();
 }
 
 function initGL() {
@@ -1382,11 +1504,16 @@ function archPools() {
   gl.uniformMatrix4fv(poolProg.u('xaIVP'), false, invVP);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);   // main pass: frontFace(CCW); CULL_FACE is reset by the engine
-  gl.bindVertexArray(poolVAO); gl.drawArraysInstanced(gl.TRIANGLES, 0, 42, nHalo);
+  if (!nPool) { gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE); return; }
+  gl.bindVertexArray(poolVAO); gl.drawArraysInstanced(gl.TRIANGLES, 0, 42, nPool);
   gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE);
 }
 // 42 verts: CW screen quad (survives cullFace(FRONT)) + unit cube with outward CCW faces
+let poolIB = null, nPool = 0;   // [XX town] pool instances: lights without pool:false
 function initPoolVAO() {
+  const L = A.lights.filter(l => l.pool !== false), n = L.length, d = new Float32Array(Math.max(n, 1) * 8);
+  for (let i = 0; i < n; i++) { const l = L[i], o = i * 8; d[o] = l.x; d[o + 1] = l.y; d[o + 2] = l.z; d[o + 3] = l.r; d[o + 4] = l.color[0] * l.k; d[o + 5] = l.color[1] * l.k; d[o + 6] = l.color[2] * l.k; d[o + 7] = l.always ? 1 : 0; }
+  poolIB = n === A.lights.length ? haloIB : buf(d); nPool = n;
   const v = [-1, -1, 0, 0, 1, 1, 0, 0, 1, -1, 0, 0, -1, -1, 0, 0, -1, 1, 0, 0, 1, 1, 0, 0];
   for (let ax = 0; ax < 3; ax++) for (const sg of [1, -1]) {
     const n = [0, 0, 0], u = [0, 0, 0], w = [0, 0, 0];
@@ -1397,7 +1524,7 @@ function initPoolVAO() {
   }
   poolVAO = gl.createVertexArray(); gl.bindVertexArray(poolVAO);
   attr(0, buf(new Float32Array(v)), 4, 16, 0);
-  attr(1, haloIB, 4, 32, 0, 1); attr(2, haloIB, 4, 32, 16, 1);
+  attr(1, poolIB, 4, 32, 0, 1); attr(2, poolIB, 4, 32, 16, 1);
   gl.bindVertexArray(null);
 }
 archPools.label = 'arch:pools';
@@ -1408,20 +1535,30 @@ function lampK() {
 }
 function qTier() { try { const t = qName === 'low' ? 0 : qName === 'med' ? 1 : 2; return (AQ.on && AQ.lvl >= 3) ? 0 : t; } catch (e) { return 1; } }   // [integration] auto-quality lvl 3+ sheds pools / contact shadows
 
+function seeThrough(refl) {   // [XX town] game mode, player in the town: dither out geometry between the camera and the player (narrow lanes)
+  let on = 0, px = 0, py = 0, pz = 0;
+  try {
+    const T = XX.world && XX.world.town, Pp = S.player;
+    if (!refl && XX.game && T && Pp && A.cfg.seeThrough !== false && T.isTown(Pp.x, Pp.z)) { on = .95; px = Pp.x; py = Pp.y + 1.15; pz = Pp.z; }
+  } catch (e) { on = 0; }
+  gl.uniform4f(prog.u('xaPl'), px, py, pz, on);
+}
 function archDraw(refl) {
   if (!A.ready || !A.cfg.enabled || !prog) return;
-  const cam = S.cam.pos, dd = A.cfg.drawDist * (refl ? .5 : 1), k = lampK();
+  const cam = S.cam.pos, dd = A.cfg.drawDist * (refl ? .5 : 1), k = lampK(), lowQ = qTier() === 0;
   let drawn = 0;
   for (let i = 0; i < A.chunks.length; i++) {
     const c = A.chunks[i];
     if (refl && !c.refl) continue;
+    if (c.hidden) continue;   // [XX town] e.g. the quest crate once taken
     const d = hyp(c.x - cam[0], c.z - cam[2]) - c.r;
-    if (d > c.far * dd) continue;
+    if (d > (c.farLow && lowQ ? c.farLow : c.far) * dd) continue;
     if (!XX.sphereVisible(c.x, c.y, c.z, c.r)) continue;
     if (!drawn) {
       gl.useProgram(prog); setCommon(prog);
-      gl.uniform4f(prog.u('xaLamp'), k, 1, A.cfg.lampGain, 0);
+      gl.uniform4f(prog.u('xaLamp'), k, 1, A.cfg.lampGain, XX.game && XX.world && XX.world.town ? 1 : 0);   // [XX town] w: town lamplight fill on
       gl.uniform4f(prog.u('xaP'), A.cfg.rim, 0, 0, 0);
+      seeThrough(refl);
       if (tex) { XX.bindTex(tex, 7); gl.uniform1i(prog.u('xaTex'), 7); }
       gl.bindVertexArray(vao);
     }

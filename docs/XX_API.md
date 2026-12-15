@@ -780,3 +780,28 @@ user-visible text in Traditional Chinese; run `node tools/shot.mjs --out … --e
 - **Shadow map** re-renders every 2nd frame in game mode (every frame in `#dev`), and immediately when the light,
   centre, quality, or a tree hit changes it (`SM.dirty = true` forces one).
 - **Paused frames**: while `XX.paused` and nothing changes, the engine skips the GL render (a redraw every 500 ms).
+
+## Addendum — 煙雨鎮 town life (lane C, `85-town-life.js`)
+
+- **Events** (all ≤ 3 args — `XX.emit` forwards only three): `townReady` (lane B), `coinsChanged(coins, delta, why)`,
+  `bagChanged(id, n)`, `questStage(n, prev)`, `townJob(job|null)`, `joinSect()`, `townTalk(id)`,
+  `basicHit(comboIndex, hitList)` (combat, a landed basic swing), `enemyHit(e, dealt, crit)` — the slot / skill id of
+  that hit are on `e.hitSlot` / `e.hitSk`.
+- **`XX.townLife`**: `state` (the saved `town` key: `{v, born, sect, main 0–9, coins, bag, gear, up, buffs, job,
+  respawn, dojo, flags}`), `coins()`, `addCoins(n, why)`, `has/give/take(id, n)`, `equip('blade'|'robe', id|null)`,
+  `gearMods()`, `useItem(id)`, `addBuff(id)`, `buffList()`, `quest()` → `{stage, kind 'main'|'job', title, text,
+  target {kind, id, x, y, z, h}|null, progress, hidden}`, `setStage(n, quiet)`, `markers()` (quest + rumour map pins),
+  `talk(npcId)`, `job()`, `takeJob(id)`, `dropJob()`, `respawnLabel()` (`null` = sect), `setRespawn('home'|'temple'|'sect')`,
+  `joined()`, `joinSect()`, `begin(isNew, {skip})` (HUD start hook), `openBag()`, `ferry('north'|'south', {instant})`,
+  `startDrill(kind)`, `drill()`, `crateMobs()`, `board()`, `prop(id)`; test helpers `pick(text)` (clicks a dialog
+  button) and `goto(id)` (stand by an NPC / prop / site door).
+- **Combat hooks** (`60-combat.js`): `XX.combat.modSources` — array of `() => mods` merged into every `recalc()`
+  (new flat mods `hpFlat`, `pdefFlat`; `physAtkFlat` as before); `XX.combat.learnGate(sk)` → reason string blocks
+  learning (`canLearn` returns `{ok:false, gate:true}`); `carriedPill()` / `carriedUse(id)` let the pill key use bag
+  pills first; `usePill(id, force)` skips the level check; `dummies(n, {at, keep, name})`, `clearDummies()`,
+  `dummyList()`.
+- **HUD** (`XX.ui`): `talk(dialog)`, `talkOpen()`, `talkClose()`, `fade(ms, mid)`, `deathText()`. Dialog =
+  `{seal, name, title, text, coins, stones, choices:[c], cols:[{head, items:[c], none}], why, bag, onClose, onLeave}`,
+  choice `c = {label, note, small, disabled, reason, pri, leave, act() → next dialog | null}`.
+- **Save**: the town state lives in the `town` key of `yunmeng.save.v1`. A save without it (pre-town) but with player
+  progress loads as `born:'legacy'` — already a disciple, main 9, sect respawn, tracker hidden.

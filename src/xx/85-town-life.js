@@ -1,0 +1,828 @@
+// 85-town-life.js — 煙雨鎮 life (lane C, docs/modules/town.md §3.5–§4.1, §7.4):
+//   people & interaction (F), dialog content, 銅錢 economy, 行囊 items / gear / town buffs, shops, 鏢局 jobs,
+//   dojo drills with the real controls, the prologue quest 「拜入雲夢」 (new games start in town as a mortal),
+//   respawn points, rumours → map pins, save sub-key `town` with backward compatibility (legacy saves skip the prologue).
+// Renders nothing itself: the HUD (80-hud.js) draws the dialog scroll, tracker, markers and coin chip from XX.townLife.
+// Works without lane B (XX.town): interactables fall back to the static XX.world.town positions.
+const XX = window.XX; if (!XX) return;
+const W = XX.world || {}, WT = W.town;
+if (!WT || !WT.npcs) { XX.logErr('townLife', new Error('XX.world.town missing — town life disabled')); return; }
+const PL = XX.player, P = S.player, C = XX.combat;
+const hyp = Math.hypot, clamp = XX.clamp;
+const SECT_SPAWN = Object.assign({}, W.spawn || { x: -37, z: -3, yaw: -1.42 });     // the original boot / sect respawn point
+const SPAWNS = { home: WT.spawns.home, temple: WT.spawns.temple, sect: SECT_SPAWN };
+const toast = m => { try { XX.ui.toast(m); } catch (e) { /* hud missing */ } };
+const floatAt = (x, y, z, t, c, s) => { try { XX.ui.floatText(x, y, z, t, c || '#fff6e2', s || .9); } catch (e) { /* hud missing */ } };
+
+// =====================================================================================================
+// 1. tables: items, buffs, shops, jobs, rumours, quest
+// =====================================================================================================
+const ITEMS = {
+  pill_11: { name: '止血金創散', kind: 'pill', sell: 10, desc: '回復 120 氣血並止住流血' },
+  pill_12: { name: '少林小還丹', kind: 'pill', sell: 24, desc: '回復 260 氣血與 80 內力' },
+  pill_13: { name: '聚氣回元散', kind: 'pill', sell: 26, desc: '回復 160 內力' },
+  woodSword: { name: '木劍', kind: 'blade', atk: 4, desc: '佩刀・外功 +4' },
+  eq_wp_01: { name: '精鋼快意刀', kind: 'blade', atk: 22, desc: '佩刀・外功 +22，每淬鍊一次再 +6' },
+  eq_rb_01: { name: '粗布俠客練功勁裝', kind: 'robe', hp: 90, pdef: 14, desc: '衣・氣血 +90、外防 +14' },
+  it_25: { name: '精鐵淬火石', kind: 'mat', sell: 10, desc: '鐵匠淬鍊佩刀之用' },
+  it_43: { name: '磨劍淬鋒磨刀石', kind: 'use', buff: 'whet', sell: 7, desc: '三分鐘內外功 +10%' },
+  ration: { name: '乾糧', kind: 'use', buff: 'ration', sell: 2, desc: '五分鐘內氣血回復 +10%' },
+  oldIron: { name: '舊鐵料', kind: 'mat', sell: 4, desc: '鐵匠可用它打一把好刀' },
+  herb: { name: '艾草', kind: 'mat', sell: 3, desc: '回春堂兩株換一份金創散' },
+  oldCoin: { name: '舊錢', kind: 'mat', sell: 5, desc: '一枚生了銅綠的舊錢，或許值得請朝奉看看' },
+  antiqueCoin: { name: '前朝古錢', kind: 'mat', sell: 80, desc: '永和當鋪鑑定過的前朝古錢' },
+  zlMarrow: { name: '竹靈髓', kind: 'mat', sell: 8, desc: '竹靈身上掉落的青色髓液' },
+  foxPelt: { name: '青狐皮', kind: 'mat', sell: 12, desc: '毛色青灰的狐皮' },
+  toadVenom: { name: '石蟾酥', kind: 'mat', sell: 10, desc: '回春堂兩份換一顆小還丹' },
+  parcel: { name: '鏢局包裹', kind: 'quest', desc: '鏢局託付的包裹' },
+  crate: { name: '吳貨郎的貨箱', kind: 'quest', desc: '要交給南渡口的老船夫' },
+  letter: { name: '薦書', kind: 'quest', desc: '沈族長親筆的薦書，交給山門前的接引弟子' }
+};
+const iname = id => (ITEMS[id] && ITEMS[id].name) || (XX.DB && XX.DB.pill && XX.DB.pill[id] && XX.DB.pill[id].name) || id;
+const BUFFS = {
+  food: { name: '酒足飯飽', ch: '食', dur: 600, mods: { hpRegen: 30 }, desc: '氣血回復 +30%' },
+  ration: { name: '乾糧果腹', ch: '糧', dur: 300, mods: { hpRegen: 10 }, desc: '氣血回復 +10%' },
+  tea: { name: '清茶醒神', ch: '茶', dur: 300, mods: { mpRegen: 15 }, desc: '內力回復 +15%' },
+  bless: { name: '土地庇佑', ch: '佑', dur: 300, mods: { move: 10, hpRegen: 20 }, desc: '移動 +10%、氣血回復 +20%' },
+  whet: { name: '刀鋒淬亮', ch: '鋒', dur: 180, mods: { physAtk: 10 }, desc: '外功 +10%' }
+};
+const PRICE = { pill_11: 24, pill_12: 56, pill_13: 60, it_25: 20, it_43: 15, ration: 4, eq_rb_01: 90, food: 8, tea: 2, rest: 10, incense: 5, ferry: 2, rumor: 3, forge: 30, forgeNoIron: 80, up: [40, 60, 80] };
+const DROPS = { zhuling: 'zlMarrow', qinghu: 'foxPelt', shichan: 'toadVenom' };
+const JOBS = [
+  { id: 'd_letter', kind: 'deliver', name: '送家書', text: '把一封家書送到織布人家的林大娘手上。', target: 'linDaniang', reward: 15 },
+  { id: 'd_tea', kind: 'deliver', name: '送新茶', text: '把一包明前新茶送到臨水客棧許掌櫃處。', target: 'xu', reward: 12 },
+  { id: 'd_receipt', kind: 'deliver', name: '送鏢銀收據', text: '把鏢銀收據交給永和當鋪的錢朝奉。', target: 'qian', reward: 20 },
+  { id: 'h_zl', kind: 'hunt', name: '清剿竹靈', text: '靈竹林竹靈擾人，擊退五隻。', type: 'zhuling', need: 5, reward: 30, at: 'bamboo' },
+  { id: 'h_fox', kind: 'hunt', name: '獵青狐', text: '青狐夜裡偷雞，擊退三隻。', type: 'qinghu', need: 3, reward: 36, at: 'bamboo' },
+  { id: 'h_toad', kind: 'hunt', name: '除石蟾', text: '碧玉湖畔石蟾傷人，在湖邊擊退三隻。', type: 'shichan', zone: 'lake', need: 3, reward: 40, at: 'lake' },
+  { id: 'h_elite', kind: 'hunt', name: '懸賞精英', text: '靈竹林或碧玉湖出沒的精英妖物，擊敗一隻。', elite: true, need: 1, reward: 60, item: 'pill_12', at: 'bamboo' }
+];
+const RUMORS = [
+  { id: 'vista', name: '觀瀑台', x: -40, z: -4, line: '宗門廣場西緣有座觀瀑台，正對雲夢飛瀑。聽說晨霧散開的那一刻，瀑前會掛一道彩虹。' },
+  { id: 'lotus', name: '蓮灣', x: -88, z: 8, line: '碧玉湖西邊有片蓮灣，夏夜裡蓮燈漂滿水面……只是湖邊的石蟾凶得很。' },
+  { id: 'shrine', name: '溪畔石龕', x: -181, z: -86, line: '竹林深處的溪水邊有座石龕，供的是哪路神仙，誰也說不清。' },
+  { id: 'spires', name: '雙筍峰', x: -146, z: 44, line: '湖北岸兩座石筍並立，山上的仙師說，那是一對劍侶所化。' },
+  { id: 'xia', name: '落霞亭', x: 177, z: -71, line: '楓谷盡頭有座落霞亭。黃昏時整座山谷紅得像火，可惜赤楓狼也多。' },
+  { id: 'cold', name: '寒潭', x: -108, z: 176, line: '後山寒潭終年不凍，潭底據說臥著一條蛟，冷氣能凍裂刀刃。' },
+  { id: 'tomb', name: '劍冢', x: 150, z: 182, line: '劍冢埋著前代劍修的殘劍，夜裡常有劍鳴……千萬別獨自上去。' },
+  { id: 'star', name: '摘星樓', x: -224, z: -24, line: '主峰之巔有座摘星樓。能上得去的，都是真正的仙人了。' }
+];
+const MAIN = [
+  { t: '晨起', x: '與沈嬸說話', k: 'npc', id: 'shenShen' },
+  { t: '行囊', x: '查看柴房', k: 'prop', id: 'woodshed' },
+  { t: '族長之召', x: '過歸家橋，到沈氏祠堂見族長', k: 'npc', id: 'elder' },
+  { t: '青竹三式', x: '在青竹武館練成 普攻／閃避／武技', k: 'npc', id: 'qin' },
+  { t: '順水鏢局', x: '到順水鏢局見鏢師阿武', k: 'npc', id: 'awu' },
+  { t: '竹林驚擾', x: '出鎮西道，擊退竹靈，取回貨箱', k: 'prop', id: 'crate' },
+  { t: '渡口送件', x: '把貨箱交給南渡口的老船夫', k: 'npc', id: 'boatman' },
+  { t: '薦書', x: '回沈氏祠堂見族長', k: 'npc', id: 'elder' },
+  { t: '登仙', x: '登上下山道，把薦書交給山門前的接引弟子', k: 'npc', id: 'yunshang' },
+  { t: '自由修行', x: '登仙階上宗門，或往靈竹林歷練', k: null }
+];
+const MORTAL_FAC = { jw: 1, jn: 1, mo: 1, mu: 1 };   // 江湖 factions a mortal may learn: 兵器百解 經脈心法 佛道武林 毒影刺殺
+const SEAL = { shenShen: '沈', elder: '沈', qin: '秦', awu: '武', xu: '許', zhou: '周', ye: '葉', wu: '吳', lian: '蓮', qian: '錢', xubo: '徐', xuDaniang: '許', linDaniang: '林', ashun: '順', zhao: '趙', boatman: '船', yunshang: '雲' };
+const BARKS = {
+  washer: ['這河水清，衣裳洗得白。', '聽說沈家的孩子要上山了？'], fisher: ['噓——魚要上鉤了。', '雲海底下也有魚，你信不信？'],
+  kid1: ['仙人！仙人會飛！', '我長大也要上山學劍！'], kid2: ['捉迷藏，你當鬼！', '橋那頭有賣糖人的！'],
+  peddler: ['針頭線腦、胭脂水粉——', '擔子重，借過借過。'], scholar: ['小橋流水人家……此句當真寫的是這裡。', '仙門收徒，不考文章麼？'],
+  chess1: ['觀棋不語真君子。', '這一步……妙啊。'], chess2: ['老夫這條大龍，活了！', '後生，你可會下棋？'],
+  flower: ['買枝花吧，剛摘的白蘭。', '煙雨天，花香得最久。'], umbrella: ['這雨，下得人心都軟了。', '小心腳下青石滑。'],
+  trainee1: ['師父說，馬步要紮穩。', '哈！嘿！'], trainee2: ['再來！', '你也是來學武的？'],
+  watchman: ['天乾物燥，小心火燭——', '三更天，早些歇著吧。'], boatPoler: ['坐穩嘍——', '這條河，我撐了四十年。'],
+  // [AD-13] the wider roster (bark groups: W.town.npcs[].bk)
+  boatGirl: ['搖啊搖，搖到外婆橋——', '要搭船去渡口坐老船夫的，我這是自家的船。'], washer2: ['今兒的菱角新鮮，晚上煮來下酒。', '河埠頭的石階滑，小心些。'],
+  fruit: ['枇杷、楊梅，剛從山腳摘的！', '嚐一顆？不甜不要錢。'], umbrellaSell: ['煙雨天，一把油紙傘少不得。', '桐油刷了三遍，不漏雨。'],
+  fan: ['團扇、摺扇，都是自家糊的。', '扇面上的荷花，是我娘畫的。'], bun: ['包子剛出籠，熱乎著呢！', '肉包兩文，菜包一文——今兒個只看不賣。'],
+  stroll: ['好一條玉帶河。', '聽說山上的仙人能踏雲而行。'], stroll2: ['過了橋就是娘家，走慣了。', '這雨細得像針，不撐傘也罷。'],
+  teaGuest: ['阿蓮的茶，泡得比城裡還好。', '聽說竹林那邊鬧妖？'], storyteller: ['話說那雲夢宗開山祖師，一劍斷雲……', '欲知後事如何，且聽下回分解。'],
+  wellKid: ['井裡有月亮！', '我們在比誰丟的石子響！'], porter: ['借過——擔子重！', '這一擔是送去客棧的米。'],
+  farmer: ['春雨貴如油，田裡的秧該插了。', '鎮西道上去就是竹林，少往裡走。'], oldman: ['老了，走兩步歇三步。', '這鎮子，我看了七十年，越看越好看。'],
+  nightGuest: ['客棧的黃酒，暖身子。', '夜裡的河，比白天還好看。'], waiter: ['客官裡邊請——', '灶上還溫著一壺酒。'],
+  scholar2: ['夜雨剪春韭……', '燈下讀書，聽雨最宜。'], lamp: ['夜路黑，跟著燈走。', '橋頭石階滑，當心。'], lamp2: ['給爹送燈去。', '燈籠是我自己糊的，好看麼？']
+};
+// [AD-23] engine rabbits never spawn in, wander into or flee into the town shelf (engine rbInitCand / rbSpawnNear / rbFlower /
+// rbNextHop ask this through xxCall, game mode only); 2 m margin so they do not sit on the boundary walls either
+window.XX_noRabbit = function (x, z) { const t = XX.world && XX.world.town; return !!(t && t.isTown && (t.isTown(x, z) || t.isTown(x + 2, z) || t.isTown(x - 2, z) || t.isTown(x, z + 2) || t.isTown(x, z - 2))); };
+const barkOf = n => BARKS[n.id] || (n.bk && BARKS[n.bk]) || ['……'];
+
+// =====================================================================================================
+// 2. state + save (`yunmeng.save.v1` → key `town`, §4.1)
+// =====================================================================================================
+const TOWN_V = 1;
+function blank(born) { return { v: TOWN_V, born, coins: 0, bag: {}, gear: { blade: null, robe: null }, main: 0, dojo: 0, flags: {}, job: null, jobsDone: 0, sect: false, respawn: 'home', buffs: {}, up: {} }; }
+function legacy(born) { const t = blank(born || 'legacy'); t.sect = true; t.main = 9; t.respawn = 'sect'; t.flags.freeHide = 1; return t; }
+function playerProgress() {
+  try {
+    const s = XX.save.get('player', null); if (!(s && s.lv >= 1)) return false;
+    if (s.lv > 1 || s.exp > 0 || (s.stones | 0) > 0 || Object.keys(s.learned || {}).length > 4) return true;
+    // [L4] a saved position without a `town` key is a pre-town save (this build writes `town` before any `pos`):
+    // that player is by definition a sect disciple, even one who has not earned anything yet
+    const p = XX.save.get('pos', null); return !!(p && isFinite(p.x) && isFinite(p.z));
+  } catch (e) { return false; }
+}
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+function migrate(t) {                      // fill / repair fields in place; unknown fields are preserved
+  const b = blank(typeof t.born === 'string' ? t.born : 'town');
+  for (const k in b) if (t[k] === undefined || (b[k] !== null && typeof t[k] !== typeof b[k]) || (isObj(b[k]) && !isObj(t[k]))) t[k] = b[k];
+  t.v = Math.max(TOWN_V, t.v | 0); t.coins = Math.max(0, Math.round(+t.coins || 0)); t.main = clamp(t.main | 0, 0, 9); t.dojo = (t.dojo | 0) & 7;
+  if (!SPAWNS[t.respawn]) t.respawn = t.sect ? 'sect' : 'home';
+  for (const k in t.bag) { const n = t.bag[k] | 0; if (n > 0 && ITEMS[k]) t.bag[k] = n; else delete t.bag[k]; }
+  if (!isObj(t.gear)) t.gear = { blade: null, robe: null };
+  for (const sl of ['blade', 'robe']) { const g = t.gear[sl]; if (g && !(isObj(g) && ITEMS[g.id] && ITEMS[g.id].kind === sl)) t.gear[sl] = null; else if (g === undefined) t.gear[sl] = null; }
+  for (const k in t.buffs) if (!BUFFS[k] || !(+t.buffs[k] > 0)) delete t.buffs[k];
+  if (t.job && !(isObj(t.job) && JOBS.find(j => j.id === t.job.id))) t.job = null;
+  if (t.sect) t.main = 9;
+  return t;
+}
+let ST = null;
+function loadState() {
+  const t = XX.save.get('town', null);
+  if (isObj(t) && (typeof t.main === 'number' || typeof t.born === 'string')) { ST = migrate(t); return 'loaded'; }
+  ST = playerProgress() ? legacy('legacy') : blank('town');           // no / corrupt `town` key: a pre-town save keeps playing as a sect disciple
+  if (ST.born === 'legacy') save();
+  return ST.born;
+}
+let saveT = 0;
+function save() { try { XX.save.set('town', ST); } catch (e) { XX.logErr('townLife.save', e); } }
+loadState();
+
+// =====================================================================================================
+// 3. economy, bag, gear, buffs
+// =====================================================================================================
+function coins() { return ST.coins | 0; }
+function addCoins(n, why) {
+  n = Math.round(+n || 0); if (!n) return coins();
+  ST.coins = Math.max(0, coins() + n); save(); XX.emit('coinsChanged', ST.coins, n, why || '');
+  return ST.coins;
+}
+function has(id) { return ST.bag[id] | 0; }
+function give(id, n) { n = n == null ? 1 : n | 0; if (!ITEMS[id] || n <= 0) return 0; ST.bag[id] = has(id) + n; save(); XX.emit('bagChanged', id, ST.bag[id]); return ST.bag[id]; }
+function take(id, n) { n = n == null ? 1 : n | 0; if (has(id) < n || n <= 0) return false; ST.bag[id] -= n; if (ST.bag[id] <= 0) delete ST.bag[id]; save(); XX.emit('bagChanged', id, has(id)); return true; }
+function pay(n) { if (coins() < n) return false; addCoins(-n, 'pay'); return true; }
+// gear: 佩刀 (blade) / 衣 (robe) as flat mods in combat recalc
+const MODS = {}; let modsDirty = true;
+function gearMods() {
+  if (!modsDirty) return MODS; modsDirty = false;
+  for (const k in MODS) delete MODS[k];
+  const b = ST.gear.blade, r = ST.gear.robe;
+  if (b && ITEMS[b.id]) MODS.physAtkFlat = (ITEMS[b.id].atk || 0) + (b.id === 'eq_wp_01' ? 6 * ((ST.up.eq_wp_01 | 0)) : 0);
+  if (r && ITEMS[r.id]) { MODS.hpFlat = ITEMS[r.id].hp || 0; MODS.pdefFlat = ITEMS[r.id].pdef || 0; }
+  for (const k in ST.buffs) { const m = BUFFS[k] && BUFFS[k].mods; if (m) for (const q in m) MODS[q] = (MODS[q] || 0) + m[q]; }
+  return MODS;
+}
+function recalc() { modsDirty = true; try { C.recalc && C.recalc(); } catch (e) { XX.logErr('townLife.recalc', e); } }
+if (Array.isArray(C.modSources)) C.modSources.push(function townGearMods() { return ST ? gearMods() : null; });
+function equip(slot, id) {
+  if (slot !== 'blade' && slot !== 'robe') return false;
+  if (id == null) { ST.gear[slot] = null; save(); recalc(); return true; }
+  const it = ITEMS[id]; if (!it || it.kind !== slot || !has(id)) return false;
+  ST.gear[slot] = { id, up: id === 'eq_wp_01' ? ST.up.eq_wp_01 | 0 : 0 }; save(); recalc(); XX.emit('equipChanged', 'town.' + slot, id);
+  return true;
+}
+function addBuff(id) { const b = BUFFS[id]; if (!b) return false; ST.buffs[id] = b.dur; save(); recalc(); return true; }
+const BUFF_LIST = []; let buffKey = '';
+function buffList() {
+  let key = ''; for (const k in ST.buffs) key += k + ',';
+  if (key !== buffKey) { buffKey = key; BUFF_LIST.length = 0; for (const k in ST.buffs) BUFF_LIST.push({ id: k, name: BUFFS[k].name, ch: BUFFS[k].ch, desc: BUFFS[k].desc, t: 0 }); }
+  for (const b of BUFF_LIST) b.t = ST.buffs[b.id] || 0;
+  return BUFF_LIST;
+}
+// carried pills for the quick-pill key (combat asks; see 60-combat.js quickPillInfo)
+C.carriedPill = function () {
+  let best = null, bv = 0;
+  for (const id of ['pill_12', 'pill_11']) { if (!has(id)) continue; const p = XX.DB && XX.DB.pill && XX.DB.pill[id], f = (p && p.fx) || {}, v = f.heal_hp || 0; if (v > bv) { bv = v; best = id; } }
+  return best ? { id: best, name: iname(best), n: has(best) } : null;
+};
+C.carriedUse = function (id) { if (!take(id)) return false; let ok = false; try { ok = !!(C.usePill && C.usePill(id, true)); } catch (e) { ok = false; } if (!ok) give(id); return ok; };
+function useItem(id) {
+  const it = ITEMS[id]; if (!it || !has(id)) return '沒有這件東西。';
+  if (it.kind === 'pill') { if (PL.dead) return '……'; if (!take(id)) return ''; let ok = false; try { ok = !!C.usePill(id, true); } catch (e) { ok = false; } if (!ok) { give(id); return '此刻服不下（丹藥尚在調息）。'; } return '服下' + it.name + '。'; }
+  if (it.kind === 'use') { take(id); addBuff(it.buff); return '用了' + it.name + '：' + BUFFS[it.buff].name + '（' + BUFFS[it.buff].desc + '）。'; }
+  if (it.kind === 'blade' || it.kind === 'robe') { equip(it.kind, id); return '換上' + it.name + '。'; }
+  return it.desc || '';
+}
+// sect gate for the skill book: before joining only the four 江湖 factions can be learned
+C.learnGate = function (sk) { if (!ST || ST.sect || !sk || !sk.id) return null; return MORTAL_FAC[String(sk.id).slice(0, 2)] ? null : '入宗可習：拜入雲夢宗後方可修習仙門功法'; };
+
+// =====================================================================================================
+// 4. world records (lane B's XX.town when ready, else the static layout), quest targets
+// =====================================================================================================
+const TB = () => { const t = XX.town; return t && t.ready ? t : null; };
+const FALL = {};      // fallback interactable records (no bodies)
+for (const n of WT.npcs) FALL[n.id] = { id: n.id, name: n.name, title: n.title, site: n.site, x: n.x, z: n.z, yaw: n.yaw, r: 2.4, ambient: !!n.ambient, fallback: true };
+for (const p of WT.props) FALL['p:' + p.id] = { id: p.id, name: p.name, kind: p.kind, site: p.site, x: p.x, z: p.z, r: p.r || 1.8, fallback: true };
+function npcRec(id) { const t = TB(); let r = null; if (t && t.npc) { try { r = t.npc(id); } catch (e) { r = null; } } return r || FALL[id] || null; }
+function propRec(id) { const t = TB(); let r = null; if (t && t.prop) { try { r = t.prop(id); } catch (e) { r = null; } } return r || FALL['p:' + id] || null; }
+const npcDef = id => WT.npcs.find(n => n.id === id) || null;
+const siteOf = id => WT.sites.find(s => s.id === id) || null;
+const tbCall = (fn, a, b, c, d) => { const t = TB(); if (t && typeof t[fn] === 'function') { try { return t[fn](a, b, c, d); } catch (e) { XX.logErr('townLife.town.' + fn, e); } } return undefined; };
+const yCache = {};
+function groundAt(x, z, key) { if (key && yCache[key] != null) return yCache[key]; let y = 0; try { y = XX.groundY(x, z); } catch (e) { y = 0; } if (!isFinite(y)) y = 0; if (key) yCache[key] = y; return y; }
+const TGT = { kind: '', id: '', x: 0, y: 0, z: 0, h: 2.45 };
+function targetOf(kind, id) {
+  if (kind === 'npc') { const r = npcRec(id); if (!r) return null; TGT.kind = kind; TGT.id = id; TGT.x = r.x; TGT.z = r.z; TGT.y = isFinite(r.y) ? r.y : groundAt(r.x, r.z, 'n:' + id); TGT.h = (r.scale || 1) * 2.35; return TGT; }
+  if (kind === 'prop') { const r = propRec(id); if (!r) return null; TGT.kind = kind; TGT.id = id; TGT.x = r.x; TGT.z = r.z; const gy = groundAt(r.x, r.z, 'p:' + id); TGT.y = isFinite(r.y) && Math.abs(r.y - gy) < 1.2 ? r.y : gy; TGT.h = 1.7; return TGT; }
+  if (kind === 'pos') { TGT.kind = kind; TGT.id = id || ''; return TGT; }
+  return null;
+}
+
+// =====================================================================================================
+// 5. quest 「拜入雲夢」 + jobs tracker
+// =====================================================================================================
+const Q = { stage: 0, title: '', text: '', target: null, hidden: true, progress: null, kind: 'main' };
+function dojoCount() { return (ST.dojo & 1 ? 1 : 0) + (ST.dojo & 2 ? 1 : 0) + (ST.dojo & 4 ? 1 : 0); }
+function quest() {
+  const m = ST.main | 0;
+  Q.stage = m; Q.hidden = false; Q.progress = null; Q.kind = 'main';
+  if (m < 9) {
+    const d = MAIN[m]; Q.title = '拜入雲夢・' + d.t; Q.text = d.x; Q.target = targetOf(d.k, d.id);
+    if (m === 3) { Q.progress = [dojoCount(), 3]; Q.text = '在青竹武館練成 普攻／閃避／武技（' + dojoCount() + '/3）'; const nx = !(ST.dojo & 1) ? '普攻三連' : !(ST.dojo & 2) ? '閃避' : '武技'; Q.text += '　下一式：' + nx; }
+    if (m === 5) { const k = Math.min(3, ST.flags.crateKills | 0); Q.progress = [k, 3]; Q.text = k < 3 ? '出鎮西道，擊退竹靈（' + k + '/3），取回貨箱' : '竹靈已退，取回貨箱'; }
+    return Q;
+  }
+  const j = ST.job;
+  if (j) {
+    const J = JOBS.find(q => q.id === j.id); Q.kind = 'job'; Q.title = '鏢局差事・' + (J ? J.name : '');
+    if (j.kind === 'deliver') { const n = npcDef(j.target); Q.text = '把包裹交給' + (n ? n.name : '收件人'); Q.target = targetOf('npc', j.target); }
+    else if ((j.have | 0) >= j.need) { Q.text = '差事已成，回順水鏢局交差'; Q.target = targetOf('npc', 'awu'); }
+    else { Q.progress = [j.have | 0, j.need]; Q.text = (J ? J.text.replace(/。$/, '') : '') + '（' + (j.have | 0) + '/' + j.need + '）'; const z = (W.zones || []).find(q => q.id === (J && J.at)); Q.target = z ? (TGT.kind = 'pos', TGT.id = z.id, TGT.x = z.x, TGT.z = z.z, TGT.y = groundAt(z.x, z.z, 'z:' + z.id), TGT.h = 3, TGT) : null; }
+    return Q;
+  }
+  Q.title = '拜入雲夢・' + MAIN[9].t; Q.text = MAIN[9].x; Q.target = null; Q.hidden = !!ST.flags.freeHide;
+  return Q;
+}
+function setStage(n, quiet) {
+  n = clamp(n | 0, 0, 9); const prev = ST.main | 0; if (n === prev) return n;
+  ST.main = n; save(); try { syncProps(); } catch (e) { /* records */ } XX.emit('questStage', n, prev);
+  if (!quiet && n < 9) toast('主線・' + MAIN[n].t + '：' + MAIN[n].x);
+  return n;
+}
+// map markers (HUD minimap + big map): quest target + heard, unvisited rumour places
+const MK = []; let mkT = -1;
+function markers() {
+  const now = XX.time; if (now - mkT < .25 && mkT >= 0) return MK; mkT = now;
+  MK.length = 0;
+  const q = quest(); if (q && !q.hidden && q.target) MK.push({ kind: 'quest', x: q.target.x, z: q.target.z, name: q.kind === 'job' ? '差事' : MAIN[Math.min(q.stage, 8)].t });
+  for (const r of RUMORS) if (ST.flags['ru_' + r.id] && !ST.flags['rv_' + r.id]) MK.push({ kind: 'rumor', x: r.x, z: r.z, name: r.name });
+  return MK;
+}
+
+// =====================================================================================================
+// 6. respawn points, start / resume (called by the HUD), sect membership
+// =====================================================================================================
+function applyRespawn() {
+  const s = SPAWNS[ST.respawn] || SECT_SPAWN, ws = W.spawn || (W.spawn = {});
+  ws.x = s.x; ws.z = s.z; ws.yaw = s.yaw || 0;
+  for (const k of ['y', 'pitch', 'dist']) { if (s[k] != null) ws[k] = s[k]; else delete ws[k]; }
+}
+function setRespawn(k) { if (!SPAWNS[k]) return false; ST.respawn = k; save(); applyRespawn(); return true; }
+function respawnLabel() {
+  if (ST.respawn === 'sect') return null;
+  return ST.respawn === 'home' ? { btn: '回家', sb: '氣血歸零，魂歸故里……\n回到沈家小院，重整旗鼓。' } : { btn: '回土地廟', sb: '氣血歸零，魂歸故里……\n土地公庇佑，重整旗鼓。' };
+}
+function setTod(h) { try { if (XX.atmo && XX.atmo.set) { XX.atmo.set({ tod: h }); return; } } catch (e) { /* atmo optional */ } try { XX.debug.setTod(h); } catch (e) { /* engine */ } }
+function resetRuntime() { crateClear(); DR.on = null; DR.cue = null; try { if (dojoUp()) C.clearDummies(); } catch (e) { /* combat */ } }
+// begin(isNew, {skip}) — the HUD calls this from 開始修行 / 繼續修行 before it places the player.
+// Returns {teleport, banner}: teleport → the HUD respawns the player at XX.world.spawn (the chosen start).
+function begin(isNew, opt) {
+  opt = opt || {}; resetRuntime();
+  if (isNew) {
+    ST = opt.skip ? legacy('skip') : blank('town'); modsDirty = true;
+    applyRespawn(); save(); recalc();
+    if (opt.skip) return { teleport: false };
+    try { if (XX.atmo && XX.atmo.preset) XX.atmo.preset('morning'); } catch (e) { /* atmo */ }
+    setTod(7);
+    return { teleport: true, banner: ['煙雨鎮', '雲夢山下・凡塵水鄉'] };
+  }
+  applyRespawn(); recalc();
+  return { teleport: !ST.sect };
+}
+function joinSect() {
+  if (ST.sect) return false;
+  take('letter', has('letter'));
+  ST.sect = true; setStage(9, true); ST.respawn = 'sect'; applyRespawn(); ST.flags.freeT = 0; save();
+  try { PL.skillPts = (PL.skillPts | 0) + 2; if (C.addStones) C.addStones(30); else PL.stones = (PL.stones | 0) + 30; if (C.save) C.save(); } catch (e) { XX.logErr('townLife.join', e); }
+  try { XX.ui.banner('拜入雲夢宗', '自此踏上仙途', 'gold'); } catch (e) { /* hud */ }
+  XX.emit('joinSect');
+  try { XX.save.flush(); } catch (e) { /* storage */ }
+  return true;
+}
+
+// =====================================================================================================
+// 7. dojo: posts → immortal 木人樁 near the dojo; drills with the real controls (basic combo, dodge cue, skill)
+// =====================================================================================================
+const POSTS = WT.props.filter(p => p.kind === 'dummyPost').map(p => ({ x: p.x, z: p.z, yaw: p.yaw != null ? p.yaw : -Math.PI / 2 }));
+const DOJO = siteOf('dojo') || { x: -12, z: -290 };
+const YARD = POSTS.length ? { x: POSTS.reduce((a, p) => a + p.x, 0) / POSTS.length, z: POSTS.reduce((a, p) => a + p.z, 0) / POSTS.length } : DOJO;
+const DR = { on: null, seq: 0, ok: 0, cue: null, wait: 0, ring: null, rangedNote: false };
+const dojoUp = () => { const l = C.dummyList ? C.dummyList() : null; return !!(l && l.length && l[0].keep); };
+function dojoTick() {
+  if (!C.dummies || !POSTS.length) return;
+  // [L3] the posts exist only around the yard (spawn within 14 m of the posts' centre, gone beyond 19 m): elsewhere in
+  // town (home, hall, smithy, shop, tea house…) they were lock / hint targets through the walls
+  const d = hyp(P.x - YARD.x, P.z - YARD.z), l = C.dummyList ? C.dummyList() : [];
+  if (d < 14 && !l.length) C.dummies(POSTS.length, { at: POSTS, immortal: true, keep: true, lv: Math.max(1, PL.lv | 0), hp: 1600, name: '木人樁' });
+  else if (d > 19 && dojoUp()) C.clearDummies();
+}
+const isPost = e => !!(e && e.dummy && e.keep);
+function drillDone(kind) {
+  const bit = kind === 'basic' ? 1 : kind === 'dodge' ? 2 : 4, nm = kind === 'basic' ? '普攻三連' : kind === 'dodge' ? '閃避' : '武技';
+  if (DR.on === kind) { DR.on = null; DR.cue = null; promptOff(); }
+  const fresh = !(ST.dojo & bit); ST.dojo |= bit; save();
+  const r = npcRec('qin'); if (r) floatAt(P.x, P.y + 2.4, P.z, fresh ? '練成・' + nm : '再練・' + nm, '#ecd391', 1);
+  toast((fresh ? '練成「' : '又練了一回「') + nm + '」' + (ST.main === 3 ? '（' + dojoCount() + '/3）' : ''));
+  tbCall('emote', 'qin', 'nod');
+  if (ST.main === 3 && ST.dojo === 7) {
+    addCoins(10, 'dojo'); setStage(4, true);
+    toast('秦師父：「拳腳不過是門檻。真到了竹林裡，妖物可不像木人樁會站著挨打。」');
+    toast('主線・' + MAIN[4].t + '：' + MAIN[4].x + '（獲得 10 文）');
+  }
+}
+function promptOff() { try { XX.ui.prompt && XX.ui.prompt(''); } catch (e) { /* hud */ } }
+const keyLbl = a => { const v = XX.keyMap[a], c = Array.isArray(v) ? v[0] : v; return String(c || '').replace(/^Key|^Digit/, ''); };
+function startDrill(kind) {
+  DR.on = kind; DR.seq = 0; DR.ok = 0; DR.cue = null; DR.wait = 1.4;
+  tbCall('face', 'qin', P.x, P.z, 6);
+  if (kind === 'basic') toast('對木人樁打出完整的普攻三連（' + (document.body.classList.contains('touch') ? '攻' : '左鍵／' + keyLbl('attack')) + '）');
+  else if (kind === 'dodge') toast('秦師父舉杖時，看準時機按 ' + keyLbl('dodge') + ' 閃避（三次）');
+  else toast('以近戰技 ' + keyLbl('melee') + ' 擊中木人樁' + '（遠程技 ' + keyLbl('ranged') + ' 亦可一試）');
+}
+function drillTick(dt) {
+  if (!DR.on) return;
+  if (hyp(P.x - DOJO.x, P.z - DOJO.z) > 22 || XX.state === 'dead') { if (DR.on === 'dodge') promptOff(); DR.on = null; DR.cue = null; toast('離開了武館，練習中斷。'); return; }
+  if (DR.on !== 'dodge' || XX.state !== 'play') return;
+  if (!DR.cue) {
+    DR.wait -= dt; if (DR.wait > 0) return;
+    DR.cue = { t: 0 }; tbCall('setAnim', 'qin', 'swing'); tbCall('face', 'qin', P.x, P.z, 3);
+    try { DR.ring = XX.fx && XX.fx.telegraph ? XX.fx.telegraph({ shape: 'circle', x: P.x, z: P.z, y: P.y, r: 1.5, dur: .9 }) : null; } catch (e) { DR.ring = null; }
+    try { XX.ui.prompt && XX.ui.prompt('閃避！', keyLbl('dodge')); } catch (e) { /* hud */ }
+    return;
+  }
+  DR.cue.t += dt;
+  if (DR.cue.t > .9) { floatAt(P.x, P.y + 2.1, P.z, '被木杖掃中', '#ff9c88', .9); try { HIT.shake = Math.max(HIT.shake || 0, .15); } catch (e) { /* engine */ } DR.cue = null; DR.wait = 1.5; promptOff(); tbCall('setAnim', 'qin', 'idle'); }
+}
+XX.on('dodge', () => {
+  if (DR.on !== 'dodge' || !DR.cue) return;
+  const t = DR.cue.t; DR.cue = null; DR.wait = 1.3; promptOff(); tbCall('setAnim', 'qin', 'idle');
+  try { DR.ring && DR.ring.cancel && DR.ring.cancel(); } catch (e) { /* fx */ }
+  if (t >= .25 && t <= .9) { DR.ok++; floatAt(P.x, P.y + 2.2, P.z, '好！（' + DR.ok + '/3）', '#ecd391', 1); if (DR.ok >= 3) drillDone('dodge'); }
+  else floatAt(P.x, P.y + 2.1, P.z, '太早了', '#cfd8e8', .9);
+});
+const wantDrill = (kind, bit) => DR.on === kind || (ST.main === 3 && !(ST.dojo & bit));
+XX.on('basicHit', (i, list) => {
+  if (!wantDrill('basic', 1) || !list || !list.some(isPost)) return;
+  if (i === 0) DR.seq = 1; else if (i === DR.seq) DR.seq++; else DR.seq = 0;
+  if (DR.seq >= 3) { DR.seq = 0; drillDone('basic'); }
+});
+XX.on('enemyHit', (e) => {
+  const slot = e && e.hitSlot, skid = e && e.hitSk;
+  if (!isPost(e) || !skid || skid === 'basic') return;
+  if (slot === 'melee' && wantDrill('skill', 4)) drillDone('skill');
+  else if (slot === 'ranged' && (DR.on === 'skill' || ST.main === 3) && !DR.rangedNote) { DR.rangedNote = true; toast('秦師父：「遠程技也使得有模有樣。」'); }
+});
+
+// =====================================================================================================
+// 8. s5 bamboo crate: three Lv 1 竹靈 guard it; kills counted; respawn on the next approach after a death
+// =====================================================================================================
+const CRATE = WT.props.find(p => p.id === 'crate') || { x: -90, z: -153 };
+const CM = [];
+function crateClear() { for (const e of CM) { if (e.alive && XX.enemySys && XX.enemySys.remove) { try { XX.enemySys.remove(e); } catch (er) { /* enemies */ } } } CM.length = 0; }
+function crateTick() {
+  if (ST.main !== 5 || ST.flags.crate) { if (CM.length) crateClear(); return; }
+  const k = ST.flags.crateKills | 0; if (k >= 3) return;
+  let alive = 0; for (const e of CM) if (e.alive) alive++;
+  if (alive || PL.dead) return;
+  const d = hyp(P.x - CRATE.x, P.z - CRATE.z); if (d > 30) return;
+  if (!XX.enemySys || !XX.enemySys.spawn) return;
+  CM.length = 0;
+  for (let i = 0; i < 3 - k; i++) {
+    const a = 2.1 * i + .6, r = 4.5 + i * .6, x = CRATE.x + Math.sin(a) * r, z = CRATE.z + Math.cos(a) * r;
+    let e = null; try { e = XX.enemySys.spawn('zhuling', x, z, { lv: 1, yaw: Math.atan2(P.x - x, P.z - z) }); } catch (er) { e = null; }
+    if (e) { e.townCrate = true; CM.push(e); }
+  }
+  if (CM.length) toast('竹靈從竹影裡竄了出來！');
+}
+XX.on('playerDead', () => { if (CM.length) { crateClear(); if (ST.main === 5 && (ST.flags.crateKills | 0) < 3) { ST.flags.crateKills = 0; save(); } } if (DR.on) { DR.on = null; DR.cue = null; promptOff(); } });
+
+// =====================================================================================================
+// 9. kills: copper, materials, hunt jobs, crate guards
+// =====================================================================================================
+XX.on('enemyKilled', e => {
+  if (!e || e.dummy) return;
+  if (e.townCrate && ST.main === 5) { ST.flags.crateKills = Math.min(3, (ST.flags.crateKills | 0) + 1); save(); if (ST.flags.crateKills >= 3) toast('竹靈已退，去取回貨箱。'); syncProps(); }
+  const z = (e.zone && (W.zones || []).find(q => q.id === e.zone)) || (XX.zoneAt ? XX.zoneAt(e.x, e.z) : null);
+  const low = !!(z && z.lv && z.lv[1] <= 6 && !z.safe);
+  if (low && !e.summon) {
+    const c = 1 + Math.floor(Math.random() * 4) + (e.elite ? 10 : 0); addCoins(c, 'kill');
+    floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + .9, e.z, '銅錢 +' + c, '#f3d58a', .8);
+    const drop = DROPS[e.type]; if (drop && Math.random() < .35) { give(drop, 1); floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + 1.35, e.z, iname(drop), '#cfe8c0', .8); }
+  }
+  const j = ST.job; if (j && j.kind === 'hunt' && (j.have | 0) < j.need) {
+    const J = JOBS.find(q => q.id === j.id); if (!J) return;
+    let ok = J.elite ? (e.elite && low) : e.type === J.type; if (ok && J.zone) ok = (e.zone || (z && z.id)) === J.zone;
+    if (ok) { j.have = (j.have | 0) + 1; save(); XX.emit('townJob', j); toast(J.name + '（' + Math.min(j.have, j.need) + '/' + j.need + '）' + (j.have >= j.need ? '　回鏢局交差' : '')); }
+  }
+});
+
+// =====================================================================================================
+// 10. dialogs (content). Each builder returns a dialog object for XX.ui.talk (80-hud.js renders it).
+// =====================================================================================================
+const pr = n => n + ' 文';
+function base(id, text) {
+  const n = npcDef(id) || {};
+  return { id, seal: SEAL[id] || (n.name || '　')[0], name: n.name || id, title: n.title || '', text, coins: coins(), choices: [] };
+}
+const leave = (label) => ({ label: label || '離開', leave: true, act: () => null });
+function ch(label, act, o) { return Object.assign({ label, act }, o || {}); }
+function buyCh(id, price, after, o) {
+  const it = ITEMS[id] || {}, poor = coins() < price;
+  return ch('買' + (it.name || iname(id)), () => { if (!pay(price)) return after('銅錢不夠。'); give(id, 1); return after('買下' + (it.name || iname(id)) + '。'); }, Object.assign({ note: pr(price) + (has(id) ? '　有 ' + has(id) : ''), disabled: poor, reason: poor ? '銅錢不足（需 ' + price + ' 文）' : '' }, o || {}));
+}
+function sellCols(id, after, filter) {
+  const items = [];
+  for (const k in ST.bag) {
+    const it = ITEMS[k]; if (!it || !it.sell || (filter && !filter(k, it))) continue;
+    if (ST.gear.blade && ST.gear.blade.id === k && has(k) <= 1) continue;
+    items.push(ch('賣' + it.name, () => { if (!take(k)) return after('沒有了。'); addCoins(it.sell, 'sell'); return after('賣了' + it.name + '，得 ' + it.sell + ' 文。'); }, { note: '+' + pr(it.sell), small: '×' + has(k) }));
+  }
+  return items;
+}
+function deliverCh(id, after) {
+  const j = ST.job; if (!j || j.kind !== 'deliver' || j.target !== id || !has('parcel')) return null;
+  return ch('交付鏢局包裹', () => { take('parcel', has('parcel')); const J = JOBS.find(q => q.id === j.id), rw = J ? J.reward : 12; ST.job = null; ST.jobsDone = (ST.jobsDone | 0) + 1; addCoins(rw, 'job'); save(); XX.emit('townJob', null); return after('「辛苦了，鏢局果然靠得住。」（差事完成，得 ' + rw + ' 文）'); }, { pri: true });
+}
+function restCh(price, after, label) {
+  const poor = price > 0 && coins() < price;
+  return ch(label || '歇息', () => {
+    if (price > 0 && !pay(price)) return after('銅錢不夠。');
+    try { C.healPlayer && C.healPlayer(PL.hpMax, true); C.restoreMp && C.restoreMp(PL.mpMax); } catch (e) { /* combat */ }
+    PL.hp = PL.hpMax; PL.mp = PL.mpMax;
+    if (price > 0) {   // inn: the time jumps to the next 08:00 or 18:00
+      let tod = 12; try { tod = S.tod; } catch (e) { tod = 12; }
+      const toDusk = tod >= 8 && tod < 18, fn = () => { try { if (XX.atmo && XX.atmo.preset) XX.atmo.preset(toDusk ? 'dusk' : 'morning'); } catch (e) { /* atmo */ } setTod(toDusk ? 18 : 8); };
+      if (XX.ui.fade) XX.ui.fade(1100, fn); else fn();
+      return after('一覺睡到' + (toDusk ? '黃昏' : '天明') + '，氣血與內力都回滿了。');
+    }
+    if (XX.ui.fade) XX.ui.fade(800);
+    return after('在家裡歇了一會兒，氣血與內力都回滿了。');
+  }, { note: price > 0 ? pr(price) : '免費', disabled: poor, reason: poor ? '銅錢不足（需 ' + price + ' 文）' : '' });
+}
+function saveCh(after) { return ch('存檔', () => { doSave(); return after('「客官的行跡，小店記下了。」（已存檔）'); }); }
+function doSave() { try { C.save && C.save(); save(); if (!P.air && !P.fly && !P.swim) XX.save.set('pos', { x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2), yaw: +P.yaw.toFixed(3), cy: +S.cam.yaw.toFixed(3) }); XX.save.flush(); } catch (e) { XX.logErr('townLife.saveNow', e); } toast('已記下行跡'); }
+function ferryCh(to, after) {
+  const poor = coins() < PRICE.ferry;
+  return ch(to === 'south' ? '搭渡船往南渡口' : '搭渡船往北碼頭', () => { if (!ferry(to)) return after('銅錢不夠，坐不了船。'); return null; }, { note: pr(PRICE.ferry), disabled: poor, reason: poor ? '銅錢不足（需 2 文）' : '' });
+}
+const LAND = { north: { x: 8, z: -214.5, yaw: Math.PI / 2 }, south: { x: 12.5, z: -346.5, yaw: Math.PI / 2 } };   // quay ground beside each pier (y 1.6)
+const RIDE = { on: false, t: 0 };            // [L2] one crossing at a time (the fade takes 1.3 s; the pier prompt stays off)
+function ferry(to, o) {
+  if (RIDE.on && performance.now() - RIDE.t > 6000) RIDE.on = false;      // safety: a lost fade callback never locks the ferry
+  const L = LAND[to]; if (!L || RIDE.on || !pay(PRICE.ferry)) return false;
+  RIDE.on = true; RIDE.t = performance.now(); try { syncProps(); } catch (e) { /* records */ }
+  const go = () => { try { XX.teleport(L.x, L.z, L.yaw); S.cam.yaw = L.yaw; XX.cam && XX.cam.snap && XX.cam.snap(); } catch (e) { XX.logErr('townLife.ferry', e); } RIDE.on = false; try { syncProps(); } catch (e) { /* records */ } };
+  tbCall('ferryRide', to === 'south' ? 'north' : 'south', to, () => {});
+  if (o && o.instant) go(); else if (XX.ui.fade) XX.ui.fade(1300, go); else go();
+  toast(to === 'south' ? '船行水上，不多時便到了南渡口。' : '船行水上，不多時便到了北碼頭。');
+  return true;
+}
+const visit = id => { if (!ST.flags['t_' + id]) { ST.flags['t_' + id] = 1; save(); } };
+const D = {
+  shenShen(msg) {
+    const m = ST.main, d = base('shenShen');
+    d.text = msg || (m === 0 ? '醒啦？族長一早差人來喚你，說是山上的仙門要開山收徒了。先去柴房把行囊帶上。'
+      : m === 1 ? '行囊在柴房裡，木劍、藥和那塊舊鐵料都帶上。'
+        : m < 8 ? '族長交代的事要辦妥。累了就回家歇歇，嬸給你留著熱粥。'
+          : m === 8 ? '薦書收好了？去吧，別回頭，山上的路陡。'
+            : '仙師回來啦！快坐，嬸去燒水。');
+    if (m === 0) setStage(1);
+    d.choices.push(restCh(0, t => D.shenShen(t), '在家歇息'));
+    return d;
+  },
+  elder(msg) {
+    const m = ST.main, d = base('elder');
+    d.text = msg || (m < 2 ? '先回家把行囊帶上，再來見我。'
+      : m === 2 ? '雲夢宗六十年一開山門，凡有靈根者皆可登階求道。你自小筋骨不凡……可仙途凶險。先到青竹武館隨秦師父練熟拳腳，再替鎮上辦一件事，我便修書一封，薦你上山。'
+        : m === 3 ? '武館就在中洲，過小西橋便是。秦師父的話，要聽。'
+          : m < 7 ? '鏢局阿武那邊的事，辦妥了再來見我。'
+            : m === 7 ? '去吧。過鎮口牌坊，沿下山道上去，便是雲夢山門。山門前有接引弟子，把薦書交給她。'
+              : m === 8 ? '薦書收好，莫要弄丟了。'
+                : '沈家出了個仙師，祖宗面上有光。');
+    if (m === 2) setStage(3);
+    if (m === 7) { give('letter', 1); setStage(8, true); toast('獲得「薦書」'); toast('主線・' + MAIN[8].t + '：' + MAIN[8].x); }
+    d.choices.push(ch('問雲夢宗', () => D.elder('雲夢宗在雲海之上，宗門前有登仙階千級。修仙之人以靈石為貨，與我們凡人用的銅錢不同。入了宗門，可別忘了鎮上的鄉親。')));
+    return d;
+  },
+  qin(msg) {
+    const m = ST.main, d = base('qin');
+    if (m < 3) { d.text = msg || '木人樁不會還手，先把拳腳打順。……族長還沒見你吧？先去祠堂。'; return d; }
+    const done = ST.dojo === 7;
+    d.text = msg || (m === 3 && !done ? '木人樁不會還手，先把拳腳打順。普攻三連、閃避、武技，三式都練過一遍，我才放你出去。'
+      : '拳腳不過是門檻。真到了竹林裡，妖物可不像木人樁會站著挨打。想再練練，木人樁就在院裡。');
+    const lab = (k, bit, n) => (m === 3 ? '練' : '再練一回・') + n + ((ST.dojo & bit) ? '　✓' : '');
+    d.choices.push(ch(lab('basic', 1, '普攻三連'), () => { startDrill('basic'); return null; }, { pri: m === 3 && !(ST.dojo & 1) }));
+    d.choices.push(ch(lab('dodge', 2, '閃避'), () => { startDrill('dodge'); return null; }, { pri: m === 3 && !!(ST.dojo & 1) && !(ST.dojo & 2) }));
+    d.choices.push(ch(lab('skill', 4, '武技'), () => { startDrill('skill'); return null; }, { pri: m === 3 && (ST.dojo & 3) === 3 && !(ST.dojo & 4) }));
+    d.choices.push(ch('請教心得', () => D.qin('普攻打到第三下最重，收招時可以接武技。敵人蓄勢時地上會有紅光，那時候閃，便是瞬步無傷。')));
+    return d;
+  },
+  awu(msg) {
+    const m = ST.main, d = base('awu');
+    if (m === 4) setStage(5);
+    const mm = ST.main;
+    d.text = msg || (mm < 4 ? '鏢局只接正經生意。小兄弟要找差事，先把武館的功夫練熟。'
+      : mm === 5 ? '前日吳貨郎從鎮西道進竹林收山貨，被竹靈驚了，貨箱落在林邊。你去把貨箱取回來——竹靈怕的是刀，不是人。'
+        : mm === 6 ? '貨箱交給南渡口的老船夫，他今晚就要裝船。'
+          : jobLine());
+    if (mm >= 6) addJobChoices(d, t => D.awu(t));
+    return d;
+  },
+  xu(msg) {
+    const d = base('xu', msg || '歇一晚再走，客房能養足精神。'), dc = deliverCh('xu', t => D.xu(t)); if (dc) d.choices.push(dc);
+    d.choices.push(restCh(PRICE.rest, t => D.xu(t), '住店歇息'));
+    d.choices.push(ch('來一份酒菜', () => { if (!pay(PRICE.food)) return D.xu('銅錢不夠。'); addBuff('food'); return D.xu('熱騰騰的酒菜下肚，渾身都暖了。（酒足飯飽：氣血回復 +30%，十分鐘）'); }, { note: pr(PRICE.food), disabled: coins() < PRICE.food, reason: '銅錢不足' }));
+    d.choices.push(saveCh(t => D.xu(t)));
+    return d;
+  },
+  zhou(msg) {
+    const d = base('zhou', msg || '舊鐵料加點銅錢，就能換一把趁手的刀。'), up = ST.up.eq_wp_01 | 0, hasBlade = has('eq_wp_01') > 0;
+    if (!hasBlade) {
+      const withIron = has('oldIron') > 0, price = withIron ? PRICE.forge : PRICE.forgeNoIron;
+      d.choices.push(ch('打一把精鋼快意刀', () => { if (coins() < price) return D.zhou('銅錢不夠。'); if (withIron && !take('oldIron')) return D.zhou('舊鐵料呢？'); pay(price); give('eq_wp_01'); equip('blade', 'eq_wp_01'); return D.zhou('叮叮噹噹一陣，一把精鋼快意刀出爐了。（佩刀・外功 +22，已換上）'); },
+        { note: withIron ? '舊鐵料＋' + pr(price) : pr(price), pri: true, disabled: coins() < price, reason: '銅錢不足（需 ' + price + ' 文）' }));
+    } else if (up < 3) {
+      const price = PRICE.up[up], ok = has('it_25') > 0 && coins() >= price;
+      d.choices.push(ch('淬鍊快意刀・+' + (up + 1), () => { if (!(has('it_25') > 0 && coins() >= price)) return D.zhou('需要精鐵淬火石和 ' + price + ' 文。'); take('it_25'); pay(price); ST.up.eq_wp_01 = up + 1; if (ST.gear.blade && ST.gear.blade.id === 'eq_wp_01') ST.gear.blade.up = up + 1; save(); recalc(); return D.zhou('刀身淬了一層青光。（精鋼快意刀 +' + (up + 1) + '，外功再 +6）'); },
+        { note: '淬火石＋' + pr(price), disabled: !ok, reason: has('it_25') ? '銅錢不足（需 ' + price + ' 文）' : '需要精鐵淬火石' }));
+    }
+    d.choices.push(buyCh('it_25', PRICE.it_25, t => D.zhou(t)));
+    d.choices.push(buyCh('it_43', PRICE.it_43, t => D.zhou(t)));
+    if (hasBlade && !(ST.gear.blade && ST.gear.blade.id === 'eq_wp_01')) d.choices.push(ch('佩上快意刀', () => { equip('blade', 'eq_wp_01'); return D.zhou('刀已上身。'); }));
+    return d;
+  },
+  ye(msg) {
+    const d = base('ye', msg || '金創散能應急，聚氣散也有備貨。'), dc = deliverCh('ye', t => D.ye(t)); if (dc) d.choices.push(dc);
+    const ft = ST.flags.freeHealT, hurt = PL.hp < PL.hpMax * .3, freeOk = hurt && (ft == null || XX.time - ft > 600 || XX.time < ft);   // 懸壺濟世: once per 10 min (XX.time restarts per session)
+    if (hurt) d.choices.push(ch('懸壺濟世（免費救治）', () => { if (!freeOk) return D.ye('剛替你治過，傷藥也得省著用。'); ST.flags.freeHealT = XX.time; save(); try { C.healPlayer(PL.hpMax, true); } catch (e) { PL.hp = PL.hpMax; } return D.ye('傷口敷好了。年輕人，別逞強。'); }, { pri: true, disabled: !freeOk, reason: '十分鐘內只救治一次' }));
+    d.choices.push(buyCh('pill_11', PRICE.pill_11, t => D.ye(t)));
+    d.choices.push(buyCh('pill_12', PRICE.pill_12, t => D.ye(t)));
+    d.choices.push(buyCh('pill_13', PRICE.pill_13, t => D.ye(t)));
+    d.choices.push(ch('兩株艾草換金創散', () => { if (!take('herb', 2)) return D.ye('艾草不夠兩株。'); give('pill_11'); return D.ye('換給你一份止血金創散。'); }, { note: '艾草 ' + has('herb') + '/2', disabled: has('herb') < 2, reason: '需要兩株艾草' }));
+    d.choices.push(ch('兩份石蟾酥換小還丹', () => { if (!take('toadVenom', 2)) return D.ye('石蟾酥不夠兩份。'); give('pill_12'); return D.ye('石蟾酥入藥最好。這顆少林小還丹給你。'); }, { note: '石蟾酥 ' + has('toadVenom') + '/2', disabled: has('toadVenom') < 2, reason: '需要兩份石蟾酥' }));
+    return d;
+  },
+  wu(msg) {
+    const d = base('wu', msg || '乾糧、淬火石都有，也收你從林子裡帶回來的東西。'), dc = deliverCh('wu', t => D.wu(t)); if (dc) d.choices.push(dc);
+    const back = t => D.wu(t);
+    d.cols = [{ head: '買', items: [buyCh('ration', PRICE.ration, back), buyCh('it_25', PRICE.it_25, back), buyCh('eq_rb_01', PRICE.eq_rb_01, back, { disabled: coins() < PRICE.eq_rb_01 || has('eq_rb_01') > 0, reason: has('eq_rb_01') ? '已有一套' : '銅錢不足（需 90 文）' })] },
+      { head: '賣', items: sellCols('wu', back, (k, it) => it.kind === 'mat' && k !== 'antiqueCoin' && k !== 'oldCoin'), none: '沒有可賣的山貨' }];
+    if (has('eq_rb_01') && !(ST.gear.robe && ST.gear.robe.id === 'eq_rb_01')) d.choices.push(ch('換上粗布勁裝', () => { equip('robe', 'eq_rb_01'); return D.wu('合身！像個走江湖的了。（氣血 +90、外防 +14）'); }, { pri: true }));
+    return d;
+  },
+  lian(msg) {
+    const d = base('lian', msg || '客官喝茶還是聽故事？北邊山上的事，我這兒聽得最多。');
+    d.choices.push(ch('來一壺清茶', () => { if (!pay(PRICE.tea)) return D.lian('銅錢不夠。'); addBuff('tea'); return D.lian('雨前的清茶，喝了耳聰目明。（清茶醒神：內力回復 +15%，五分鐘）'); }, { note: pr(PRICE.tea), disabled: coins() < PRICE.tea, reason: '銅錢不足' }));
+    const next = RUMORS.find(r => !ST.flags['ru_' + r.id]);
+    d.choices.push(ch('打聽傳聞', () => { if (!next) return D.lian('新鮮事都說給你聽了，改日再來。'); if (!pay(PRICE.rumor)) return D.lian('銅錢不夠。'); ST.flags['ru_' + next.id] = 1; save(); mkT = -1; toast('輿圖上標記了「' + next.name + '」'); return D.lian(next.line + '\n（輿圖上標記了「' + next.name + '」）'); },
+      { note: next ? pr(PRICE.rumor) : '已聽完', disabled: !next || coins() < PRICE.rumor, reason: next ? '銅錢不足' : '沒有新傳聞了' }));
+    return d;
+  },
+  qian(msg) {
+    const d = base('qian', msg || '東西好壞，一眼便知。'), back = t => D.qian(t), dc = deliverCh('qian', back); if (dc) d.choices.push(dc);
+    d.stones = PL.stones | 0;
+    if (has('oldCoin')) d.choices.push(ch('請朝奉鑑定舊錢', () => { take('oldCoin'); give('antiqueCoin'); return D.qian('嗯……這是前朝的古錢，品相不差。值八十文。'); }, { note: '免費', pri: true }));
+    const st = PL.stones | 0;
+    d.choices.push(ch('以靈石兌銅錢（1 → 20 文）', () => { if ((PL.stones | 0) < 1) return D.qian('仙家的靈石，你身上可沒有。'); try { if (C.addStones) C.addStones(-1); else PL.stones--; } catch (e) { PL.stones = Math.max(0, (PL.stones | 0) - 1); } addCoins(20, 'exchange'); return D.qian('一塊靈石，二十文，童叟無欺。（不收銅錢換回靈石）'); }, { note: '靈石 ' + st, disabled: st < 1, reason: '沒有靈石' }));
+    if (st >= 5) d.choices.push(ch('兌五塊靈石（→ 100 文）', () => { if ((PL.stones | 0) < 5) return D.qian('不夠五塊。'); try { C.addStones(-5); } catch (e) { PL.stones -= 5; } addCoins(100, 'exchange'); return D.qian('五塊靈石，一百文。'); }, { note: '靈石 ' + st }));
+    d.cols = [{ head: '典當', items: sellCols('qian', back, (k, it) => it.kind !== 'quest'), none: '沒有可典當的東西' }];
+    return d;
+  },
+  xubo(msg) {
+    const d = base('xubo', msg || '上炷香，走夜路也安心些。');
+    d.choices.push(incenseCh(t => D.xubo(t)));
+    d.choices.push(ch(ST.respawn === 'temple' ? '已設土地廟為歸處　✓' : '設為歸處（倒下時回到這裡）', () => { setRespawn('temple'); return D.xubo('土地公記下你了。往後若有閃失，魂魄自會回到廟前。'); }, { disabled: ST.respawn === 'temple', reason: '已是歸處' }));
+    if (ST.respawn === 'temple') d.choices.push(ch(ST.sect ? '改回宗門為歸處' : '改回家中為歸處', () => { setRespawn(ST.sect ? 'sect' : 'home'); return D.xubo('好，好。'); }));
+    return d;
+  },
+  xuDaniang(msg) { const d = base('xuDaniang', msg || (ST.flags.p_vegPlot ? '艾草拿去給葉郎中，他用得上。' : '菜畦旁有幾株艾草，郎中用得上。')); const dc = deliverCh('xuDaniang', t => D.xuDaniang(t)); if (dc) d.choices.push(dc); return d; },
+  linDaniang(msg) { const d = base('linDaniang', msg || (ST.flags.p_basket ? '路上買點吃的，別餓著。' : '竹籃裡的銅錢，是替你留的。')); const dc = deliverCh('linDaniang', t => D.linDaniang(t)); if (dc) d.choices.push(dc); return d; },
+  ashun(msg) { return base('ashun', msg || (ST.flags.p_waterJar ? '朝奉說那是古錢嗎？哇！' : '水缸邊撿到一枚舊錢，你拿去問問朝奉吧！')); },
+  zhao(msg) {
+    const d = base('zhao', msg || '往北上下山道是仙門，往西出鎮西道是竹林，走遠記得帶藥。');
+    d.choices.push(ch('問路', () => D.zhao('鎮口往北是下山道，登上去便是山門；鎮西道出牌坊往西，通靈竹林；南湖邊有渡口，北碼頭就在這兒旁邊，兩文錢坐一趟。')));
+    d.choices.push(ch('江湖提點', () => D.zhao('竹林裡的竹靈會遠遠丟竹葉鏢，別站著挨；青狐撲人前會伏低身子，看準了就閃。打不過就跑，回鎮上可沒有妖物。')));
+    d.choices.push(ferryCh('south', t => D.zhao(t)));
+    return d;
+  },
+  boatman(msg) {
+    const m = ST.main, d = base('boatman');
+    if (m === 6 && has('crate')) {
+      take('crate', has('crate')); addCoins(30, 'quest'); setStage(7, true); toast('交付貨箱，獲得 30 文'); toast('主線・' + MAIN[7].t + '：' + MAIN[7].x);
+      d.text = msg || '好，貨我收了。……你要上山？那得先找族長要薦書。';
+    } else d.text = msg || (m < 6 ? '要過河？兩文錢，北碼頭到南渡口。' : '雲海上起風了，船得早些靠岸。');
+    const dc = deliverCh('boatman', t => D.boatman(t)); if (dc) d.choices.push(dc);
+    d.choices.push(ferryCh('north', t => D.boatman(t)));
+    return d;
+  },
+  yunshang(msg) {
+    const m = ST.main, d = base('yunshang');
+    if (!ST.sect && m === 8 && has('letter')) { joinSect(); d.text = msg || '凡塵中人……沈家的孩子？薦書在此，靈根亦清。好——自今日起，你便是雲夢宗外門弟子。'; d.choices.push(ch('拜謝', () => null, { pri: true })); return d; }
+    d.text = msg || (ST.sect ? '登仙階上便是宗門。修行之事，靜心為要。' : '山門重地。持薦書者，方可入門。');
+    if (ST.sect) d.choices.push(ch('請教修行', () => D.yunshang('靈石是修行之資，擊退妖物、服丹回氣都用得上。技能書裡的仙門功法，如今你都可以修習了。')));
+    return d;
+  }
+};
+function incenseCh(after) {
+  const poor = coins() < PRICE.incense;
+  return ch('上香祈福', () => { if (!pay(PRICE.incense)) return after('香火錢不夠。'); addBuff('bless'); tbCall('emote', 'xubo', 'bow'); return after('香煙裊裊。（土地庇佑：移動 +10%、氣血回復 +20%，五分鐘）'); }, { note: pr(PRICE.incense), disabled: poor, reason: '銅錢不足（需 5 文）' });
+}
+function jobLine() {
+  const j = ST.job; if (!j) return '告示上的差事都是正經生意，一次接一件。';
+  const J = JOBS.find(q => q.id === j.id); if (!J) return '';
+  if (j.kind === 'hunt' && (j.have | 0) >= j.need) return '辦得漂亮！來，這是你的酬勞。';
+  return '「' + J.name + '」還沒辦完？' + J.text;
+}
+function addJobChoices(d, back) {
+  const j = ST.job;
+  if (j) {
+    const J = JOBS.find(q => q.id === j.id);
+    if (j.kind === 'hunt' && (j.have | 0) >= j.need && J) d.choices.push(ch('交差・' + J.name, () => { ST.job = null; ST.jobsDone = (ST.jobsDone | 0) + 1; addCoins(J.reward, 'job'); if (J.item) give(J.item, 1); save(); XX.emit('townJob', null); return back('差事完成，得 ' + J.reward + ' 文' + (J.item ? '、' + iname(J.item) : '') + '。'); }, { pri: true, note: '+' + pr(J.reward) }));
+    d.choices.push(ch('放棄差事', () => { if (has('parcel')) take('parcel', has('parcel')); ST.job = null; save(); XX.emit('townJob', null); return back('差事退回了。'); }));
+    return;
+  }
+  if (ST.main < 7) return;
+  for (const J of JOBS) {
+    d.choices.push(ch((J.kind === 'deliver' ? '送件・' : '獵妖・') + J.name, () => takeJob(J.id) ? back('「' + J.name + '」交給你了。' + J.text) : back('接不了。'), { note: '+' + pr(J.reward) + (J.item ? '＋丹' : '') }));
+  }
+}
+function takeJob(id) {
+  if (ST.job || ST.main < 7) return false;
+  const J = JOBS.find(q => q.id === id); if (!J) return false;
+  ST.job = J.kind === 'deliver' ? { id, kind: 'deliver', target: J.target, need: 1, have: 0, reward: J.reward, item: 'parcel' } : { id, kind: 'hunt', target: J.type || 'elite', need: J.need, have: 0, reward: J.reward };
+  if (J.kind === 'deliver') give('parcel', 1);
+  save(); XX.emit('townJob', ST.job); return true;
+}
+function dropJob() { if (!ST.job) return false; if (has('parcel')) take('parcel', has('parcel')); ST.job = null; save(); XX.emit('townJob', null); return true; }
+function boardDialog(msg) {
+  const d = { id: 'noticeboard', seal: '鏢', name: '順水鏢局・告示', title: '', coins: coins(), text: msg || (ST.main < 7 ? '告示上貼滿了差事，鏢頭說要先替吳貨郎把貨箱的事辦妥，才肯把差事交給你。' : jobLine()), choices: [] };
+  addJobChoices(d, t => boardDialog(t));
+  return d;
+}
+// bag (行囊)
+function openBag(msg) { try { XX.ui.talk(bagDlg(msg)); } catch (e) { XX.logErr('townLife.bag', e); } return true; }
+function bagDlg(msg) {
+  const b = ST.gear.blade, r = ST.gear.robe;
+  const d = { id: 'bag', bag: true, seal: '囊', name: '行囊', title: '', coins: coins(), stones: PL.stones | 0, choices: [],
+    text: msg || ('佩刀：' + (b ? ITEMS[b.id].name + ((ST.up.eq_wp_01 | 0) && b.id === 'eq_wp_01' ? ' +' + ST.up.eq_wp_01 : '') : '空') + '　衣：' + (r ? ITEMS[r.id].name : '尋常布衣') + (ST.job ? '\n差事：' + (JOBS.find(q => q.id === ST.job.id) || {}).name : '')) };
+  const items = [];
+  for (const k in ST.bag) {
+    const it = ITEMS[k]; if (!it) continue;
+    const eq = (ST.gear.blade && ST.gear.blade.id === k) || (ST.gear.robe && ST.gear.robe.id === k);
+    const verb = it.kind === 'pill' ? '服用' : it.kind === 'use' ? '使用' : (it.kind === 'blade' || it.kind === 'robe') ? (eq ? '已裝備' : '裝備') : '';
+    items.push(ch((verb ? verb + '・' : '') + it.name, () => bagDlg(verb && !eq ? useItem(k) : it.desc || it.name), { note: '×' + has(k), small: it.desc && !verb ? '' : '', disabled: false }));
+  }
+  d.cols = [{ head: '物品', items, none: '行囊空空' }];
+  if (b) d.choices.push(ch('卸下佩刀', () => { equip('blade', null); return bagDlg('收起了佩刀。'); }));
+  return d;
+}
+
+// =====================================================================================================
+// 11. interaction: NPCs, ambient barks, gameplay props
+// =====================================================================================================
+function face(id) { tbCall('face', id, P.x, P.z, 5); }
+function talk(id) {
+  const n = npcDef(id); if (!n) return false;
+  XX.emit('townTalk', id); visit(id); face(id);
+  if (n.ambient) { const b = barkOf(n); const k = (ST.flags['b_' + id] | 0) % b.length; ST.flags['b_' + id] = k + 1; const r = npcRec(id) || n; floatAt(r.x, (isFinite(r.y) ? r.y : P.y) + 2.25 * (r.scale || 1), r.z, b[k], '#fff6e2', .85); toast(n.name + '：「' + b[k] + '」'); return true; }
+  const f = D[id]; if (!f) return false;
+  let d = null; try { d = f(); } catch (e) { XX.logErr('townLife.dialog.' + id, e); d = null; }
+  if (!d) return false;
+  tbCall('setAnim', id, 'talk');
+  d.onClose = () => tbCall('setAnim', id, 'idle');
+  try { return XX.ui.talk ? XX.ui.talk(d) : (toast(d.name + '：「' + d.text + '」'), true); } catch (e) { XX.logErr('townLife.talk', e); return false; }
+}
+function takeProp(id) { const r = propRec(id); if (r) { r.glint = false; r.off = true; } ST.flags['p_' + id] = 1; save(); }
+const PROPS = {
+  woodshed: {
+    label: () => '查看柴房',
+    act() {
+      if (ST.flags.p_woodshed) { toast('柴房裡只剩柴火了。'); return; }
+      if (!ST.sect && (ST.main | 0) < 1) { toast('先去跟沈嬸說一聲吧。'); return; }
+      give('woodSword'); give('pill_11', 2); give('oldIron'); addCoins(12, 'woodshed'); equip('blade', 'woodSword'); takeProp('woodshed');
+      toast('取得 木劍、止血金創散 ×2、舊鐵料、12 文'); toast('木劍已佩上（外功 +4）');
+      if (ST.main <= 1) setStage(2);
+    }
+  },
+  vegPlot: { label: () => '查看菜畦', act() { if (ST.flags.p_vegPlot) return; give('herb', 2); takeProp('vegPlot'); toast('採了兩株艾草'); } },
+  basket: { label: () => '查看竹籃', act() { if (ST.flags.p_basket) return; addCoins(8, 'basket'); takeProp('basket'); toast('竹籃裡有 8 文銅錢'); } },
+  waterJar: { label: () => '查看水缸', act() { if (ST.flags.p_waterJar) return; give('oldCoin'); takeProp('waterJar'); toast('水缸邊撿到一枚舊錢'); } },
+  noticeboard: { label: () => '查看鏢局告示', act() { XX.emit('townTalk', 'noticeboard'); try { XX.ui.talk(boardDialog()); } catch (e) { XX.logErr('townLife.board', e); } } },
+  incense: { label: () => '上香', act() { XX.emit('townTalk', 'incense'); try { XX.ui.talk({ id: 'incense', seal: '香', name: '土地廟・香爐', title: '', coins: coins(), text: '香爐裡積了厚厚一層香灰。', choices: [incenseCh(t => ({ id: 'incense', seal: '香', name: '土地廟・香爐', coins: coins(), text: t, choices: [] }))] }); } catch (e) { XX.logErr('townLife.incense', e); } } },
+  northPier: { label: () => '北碼頭・搭渡船', act() { XX.emit('townTalk', 'northPier'); try { XX.ui.talk({ id: 'northPier', seal: '渡', name: '北碼頭', title: '', coins: coins(), text: '小船靠在石階下，船家在南渡口。坐一趟兩文錢。', choices: [ferryCh('south', t => ({ id: 'northPier', seal: '渡', name: '北碼頭', coins: coins(), text: t, choices: [] }))] }); } catch (e) { XX.logErr('townLife.pier', e); } } },
+  crate: {
+    label: () => '取回貨箱',
+    act() {
+      if (ST.main !== 5) { toast('一只破了角的貨箱。'); return; }
+      if ((ST.flags.crateKills | 0) < 3) { toast('竹靈還在附近！'); return; }
+      give('crate'); ST.flags.crate = 1; give('pill_12'); takeProp('crate'); setStage(6, true);
+      toast('取回貨箱，獲得少林小還丹'); toast('主線・' + MAIN[6].t + '：' + MAIN[6].x);
+    }
+  },
+  well: { label: () => '查看水井', act() { toast('井水清涼，映著一方灰白的天。'); } }
+};
+function propOff(p) {
+  if (p.id === 'crate') return ST.main !== 5 || !!ST.flags.crate || (ST.flags.crateKills | 0) < 3;
+  if (p.id === 'woodshed' && !ST.sect && (ST.main | 0) < 1) return true;   // [L5] 沈嬸 sends you there first
+  if (/^(woodshed|vegPlot|basket|waterJar)$/.test(p.id)) return !!ST.flags['p_' + p.id];
+  if (p.id === 'northPier') { if (RIDE.on && performance.now() - RIDE.t > 6000) RIDE.on = false; return RIDE.on; }
+  return false;
+}
+const REG = [], PIT = {}; let regSrc = '';
+function bindAll() {
+  const pfx = XX.playerFx; if (!pfx || !pfx.addInteractable) return false;
+  for (const f of REG) { try { f(); } catch (e) { /* stale */ } } REG.length = 0;
+  for (const n of WT.npcs) {
+    const rec = npcRec(n.id); if (!rec) continue;
+    rec.label = (n.ambient ? '搭話・' : '交談・') + n.name; rec.onInteract = () => talk(n.id); if (!(rec.r > 0)) rec.r = 2.4;
+    // bystanders: shorter reach; functional NPCs: priority (阿蓮 stands among the tea guests, 吳貨郎 near a stall …)
+    if (n.ambient) rec.r = Math.min(rec.r, 1.8); else rec.prio = 1.5;
+    REG.push(pfx.addInteractable(rec));
+  }
+  for (const p of WT.props) {
+    const A = PROPS[p.id]; if (!A) continue;
+    const rec = propRec(p.id); if (!rec) continue;
+    // our own prompt record (props never move): ground y from the terrain — a lane-B record may carry the town level
+    // (1.6) for props out in the wild such as the bamboo crate (ground 7.35), and the prompt needs |Δy| < 3
+    const gy = groundAt(rec.x, rec.z, 'p:' + p.id), y = isFinite(rec.y) && Math.abs(rec.y - gy) < 1.2 ? rec.y : gy;
+    const it = { id: p.id, x: rec.x, y, z: rec.z, r: Math.max(rec.r > 0 ? rec.r : (p.r || 1.8), 2.3),   // props sit against walls / counters: the body stops ~1.9 m short
+      label: A.label, onInteract: () => { XX.emit('townTalk', p.id); A.act(); syncProps(); }, off: false, rec };
+    if (p.id === 'northPier') it.r = Math.max(it.r, 3.6);              // the pier prop stands in 鎮口潭: reachable from the quay
+    PIT[p.id] = it;
+    rec.off = it.off = propOff(p); if (rec.off && p.id !== 'crate') rec.glint = false;
+    REG.push(pfx.addInteractable(it));
+  }
+  regSrc = TB() ? 'town' : 'static';
+  return true;
+}
+function syncProps() {
+  for (const p of WT.props) { if (!PROPS[p.id]) continue; const r = propRec(p.id); if (!r) continue; const off = propOff(p); r.off = off; if (PIT[p.id]) PIT[p.id].off = off; if (/^(woodshed|vegPlot|basket|waterJar)$/.test(p.id)) r.glint = !off && !ST.flags['p_' + p.id]; else if (p.id === 'crate') r.glint = ST.main === 5 && !ST.flags.crate; }
+  // ambient NPCs off-roster (day-only at night, night-only by day) have no prompt; the boatman during a crossing neither
+  const nt = isNightT();
+  for (const n of WT.npcs) { const r = npcRec(n.id); if (!r) continue; r.off = (n.day && nt) || (n.night && !nt) || (n.id === 'boatman' && RIDE.on) || false; }
+}
+function isNightT() { const t = (typeof S !== 'undefined' && S && isFinite(S.tod)) ? S.tod : 12; return t >= 19.5 || t < 5.5; }
+XX.on('townReady', () => { try { bindAll(); syncProps(); } catch (e) { XX.logErr('townLife.rebind', e); } });
+
+// =====================================================================================================
+// 12. ticks: buffs, crate, dojo, drills, rumours visited, free-stage timer, B-late rebind
+// =====================================================================================================
+let slowT = 0, buffSaveT = 0;
+XX.reg('tick', function townLifeTick(dt) {
+  if (!ST) return;
+  if (XX.state === 'play' && dt > 0) {
+    let gone = false; for (const k in ST.buffs) { ST.buffs[k] -= dt; if (ST.buffs[k] <= 0) { delete ST.buffs[k]; gone = true; toast((BUFFS[k] ? BUFFS[k].name : '增益') + '已散'); } }
+    if (gone) { save(); recalc(); }
+    if ((buffSaveT += dt) > 10) { buffSaveT = 0; if (Object.keys(ST.buffs).length) save(); }
+    drillTick(dt);
+  }
+  slowT -= dt; if (slowT > 0) return; slowT = .25;
+  if (XX.state !== 'play' && XX.state !== 'paused') return;
+  crateTick(); dojoTick(); syncProps();
+  if (regSrc !== 'town' && TB()) bindAll();
+  for (const r of RUMORS) if (ST.flags['ru_' + r.id] && !ST.flags['rv_' + r.id] && hyp(P.x - r.x, P.z - r.z) < 25) { ST.flags['rv_' + r.id] = 1; save(); mkT = -1; toast('尋得傳聞之地・' + r.name); }
+  if (ST.main === 9 && !ST.flags.freeHide && XX.state === 'play') { ST.flags.freeT = (ST.flags.freeT || 0) + .25; if (ST.flags.freeT > 600 || (XX.zone && XX.zone.id === 'sect')) { ST.flags.freeHide = 1; save(); } }
+}, 'townLifeTick');
+XX.onReady(function townLifeInit() { bindAll(); syncProps(); applyRespawnIfPlaying(); }, 'townLifeInit');
+function applyRespawnIfPlaying() { if (XX.state === 'play') applyRespawn(); }
+
+// =====================================================================================================
+// 13. public API (§7.4) + debug
+// =====================================================================================================
+XX.townLife = {
+  get state() { return ST; },
+  items: ITEMS, buffs: BUFFS, jobs: JOBS, rumors: RUMORS, main: MAIN, prices: PRICE,
+  coins, addCoins, has, give, take, equip, gearMods, useItem, addBuff, buffList,
+  quest, setStage, markers, talk, job: () => ST.job, takeJob, dropJob,
+  respawnLabel, setRespawn, joined: () => !!ST.sect, joinSect,
+  showCoins: () => !ST.sect || !!(WT.isTown && WT.isTown(P.x, P.z)) || (XX.zone && XX.zone.id === 'town'),
+  begin, openBag, ferry, startDrill, drill: () => ({ on: DR.on, ok: DR.ok, seq: DR.seq, cue: DR.cue ? +DR.cue.t.toFixed(2) : null }),
+  crateMobs: () => CM.slice(), board: () => { try { XX.ui.talk(boardDialog()); return true; } catch (e) { return false; } },
+  prop: id => { const A = PROPS[id]; if (!A) return false; XX.emit('townTalk', id); A.act(); syncProps(); return true; },
+  load: loadState, save, bindAll, source: () => regSrc,
+  // test helper: click the dialog button whose label contains `text` (the real HUD button)
+  pick(text) {
+    const bs = document.querySelectorAll('#xhTalk.on button'); for (const b of bs) { if (b.textContent.indexOf(text) >= 0) { b.click(); return true; } }
+    return false;
+  },
+  // test / debug: stand at a site door (or an npc / prop)
+  goto(id) {
+    const s = siteOf(id), n = npcRec(id) || (s && s.npc ? npcRec(s.npc) : null), p = n ? null : propRec(id);
+    let x, z;
+    if (n) { const door = s ? s.door : [n.x + Math.sin(n.yaw || 0) * 2, n.z + Math.cos(n.yaw || 0) * 2]; let dx = door[0] - n.x, dz = door[1] - n.z; const l = hyp(dx, dz) || 1; dx /= l; dz /= l; x = n.x + dx * 1.6; z = n.z + dz * 1.6; }
+    else if (p) { x = p.x + 1.2; z = p.z; }
+    else if (s) { x = s.door[0]; z = s.door[1]; }
+    else return null;
+    const fx = n ? n.x : p ? p.x : x, fz = n ? n.z : p ? p.z : z + 1;
+    try { XX.teleport(x, z, Math.atan2(fx - x, fz - z)); } catch (e) { return null; }
+    return XX.debug.pos;
+  }
+};

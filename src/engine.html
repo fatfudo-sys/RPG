@@ -448,16 +448,25 @@ function xxM(name,a,b,c){const k='XX.'+name;if(xxBad[k]>=3)return;const x=window
 const XW=(()=>{try{const d=XXWD();return d&&Array.isArray(d.WATER)?d:null}catch(e){return null}})();
 const XW_CY=XW&&typeof XW.CLOUD_Y==='number'?XW.CLOUD_Y:-1e4;
 const XA=XXG(); /*[XX atmo] game mode: painterly sky gradient, layered height mist, cooler shadows (uniforms uXA/uXAMist, driven by L.xa/L.mist)*/
-function xwWet(x,z){if(!XW)return true;for(const c of XW.WATER){const dx=c.x1-c.x0,dz=c.z1-c.z0,l2=dx*dx+dz*dz;let t=l2>0?((x-c.x0)*dx+(z-c.z0)*dz)/l2:0;t=t<0?0:t>1?1:t;
-  if(Math.hypot(x-c.x0-dx*t,z-c.z0-dz*t)<c.r)return true}return false}
+function xwIn(c,x,z){const dx=c.x1-c.x0,dz=c.z1-c.z0,l2=dx*dx+dz*dz;let t=l2>0?((x-c.x0)*dx+(z-c.z0)*dz)/l2:0;t=t<0?0:t>1?1:t;return Math.hypot(x-c.x0-dx*t,z-c.z0-dz*t)<c.r}
+let XWL=null; /*[XX town] ungrouped capsules + grouped ones behind their group box*/
+function xwWet(x,z){if(!XW)return true;const L=XWL||(XWL={u:XW.WATER.filter(c=>!c.g),g:xwGroups()});for(const c of L.u)if(xwIn(c,x,z))return true;
+  for(const G of L.g)if(x>G.bb[0]&&x<G.bb[1]&&z>G.bb[2]&&z<G.bb[3]){for(const c of G.list)if(xwIn(c,x,z))return true}return false}
 const xwF=v=>{const t=(+v).toFixed(3);return t.indexOf('.')<0?t+'.':t};
+// [XX town] capsules with a group id (c.g, e.g. the 13 town canals) are tested only inside the group's box (+2 m): outside it the
+// distance is > 1 m, so the discard (d > 0) and xwShore (smoothstep(-4,1,d)) results are unchanged — the terrain FS pays for them only there.
+const xwSegS=c=>`d=min(d,xwSeg(p,vec4(${xwF(c.x0)},${xwF(c.z0)},${xwF(c.x1)},${xwF(c.z1)}),${xwF(c.r)}));`;
+function xwGroups(){const M=new Map();if(XW)for(const c of XW.WATER){if(!c.g)continue;let G=M.get(c.g);if(!G)M.set(c.g,G={list:[],bb:[1e9,-1e9,1e9,-1e9]});G.list.push(c);
+  G.bb[0]=Math.min(G.bb[0],c.x0-c.r,c.x1-c.r)-2;G.bb[1]=Math.max(G.bb[1],c.x0+c.r,c.x1+c.r)+2;G.bb[2]=Math.min(G.bb[2],c.z0-c.r,c.z1-c.r)-2;G.bb[3]=Math.max(G.bb[3],c.z0+c.r,c.z1+c.r)+2}return[...M.values()]}
 // GLSL: xwWetD(p) signed distance to the real-water regions (<0 inside); xwShore(p) 1 at water … 0 a few metres inland.
 const XW_GLSL=XW?`const float XW_CY=${xwF(XW_CY)};
 float xwSeg(vec2 p,vec4 s,float r){vec2 b=s.zw-s.xy;float t=clamp(dot(p-s.xy,b)/max(dot(b,b),1e-4),0.,1.);return length(p-s.xy-b*t)-r;}
-float xwWetD(vec2 p){float d=1e4;${XW.WATER.map(c=>`d=min(d,xwSeg(p,vec4(${xwF(c.x0)},${xwF(c.z0)},${xwF(c.x1)},${xwF(c.z1)}),${xwF(c.r)}));`).join('')}return d;}
+float xwWetD(vec2 p){float d=1e4;${XW.WATER.filter(c=>!c.g).map(xwSegS).join('')}${xwGroups().map(G=>`if(p.x>${xwF(G.bb[0])}&&p.x<${xwF(G.bb[1])}&&p.y>${xwF(G.bb[2])}&&p.y<${xwF(G.bb[3])}){${G.list.map(xwSegS).join('')}}`).join('')}return d;}
 float xwShore(vec2 p){return 1.-smoothstep(-4.,1.,xwWetD(p));}
-`:`const float XW_CY=-1e4;float xwWetD(vec2 p){return -1e4;}float xwShore(vec2 p){return 1.;}
-`;
+${(()=>{try{const R=window.XX&&XX.world&&XX.world.town&&XX.world.town.region;if(R)return `float xwTownR(vec2 p){vec2 q=abs(p-vec2(${xwF(R.cx)},${xwF(R.cz)}))/vec2(${xwF(R.rx)},p.y>${xwF(R.cz)}?${xwF(R.rzN||R.rz)}:${xwF(R.rz)});q*=q;float e=sqrt(sqrt(dot(q*q,vec2(1.))));return (1.-smoothstep(.96,1.02,e))*(1.-smoothstep(-199.,-197.5,p.y));}`}catch(e){}return 'float xwTownR(vec2 p){return 0.;}'})()}
+${(()=>{const G=xwGroups()[0];return G?`float xwTown(vec2 p){vec2 q=min(p-vec2(${xwF(G.bb[0])},${xwF(G.bb[2])}),vec2(${xwF(G.bb[1])},${xwF(G.bb[3])})-p);return smoothstep(0.,4.,min(q.x,q.y));}`:'float xwTown(vec2 p){return 0.;}'})()}
+`:`const float XW_CY=-1e4;float xwWetD(vec2 p){return -1e4;}float xwShore(vec2 p){return 1.;}float xwTown(vec2 p){return 0.;}float xwTownR(vec2 p){return 0.;}
+`; /*[XX town] xwTown(p): 1 inside the town water group's box (calm, dark jade canals), 0 elsewhere*/
 // ===================== end [XX] gate =====================
 
 const N=512,CELL=2,HALF=512,RN=1024,RHW=1.75;
@@ -498,7 +507,7 @@ function mkSite(kind,x,side,dr,along,across,D,seed){const dz=riverDZ(x),c=1/Math
 function xxSite(s){if(!s||typeof s!=='object')return null;const along=+s.along||12,across=+s.across||8,D=s.D!=null?+s.D:.8,seed=+s.seed||1,kind=s.kind==='B'?'B':'A';
   if(s.z==null)return mkSite(kind,+s.x||0,s.side<0?-1:1,s.dr!=null?+s.dr:12,along,across,D,seed);
   const a=+s.rot||0,t=Array.isArray(s.t)?s.t:[Math.cos(a),Math.sin(a)],n=Array.isArray(s.n)?s.n:[-t[1],t[0]];
-  return{kind,x:+s.x||0,z:+s.z,n,t,along,across,D,seed,half:Math.max(along,across)*1.6}}
+  return{kind,x:+s.x||0,z:+s.z,n,t,along,across,D,seed,half:Math.max(along,across)*1.6,iso:!!s.iso}} /*[XX town] iso: an isolated pond (duckweed map computed only in its own box)*/
 const SITES=Array.isArray(XXWD().SITES)?XXWD().SITES.map(xxSite).filter(Boolean):[mkSite('A',-20,-1,12,14,8,.6,3.1),mkSite('B',25,-1,14,12,8,1.8,7.7)]; /*[XX] XX.worldData.SITES*/
 function siteCarve(h,x,z){for(const s of SITES){const dx=x-s.x,dz=z-s.z;if(Math.abs(dx)>s.half*1.2||Math.abs(dz)>s.half*1.2)continue;
     const u=(dx*s.t[0]+dz*s.t[1])/s.along,v=(dx*s.n[0]+dz*s.n[1])/s.across;
@@ -801,7 +810,7 @@ void main(){if(vPos.y<uClipY)discard;vec2 p=vPos.xz;float e=CELL;
  float edgeN=(vnoise(p*.35)-.5)*.7+(vnoise(p*1.6)-.5)*.25;float ae=a+edgeN;
  float dirtA=(1.-smoothstep(RHW-.15,RHW+.25,ae))*rw;
  float worn=(1.-smoothstep(RHW+.2,RHW+1.9,ae))*rw;
- vec2 grad=vec2(Hx,Hz);
+ vec2 grad=vec2(Hx,Hz);${XW?'grad*=1.-xwTownR(p)*(1.-smoothstep(.06,.3,abs(vPos.y-1.6)));/*[XX town] flat streets read flat (the 2 m grid smears the canal carve)*/':''}
  if(rw>.001&&a<RHW*2.6)grad+=(roadProf(sd+.01)-roadProf(sd-.01))/.02*rw*rn;
  float peb=0.,cav=0.;
  float detK=(1.-smoothstep(16.,60.,d))*uRoadDetail*clamp(dirtA*1.15+worn*.3,0.,1.);
@@ -811,6 +820,7 @@ void main(){if(vPos.y<uClipY)discard;vec2 p=vPos.xz;float e=CELL;
  float gwob=(1.-smoothstep(30.,150.,d))*(1.-max(dirtA,worn));
  N=normalize(N+vec3(vnoise(p*.5)-.5,0,vnoise(p*.5+9.)-.5)*.25*gwob);
  float rockW=uG5.x>.5?smoothstep(uG5R,uG5R+.12,slope+(vnoise(p*.05)-.5)*.1):smoothstep(.22,.36,slope+(vnoise(p*.05)-.5)*.1);
+ ${XW?'rockW*=1.-xwTownR(p)*(1.-smoothstep(2.6,3.4,vPos.y));/*[XX town] no cliff facets on the smeared canal banks / streets*/':''}
  vec3 rock=mix(vec3(.58,.56,.52),vec3(.74,.70,.62),vnoise(vec2(vPos.y*.15,p.x*.02+p.y*.02)));
  rock*=.85+.2*vnoise(p*.4);
  float band=smoothstep(.4,.6,vnoise(vec2(vPos.y*.6,(p.x+p.y)*.01)));rock*=.92+.1*band;
@@ -841,7 +851,20 @@ ${XW?`  {// [XX world] stone paving: irregular flagstones (F2-F1 Voronoi joints)
    float jw=.06+.12*smoothstep(6.,40.,d);float joint=smoothstep(0.,jw,m2-m1);joint=mix(joint,1.,smoothstep(26.,80.,d));
    vec3 st=mix(vec3(.53,.545,.535),vec3(.65,.65,.62),fid)*(.92+.12*gr)*(.92+.14*mot);
    st=mix(st*.80,st,joint);
+   float tR=xwTownR(p);
+   if(tR>.001){// [XX town] 煙雨鎮: long granite strip slabs (條石) in running bond, cool grey, moss in the joints
+    float row=floor(p.y/.46);vec2 sq=vec2(p.x/1.55+hash12(vec2(row,7.1))*.9,p.y/.46);vec2 si=floor(sq),sf=fract(sq);
+    float jx=.028,jz=.075;
+    float jt=smoothstep(0.,jx,sf.x)*smoothstep(1.,1.-jx,sf.x)*smoothstep(0.,jz,sf.y)*smoothstep(1.,1.-jz,sf.y);
+    jt=mix(jt,1.,smoothstep(20.,60.,d));
+    float sh2=hash12(si+11.3);
+    vec3 ts=mix(vec3(.47,.49,.49),vec3(.60,.61,.60),sh2)*(.93+.10*gr)*(.94+.10*mot);
+    ts*=1.-.07*smoothstep(.55,.95,vnoise(p*vec2(.9,3.)+si.x));                                 // worn, darker slab centres
+    vec3 moss=mix(vec3(.25,.30,.22),vec3(.33,.37,.27),vnoise(p*3.1));
+    ts=mix(mix(ts*.72,moss,.55),ts,jt);
+    st=mix(st,ts,tR);}
    float xst=smoothstep(.13,.26,length(vec2(Hx,Hz)));          // stairways: tread / riser banding along the contours (0.3 m steps)
+   xst*=1.-tR*(1.-smoothstep(2.6,3.4,vPos.y));                                                  // [XX town] no contour banding on the smeared town grid (it drew a web of lines)
    if(xst>.01){float sb=fract(vPos.y/.3),sw=clamp(fwidth(vPos.y)/.3,.02,.5);float riser=1.-smoothstep(.16,.16+sw*2.,sb);float nose=smoothstep(1.-.10-sw,1.-.04,sb);
     float fd=1.-smoothstep(.25,.5,sw);xst*=1.-smoothstep(RHW-.5,RHW+.1,ae);st=mix(st,st/mix(.70,1.,joint),xst*.75);st=mix(st,st*mix(1.,.66,riser)*(1.+.10*nose),xst*fd);st=mix(st,st*.90,xst*(1.-fd));}
    float vg=smoothstep(RHW*.45,RHW+.3,ae);st=mix(st,mix(st,gm*.9,.55),vg*smoothstep(.35,.7,macro+mot*.3));
@@ -1330,7 +1353,7 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
  vec4 sc0=texture(uSceneC,suv);float plant=1.-sc0.a;
  if(plant>.985){o=vec4(sc0.rgb,1.);return;}
  if(lS<lF-.02){if(plant>.002){o=vec4(sc0.rgb,1.);return;}discard;}
- vec2 p=vBase;float terrH=hgt(p);${XW?'if(terrH< -8.||xwWetD(p)>0.)discard;':''}vec4 coast=shoreProfile(p,terrH);
+ vec2 p=vBase;float terrH=hgt(p);${XW?'if(terrH< -8.||xwWetD(p)>0.)discard;':''}vec4 coast=shoreProfile(p,terrH);float twn=${XW?'xwTown(p)':'0.'};
  float dSwash=vPos.y-terrH;float depV=max(dSwash,0.);float dist=distance(vPos,uCam);
  if(coast.x>.005&&dSwash<-.004)discard;
  float cover=mix(1.,smoothstep(-.004,.027,dSwash),smoothstep(.005,.15,coast.x));
@@ -1354,6 +1377,7 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
    // Plunge pool: radial boiling waves under the waterfall.
    float wfd=distance(p,uWF.xy);vec2 wfdir=(p-uWF.xy)/max(wfd,.2);
    if(uWF.w>0.&&wfd<uWF.z*2.4)grad+=wfdir*sin(wfd*5.2-uTime*7.5)*.14*exp(-wfd/uWF.z)*uWF.w;
+   grad*=1.-.68*twn; /*[XX town] still canals: ripple ~30 %*/
    vec3 N=normalize(vec3(-grad.x,1.,-grad.y));vec3 V=normalize(uCam-vPos);vec3 rd=-V;
  // ---- refraction: offset the scene lookup by the surface slope, reject samples in front of the water ----
  float th0=max(lS-lF,0.);
@@ -1383,7 +1407,7 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
   float dk=depV*uCDep;
   float amp=smoothstep(.015,.16,depV)*mix(1.,.18,smoothstep(.7,3.2,dk));
   float blurR=.02+.075*dk;
-  float sunA=shB*smoothstep(.05,.35,uL.y)*amp*occ*rng*uCaustK;
+  float sunA=shB*smoothstep(.05,.35,uL.y)*amp*occ*rng*uCaustK*(1.-.9*twn);
   if(sunA>.002){
    float rdx=uRW0.z/max(uRW0.w,1.),e=max(rdx*1.5,blurR*.6);
    float gain=.32*min(depV,1.3);
@@ -1412,12 +1436,13 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
  float dwN=uSurf>.5?duckTex(p)*(1.-.8*(1.-smoothstep(.5,1.1,distance(p,uPlayer.xz)))):0.;
  float riv=${XW?'0.':'(1.-smoothstep(6.,14.,abs(p.y-riverZ(p.x))))*smoothstep(-175.,-135.,p.x)*(1.-smoothstep(110.,150.,p.x))'};
  // Depth absorption preserves sand in the shallows; grazing angles pick up more sky.
-   vec3 ext=mix(vec3(.39,.17,.13),vec3(.34,.17,.16),riv)*uMurk;
+   vec3 ext=mix(vec3(.39,.17,.13),vec3(.34,.17,.16),riv)*uMurk*(1.+2.2*twn);
    vec3 Tr=exp(-ext*thick);
    vec3 scat=mix(mix(${XA?'vec3(.20,.47,.40),vec3(.085,.31,.30)':'vec3(.14,.46,.43),vec3(.065,.30,.39)'},smoothstep(.35,3.8,depV)),vec3(.105,.32,.28),riv)
              *(uAmb*.86+uSunC*.54*mix(.52,1.,sh))*shTint(sh);
+   scat=mix(scat,vec3(.16,.27,.24)*(uAmb*.9+uSunC*.32*mix(.6,1.,sh))*shTint(sh),twn); /*[XX town] dark jade canal water*/
    vec3 body=refr*Tr+scat*(1.-Tr);
-   float fr=.02+.98*pow(1.-clamp(dot(N,V),0.,1.),5.);
+   float fr=.02+.98*pow(1.-clamp(dot(N,V),0.,1.),5.);fr=mix(fr,.1+.9*pow(1.-clamp(dot(N,V),0.,1.),3.),twn);
    vec3 R=reflect(rd,N);R.y=abs(R.y);vec3 sky=skyBase(R);
    sky=mix(sky,vec3(dot(sky,vec3(.2126,.7152,.0722))),.28);
    // Half-resolution planar reflection: mirror at y = 0 lands on the same screen pixel.
@@ -2363,15 +2388,19 @@ function slopeJ(x,z){const hx=hBase(x+1,z)-hBase(x-1,z),hz=hBase(x,z+1)-hBase(x,
 function buildCliffRocks(){cliffRocks.length=0;let sd=24680;const rnd=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};
   const occ=new Set();
   const xwR=XW?330:480,xwMax=XW?260:160,xwP=XW?.075:.22;   /*[XX world] spread over the whole mountain instead of the first rows*/
-  for(let z=-xwR;z<xwR;z+=3)for(let x=-xwR;x<xwR;x+=3){if(cliffRocks.length>=xwMax)break;
-    const px=x+rnd()*3,pz=z+rnd()*3,h=hBase(px,pz);if(h<(XW?XW_CY+6:.8))continue;const sl=slopeJ(px,pz);if(sl<.3||rnd()>xwP)continue;
+  /*[XX town] game mode: decisions use XX_hPre(x,z) (the pre-town terrain inside the town window, null elsewhere) so the RNG sequence and
+    every boulder outside the town stay as before; XX_rockKeep(x,z,r) === false then only drops the placement (it still counts)*/
+  const hB=XW?(x,z)=>{const v=xxCall('XX_hPre',x,z);return typeof v==='number'?v:hBase(x,z)}:hBase;
+  const slB=XW?(x,z)=>{const hx=hB(x+1,z)-hB(x-1,z),hz=hB(x,z+1)-hB(x,z-1);return 1-1/Math.sqrt(1+.25*(hx*hx+hz*hz))}:slopeJ;let nAcc=0;
+  for(let z=-xwR;z<xwR;z+=3)for(let x=-xwR;x<xwR;x+=3){if(nAcc>=xwMax)break;
+    const px=x+rnd()*3,pz=z+rnd()*3,h=hB(px,pz);if(h<(XW?XW_CY+6:.8))continue;const sl=slB(px,pz);if(sl<.3||rnd()>xwP)continue;
     const k=Math.floor(px/7)+','+Math.floor(pz/7);if(occ.has(k)||mesaNear(px,pz,1.5))continue;
-    let gx=hBase(px+1,pz)-hBase(px-1,pz),gz=hBase(px,pz+1)-hBase(px,pz-1);const gl2=Math.hypot(gx,gz)||1;gx/=gl2;gz/=gl2;
+    let gx=hB(px+1,pz)-hB(px-1,pz),gz=hB(px,pz+1)-hB(px,pz-1);const gl2=Math.hypot(gx,gz)||1;gx/=gl2;gz/=gl2;
     const r=1.5+rnd()*2.3,sy=r*(.95+rnd()*.6);
     /*[XX world] hook 15: XX_rockOk(x,z,r) === false vetoes an auto-placed cliff boulder (paths, pads)*/if(XW&&xxCall('XX_rockOk',px,pz,r)===false)continue;
     const cx=px+gx*r*.42,cz=pz+gz*r*.42;
-    if(hBase(px+gx*r*1.7,pz+gz*r*1.7)<h+sy*.55)continue;           // cliff must continue above the rock
-    occ.add(k);cliffRocks.push({x:cx,z:cz,y:h-sy*.12,r,sy,seed:rnd(),rot:rnd()*6.283,cliff:true})}}
+    if(hB(px+gx*r*1.7,pz+gz*r*1.7)<h+sy*.55)continue;           // cliff must continue above the rock
+    occ.add(k);nAcc++;const rk={x:cx,z:cz,y:h-sy*.12,r,sy,seed:rnd(),rot:rnd()*6.283,cliff:true};if(!XW||xxCall('XX_rockKeep',cx,cz,r)!==false)cliffRocks.push(rk)}}
 // Cap blades: area-sample the transformed rock meshes and keep points inside the painted G4 cap.
 function capPointsForRock(rk,m,kind,out,rnd){
   const sh=ROCK_SHAPE[kind],sx=rk.r*sh[0],sy=rk.sy*sh[1],sz=rk.r*.9*sh[2],c=Math.cos(rk.rot),s=Math.sin(rk.rot);
@@ -4729,13 +4758,13 @@ function rabbitBuild(){const P={},mk=n=>P[n]=new KM(),W='#f6f3ef',WS='#ebe4dc',P
   h.ell([0,.272,.14],[.012,.008,.007],PK,{nu:8,nv:6});h.tube([[0,.264,.142],[0,.252,.142]],.002,'#d08a8c',{seg:4});   // 鼻＋人中
   for(const s of[-1,1]){const e=mk(s<0?'rEarL':'rEarR');e.ell([s*.012,-.1,0],[.04,.115,.017],W,{rot:[0,0,0],nu:14,nv:10});e.ell([s*.018,-.1,.0],[.028,.095,.012],PK,{nu:12,nv:8})}   // 垂耳（樞軸在耳根）
   return P}
-function rbInitCand(){const C=[];for(let z=-HALF+6;z<HALF-6;z+=4)for(let x=-HALF+6;x<HALF-6;x+=4){const h=hAt(x,z);if(h>.35&&waterH(x,z)-h<-.05&&Math.abs(hAt(x+1.5,z)-h)<.9&&Math.abs(hAt(x,z+1.5)-h)<.9)C.push([x,z])}RB.cand=C}
+function rbInitCand(){const C=[];/*[XX town] game: the pre-town terrain decides (same candidate list, same Math.random use as before the town)*/const hC=XW?(x,z)=>{const v=xxCall('XX_hPre',x,z);return typeof v==='number'?v:hAt(x,z)}:hAt;for(let z=-HALF+6;z<HALF-6;z+=4)for(let x=-HALF+6;x<HALF-6;x+=4){const h=hC(x,z);if(h>.35&&waterH(x,z)-h<-.05&&Math.abs(hC(x+1.5,z)-h)<.9&&Math.abs(hC(x,z+1.5)-h)<.9&&xxCall('XX_noRabbit',x,z)!==true/*[XX town] AD-23: no rabbits in 煙雨鎮 (game only)*/)C.push([x,z])}RB.cand=C}
 // 在玩家附近（25–90 m）隨機找一個地面位置生成兔子
-function rbSpawnNear(P){if(!RB.cand)rbInitCand();for(let k=0;k<60;k++){const a=Math.random()*6.283,d=25+Math.random()*65,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(Math.abs(x)>HALF-6||Math.abs(z)>HALF-6)continue;const h=hAt(x,z);if(h>.35&&waterH(x,z)-h<-.05){const r=rbSpawn(null);if(!r)return null;r.x=x;r.z=z;r.y=h;return r}}return null}
+function rbSpawnNear(P){if(!RB.cand)rbInitCand();for(let k=0;k<60;k++){const a=Math.random()*6.283,d=25+Math.random()*65,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(Math.abs(x)>HALF-6||Math.abs(z)>HALF-6)continue;const h=hAt(x,z);if(h>.35&&waterH(x,z)-h<-.05&&xxCall('XX_noRabbit',x,z)!==true/*[XX town]*/){const r=rbSpawn(null);if(!r)return null;r.x=x;r.z=z;r.y=h;return r}}return null}
 function rbSpawn(near){if(!RB.cand)rbInitCand();if(!RB.cand.length)return null;let p=null;for(let k=0;k<20&&!p;k++){const c=RB.cand[Math.random()*RB.cand.length|0];if(!near||Math.hypot(c[0]-near[0],c[1]-near[1])>18)p=c}
   if(!p)return null;const x=p[0]+(Math.random()-.5)*2,z=p[1]+(Math.random()-.5)*2;
   return{x,z,y:hAt(x,z),yaw:Math.random()*6.28,sc:.9+Math.random()*.28,st:'idle',t:0,wait:1+Math.random()*3,hop:0,hopT:.36,from:null,to:null,tgt:null,hops:0,hp:2,stun:0,flash:0,ear:0,earV:0,look:0,sit:0,vx:0,vz:0,dead:false,seed:Math.random()*100}}
-function rbFlower(x,z){const h=hAt(x,z);return h>.3&&waterH(x,z)-h<-.05}
+function rbFlower(x,z){const h=hAt(x,z);return h>.3&&waterH(x,z)-h<-.05&&xxCall('XX_noRabbit',x,z)!==true/*[XX town]*/}
 function rbUpdate(dt){if(!RB.inited){RB.inited=true;rbInitCand();for(let i=0;i<44;i++){const r=i<10?rbSpawnNear(S.player):rbSpawn(null);if(r)RB.list.push(r)}}
   const P=S.player,t=time;for(const r of RB.list){if(r.dead){if(t>r.respawn){const n=Math.random()<.6?rbSpawnNear(P):rbSpawn([P.x,P.z]);if(n)Object.assign(r,n)}continue}
     if(Math.hypot(r.x-P.x,r.z-P.z)>140&&Math.random()<dt*.15){const n=rbSpawnNear(P);if(n){Object.assign(r,n);continue}}
@@ -4751,7 +4780,7 @@ function rbUpdate(dt){if(!RB.inited){RB.inited=true;rbInitCand();for(let i=0;i<4
     r.y=hAt(r.x,r.z);r.earV+=(-r.ear*60-r.earV*8)*dt;r.ear+=r.earV*dt;if(Math.random()<dt*.4)r.earV+=(Math.random()-.5)*6;r.look=Math.sin(t*.7+r.seed)*.4}}
 function rbNextHop(r,threat){let dx=r.tgt[0]-r.x,dz=r.tgt[1]-r.z,d=Math.hypot(dx,dz);const L=r.fast?.9+Math.random()*.3:.45+Math.random()*.25;
   if(d<.2){r.st='idle';r.wait=.5+Math.random()*2;return}const st=Math.min(L,d),nx=r.x+dx/d*st,nz=r.z+dz/d*st;
-  if(!r.fast&&!rbFlower(nx,nz)){r.st='idle';r.wait=1;return}if(waterH(nx,nz)-hAt(nx,nz)>-.05){r.st='idle';r.wait=.4;return}
+  if(!r.fast&&!rbFlower(nx,nz)){r.st='idle';r.wait=1;return}if(waterH(nx,nz)-hAt(nx,nz)>-.05||xxCall('XX_noRabbit',nx,nz)===true/*[XX town]*/){r.st='idle';r.wait=.4;return}
   r.yaw=Math.atan2(dx,dz);r.from=[r.x,r.z];r.to=[nx,nz];r.hop=0;r.hopT=r.fast?.3:.38;r.st='hop';r.earV-=6}
 function rbHit(){const P=S.player,fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);let best=null,bd=2.1;
   for(const r of RB.list){if(r.dead)continue;const dx=r.x-P.x,dz=r.z-P.z,d=Math.hypot(dx,dz);if(d>bd||Math.abs(r.y-P.y)>1.2)continue;if(d>.4&&(dx*fx+dz*fz)/d<.25)continue;bd=d;best=r}
@@ -5798,7 +5827,7 @@ const DW={x0:0,z0:0,w:1,h:1,nx:1,nz:1,res:.35,data:null,tex:null};
 const PM={size:512,E:24,tex:null,fb:null,cx:0,cz:0,on:false,ok:false,M:null};
 const PADMAX=2400,PADBUF={lily:new Float32Array(PADMAX*8),round:new Float32Array(PADMAX*8),flower:new Float32Array(600*8)};
 const duckR=()=>S.surf?[34,30,24,18,12][AQ.lvl]:0;
-const aqRegions=()=>SITES.map(s=>({x:s.x,z:s.z,h:s.half*1.15}));
+const aqRegions=()=>SITES.map(s=>({x:s.x,z:s.z,h:s.half*1.15,iso:s.iso})); /*[XX town] iso passed through*/
 function duckAmtJS(x,z,depth){if(depth<.04)return 0;const zz=aquaZone(x,z,depth),sp=aquaSpeedJS(x,z);
   const a=(zz[0]*.85+zz[1]*.55)*(1-sstep(.1,.6,sp));if(a<.01)return 0;
   const n=fbm(x*.09+40,z*.09-7,3)*.5+.5,eb=1-sstep(.15,1.2,depth);return a*(XW?sstep(.60,.72,n+eb*.18)*.7:sstep(.50,.64,n+eb*.18))}
@@ -5806,10 +5835,10 @@ function duckAmtTex(x,z){const u=(x-DW.x0)/DW.res-.5,v=(z-DW.z0)/DW.res-.5,i=Mat
   if(i<0||j<0||i>=DW.nx-1||j>=DW.nz-1)return 0;const fx=u-i,fz=v-j,D=DW.data,n=DW.nx,k=j*n+i;
   return lerp(lerp(D[k],D[k+1],fx),lerp(D[k+n],D[k+n+1],fx),fz)/255}
 function buildAquatic(){
-  let sd=97531;const rnd=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};
+  let sd=97531,sdI=24601;const rnd0=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296},rndI=()=>{sdI=(Math.imul(sdI,1664525)+1013904223)>>>0;return sdI/4294967296};
   const regs=aqRegions(),pads=AQP.pads,G=1.2,hash=new Map();
   const near=(x,z,r,f)=>{const cx=Math.floor(x/G),cz=Math.floor(z/G);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=hash.get((cx+i)+','+(cz+j));if(!L)continue;for(const q of L)if(Math.hypot(q.rx-x,q.rz-z)<(q.rad+r)*f)return true}return false};
-  for(const R of regs)for(let z=R.z-R.h;z<R.z+R.h;z+=.42)for(let x=R.x-R.h;x<R.x+R.h;x+=.42){
+  for(const R of regs){const rnd=R.iso?rndI:rnd0;/*[XX town] iso ponds draw from their own sequence: the other sites stay as before*/for(let z=R.z-R.h;z<R.z+R.h;z+=.42)for(let x=R.x-R.h;x<R.x+R.h;x+=.42){
     const px=x+(rnd()-.5)*.4,pz=z+(rnd()-.5)*.4,depth=-hBase(px,pz);if(depth<.14)continue;
     const zz=aquaZone(px,pz,depth),A=zz[0],B=zz[1];if(A+B<.05)continue;
     const clus=fbm(px*.11+5,pz*.11-3,3)*.5+.5;
@@ -5820,20 +5849,24 @@ function buildAquatic(){
     if(pads.filter(q=>q.typ===typ).length>=PADMAX-1)continue;
     const q={rx:px,rz:pz,x:px,z:pz,vx:0,vz:0,rot:rnd()*6.283,w:0,rad,typ,seed:rnd(),age:Math.pow(rnd(),3),dens:rnd()*1.5,
       flower:typ===0&&B>.4&&rnd()<(XW?.36:.11),fcol:rnd()<(XW?.26:.55)?0:1,/*[XX visual] lotus blossoms, mostly pink*/fa:rnd()*6.283,open:.55+.45*rnd(),nb:null};
-    const k=Math.floor(px/G)+','+Math.floor(pz/G);(hash.get(k)||hash.set(k,[]).get(k)).push(q);pads.push(q)}
+    const k=Math.floor(px/G)+','+Math.floor(pz/G);(hash.get(k)||hash.set(k,[]).get(k)).push(q);pads.push(q)}}
   for(const p of pads){p.nb=[];const cx=Math.floor(p.rx/G),cz=Math.floor(p.rz/G);
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=hash.get((cx+i)+','+(cz+j));if(L)for(const q of L)if(q!==p&&Math.hypot(q.rx-p.rx,q.rz-p.rz)<p.rad+q.rad+.35)p.nb.push(q)}}
   // Duckweed: coverage map (also used by the water shader) and static fronds sorted into 4 m chunks.
-  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const R of regs){x0=Math.min(x0,R.x-R.h);x1=Math.max(x1,R.x+R.h);z0=Math.min(z0,R.z-R.h);z1=Math.max(z1,R.z+R.h)}
+  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const R of regs){if(R.iso)continue;x0=Math.min(x0,R.x-R.h);x1=Math.max(x1,R.x+R.h);z0=Math.min(z0,R.z-R.h);z1=Math.max(z1,R.z+R.h)}
   /*[XX] XX.worldData.SITES may be empty*/if(x1<x0){x0=z0=0;x1=z1=1}
+  /*[XX town] iso ponds: grow the map by whole cells (the other sites' cells keep their positions) and fill only their own boxes*/
+  const isoR=regs.filter(R=>R.iso),ob=[x0,x1,z0,z1];for(const R of isoR){if(R.x-R.h<x0)x0-=Math.ceil((x0-R.x+R.h)/DW.res)*DW.res;if(R.z-R.h<z0)z0-=Math.ceil((z0-R.z+R.h)/DW.res)*DW.res;x1=Math.max(x1,R.x+R.h);z1=Math.max(z1,R.z+R.h)}
   DW.nx=Math.ceil((x1-x0)/DW.res);DW.nz=Math.ceil((z1-z0)/DW.res);DW.x0=x0;DW.z0=z0;DW.w=DW.nx*DW.res;DW.h=DW.nz*DW.res;DW.data=new Uint8Array(DW.nx*DW.nz);
-  for(let j=0;j<DW.nz;j++)for(let i=0;i<DW.nx;i++){const x=x0+(i+.5)*DW.res,z=z0+(j+.5)*DW.res;DW.data[j*DW.nx+i]=Math.round(clamp(duckAmtJS(x,z,-hBase(x,z)),0,1)*255)}
+  for(let j=0;j<DW.nz;j++)for(let i=0;i<DW.nx;i++){const x=x0+(i+.5)*DW.res,z=z0+(j+.5)*DW.res;
+    if(isoR.length&&!(x>=ob[0]&&x<=ob[1]&&z>=ob[2]&&z<=ob[3])&&!isoR.some(R=>Math.abs(x-R.x)<R.h&&Math.abs(z-R.z)<R.h))continue;
+    DW.data[j*DW.nx+i]=Math.round(clamp(duckAmtJS(x,z,-hBase(x,z)),0,1)*255)}
   const fr=[];
-  for(const R of regs)for(let z=R.z-R.h;z<R.z+R.h;z+=.11)for(let x=R.x-R.h;x<R.x+R.h;x+=.11){
+  for(const R of regs){const rnd=R.iso?rndI:rnd0;for(let z=R.z-R.h;z<R.z+R.h;z+=.11)for(let x=R.x-R.h;x<R.x+R.h;x+=.11){
     const px=x+(rnd()-.5)*.1,pz=z+(rnd()-.5)*.1;let own=null;for(const Q of regs)if(Math.abs(px-Q.x)<Q.h&&Math.abs(pz-Q.z)<Q.h){own=Q;break}
     if(own!==R)continue;const a=duckAmtTex(px,pz);if(a<.02||rnd()>a*1.2)continue;
     if(near(px,pz,.02,1))continue;if(fr.length>=70000)break;
-    fr.push([px,pz,rnd()*6.283,.026+.012*rnd(),rnd(),rnd()*1.5])}
+    fr.push([px,pz,rnd()*6.283,.026+.012*rnd(),rnd(),rnd()*1.5])}}
   const CH=4,map=new Map();for(const f of fr){const k=Math.floor(f[0]/CH)+','+Math.floor(f[1]/CH);(map.get(k)||map.set(k,[]).get(k)).push(f)}
   const data=new Float32Array(Math.max(fr.length,1)*6),chunks=[];let o=0;
   for(const[k,L]of map){const[i,j]=k.split(',').map(Number);chunks.push({x0:i*CH-1.2,z0:j*CH-1.2,x1:(i+1)*CH+1.2,z1:(j+1)*CH+1.2,start:o,count:L.length});for(const f of L){data.set(f,o*6);o++}}

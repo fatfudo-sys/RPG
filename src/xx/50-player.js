@@ -341,7 +341,8 @@ function interTick(dt) {
   if (XX.state === 'play' && !PL.dead) for (const o of INTER.list) {
     if (!o || o.off) continue;
     const d = Math.hypot(o.x - P.x, o.z - P.z), r = o.r || 2.6;
-    if (d < r && Math.abs((o.y == null ? P.y : o.y) - P.y) < 3 && d < bd) { bd = d; best = o; }
+    const sc = d - (o.prio || 0);   // [XX town] prio (m): shopkeepers / quest NPCs win over a bystander standing next to them
+    if (d < r && Math.abs((o.y == null ? P.y : o.y) - P.y) < 3 && sc < bd) { bd = sc; best = o; }
   }
   if (best !== INTER.cur) { INTER.cur = best; XX.emit('interactFocus', best); }
 }

@@ -47,6 +47,16 @@ Available at early-module time (before the engine builds), so every later module
   `cold` 寒潭瀑, `creek` 竹溪落雲, `chasm` 斷雲瀑. `W.fallImpact(id) -> {x,y,z}|null` (for audio / mist).
 - `W.pois[]` `{id,name,x,z,y}`: vista 觀瀑台, lotus 蓮灣, spirePair 雙筍峰, cliffEdge 登仙台, summit 主峰之巔.
 - `W.heightFn(x,z)` — the analytic height (same as `window.XX_heightFn`); use engine `hAt` at runtime.
+- `W.town` — 煙雨鎮 static layout (lots, canals, basins, bridges, streets, sites, NPCs, props, willows, boats, helpers
+  `isTown / canalDist / lotAt / lotDist / reserved`). Full contract: `docs/modules/town.md` (§1.5 and "Lane A report").
+  The town adds 4 blobs, 4 anchors (faded out north of z −150), pads `townSquare dojoYard hallYard ferryQuay`, 13 `town:true`
+  paths (下山道 stairs, 鎮西道, 6 streets, 4 canal quays, 南湖岸), 13 `WATER` capsules with `g:1` (GLSL bbox early-out),
+  zone `town` (safe, r 92) and POI `townView` 望鎮台. `W.isSafe` is also true anywhere on the shelf (`W.town.isTown`).
+- Pre-town decisions: `W._int.PRE` (`hAt / blobSD / waterDist / padAt / pathDist / inWin`) and `window.XX_hPre(x,z)` give the
+  terrain as it was before the town inside the window x −118…112, z −398…−158 (lazily evaluated 2 m nodes). Tree / rock /
+  cliff-boulder decisions there are made on it, so every RNG sequence — and every tree and rock outside the town — is
+  byte-identical to before; results that no longer fit are dropped (`XX_rockKeep` for the engine boulders), new land gets
+  its own seeded pass (`W.newLand {trees, rocks, ghosts}`).
 
 Added at onReady (late module):
 
