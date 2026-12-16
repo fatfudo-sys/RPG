@@ -806,3 +806,28 @@ user-visible text in Traditional Chinese; run `node tools/shot.mjs --out … --e
   choice `c = {label, note, small, disabled, reason, pri, leave, act() → next dialog | null}`.
 - **Save**: the town state lives in the `town` key of `yunmeng.save.v1`. A save without it (pre-town) but with player
   progress loads as `born:'legacy'` — already a disciple, main 9, sect respawn, tracker hidden.
+
+## Addendum — refined route figures (`46-figures.js`, `XX.figKit`; spec `docs/modules/figures.md`)
+
+- **`XX.figKit`** (game mode only; `#dev` never initialises it): `ok` (false after any fatal GL / bake error → every
+  route figure falls back to the folk rig), `ready` (GL initialised), `cfg {lodNear 12, lodMid 35, hyst 1.5, nearMax 6,
+  bakeSliceMs 3, outline, springs, blink}`, `LOOKS` (descriptor table keyed by look key), `LOOKSTR` (87 roster look
+  string → key), `resolve(who, look) → key|null` (`who` key → exact roster look → token parser `tok:<look>`, ≤ 12
+  token looks), `keys()`, `bake(key)` (queued, time-sliced in `tick`), `isBaked(key)`, `flush()` (tools: finish every
+  queued bake now), `init()`, `tick(dt)`, `draw(list, n, refl)`, `selfTest() → report` (`{pass, errors, looks{tris, outline, verts, ms}, poseMs24, clip{key:{cm, anim}}, stats}`; cloth-vs-torso > 1 cm fails), `stats {drawn, near, mid, far,
+  tris, draws, poseMs, uploadMs, looks, bakeMs, vboKB, iboKB, multiDraw, batch, ubo}`. Tools only: `_pose`, `_skin`
+  (with `cfg.keepMesh`), `_dbg`.
+- **Route figure API** (`XX.route.build.fig`, 47): `add / set` take an optional **`who`** (string): a look key —
+  roster / plaza name (`'慕容凌霄'`, `'雲裳'`, `'玄松長老'`, `'林岫'` …), `'disc:0'…'disc:7'`, `'guard'`, `'cand:0'…'cand:5'`,
+  `'camp:A'…'camp:C'`, `'sect:m'`, `'sect:f'`. Without `who`, the `look` string resolves as above. Everything else is
+  unchanged. `XX.route.build.cfg.figRig`: `'v2'` (default) or `'folk'` (old instanced folk rig for every figure; the
+  camp 雲裳 goes back to the town rig). `XX.route.build.stats.figV2 / figTrisV2`: v2 figures / triangles this frame.
+- 87 passes `who: f.who || f.name` for its figures and sets `ys.who = '雲裳'` on the plaza 雲裳.
+- Look descriptor fields added in the final round (only read by 46): `guardOpen` (open guard stance instead of the
+  folded guard arms; 慕容凌霄), `robe.trouserSlot` (palette slot of the trouser shins under long robes; default `inner`).
+  Also a look key `'guard:R'` (right 山門 guardian). A figure in the `sit` anim stands its root on the ground under the
+  seat (47 places camp B at terrain height, not on the log's walk ramp).
+- **GL**: 46 is the first user of **uniform buffers** — bindings **0** (`XfB`, per-figure bone matrices) and **1**
+  (`XfPal`, per-look palettes); other modules must not use binding points 0–1. The face atlas is bound on **unit 7**
+  (scratch) right before the figure draw; the active unit is restored to 0. `WEBGL_multi_draw` when present (2 draws
+  per batch of ≤ 24 figures), else one `drawElements` per figure per pass.

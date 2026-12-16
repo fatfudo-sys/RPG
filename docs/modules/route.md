@@ -351,6 +351,11 @@ The default before L's first call is **closed** for all; L applies the saved sta
 
 ### 4.1 Rendering decision
 
+> **Superseded for rendering by [`figures.md`](figures.md)** (refined 競爭者・弟子 figures, `46-figures.js` / `XX.figKit`):
+> every route figure now resolves to a v2 look (`who` / roster look / token parser) and draws with the v2 rig; the folk
+> pipeline below stays only as the runtime fallback (`BLD.cfg.figRig = 'folk'`, or `figKit.ok === false`). The `fig` API
+> (`add / set / remove / get / count / ANIM`) is unchanged apart from the optional `who` field. See §16.
+
 - Claris (CH) is a singleton bound to the player's state machine; a second instance needs its own bone texture upload,
   the per-material passes and the outline per instance (≈ 20 draws and 60-100 k tris per rival) and the clip player is
   wired to `P`. Rejected.
@@ -604,7 +609,7 @@ B adds `forest` (trail at (−160,−276), yaw −1.4, cam [−1.4, −.05, 8], 
 | undergrowth (B) | 1 draw (+ 0 shadow), ≤ 3500 instances within 70 m (40 m at low), ≤ 120 k tris drawn, fade 50-70 m, CPU rebuild ≤ 0.15 ms when the camera moves 8 m (cell hash, no per-frame allocation) |
 | monsters | ≤ 18 live within 80 m, ≤ 8 aggro'd; enemies logic ≤ 0.35 ms / step in the `forest` view |
 | stairs (B) | static mesh ≤ 160 k tris total, ≤ 10 draws in any view (+1 markers, +1 barriers); lights ≤ 80 (halos instanced) / ≤ 30 with pools; colliders ≤ 450, ground prims via one fn with bbox early-out; build ≤ 150 ms |
-| route figures | ≤ 24 instances total, ≤ 900 tris each, 1 draw + 1 outline; CPU ≤ 0.05 ms / frame for posing |
+| route figures | **replaced by figures.md §9** (v2 rig: ≤ 24 drawn, 2 draws body + outline via `WEBGL_multi_draw`, near ≤ 3.4 k / mid ≤ 1.2 k / far ≤ 450 tris, ≤ 6 near, ≤ 80 k figure tris per frame); folk fallback as before: ≤ 900 tris each, 1 draw + 1 outline |
 | rivals | ≤ 3 active (one landing); AI ≤ 0.02 ms / rival / step; VFX through `XX.fx` within its caps (particles 3000 total) |
 | plaza / selection view | ≤ `hall med` + 25 draws, ≤ +250 k tris; ceremony FX ≤ 400 particles |
 | barriers | 1 instanced draw for all curtains in view (additive), only landings within 120 m |
@@ -1026,3 +1031,17 @@ are within ±10 % everywhere; forest 191 draws / 2.03 M tris / 2423 ms is inside
 ±40 % between runs on this host (the same build measured twice); no L tick allocates. The first views of every run show a
 decaying heap growth (≈ 1 MB/frame falling to < 150 KB within ~3 min of boot; also in route-W / route-B first views) — not
 traced to its source.
+
+## 16. As shipped — figures (競爭者・弟子 refinement)
+
+Rendering of every route figure moved to `46-figures.js` (`XX.figKit`); the binding spec and its as-built notes are in
+[`figures.md`](figures.md) (§6 look table, "Deviations … STEP 1 / STEP 2").
+- **API:** `XX.route.build.fig.add / set` take an optional `who` (roster name, `disc:i`, `cand:i`, `camp:A…C`, `guard`,
+  `sect:*`); without it the look string is mapped (`figKit.LOOKSTR`) or parsed into a `tok:` look (≤ 12). 87 passes
+  `who: f.who || f.name` and marks the plaza 雲裳 (`ys.who = '雲裳'`). `BLD.cfg.figRig = 'v2' | 'folk'` switches at runtime.
+- **Draw:** one `xfFig` program, 2 draws per UBO batch (body + outline, `WEBGL_multi_draw`), bones / palettes in uniform
+  blocks at bindings 0 / 1, face atlas on texture unit 7; 3 LODs (near ≤ 6, 12 m / 35 m).
+- **Camp:** 雲裳 is mirrored from the town NPC (`XX.town.setHidden('yunshang')`) into a v2 figure while v2 is on.
+- **Fallback:** folk rig (this file's §4.1 pipeline) when `figRig = 'folk'` or `figKit.ok === false`; `#dev` never
+  compiles the figure program.
+- Perf: see `.perf/fig.json` and figures.md "Deviations … STEP 2".

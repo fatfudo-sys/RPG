@@ -88,7 +88,10 @@ const VIEWS = [
   { id: 'forestNight', name: '青冥林古道夜 (forest trail at night: fireflies)', extra: true, x: -185, z: -276, yaw: -1.9, cam: [-1.9, -.04, 7], tod: 22 },
   { id: 'tiantiMid', name: '千級天梯中段仰望 (mid-stairway looking up toward the gate)', extra: true, x: -19, z: -113, yaw: 0, cam: [0, .05, 8] },
   { id: 'plaza', name: '選拔廣場‧測靈碑+比武台 (selection plaza: stele + duel ring)', extra: true, x: 0, z: -30, yaw: 0, cam: [0, -.1, 11] },
-  { id: 'den', name: '虎嘯岩 (tiger den clearing)', extra: true, x: -268, z: -246, yaw: -Math.PI / 2, cam: [-Math.PI / 2, -.04, 8] }
+  { id: 'den', name: '虎嘯岩 (tiger den clearing)', extra: true, x: -268, z: -246, yaw: -Math.PI / 2, cam: [-Math.PI / 2, -.04, 8] },
+  // [XX figures] STEP-1 test views (extra): the seven archetype figures on the plaza, v2 rig vs the same figures on the folk rig
+  { id: 'plazaV2', name: '選拔廣場‧七個新造型 (plaza: the 7 archetype figures, v2 rig)', extra: true, x: 0, z: -30, yaw: 0, cam: [0, -.1, 11], pre: "const F=XX.route.build.fig; for(const id of (window.__pfIds||[])) F.remove(id); window.__pfIds=[]; const W=['雲裳','慕容凌霄','玄松長老','鐵頭陀','石小虎','藍鳳兒','夜梟']; W.forEach((w,i)=>{ const near=i<3; window.__pfIds.push(F.add({who:w,x:near?(i-1)*1.6:(i-4.5)*1.8,y:P.y,z:near?-34:-25,yaw:Math.PI,anim:i===1?18:0})); }); XX.route.build.cfg.figRig='v2'; if(!XX.figKit.ready) XX.figKit.init(); if(XX.figKit.ready){ for(const w of W) XX.figKit.bake(w); XX.figKit.flush(); }" },
+  { id: 'plazaFolk', name: '選拔廣場‧同七人舊造型 (plaza: the same 7 figures, folk rig)', extra: true, x: 0, z: -30, yaw: 0, cam: [0, -.1, 11], pre: "const F=XX.route.build.fig; for(const id of (window.__pfIds||[])) F.remove(id); window.__pfIds=[]; const W=['雲裳','慕容凌霄','玄松長老','鐵頭陀','石小虎','藍鳳兒','夜梟']; W.forEach((w,i)=>{ const near=i<3; window.__pfIds.push(F.add({who:w,x:near?(i-1)*1.6:(i-4.5)*1.8,y:P.y,z:near?-34:-25,yaw:Math.PI,anim:i===1?18:0})); }); XX.route.build.cfg.figRig='folk'; if(XX.figKit.ready){ for(const w of W) XX.figKit.bake(w); XX.figKit.flush(); }" }
 ];
 if (A.list) { for (const v of VIEWS) console.log(v.id.padEnd(8), v.name); process.exit(0); }
 const QUALITIES = ['low', 'med', 'high', 'ultra'], DEFAULT_Q = 'med';

@@ -29,7 +29,7 @@ const BLD = XX.route.build = Object.assign(XX.route.build || {}, {
   ready: false,
   lights: [],          // stair lanterns: references into XX.arch.lights (read-only)
   crowd: {},           // ambient figure ids B adds: plaza disciples / candidates, camp candidates, gate guardians
-  cfg: { enabled: true, figs: true, figDist: 90, figDistLow: 60, figMax: 24, under: true, underDist: 70, underDistLow: 40, underMax: 3500,
+  cfg: { enabled: true, figs: true, figDist: 90, figDistLow: 60, figMax: 24, figRig: 'v2', under: true, underDist: 70, underDistLow: 40, underMax: 3500,
     fireflies: true, godRays: true, markers: true, fx: true, markerDist: 60 },
   stats: { tris: 0, chunks: 0, colliders: 0, lights: 0, pools: 0, buildMs: 0, under: 0, underDrawn: 0, figs: 0, figDrawn: 0, fx: 0, markers: 0 }
 });
@@ -1489,10 +1489,20 @@ function lookBits(look) {
 }
 const XCOL = { lilac: [.62, .52, .74], silver: [.74, .75, .78], gold: [.80, .62, .26], red: [.62, .16, .12], green: [.30, .46, .30], purple: [.40, .28, .52], crimson: [.55, .10, .14] };
 function animNum(a) { if (typeof a === 'number' && isFinite(a)) return a; const v = FANIM[a]; return v === undefined ? 0 : v; }
+// figures.md §7: a figure whose who / look resolves to a figKit look draws with the v2 rig once baked; everything else stays folk
+function figKey(f) {
+  const K = XX.figKit; let key = null; try { key = K && K.ok ? K.resolve(f.who, f.look) : null; } catch (e) { key = null; }
+  if (!f.fk || f.fk.key !== key) f.fk = { key, st: null, L: null };
+  if (key && BLD.cfg.figRig === 'v2' && K.ready) { try { K.bake(key); } catch (e) { } }
+}
+const FKEYS = ['x', 'y', 'z', 'yaw', 'scale', 'hit', 'alpha', 'head', 'cmb'];      // hoisted: no per-call array (fig QA F4); cmb = 1: duelling (guard arms while moving)
 function figApply(f, s) {
   if (!s) return;
-  if (s.look !== undefined && s.look !== f.look) { f.look = s.look; const L = lookBits(s.look); f.bits = L.bits; f.b2 = L.b2; f.c1 = L.c1; f.c2 = L.c2; f.g = L.g; }
-  for (const k of ['x', 'y', 'z', 'yaw', 'scale', 'hit', 'alpha', 'head']) if (s[k] !== undefined && isFinite(+s[k])) f[k] = +s[k];
+  let rk = false;
+  if (s.who !== undefined && s.who !== f.who) { f.who = s.who || null; rk = true; }
+  if (s.look !== undefined && s.look !== f.look) { f.look = s.look; const L = lookBits(s.look); f.bits = L.bits; f.b2 = L.b2; f.c1 = L.c1; f.c2 = L.c2; f.g = L.g; rk = true; }
+  if (rk || !f.fk) figKey(f);
+  for (let i = 0; i < FKEYS.length; i++) { const k = FKEYS[i], v = s[k]; if (v !== undefined && isFinite(+v)) f[k] = +v; }
   if (s.vis !== undefined) f.vis = !!s.vis;
   if (s.glow !== undefined) { const g = s.glow; if (g && g.length >= 3) { f.gl[0] = +g[0] || 0; f.gl[1] = +g[1] || 0; f.gl[2] = +g[2] || 0; f.gl[3] = g.length > 3 ? +g[3] || 0 : 1; } else f.gl[3] = 0; }
   if (s.anim !== undefined) { const a = animNum(s.anim); if (a !== f.anim) { f.anim = a; f.animT = 0; } }
@@ -1503,7 +1513,8 @@ const FIGAPI = BLD.fig = {
   add(spec) {
     spec = spec || {};
     let slot = FIGS.indexOf(null); if (slot < 0) slot = FIGS.length;
-    const f = { id: 'f' + (figSeq++), slot, look: null, bits: 0, b2: 0, c1: [.5, .5, .5], c2: [.3, .3, .3], g: 1, x: 0, y: 0, z: 0, yaw: 0, scale: 1, anim: 0, animT: 0, hit: 0, alpha: 1, head: 0, vis: true, gl: [0, 0, 0, 0] };
+    const f = { id: 'f' + (figSeq++), slot, who: null, fk: null, look: null, bits: 0, b2: 0, c1: [.5, .5, .5], c2: [.3, .3, .3], g: 1, x: 0, y: 0, z: 0, yaw: 0, scale: 1, anim: 0, animT: 0, hit: 0, alpha: 1, head: 0, cmb: 0, vis: true, gl: [0, 0, 0, 0],
+      d2: .5, fd: .5, blob: [0, 0, 0, 0, 0] };      // every per-frame field exists from the start (stable shape, double fields: no per-frame boxing)
     figApply(f, Object.assign({ look: spec.look || '' }, spec));
     if (spec.y === undefined) { try { f.y = XX.groundY(f.x, f.z, H(f.x, f.z) + 200); } catch (e) { f.y = H(f.x, f.z); } }
     FIGS[slot] = f; FIGBY[f.id] = f; FIGAPI.count = FIGS.filter(Boolean).length;
@@ -1531,12 +1542,22 @@ function initFigGL() {
   for (let k = 0; k < 6; k++) { gl.enableVertexAttribArray(3 + k); gl.vertexAttribPointer(3 + k, 4, gl.FLOAT, false, 96, k * 16); gl.vertexAttribDivisor(3 + k, 1); }
   gl.bindVertexArray(null);
   BLD.stats.figTris = figN / 3;
+  figV2Init();
   // re-resolve looks of figures added before the kit existed
   for (const f of FIGS) if (f) { const lk = f.look; f.look = null; figApply(f, { look: lk }); }
 }
 function figTick(dt) {
   for (const f of FIGS) { if (!f) continue; f.animT += dt; if (f.hit > 0) f.hit = Math.max(0, f.hit - dt * 4); }
+  const K = XX.figKit; if (K && K.ready && BLD.cfg.figRig === 'v2') { try { K.tick(dt); } catch (e) { } }
 }
+// v2 rig (46 figKit): init lazily in game mode only (#dev stays pristine), then queue bakes for every known key
+function figV2Init() {
+  const K = XX.figKit; if (!K || !K.ok || K.ready || BLD.cfg.figRig !== 'v2' || !XX.game) return;
+  if (!K.init()) return;
+  for (const f of FIGS) if (f) figKey(f);          // looks of live figures first, then every known look (spec §1.2)
+  try { for (const k of K.keys()) if (k.indexOf('tok:') !== 0) K.bake(k); } catch (e) { }
+}
+const FIG_V2 = [];
 function figDraw(refl) {
   if (refl || !figProg || !BLD.cfg.figs || !BLD.cfg.enabled) { if (!refl) FX_BLOB.length = 0; return; }
   const cam = S.cam.pos, fd = qTier() === 0 ? BLD.cfg.figDistLow : BLD.cfg.figDist, max = BLD.cfg.figMax;
@@ -1548,9 +1569,14 @@ function figDraw(refl) {
     f.d2 = d2; FIG_SORT.push(f);
   }
   if (FIG_SORT.length > max) FIG_SORT.sort(byD2);
-  let n = 0;
+  const K = XX.figKit, v2 = !!(K && BLD.cfg.figRig === 'v2' && XX.game);
+  if (v2 && !K.ready) figV2Init();
+  const v2on = v2 && K.ok && K.ready;
+  let n = 0, m = 0; FIG_V2.length = 0;
   for (const f of FIG_SORT) {
-    if (n >= max) break;
+    if (n + m >= max) break;
+    if (f.d2 < 45 * 45) FX_BLOB.push(f.blob), f.blob[0] = f.x, f.blob[1] = f.y, f.blob[2] = f.z, f.blob[3] = ((f.fk && f.fk.L && f.fk.L.d.blob) || .55) * f.scale, f.blob[4] = .55 * f.alpha * (1 - sst(30, 45, Math.sqrt(f.d2)));
+    if (v2on && f.fk && f.fk.key && K.isBaked(f.fk.key)) { FIG_V2.push(f); m++; continue; }
     const o = n * 24;
     figData[o] = f.x; figData[o + 1] = f.y; figData[o + 2] = f.z; figData[o + 3] = f.yaw;
     figData[o + 4] = f.scale; figData[o + 5] = f.anim; figData[o + 6] = f.animT; figData[o + 7] = f.head;
@@ -1558,10 +1584,10 @@ function figDraw(refl) {
     figData[o + 12] = f.c2[0]; figData[o + 13] = f.c2[1]; figData[o + 14] = f.c2[2]; figData[o + 15] = f.g;
     figData[o + 16] = f.gl[0]; figData[o + 17] = f.gl[1]; figData[o + 18] = f.gl[2]; figData[o + 19] = f.gl[3];
     figData[o + 20] = f.hit; figData[o + 21] = f.alpha; figData[o + 22] = f.b2; figData[o + 23] = 0;
-    if (f.d2 < 45 * 45) FX_BLOB.push(f.blob || (f.blob = [0, 0, 0, 0, 0])), f.blob[0] = f.x, f.blob[1] = f.y, f.blob[2] = f.z, f.blob[3] = .55 * f.scale, f.blob[4] = .55 * f.alpha * (1 - sst(30, 45, Math.sqrt(f.d2)));
     n++;
   }
-  figCount = n; BLD.stats.figDrawn = n; BLD.stats.figs = FIGAPI.count;
+  figCount = n + m; BLD.stats.figDrawn = n + m; BLD.stats.figs = FIGAPI.count; BLD.stats.figV2 = m;
+  if (m) { let k = 0; try { k = K.draw(FIG_V2, m, false); } catch (e) { k = 0; } BLD.stats.figTrisV2 = K.stats.tris; if (!K.ok && k === 0) { /* kit failed this frame: next frame everything goes folk */ } }
   if (!n) return;
   gl.useProgram(figProg); setCommon(figProg);
   let lamp = 0; try { lamp = XX.town && XX.town.lamp ? XX.town.lamp() : nightK(); } catch (e) { }
@@ -1714,30 +1740,48 @@ function crowdInit() {
   // plaza: eight disciples in two files flanking the approach (bowFist toward the centre), candidates waiting by the stele
   // (AD4 / AD5) six disciples line the 神道 facing the road, two stand at the 比武台's north steps; six candidates wait by the
   // stele and round the ring — with 玄松, 雲裳, 林岫 (lane L) and the two gate guardians ≈ 20 figures during the 選拔
-  for (let i = 0; i < 6; i++) { const s = i < 3 ? -1 : 1, z = -45 + (i % 3) * 4.5; CROWD_SPEC.push(['disciple' + i, { look: sect + (i % 2 ? ',sword' : ',spear'), x: s * 6.4, z, yaw: s > 0 ? -PI / 2 : PI / 2, anim: 'guard', y: undefined }]); }
-  for (let i = 0; i < 2; i++) { const x = RING.x + (i ? 2.6 : -2.6), z = RING.z + RING.r + 2.6; CROWD_SPEC.push(['disciple' + (6 + i), { look: sect + ',sword', x, z, yaw: PI, anim: 'idle', y: undefined }]); }
-  for (let i = 0; i < 3; i++) CROWD_SPEC.push(['cand' + i, { look: cand[i] + ',robe', x: STELE.x + 4 + i * 1.6, z: STELE.z - 10 - (i % 2) * 1.2, yaw: Math.atan2(STELE.x - (STELE.x + 4 + i * 1.6), STELE.z - (STELE.z - 10)), anim: i === 1 ? 'talk' : 'idle' }]);
+  for (let i = 0; i < 6; i++) { const s = i < 3 ? -1 : 1, z = -45 + (i % 3) * 4.5; CROWD_SPEC.push(['disciple' + i, { who: 'disc:' + i, look: sect + (i % 2 ? ',sword' : ',spear'), x: s * 6.4, z, yaw: s > 0 ? -PI / 2 : PI / 2, anim: 'guard', y: undefined }]); }
+  for (let i = 0; i < 2; i++) { const x = RING.x + (i ? 2.6 : -2.6), z = RING.z + RING.r + 2.6; CROWD_SPEC.push(['disciple' + (6 + i), { who: 'disc:' + (6 + i), look: sect + ',sword', x, z, yaw: PI, anim: 'idle', y: undefined }]); }
+  for (let i = 0; i < 3; i++) CROWD_SPEC.push(['cand' + i, { who: 'cand:' + i, look: cand[i] + ',robe', x: STELE.x + 4 + i * 1.6, z: STELE.z - 10 - (i % 2) * 1.2, yaw: Math.atan2(STELE.x - (STELE.x + 4 + i * 1.6), STELE.z - (STELE.z - 10)), anim: i === 1 ? 'talk' : 'idle' }]);
   const candR = ['white,teal,topknot,sword', 'woman,lilac,veil', 'ochre,headband,sabre'];
-  for (let i = 0; i < 3; i++) { const a = -PI * .62 + i * .5, x = RING.x + Math.sin(a) * (RING.r + 3.2), z = RING.z + Math.cos(a) * (RING.r + 3.2); CROWD_SPEC.push(['cand' + (3 + i), { look: candR[i] + ',robe', x, z, yaw: Math.atan2(RING.x - x, RING.z - z), anim: i === 1 ? 'idle' : 'cheer', y: undefined }]); }
+  for (let i = 0; i < 3; i++) { const a = -PI * .62 + i * .5, x = RING.x + Math.sin(a) * (RING.r + 3.2), z = RING.z + Math.cos(a) * (RING.r + 3.2); CROWD_SPEC.push(['cand' + (3 + i), { who: 'cand:' + (3 + i), look: candR[i] + ',robe', x, z, yaw: Math.atan2(RING.x - x, RING.z - z), anim: i === 1 ? 'idle' : 'cheer', y: undefined }]); }
   // camp: three candidates by the fire / the registration table
   const CP = RW.camp || { x: -70, z: -158 };
-  CROWD_SPEC.push(['campA', { look: cand[3], x: -73.0, z: -153.4, yaw: .75, anim: 'idle' }]);
-  CROWD_SPEC.push(['campB', { look: cand[4], x: -72.6, z: -151.0, yaw: 1.86, anim: 'sit' }]);
-  CROWD_SPEC.push(['campC', { look: cand[5], x: -66.4, z: -154.6, yaw: -2.2, anim: 'talk' }]);
+  CROWD_SPEC.push(['campA', { who: 'camp:A', look: cand[3], x: -73.0, z: -153.4, yaw: .75, anim: 'idle' }]);
+  // fig R2-03: the v2 sit pose drops the pelvis by its own seat height — stand the root on the terrain under the log (not on the log's walk ramp)
+  // so the seat lands on the log and the feet on the ground in front of it
+  CROWD_SPEC.push(['campB', { who: 'camp:B', look: cand[4], x: -72.6, y: H(-72.6, -151.0), z: -151.0, yaw: 1.86, anim: 'sit' }]);
+  CROWD_SPEC.push(['campC', { who: 'camp:C', look: cand[5], x: -64.5, z: -154.1, yaw: -1.95, anim: 'talk' }]);   // ≥ 2 m from 雲裳 so his talk gesture never crosses her (fig fix F16)
   // 山門: two guardian disciples on their plinths, facing down the stairs (bow when L10 opens)
-  CROWD_SPEC.push(['guardL', { look: 'sect,robe,topknot,spear', x: -6, y: PY + .32, z: -53, yaw: PI, anim: 'guard' }]);
-  CROWD_SPEC.push(['guardR', { look: 'sect,robe,topknot,spear', x: 6, y: PY + .32, z: -53, yaw: PI, anim: 'guard' }]);
+  CROWD_SPEC.push(['guardL', { who: 'guard', look: 'sect,robe,topknot,spear', x: -6, y: PY + .32, z: -53, yaw: PI, anim: 'guard' }]);
+  CROWD_SPEC.push(['guardR', { who: 'guard:R', look: 'sect,robe,topknot,spear', x: 6, y: PY + .32, z: -53, yaw: PI, anim: 'guard' }]);
   for (const [k, s] of CROWD_SPEC) { const sp = Object.assign({}, s); if (sp.y === undefined) delete sp.y; BLD.crowd[k] = FIGAPI.add(sp); }
   XX.on('barrierChanged', (id, open) => {
     if (id !== 'L10') return;
     for (const k of ['guardL', 'guardR']) FIGAPI.set(BLD.crowd[k], { anim: open ? 'bowFist' : 'guard', animT: 0 });
   });
 }
+// figures.md §7.3: 雲裳 at the camp is handed from the town rig to the v2 figure batch (45 unchanged: setHidden + a mirror)
+const YSM = { id: null, hid: false, yaw: 0, an: '', dead: false, sp: { x: 0, y: 0, z: 0, yaw: 0, anim: undefined } };
+function ysMirror(dt) {
+  const K = XX.figKit, T = XX.town, r = T && T.npc ? T.npc('yunshang') : null;
+  const on = !!(r && K && K.ok && K.ready && BLD.cfg.figRig === 'v2' && XX.game && K.isBaked('雲裳'));
+  if (!on) { if (YSM.id) { FIGAPI.remove(YSM.id); YSM.id = null; } if (YSM.hid && T && T.setHidden) { T.setHidden('yunshang', false); YSM.hid = false; } return; }
+  if (!YSM.hid) { T.setHidden('yunshang', true); YSM.hid = true; }
+  if (!YSM.id) { YSM.yaw = r.yaw || 0; YSM.an = ''; YSM.id = FIGAPI.add({ who: '雲裳', look: 'woman,young,sect', x: r.x, y: r.y, z: r.z, yaw: YSM.yaw, anim: 'idle', scale: r.scale || 1 }); }
+  const P = S.player, d = Math.hypot(P.x - r.x, P.z - r.z), want = d < 6 ? Math.atan2(P.x - r.x, P.z - r.z) : (r.yaw || 0);
+  let dy = want - YSM.yaw; while (dy > PI) dy -= 2 * PI; while (dy < -PI) dy += 2 * PI; YSM.yaw += clamp(dy, -3 * dt, 3 * dt);
+  const an = typeof r.anim === 'string' && FANIM[r.anim] !== undefined ? r.anim : 'idle', sp = YSM.sp;     // one pooled spec object (fig QA F4)
+  sp.x = r.x; sp.y = r.y; sp.z = r.z; sp.yaw = YSM.yaw; sp.anim = undefined;
+  if (an !== YSM.an) { YSM.an = an; sp.anim = an; }
+  FIGAPI.set(YSM.id, sp);
+}
 let fallbackT = -1;
 function buildTick(dt) {
   if (!BLD.ready) return;
   dt = Math.min(dt || 0, .1);
   try { fxTick(dt); figTick(dt); } catch (e) { XX.logErr('route:tick', e); }
+  if (!YSM.dead) try { ysMirror(dt); } catch (e) { XX.logErr('route:ysMirror', e); YSM.dead = true; try { if (YSM.id) FIGAPI.remove(YSM.id); if (YSM.hid) XX.town.setHidden('yunshang', false); } catch (e2) { } YSM.id = null; YSM.hid = false; }
   // fallback: no progression lane (XX.route.life) shortly after boot → open every barrier so the climb is never blocked
   if (fallbackT >= 0) { fallbackT += dt; if (fallbackT > 2.5) { fallbackT = -1; if (!(XX.route && XX.route.life)) { for (const b of BAR_LIST) setBarrier(b.id, true, true); BLD.fallbackOpen = true; } } }
 }

@@ -159,7 +159,20 @@
   }
   function uninstallGL() { const gl = PERF.gl; if (!gl || !PERF.glOn) return; for (const name of glNames) delete gl[name]; PERF.glOn = false; }
   const DRAW_STUBS = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'clear', 'blitFramebuffer'];
-  function stubDraws(on) { const gl = PERF.gl; if (!gl) return; for (const n of DRAW_STUBS) { if (on) gl[n] = function () { }; else delete gl[n]; } }
+  function stubDraws(on) { const gl = PERF.gl; if (!gl) return; mdStub = !!on; for (const n of DRAW_STUBS) { if (on) gl[n] = function () { }; else delete gl[n]; } }
+  // WEBGL_multi_draw (figures.md §9: the v2 figures draw with it): counted like drawElements (one draw per call, the summed
+  // index counts as tris) and stubbed with the other draws in the JS-only frames. The extension object is wrapped once.
+  let mdStub = false;
+  function wrapMD(ext) {
+    if (!ext || ext.__perfWrapped) return ext; ext.__perfWrapped = true;
+    const f = ext.multiDrawElementsWEBGL;
+    if (typeof f === 'function') ext.multiDrawElementsWEBGL = function (mode, counts, co, type, offs, oo, n) {
+      if (mdStub) return;
+      if (PERF.glOn && G) { const c = G.calls; c.multiDrawElementsWEBGL = (c.multiDrawElementsWEBGL || 0) + 1; let v = 0; for (let i = 0; i < n; i++) v += counts[co + i] | 0; drawRec(triCount(mode, v), v, -1, false); }
+      return f.call(ext, mode, counts, co, type, offs, oo, n);
+    };
+    return ext;
+  }
   const getCtx = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type) {
     const ctx = getCtx.apply(this, arguments);
@@ -168,6 +181,7 @@
       const proto = Object.getPrototypeOf(ctx);
       for (const name of Object.getOwnPropertyNames(proto)) { let d; try { d = Object.getOwnPropertyDescriptor(proto, name); } catch (e) { continue; } if (d && typeof d.value === 'function' && name !== 'constructor') { glNames.push(name); glOrig[name] = d.value; } }
       G = newG(); installGL();                 // boot-time allocations feed the inventory
+      try { wrapMD(glOrig.getExtension.call(ctx, 'WEBGL_multi_draw')); } catch (e) { }
     }
     return ctx;
   };

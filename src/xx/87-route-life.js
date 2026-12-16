@@ -200,11 +200,14 @@ function syncFigs() {
   if (!fig || !fig.add) return;
   for (const f of FIGS) {
     try {
-      if (f.figB == null) { f.figB = fig.add({ look: f.look, x: f.x, y: f.y, z: f.z, yaw: f.yaw, anim: animId(f), animT: 0, scale: f.sc || 1 }); f.hide = f.figB != null; f._an = -1; }
+      if (f.figB == null) { f.figB = fig.add({ who: f.who || f.name || '', look: f.look, x: f.x, y: f.y, z: f.z, yaw: f.yaw, anim: animId(f), animT: 0, scale: f.sc || 1 }); f.hide = f.figB != null; f._an = -1; }
       if (f.figB == null) continue;
       const an = animId(f); if (an !== f._an) { f._an = an; f._anT = now(); }
       const fl = clamp(1 - (now() - (f.hitT || -9)) / .16, 0, 1);
-      fig.set(f.figB, { x: f.x, y: f.y, z: f.z, yaw: f.yaw, anim: an, animT: now() - f._anT, hit: fl, glow: f.glowCol || null, vis: !f.gone });
+      const sp = f._sp || (f._sp = { x: 0, y: 0, z: 0, yaw: 0, anim: 0, animT: 0, hit: 0, glow: null, vis: true, cmb: 0 });     // pooled per figure (no per-frame object)
+      sp.x = f.x; sp.y = f.y; sp.z = f.z; sp.yaw = f.yaw; sp.anim = an; sp.animT = now() - f._anT; sp.hit = fl; sp.glow = f.glowCol || null; sp.vis = !f.gone;
+      sp.cmb = f.state === 'duel' ? 1 : 0;      // duelling: guard arms + weapon in hand while circling (figures.md fix F06)
+      fig.set(f.figB, sp);
     } catch (e) { XX.logErr('routeLife.fig', e); f.figB = null; f.hide = false; }
   }
 }
@@ -718,7 +721,7 @@ function plazaUp() {
   const y = PLAZA.y, rg = PLAZA.ring, E = PLAZA.elder, Y = PLAZA.yunshang, S2 = PLAZA.stele;
   const add = (look, x, z, yaw, o) => { const f = mkFig(Object.assign({ look, x, y: gY(x, z), z, yaw, pose: '' }, o || {})); PZ.figs.push(f); return f; };
   const el = add('man,old,grey,topknot', E.x, E.z, PI); el.name = '玄松長老';
-  const ys = add('woman,young,sect', Y.x, Y.z, PI);
+  const ys = add('woman,young,sect', Y.x, Y.z, PI); ys.who = '雲裳';
   // candidates who also reached the top (the higher landings' losers) + watching disciples
   const crowd = XX.route.build && XX.route.build.crowd, bCrowd = !!(crowd && Object.keys(crowd).some(k => /plaza|cand|disc/i.test(k)));
   if (!bCrowd) {
