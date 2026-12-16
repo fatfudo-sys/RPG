@@ -1,0 +1,845 @@
+# charcreate — 修仙人物創造系統 (binding integration spec)
+
+User request (verbatim): 「開始加入修仙人物創造系統」, with the user's own creator
+「雲夢仙途 · 完整 3D 修仙人物創造與捏臉系統」 v21 (「坐姿手部」) attached. The working copy is in the scratchpad, `cc/cc21.html`,
+with `head.html`, `main.js` and `cc.glb` split out. Background maps: `cc/MAP_CREATOR.md` and `cc/MAP_GAME.md`.
+Line numbers: `cc/main.js` = **C:**, `src/engine.html` = **E:**, game modules = **NN:line**.
+
+Scope: a character creator inside the game that does two things:
+1. It shapes **how the player's Claris looks** (body, face, make-up, hair, costume colours, sword) on the engine's own
+   CH pipeline.
+2. It records **who the player is** (name, 出身, 靈根, 命格, 志向, 隨身劍). These choices are translated onto the
+   game's existing systems at game-scale numbers.
+
+Out of scope:
+- The creator's studio renderer (backdrop, pedestal, realm effects, its own lights and shader).
+- Its stat model (hp/atk/power/grade, lifespan) and its realms 元嬰/化神.
+- NPC figures, which another workflow owns (§9).
+
+---
+
+## 0. Decisions (summary)
+
+| # | Decision |
+|-|-|
+| D1 | **Port, don't embed.** The creator's CH is a fork of the engine's Claris pipeline: same GLB, same `md` shape, same skinning. Its appearance features are ported as **game modules that drive the engine's live CH**. No second WebGL context, no iframe, no creator shader. |
+| D2 | **In-engine creator scene.** The player stands at the title vista spawn and the HUD is hidden. A close stage camera and the game's own renderer are used: fog, shadows, outline, `XX_silk`, the `ling` look. The UI is an ink-and-paper overlay in the 80-hud style (§2). What you see in the creator is exactly what you play. |
+| D3 | **Zero-cost default.** A missing `hero` save key, or a DNA whose groups equal `GAME_DNA` (§3.1), does **no work** and changes **no pixel**. The proof is a screenshot diff against the baseline. Old saves are never forced through the creator. |
+| D4 | **No `src/engine.html` edits in STEP 1–3.** Everything goes through existing seams: `m.skip`, `CH.glTex` re-upload, `CH.height`/`CH.scale`, wrapping `gcSample`/`clHairSim`/`gcMats` by bare re-assignment (as 50 already does), `RIB.on`, `HAIRP.on`, `EL_LIST` entries owned by 50, the engine's own `hfRecolorPx`. |
+| D5 | **RPG is translated, not copied.** The creator's +35 % / +38 atk numbers are replaced by game-scale mods of 1–4 % through `XX.combat.modSources`, at or below the size of 問心 (+3–5 %). The starting realm stays mortal Lv1 (後天境). 出身 grants are town items or 銅錢 worth ≤ 24 文. |
+| D6 | **靈根 is hidden aptitude.** By default 「天定」 rolls its grade secretly; the 測靈碑 keeps reading the element from play (today's `computeRoot`) and reveals both (§5.4). The player may also choose a root. Mutant roots come only from the roll. 混沌道體 is removed. Every grade has the same total mod budget, so the choice is flavour, not power. |
+| D7 | Tables live in the module (`XX.hero.tables`), not in `data/`. They are integration design tables, not datapack content, and `tools/gen-data.mjs` stays untouched. |
+| D8 | Save key `hero` (v1) inside `yunmeng.save.v1`. |
+| D9 | Re-open later as **易容**: appearance only. It is available from the pause menu, and from a 〔F〕對鏡梳妝 interactable at the 沈家小院 door that the module registers itself. |
+| D10 | The Claris CC BY-NC 4.0 credit (`CLARIS_CREDIT`, `#gcCredit`) stays visible in game and creator, and the card carries it too. The project stays non-commercial. |
+
+---
+
+## 1. Files and ownership
+
+| file | change | size |
+|-|-|-|
+| `src/xx/52-hero.js` (**new**) | `XX.hero`: schema, `GAME_DNA`, validation/repair, save/migration, RPG tables + translation (mods source, root, grants, name/稱謂 text filter), apply orchestrator (diff by group → scheduled jobs), events. Loads after 50, before 60 (pushes into `XX.combat.modSources`, which 60 keeps via `C.modSources \|\| []`). Wraps `XX.ui.talk` / `XX.ui.toast` at `XX.onReady` (they exist only after 80) for the 稱謂 filter (§5.2). | ≈ 900 lines |
+| `src/xx/53-hero-look.js` (**new**) | `XX.hero.look`: GLB raw-image extraction, ported painters (`paintHead`, `paintHair`, `atlasDNA`, `skinBody`), body-scale wrappers (`gcSample` + `clHairSim` + `gcMats`, §3.2), face/hair sculpt, hair extras + rebuild (STEP 3), sword scale/palette glue. Pure functions take `(md, images, dna)`; singletons are rebound to engine globals, never declared. | ≈ 1400 lines |
+| `src/xx/82-creator.js` (**new**) | `XX.creator`: the UI (tabs, controls, radar, fate cards, 仙籍卡), stage camera driving, input capture layer, throttled preview, export/import, 易容 mode, mirror interactable. After 80 (uses the `XX.ui` API and the `.xh-*` CSS), before 85. | ≈ 1600 lines |
+| `src/xx/80-hud.js` | **5 hook lines** (§2.1): new-game panel → creator (with a back callback); **one** `XX.hero.onStart(isNew, opt)` line right after the `townLife.begin` line in `doStart`; `hasSave` counts hero; pause menu 「易容」; name in `#xhPF`. | +≈ 12 lines |
+| `src/xx/50-player.js` | **Small API additions:** `XX.cam.stage(o\|null)` (close framing, bypasses the 2.5 m min clamp but keeps 50's camera collision, own FOV, own orbit yaw); `XX.playerFx.lookParams({pal, swPal, edge, swIdle, hairTint, seatK})` updates the `ling`/`lingjian` entries in place (no push); `seatK` scales `SIT.seat` / `T.medHover` with body height; `XX.playerFx.medW()` returns `MED.w` (read-only). `applyLook` uses `hairTint` (white when DNA hair is painted). STEP 4 only: tuning of the **existing** `RELAX` / `SIT` poses (§4). | +≈ 50 lines |
+| `src/xx/87-route-life.js` | **3 lines, landed only after the figures STEP 2 merge** (§9): in `chanTick`, `el = XX.hero ? XX.hero.stele(el) : el` right after `computeRoot()`, and the banner text from `XX.hero.steleBanner(el)` (fallback today's text); in `bark()`, `line = XX.hero ? XX.hero.fmt(line) : line` (the float bubble is not covered by the talk/toast wrappers). `computeRoot` itself is **not** changed. | +3 lines |
+| `tools/perf.mjs` | STEP 2: additive `--eval-file f.js` (run in the page after ready, before measuring) so the "full custom hero" perf row can be measured. Default behaviour unchanged. | +≈ 10 lines |
+| `src/engine.html`, `45`, `46`, `47`, `85`, `20-data`, `tools/gen-data.mjs` | **no change** | — |
+| `docs/modules/charcreate.md` | this file (+ "as built" sections per step) | |
+| `docs/XX_API.md` | addendum: `XX.hero`, `XX.creator`, `XX.cam.stage`, `XX.playerFx.lookParams`, save key `hero`, events | |
+| `README.md` | feature line; credits: Claris (unchanged) + "創角系統移植自使用者提供之 雲夢仙途 創角 v21" | |
+
+Module rules (from `build.mjs` and `XX_API`):
+- Each file runs in its own IIFE. The 70 creator names that collide with game names (`CH RIB HAIRP SIT gl canvas
+  toast gcWorld hfGenerate …`, see `cc/cc_names.txt`) must **not** be declared. Ported helpers get a `cc`/`hl` prefix.
+- **Engine globals are used bare, never through `window.`**: `CH`, `RIB`, `GCM`, `CLARIS_CREDIT`, `EL_LIST`, `EL_T` are
+  top-level `const`s (lexical globals, **not** properties of `window` — `window.CH` is `undefined`). Guard with
+  `typeof CH !== 'undefined'`. Function declarations (`gcMats`, `gcSample`, `clHairSim`, `hfRecolorPx`) and `var HAIRP`
+  are wrapped by bare re-assignment, exactly as 50 does (`gcMats = function …`).
+- DOM ids are prefixed `xc` (`#xcRoot`, `#xcTabs` …) and CSS classes `.xc-`. The ids `gl` and `toast` from the
+  creator must never appear.
+- GL: no new texture unit is held. Re-uploads bind on **unit 7 (scratch)** and restore `TEXTURE0`. No UBO (46 owns
+  bindings 0–1), no new program.
+- All of 52/53/82 are module numbers ≥ 10, so `#dev` runs none of them. With no engine edits, `#dev` stays pristine.
+
+---
+
+## 2. Player-facing flow
+
+### 2.1 Entry points
+1. **Title → 開始修行 / 重入仙途 → 新的修行 panel (`xhNewG`) → 自凡塵起 | 跳過序章 → creator.**
+   - Hook (80, ngEl click, replacing the two `doStart` calls): `if (XX.creator && XX.creator.open) XX.creator.open({ mode:'new', skip }, hero => doStart(true, { skip, hero }), () => openOver('newg')); else doStart(true, { skip });`
+   - `open` calls `XX.setState('menu')`. 80's own state listener then removes the title overlay (`prev === 'title'`),
+     so no further 80 code is needed. 「返回」 restores the **live look** to the committed hero (or `GAME_DNA`), the
+     time of day and the camera, calls `XX.setState('title')` (80 re-shows the title via `showTitle()`), then the back
+     callback re-opens the `xhNewG` panel. Nothing is saved.
+   - When a `hero` already exists (重入仙途), the creator opens **pre-filled with its DNA** (the look the player sees on
+     the title), with 「沿用舊容／重新捏臉」 in the 身段 tab header. The RPG side always starts fresh.
+2. **`doStart(isNew, opt)`:** one line right **after** `tb = t.begin(...)`: `XX.hero && XX.hero.onStart(!!isNew, opt || {})`.
+   - `onStart(true, opt)` commits `opt.hero` if present. Otherwise it **resets `hero` to legacy (null DNA)** and
+     re-applies `GAME_DNA` to the live character (a previous custom look must not survive into a plain new game).
+   - In the same call (after `begin()`, which creates the fresh `town` state): 出身/命格 grants once
+     (`hero.granted = 1`), `alloc0` through `allocateStat`, `XX.player.name`, `recalc()`, `XX.save.flush()`.
+   - `onStart(false)` (繼續修行): sets `XX.player.name`, shows the one-time legacy hint. No grants.
+   - **`doStart` stays synchronous.** It never awaits `XX.hero.ready` (test scripts call `XX.hud.start` and expect
+     `XX.state === 'play'` on return). The boot apply queue normally finished long before (§3.6).
+   - `XX.hud.start(true, …)` without `hero` therefore keeps today's look and needs no creator. **But** the title-UI
+     playthrough step `rl/sx/q01.js` and `fx4/hp.js` click `[data-a=prologue]` / `[data-a=skip]` and *will* meet the
+     creator: see §8 (one documented adaptation).
+3. **`hasSave()`** also returns true when `XX.save.get('hero')` has `made === 'creator'`.
+4. **易容 (re-open, appearance only):**
+   - The pause menu gets a 「易容」 button (80) → `XX.creator.open({ mode:'mirror' })`.
+   - A 〔F〕對鏡梳妝 interactable is registered by 82 via `XX.playerFx.addInteractable` at the `door` of the `home`
+     site (沈家小院) in `XX.world.town`. There is no mirror mesh (no 45 edit); the prompt label carries it. If the site
+     record is missing it is not registered.
+   - Refused, with a toast 「此刻不宜易容」, when the player is dead, in a duel (`XX.route.life.duel()`), casting,
+     airborne, swimming, flying, or has an enemy within 25 m with an aggro state.
+   - From the pause menu the state goes `paused → menu`; on close it returns to **`play`** (the pause panel is already
+     closed), never back to `paused`. In `'menu'` enemies do not attack (70 only acts in `play`/`dead`).
+   - 「取消」 restores the previous DNA on the live character (preview is not a commit).
+   - The 命格 tab is read-only in this mode. 道號 is editable once `XX.townLife.joined()`. The name is locked.
+   - It is free.
+5. **Legacy saves:** no prompt is forced. On the first 繼續修行 after the update, a one-time hint shows
+   「暫歇選單新增「易容」，可重塑容貌。」 (`SET.tut.heroHint`).
+
+### 2.2 The creator scene (in-engine)
+- **State:** `XX.setState('menu')`. 80's state listener writes `body.dataset.xs = 'menu'` on every state change, so
+  the creator does **not** touch `dataset.xs`; it adds its own `body.xc-open` class. 82's CSS under `body.xc-open`
+  hides `#xh, #xhCv, #vpad, #tgRet, #xpPrompt, #xhMid` (the same list 80 hides on the title, 80:189). Toasts stay
+  visible (the creator uses them). The heroine is drawn in every state, **including the title** (she stands in the
+  title vista; the old note "50:888" is the spirit-FX visibility, not the character).
+- **Place:** the current `XX.world.spawn` (the title vista). `XX.teleport(sp.x, sp.z, sp.yaw)` is used only if the
+  player is > 3 m away. **No other teleport:** `doStart` keeps owning the start position, so the 自凡塵起 and
+  跳過序章 starts are exactly as today. The creator never changes `S.player.yaw` (跳過序章 does not teleport, so a
+  rotated model would change the start yaw).
+- **Camera:** `XX.cam.stage({ focus, yaw, dist, fov, lift })`, a new API in 50. With it, 50 substitutes the look
+  point and FOV like its normal camera, without the 2.5 m min clamp, but **with** its normal camera collision (the
+  title vista has a pavilion next to the spawn). `stage(null)` hands back to the normal camera, then `XX.cam.snap()`.
+  - Three framings, eased 0.35 s:
+    - 全身: dist 3.4, FOV 34°, look at 0.55 × height.
+    - 半身: dist 1.9, FOV 30°, look at 0.78 × height.
+    - 面容: dist 0.95, FOV 24°, look at the eye height (0.93 × height).
+  - Drag (mouse or one-finger touch) **orbits the stage camera** (`stage.yaw`), not the model: no turn-lean
+    (`CH.turn`), no yaw to restore. Wheel or pinch steps the framing. Double-click or tap resets it.
+  - **Input capture:** the engine's canvas `pointerdown/pointermove/wheel` listeners (E:6595–6599, 6715) rotate and
+    zoom `S.cam` in every state. 82 puts a transparent full-viewport `#xcDrag` layer above the canvas (below the
+    panel) that receives all pointer/wheel events, so the engine never sees them and `S.cam` is unchanged on close.
+  - The tab picks the default framing: 身段 → 全身, 容顏 → 面容, 髮 → 半身, 衣飾 → 全身, 命格 → 半身.
+- **Light:** 「天光」 segment 晨/午/暮/夜. It sets time of day via `XX.atmo.preset` / `setTod` if present. The value at
+  open is restored on close. There is no other lighting.
+- **Pose:** idle clip. After STEP 4: the relax idle (§4.6). The 劍 tab and 命格 card can preview `Combat_Idle`.
+- **Credit:** a footer line inside the creator panel renders the engine global `CLARIS_CREDIT` verbatim plus
+  「非商業用途」. `#gcCredit` stays visible: the panel keeps bottom-left 60 vw × 18 px clear.
+
+### 2.3 UI (繁體中文, 水墨＋鎏金)
+- **Look:** built from 80's CSS: `.xh-panel .xh-paper .xh-btn .pri .xh-seal`, `--ink/--paper/--gold/--cin/--jade/--lilac`,
+  `SERIF`/`KAI`. No glass or sans studio look.
+- **Desktop (≥ 900 px wide):** a left paper scroll, 380 px wide.
+  - Vertical tab rail with seals: 身段 · 容顏 · 髮 · 衣飾 · 命格.
+  - Bottom bar: 隨機 · 復原 · 匯入 · 匯出 · 仙籍卡 · **定　命** (`.pri`) · 返回.
+  - The model stays centre-right.
+- **Portrait touch (≤ 600 px wide):** a bottom sheet at 46 vh with horizontal tab seals and a 2-row button bar. The
+  camera look point shifts up so the model sits in the top half.
+- **Landscape touch (844×390):** the side scroll at 46 vw, and the framing offset left.
+- **Sub-sections per tab:**
+
+| tab | sub-sections |
+|-|-|
+| 身段 | presets 原身/修長/嬌小/豐盈, then 身高, 頭身, 胸, 腰, 臀, 肩, 腿 |
+| 容顏 | 膚 (tint/明度/紅潤/腮紅); 臉 (presets 原貌 + creator's 瓜子/鵝蛋/V/圓/貴氣, then 7 sliders + 位置); 眼 (形/瞳/異色/大小/位置/靈光); 眉; 唇; 花鈿 |
+| 髮 | 髮色/髮梢/漸層, 大小/長度/位置, 原色; STEP 3 adds 髮型 長髮/雙髻/馬尾/短髮/盤髻 and 髮絲飄動 |
+| 衣飾 | 門派配色 (雲夢（預設） + the creator's 6), six colour swatches, parts 紗/腰帶/袖/飄帶 (no 裙, §3.5); 隨身劍 (§3.5) |
+| 命格 | 姓名, 道號, 稱謂, 出身, 靈根, 命格, 志向, 初始屬性點 |
+
+- **Controls:** `<input type=range>` styled as ink rules. Colour uses `<input type=color>` plus 8 preset ink swatches
+  per colour (touch-friendly).
+- **Keyboard:** `1`–`5` switch tabs; `Q`/`E` previous/next tab; `Tab`/arrows move between controls (native);
+  `R` 隨機 (current tab only); `Z` cycles framing; `Enter` on 定命 opens the 仙籍卡 confirm; `Esc` closes a
+  sub-dialog, otherwise asks 「放棄創角？」. The game keyMap is inert in the `'menu'` state.
+  - The listener is on `window` in the **capture** phase and calls `stopPropagation` for the keys it handles.
+  - Shortcuts are **ignored** while focus is in a text `<input>`/`<textarea>` or `e.isComposing` (CJK IME): typing
+    「清瑤」 or a 道號 must never switch tabs or roll. Range sliders keep native arrow keys.
+  - Esc also reaches 10-core's `pause` binding (`states:'any'`, emits `escape`); in `'menu'` it toggles nothing, and
+    the capture listener stops it first anyway.
+- **Mouse/touch:** all hit areas ≥ 40 px on touch. Every panel uses 80's `shield()` equivalent: stop pointer, wheel
+  and click propagation.
+- **Confirm:**
+  1. 定命 opens the **仙籍卡**: a 2D canvas port of `drawCharacterCardCanvas` (C:~3380), restyled as an ink scroll.
+     - Portrait: one `gl.readPixels` grab of the stage view inside an `XX.post` callback on the frame after the
+       request (frame complete, canvas bound; the game has no `preserveDrawingBuffer`). The callback unregisters
+       itself; it binds no texture.
+     - It shows the name, 道號, 出身, 靈根 (「天定・未測」 when hidden), the 3 命格, 志向, 隨身劍 and the credit line.
+     - All user strings (name, 道號, imported JSON) are set with `textContent` / `fillText`, never `innerHTML`.
+     - 「下載」 saves a PNG.
+  2. 「入世」 → `hero` committed → `doStart`.
+
+---
+
+## 3. Appearance integration
+
+### 3.1 DNA schema (`hero.dna`, ported keys only) and `GAME_DNA`
+`GAME_DNA` = the look the game has today. Each **group** below whose keys all equal `GAME_DNA` is skipped entirely.
+
+| group | keys (ranges = creator `head.html` slider ranges; validation clamps to them) | `GAME_DNA` (identity) | applied by |
+|-|-|-|-|
+| body | height 1.50–1.76, headScale .85–1.15, bust .7–1.45, waist .8–1.15, hip .85–1.3, shoulder .85–1.12, legs .88–1.18 | 1.62, all 1 | per-frame `gcMats` wrapper (§3.2) + `CH.height` |
+| face | faceShape, faceSize, facePosY/Z, fWidth, fJaw, fChin, fCheek, fNose, fEar | 'orig', 1, 0… | one-shot vertex sculpt |
+| hairShape | hairSize .8–1.25, hairLen .55–1.35, hairPosY/Z | 1, 1, 0, 0 | vertex sculpt (same pass as face) |
+| hairStyle | hairStyle long/buns/pony/bob/updo, hairPhys | 'long', true | STEP 3: extras + `m.skip` |
+| hairPaint | hairOrig, hairCol, hairTip, hairGrad | hairOrig:**true** (engine black + `ling` tint) | `paintHair` → hair texture slot |
+| headPaint | skinTint, skinBright, skinWarm, blushStr/Col, mark/markCol/markSize, eyeShape, lashCol, eyeSize, eyePosX/Y, irisStyle, eyeL, eyeR, eyeHetero, irisSize, irisPosX/Y, eyeMix, eyeGlow, browStyle/Col/Str/Size/PosX/PosY, mouthStyle, lipCol, lipStr, mouthSize, mouthPosX/Y | the **'orig'** sentinel: `mark:'none'`, all styles `'orig'` (= keep the texture's own eyes/brows/mouth; the eraser is skipped) | `paintHead` → head texture slot |
+| skinBody | skinTint, skinBright, skinWarm | `#ffffff`, 1, 0 | `skinBody` (body texture, skin mask only) |
+| costume | sect, cMain, cHem, cGauze, cBelt, cRib, cLine | sect `'yunmeng0'` = the current `ling` palette and `hfAtlasXX` constants | `lookParams` palette + `atlasDNA` → hanfu atlas slot |
+| parts | pGauze, pBelt, pSleeve, pRibbon (**no pSkirt**, §3.5) | all true | `m.skip` on `Hanfu_*` mats, `RIB.on` |
+| blade | blade (§3.5), swScale .55–.9 | 'ling', `LOOK.swIdle` | `lookParams` |
+
+**Dropped**, with reasons:
+- `pose clipName animSpeed light realm`: these are studio state; the game drives them.
+- `outline edgeW`: game render setting.
+- `elMode elTier`: the combat element overlay is driven by skills and 50.
+- `swMode swGrip swFwd swPitch`: the game owns sheath, fly and combat grips.
+- `silkRim skinGloss wind`: would need shader uniforms (D4); revisit in STEP 4.
+- `pBodice pMantle pOrigCollar pOrn`: +4.4 k tris for ornaments, plus the floating-bead bug (creator bug 1); the
+  bodice/mantle are off by default in the creator anyway; **deferred**.
+- `swMode:'fly'` and the artifact flight: the game already has 御劍.
+
+### 3.2 Body (per frame, allocation-free)
+Engine facts this relies on (E:2926, E:2967–2981): `gcSample` **resets every non-matrix node's T/R/S to rest** and then
+writes the clip channels, every frame; `gcUpdate` then cross-fades with the previous clip, then calls
+`clHairSim` (50's wrapper runs `relaxApply`/`sitPose` there, before the hair solve), then `gcMats`.
+- **Where the scale goes:** after the cross-fade and **before** 50's pose overlay and the hair solve, so the sit IK
+  (hands on knees, feet at shin ends), the relax arms and the hair collision all see the scaled skeleton. Scaling in
+  an outer `gcMats` wrapper (the draft) would run *after* the sit IK and the hair solve and break both.
+  - 53 wraps `gcSample`: when called with `S === g.S` it sets `BODY.pending = 1` (no other work).
+  - 53 wraps `clHairSim` and `gcMats` **outside** 50's wrappers (same pattern as 50's `SIT.done`): the first of the
+    two that runs with `BODY.pending` multiplies the locals, clears the flag, then calls the inner function. So it
+    works with the hair sim on or off.
+  - No restore is needed: the next `gcSample` resets the locals to rest. `hairExtrasBuild`/`hfGenerate`-style code that
+    calls `gcSample` on a T-pose and `gcMats` must run with `BODY.suspend = 1` (§STEP 3).
+- The rules are the creator's (C:1297): head ×3 axes; bust L/R; waist xz, with upperBody compensated by
+  lerp(1, 1/waist, .72); hip xz, with the thighs compensated (lerp(1, 1/hip, .65)); shoulder translation x and scale
+  x (lerp(1, s, .45)); legs scale thigh/shin y. Bone indices are resolved once from `md.bones[].nameE` and cached.
+- **Centre lift** = (legs − 1) × (thighLen + shinLen), the lengths measured in the bind pose at init (replaces the
+  creator's hard-coded 1.08). The creator adds it to the centre bone's *world* matrix inside its own `gcWorld`; the
+  game cannot, so 53 converts it once into the centre bone's parent space and adds it to `g.T[center]`.
+- **Meditation:** the leg factor used is `lerp(legs, 1, XX.playerFx.medW())` (and so the lift), so 50's sit pose and
+  `SIT.seat` stay valid and there is no pop when sitting down.
+- Height: `CH.height = dna.height`, `CH.scale = CH.height / H0`, where `H0 = md.y1 − md.y0` is **cached at
+  charReady** (STEP 3 extras must not change the scale). The camera eye height (`XX.cam` lift) scales by
+  height/1.62. `XX.playerFx.lookParams({ seatK: height/1.62 })` scales 50's `SIT.seat` and `T.medHover` (meters),
+  otherwise a 1.50 m character floats ≈ 4 cm in meditation.
+- **The collider radius (.32), the hit box and the movement stay unchanged.** Gameplay must not depend on looks.
+- Known limits (accepted): ribbon/hair collision spheres (`md.hf.col`) do not grow with bust/hip; 豐盈 at max may
+  show slight ribbon clipping (screenshot-checked in STEP 2).
+- Cost: ≤ 0.02 ms/frame. The wrappers return immediately (one flag test) when the body group is default.
+
+### 3.3 Face and hair shape (one-shot vertex sculpt)
+- Port `applyFaceSculpt` (C:2433) as `hl.sculpt(md, base, dna)`.
+- At first use, store `base` = copies of the bind positions of the head-material vertices (~280) and the hair
+  vertices (~2.8 k after STEP 3), taken from `md.pos`.
+- Write the result into `md.pos` and into `CH.posBuf` (`bufferSubData` on the touched range).
+  - Correction: the Claris glTF has **no morphs** (`parseGLTFChar` returns `morphs:[]`, E:2857), so `CH.morph.U` is
+    empty and `chMorph` never rewrites `posBuf`; there is no engine blink on the player (50's "eyes closed" in
+    meditation writes `CH.blink`, which has nothing to drive). For safety with other models, 53 also copies the
+    touched range into `CH.morph.base`, but nothing depends on it.
+- **Model gate (all of §3):** every look job runs only when `CH.ok && /claris/i.test(CH.md.name) && CH.md.gc &&
+  CH.md.hf` and `#clarisGLB` exists. A `--no-glb` build or a user-loaded PMX/cached model gets the RPG side only;
+  the creator hides the 身段/容顏/髮/衣飾 tabs with the note 「此版本未內建 Claris 模型，僅可設定命格」.
+- **Guard:** the head mesh's raw bbox y must fall in 2.48..2.86 ± 2 %. Otherwise the sculpt is disabled with
+  `XX.logErr('hero.sculpt', …)` (protection against a different GLB).
+- Cost: ≤ 1 ms per apply. The creator applies it live on slider input, coalesced per animation frame.
+
+### 3.4 Textures (painted once; never per frame)
+- **Raw images:** the engine keeps only recoloured blobs, so 53 extracts the raw head, hair and body PNGs from
+  `#clarisGLB`:
+  1. base64 → bytes;
+  2. GLB JSON chunk;
+  3. `images[].bufferView` → Blob → `createImageBitmap`.
+  - The images are matched to materials by the same name regex as the engine. They are cached for the session and
+    released after 10 s of creator inactivity outside the creator.
+  - This only happens when a paint group is non-default.
+- **Uploads:** each texture goes into its **existing** `CH.glTex[m.tex]` slot through `texImage2D` on unit 7, with the
+  same size and mips as the engine's upload. VRAM does not grow.
+- **The four painters:**
+  - `paintHair(bmp, dna)` (port of C:773): recolours warm texels only. 50's `applyLook` then sets the hair diffuse to
+    white instead of lilac through `lookParams({ hairTint:[1,1,1] })`. With `hairOrig:true`, the engine texture and
+    the tint stay.
+  - `paintHead(bmp, dna)` (port of C:801, 512²): skin, blush, eyes, iris, brows, mouth, 花鈿.
+    - The landmarks are taken from the creator: centre x 166, mouth 263, eyes 363, brows 406, mark 414.
+    - Any part set to `'orig'` is neither erased nor painted.
+  - `atlasDNA(N=512, pal)`: a **parametric copy of the engine's `hfAtlasXX` (E:3119)**. It keeps the same 4-tile
+    layout and math, with the colour constants taken from `pal`.
+    - Acceptance: with `GAME_PAL` (the constants extracted from `hfAtlasXX`), the output differs from `hfAtlasXX(512)`
+      by at most 1/255 per channel.
+    - DNA → pal:
+
+      | atlas element | DNA colour |
+      |-|-|
+      | skirt light / mid | cMain / mix(cMain, cGauze, .55) |
+      | hem blush | cRib |
+      | gold trims and embroidery | cHem |
+      | hem band | cLine |
+      | belt tile | cBelt, with cHem stripes |
+      | gauze tile | cGauze |
+      | ribbon tile | cRib → cMain |
+
+    - The creator's 1024² 8-tile `hfAtlasCustom` does **not** match the engine's hanfu UVs and is not ported.
+  - `skinBody(bmp, dna)`: only when skinBody is non-default. Time-sliced in 64-row slices.
+    - The engine's body texture is **not raw**: `parseGLTFChar` recolours it with `hfRecolorPx(…,'hanfu')` (E:2804;
+      hair gets `gcBlackHair`, the sword `'sword'`; the head is raw). `skinBody` therefore first runs the engine's own
+      global `hfRecolorPx(data,'hanfu')` on the raw pixels, then tints only the skin mask (same `skin` term as
+      E:3113). Acceptance: with default skin values the result equals the engine's body texture within 1/255.
+    - `paintHair` starts from the raw hair image (like the creator) and is used only when `hairOrig === false`.
+- **Palette** for the body parts outside the hanfu (`_ek` 1) and for the outline:
+  `XX.playerFx.lookParams({ pal:{A,B,C,G,P,L}, edge })`.
+
+  | palette key | value |
+  |-|-|
+  | C | cMain |
+  | B | mix(cMain, cGauze, .6) |
+  | A | darken(mix(cBelt, cLine, .4), .35) |
+  | G, P | cRib |
+  | L | lighten(cRib, .5) |
+  | edge | darken(cLine, .55) |
+
+  50 overwrites the existing `ling` `EL_LIST` entry **in place**. Leaving the sect preset 雲夢（預設） restores the
+  exact current numbers.
+- **Throttle in the creator:**
+  - At most one repaint per animation frame and at least 120 ms between repaints of the same texture (last value wins).
+  - `skinBody` and `atlasDNA` run only on the `change` event (slider release), not on `input`.
+  - Fixes creator bug 7.
+
+### 3.5 Parts, sword
+- **Parts:** `m.skip` on `Hanfu_OuterGauze` for 紗, `Hanfu_Belt` for 腰帶, `Hanfu_Sleeve` for 袖. `RIB.on = pRibbon`.
+  - **No 裙 toggle.** The engine has only four hanfu materials (`Hanfu_InnerSkirt`, `Hanfu_OuterGauze`,
+    `Hanfu_Belt`, `Hanfu_Sleeve`; there is no `OuterSkirt`), and in game mode `hfCullBody` **deletes the body
+    triangles under the inner skirt** (hip, thighs and shins down to 88 % of the skirt, E:3259–3268). Hiding the
+    skirt would show holes. The creator's `Claris_OrigFlaps` split does not exist in the game.
+  - The flag is `skip = origSkip || partOff`, where `origSkip` is what `chBuild` set (`diffuse[3] < .01`); never
+    overwrite it with `false`.
+  - 53 re-applies the flags whenever the `CH.mats` identity changes (`chBuild` makes new objects).
+  - Skipped parts cost 0 draws. Ribbons are not tied to quality tiers (§7).
+- **隨身劍:** the creator's artifacts become cosmetic blade palettes, with no stats:
+
+  | id | name in the game | blade palette |
+  |-|-|-|
+  | ling | 雲夢靈劍 | current `lingjian`, default |
+  | lotusSword | 青蓮劍 | jade |
+  | iceSword | 寒淵劍 | ice blue |
+  | fireSword | 赤凰劍 | vermilion |
+  | darkSword | 玄陰劍 | violet-black |
+  | jadeSword | 太虛玉劍 | white jade |
+
+  - `swScale` maps to 50's `LOOK.swIdle` (clamped .55–.9). The flight board stays full size.
+  - Element tier effects stay combat-driven.
+
+### 3.6 Baked vs per frame
+
+| when | work |
+|-|-|
+| boot (title; **the heroine is visible in the title vista**) | raw-image extract → paints → sculpt → STEP 3 rebuild, as a job queue of ≤ 8 ms slices on `requestAnimationFrame`, started at `charReady`. Only when the saved hero has a non-default group: while the queue runs, every `CH.mats[i].skip` is forced true (originals saved and restored), so she appears once, already customised — the same as a slightly later model load. Hard timeout 1.5 s, then reveal whatever is done. Each texture/sculpt swaps atomically. `XX.hero.ready` is a Promise for tests; **`doStart` never awaits it** (§2.1). |
+| creator | per-group live apply as above |
+| per frame | body `gcMats` wrapper (non-default body only); engine hair/ribbon sims as today |
+
+---
+
+## 4. Poses (STEP 4, optional, owner 50)
+4.6 — correction: **50 already has both poses.** `RELAX`/`relaxApply` (50:~721) lowers the arms in the idle clip, and
+`SIT`/`sitPose` (50:594–717) is a full lotus pose with hands on the knees, run from 50's `clHairSim`/`gcMats`
+wrappers. Nothing is ported wholesale; STEP 4 is a *comparison* pass only:
+- Compare 50's sit hands with the creator's `orientSitHand` + `ikArm` (C:1480, C:2295) on screenshots; adopt only the
+  palm orientation / two-bone IK if it is visibly better, as an edit inside 50's `sitPose`, with ground clamps
+  relative to `P.y` (creator bug 3). Body scale is already handled because §3.2 scales before the sit pose.
+- Same for idle hands vs the creator's `relaxApply` (C:2304): adopt tuning numbers only.
+- The sit skirt bell and skirt sway need `uSit*`/`uSkirtWind` shader uniforms. They are **deferred** to an
+  engine-lane change and are not part of this spec.
+- Fly / Design_Pose_2 is **dropped**: the game has its own 御劍 pose and hover.
+
+---
+
+## 5. RPG integration
+
+### 5.1 `hero.rpg` schema
+`{ sur, given, dao, addr:'f'|'m', origin, roots:{metal,wood,water,fire,earth} 0..100, rootMode:'fate'|'chosen',
+mut:null|'ice'|'thunder', fates:[id,id,id], rolls, aspire, blade, alloc0:{stat:n} }`
+
+### 5.2 Name, 道號, 稱謂
+- **自凡塵起:** the surname is fixed to **沈** (the prologue's 沈家小院, 沈嬸, 沈族長, 沈氏祠). The given name is
+  1–2 CJK characters.
+- **跳過序章:** the surname is free, 1–2 characters (the creator's `XIANXIA_SURNAMES` give the random pool), and the
+  given name is 1–2 characters.
+- **Validation:** CJK Unified Ideographs only, otherwise trimmed. 隨機 draws from `XIANXIA_GIVEN`.
+- **Where the name appears:**
+  - `XX.player.name = sur + given`.
+  - The 入門儀式 card already reads it (87:693; fallback 沈家子).
+  - `#xhPF` shows the name above the realm tablet (80 hook; nothing when unset).
+  - The 仙籍卡 and the 角色 sheet header.
+- **道號:** optional, 2–4 characters. It is shown on the card and the sheet only, and becomes editable in 易容 after
+  joining the sect.
+- **稱謂:** `addr` defaults to `'f'` for new characters (Claris is a woman). For legacy saves `addr` is undefined and
+  all text stays as today.
+  - The player is addressed as male in **three** places, not one: 87:617 「恭喜**師弟**入門」 (雲裳), 85:566
+    「**小兄弟**要找差事」 (鏢局), 87:226 「**小哥哥**，嚐嚐我的蝶粉」 (藍鳳兒 bark). No pronoun/他 references exist.
+  - `XX.hero.fmt(s)` replaces, only when `addr === 'f'`, a fixed table: 師弟→師妹, 小兄弟→小姑娘, 小哥哥→小妹妹.
+  - 52 wraps `XX.ui.talk(d)` (text + choice labels) and `XX.ui.toast(m)` with `fmt` at `XX.onReady`. 85 and 87 call
+    them at call time (`toast = m => XX.ui.toast(m)`), so **85 needs no edit**. Only 87's `bark()` float bubble needs
+    its one line (§1).
+  - `XX.hero.term(m, f)` stays for module code.
+
+### 5.3 出身 (replaces the creator's 6 sect origins)
+The creator's origins (sect heirs, demon-sect agents, +150–680 靈石) contradict the mortal prologue. The new 出身 are
+childhoods inside 煙雨鎮. They are the same for both start paths and are granted once through
+`XX.townLife.give/addCoins` after `begin()`.
+
+| id | 名 | 說明 (one line on the card) | grant | suggested sect colours |
+|-|-|-|-|-|
+| genglu | 耕讀之家 | 沈家小院長大，晴耕雨讀 | 乾糧 ×2 (8 文) | 雲夢（預設） |
+| biaoju | 鏢局習武 | 自幼隨鏢師扎馬練拳 | 磨劍淬鋒磨刀石 ×1 (15 文) | 丹霞 |
+| yaotang | 回春堂學徒 | 識得百草，略通包紮 | 止血金創散 ×1 (24 文) | 雲夢藥谷 |
+| yujia | 南渡口漁家 | 水邊長大，搖得一手好櫓 | 銅錢 +15 | 青雲 |
+| dangpu | 當鋪學徒 | 跟著朝奉看過不少古物 | 銅錢 +20 | 太虛 |
+| citang | 祠堂拾來的孩子 | 身世成謎，命數難測 | 命格推演 +1 | 玄陰 |
+
+Each 出身 grant is worth ≤ 24 文. Together with the 命格 coin grants (富甲一方 24, 家境殷實 12) the total is capped at
+**≤ 60 文** (52 clamps), still below the 90 文 robe. No 靈石, no skill, no stat. Item ids/prices verified in 85:
+`ration` 4 文, `it_43` 15 文, `pill_11` 24 文 (`PRICE`, 85:58). For 跳過序章 the grants go into the `legacy('skip')`
+town state that `begin()` creates, which is why they run in `onStart` *after* `begin()`.
+
+### 5.4 靈根 (feeds the 測靈碑)
+- **Modes:**
+  - 「天定」 (default): a hidden roll with the distribution below. The radar shows 「？」 until the stele.
+  - 「自擇」: the player picks a template (天金/天木/天水/天火/厚土, 雙, 三, 雜) and can fine-tune with the 5 sliders.
+- **Roll distribution:**
+
+  | shape | chance |
+  |-|-|
+  | 天靈根 | 10 % |
+  | 地靈根 (two elements ≥ 60) | 30 % |
+  | 真靈根 (three) | 35 % |
+  | 雜 | 19 % |
+  | 異·冰魄 | 3 % |
+  | 異·紫雷 | 3 % |
+
+  Mutants exist only through 天定 (`mut` is set only by the roll; a manual slider pattern classifies as 地靈根).
+  混沌道體 is removed.
+- **Grade:** a port of `evalRootGrade` (C:3027), with the chaos branch → 雜 and the mutant branches gated on `mut`.
+- **Stele (87 hook) — keeps the existing design.** Today the root is *earned by play*: `computeRoot()` (87:597) takes
+  the most-cast skill element (≥ 3 casts, 冰→水, 雷→火, 毒→木, 禪→土) or else the top stat (route.md §5.3). The draft
+  replaced that with the creator's root; that would silently remove a shipped mechanic. Instead
+  `XX.hero.stele(el)` runs right after `computeRoot()`:
+  - no hero / legacy, or 天定: returns `el` **unchanged**. For 天定 it permutes the hidden roll so that its strongest
+    element is `el` (the grade/shape — 天/地/真/雜/異 — stays the hidden roll). So 天定 = "the stele reads what you
+    became, the roll decides how pure it is".
+  - 自擇: returns the chosen root's top element (冰魄 → water, 紫雷 → **fire**, matching 87's `SK_EL` lightning→fire).
+  - The banner comes from `XX.hero.steleBanner(el)`: e.g. `['靈根・天水靈根','上品　技能點 +1']`,
+    「水金地靈根」, 「異・冰魄靈根」. Tier text 天/異 上品, 地 中上品, 真 中品, 雜 中下品 (no 下品 at a celebration
+    moment). Fallback is today's `['靈根・' + ELEM_N[el], '上品　技能點 +1']`.
+  - The +1 skill point is unchanged for all. RS.root stays one of the 5 elements, so the rite card, the pillar and
+    `ELEM_N` work.
+  - **跳過序章** never visits the stele (the player starts joined). There 天定 is revealed at start from the hidden
+    roll's own argmax, as a gold banner after the start banner and on the 角色 sheet; 自擇 is known already.
+- **Affinity mods** (52 `modSources`):
+  - Active once `route.trials.root` is set **or** `XX.townLife.joined()` (跳過序章 = already tested). Inactive for
+    legacy saves without a hero.
+  - **Equal budget per grade: 1.2 units in total.**
+
+  | element | 1 unit = |
+  |-|-|
+  | 金 metal | crit +1.5 |
+  | 木 wood | hpRegen +3 |
+  | 水 water | mpRegen +3 |
+  | 火 fire | dmgSpell +2.5 |
+  | 土 earth | def +2.5 |
+
+  | grade | elements | units each | example |
+  |-|-|-|-|
+  | 天靈根 | top 1 | 1.2 | 天水: mpRegen +3.6 |
+  | 地靈根 | top 2 | 0.6 | 水金: mpRegen +1.8, crit +0.9 |
+  | 真靈根 | top 3 | 0.4 | |
+  | 雜靈根 | top 4 | 0.3 | |
+  | 異·冰魄 | water 1.2 | + statusChance +3 | |
+  | 異·紫雷 | metal 1.2 | + atkSpd +2 | |
+
+  The total of one root is the size of one 問心 answer (+3–5 %). Element-typed damage affinity needs **no** combat
+  hook: 60 already reads `mod('dmg_' + el)` per skill element (60:458). It stays optional (STEP 4) as
+  `dmg_<root el> +3` inside the same mods source.
+
+### 5.5 命格 (3 slots)
+- **Rolling:**
+  - The rarity weights are the creator's: 紅 .14 / 橙 .24 / 紫 .30 / 藍 .20 / 綠 .12.
+  - **At most 1 紅.** A second red re-draws.
+  - **No duplicates.** The per-slot `<select>` is removed (fixes creator bug 10).
+  - The first draw is free, followed by **3 推演** (rerolls; 祠堂 出身 +1). Any slot can be locked (鎖定) before a
+    reroll.
+  - Mods are active from the start of the game.
+- The creator's 魅力/幸運/壽元/靈石 have no game stat. 魅/運 effects become dodge/crit/coins as listed. Lifespan is
+  shown as flavour only.
+
+| id | 名 | rar | game mods (via `modSources`) / grant |
+|-|-|-|-|
+| tiandu | 天妒英才 | 紅 | exp +4, hp −2 |
+| wusheng | 劍聖轉世 | 紅 | dmgSword +3, crit +1 |
+| guigu | 鬼谷外門 | 紅 | cdr +2, exp +1 |
+| qingguo | 傾國傾城 | 紅 | dodge +2, crit +1 |
+| hundun | 混沌道胎 | 紅 | allStat +2, exp +1 |
+| jianxin | 劍心通明 | 紅 | crit +2, critDmg +4 |
+| hongmeng | 鴻蒙紫氣 | 紅 | exp +2, mpRegen +4 |
+| shengti | 人族聖體 | 橙 | hp +3, def +1 |
+| tianling | 天靈之體 | 橙 | mp +4, exp +1 |
+| dandao | 丹道奇才 | 橙 | pill +6 |
+| fujia | 富甲一方 | 橙 | 銅錢 +24 (grant) |
+| fenghuang | 鳳凰血脈 | 橙 | hp +2, hpRegen +3 |
+| daogu | 先天道骨 | 橙 | exp +2, cdr +1 |
+| jianqi | 劍氣凜然 | 紫 | dmgSword +2 |
+| linghu | 靈狐之魅 | 紫 | dodge +1, crit +1 |
+| bingji | 冰肌玉骨 | 紫 | def +2 |
+| jimin | 機敏過人 | 紫 | cdr +1, move +1 |
+| zhendao | 陣道通玄 | 紫 | zoneDur +4 |
+| yaoxiang | 藥香環繞 | 紫 | hpRegen +4 |
+| xingchen | 星辰垂青 | 紫 | exp +1, crit +1 |
+| ercong | 耳聰目明 | 藍 | rangeRanged +3 |
+| shenqing | 身輕如燕 | 藍 | move +1.5 |
+| jiayin | 家境殷實 | 藍 | 銅錢 +12 (grant) |
+| xinru | 心如止水 | 藍 | mpRegen +3 |
+| jingu | 筋骨強健 | 藍 | hpFlat +20 |
+| shoujiao | 手腳麻利 | 綠 | atkSpd +1 |
+| tige | 體格健朗 | 綠 | pdefFlat +2 |
+| shanye | 山野求生 | 綠 | hpRegen +2 |
+| shuxiang | 書香門第 | 綠 | exp +0.5 |
+| qingxin | 清心寡欲 | 綠 | mpRegen +2 |
+
+- **Worst case:** 1 紅 + 2 橙, e.g. tiandu + daogu + tianling. That gives exp +7 %, cdr +1 %, mp +4 %, hp −2 %.
+  **`exp` from 命格 is capped at +6 in total** (52 clamps it), so it stays under the 仁/勇/智 class of bonus.
+- The `mods` keys used all exist in 60's `mod()` set (checked: `exp crit critDmg cdr dodge allStat hp hpFlat mp
+  mpRegen hpRegen def pdefFlat dmgSword dmgSpell pill zoneDur move atkSpd rangeRanged statusChance`). Units are those
+  of 60: percent, except `*Flat`.
+- 52 calls `XX.combat.recalc()` after commit or load.
+
+### 5.6 Attributes
+- The creator's 20-point budget over 體質/悟性/靈力/魅力/幸運/神識 is **replaced** by the game's own 5 Lv1 points over
+  the game's six: 體魄 vitality, 力量 strength, 靈力 spirit, 身法 agility, 神識 perception, 悟性 comprehension.
+- The 命格 tab offers 「初始屬性」 (optional): `alloc0` is spent through `XX.combat.allocateStat` in `onStart`
+  (after `newChar` and `begin()`), capped by `PL.statPts`; then `C.save()`. Unspent points stay in `PL.statPts`.
+- **The creator must not touch `PL` or any save before 入世.** At the title `PL` holds the *previous* save (重入仙途 is
+  only confirmed by 入世), so `XX.combat.derived()` cannot be used for the preview. 52 computes the preview purely:
+  Lv1 base stat (`10 + allBonus(1)` equivalent from `XX.DB`) + `alloc0`, and lists the 靈根/命格 mods as "+x %" lines.
+  There is no creator hp/atk/power/grade: SSS saturation is gone (creator bug 9).
+- 魅力/幸運 are not stats. 魅 shows on the card as a flavour line computed from `calcBeautyBonus`, with no effect.
+
+### 5.7 志向 (from the 功法 manuals) and starting realm
+- **志向:** the 6 manuals become an aspiration with no stats. It is a recommended 仙門 tab, shown as a seal on the
+  技能書 faction tab (80, STEP 3, optional):
+
+  | manual | faction |
+  |-|-|
+  | 青蓮劍訣 | sw 青雲御劍宗 |
+  | 太清玄陰功 | wf |
+  | 九轉焚天訣 | wf |
+  | 雲夢回春典 | ap |
+  | 太虛混元經 | nd |
+  | 紫霄御雷訣 | wf |
+
+  The four 江湖 `jw_*` starters are unchanged. 仙門 skills stay gated by `learnGate` until 選拔.
+- **Starting realm:** always **Lv1 後天境 初窺門徑**. The creator's 煉氣–化神 realms do not exist in the game (Lv1–50
+  ends at 金丹). A higher start would skip the prologue's mortal framing, the 選拔 gating and the whole level curve.
+  The creator's realm slider is not shown.
+
+---
+
+## 6. Save
+- **Key:** `hero` inside `yunmeng.save.v1`.
+  `{ v:1, made:'creator'|'legacy', t, dna:{…}|null, rpg:{…}|null, granted:0|1 }`. It is written through
+  `XX.save.set('hero', …)`: at commit, at each 易容 confirm, and when `granted` flips — followed by `XX.save.flush()`
+  (the store is debounced 400 ms). `hero`, `town` (coins/bag) and `player` (alloc) live in the **same** localStorage
+  blob, so grants and `granted:1` are always written together: no double grant on reload.
+- **`fixHero(o)`** runs on load and import:
+  - Unknown version → legacy.
+  - Each DNA key is whitelisted and clamped to its range. Colours must match `/^#[0-9a-f]{6}$/i`; enums are checked
+    against their lists.
+  - RPG: names are filtered (CJK), fates de-duplicated and red-capped, roots clamped 0..100, `mut` only from the enum.
+  - Anything invalid falls back to `GAME_DNA` / defaults per key, never for the whole object.
+  - Size cap 32 KB.
+- **Migration:**
+
+  | existing save | result |
+  |-|-|
+  | none (first run) | title → creator on new game |
+  | pre-town `legacy` / `skip` / town / route saves without `hero` | `made:'legacy'`, DNA null, rpg null: **identical look and stats**, `XX.player.name` unset (沈家子 fallback), `addr` undefined; one-time 易容 hint |
+  | `hero` v1 | loaded, applied at boot (§3.6) |
+  | 易容 on a legacy save | creates `hero` with `made:'legacy'`, DNA set, rpg null (no stat effect; 命格 tab shows 「前塵已定」) |
+
+- **Export/import:**
+  - 匯出 downloads `yunmeng-hero.json` as
+    `{ fmt:'yunmeng.hero', v:1, dna, rpg, credit: CLARIS_CREDIT }`.
+  - 匯入 accepts that format or the **creator's own export** `{ version:7, dna, rpg }`:
+    - The DNA is mapped key by key.
+    - From the RPG, the name, 道號, roots (with `rootMode:'chosen'`) and fates (re-validated) are imported.
+    - The creator's origin, manual, artifact and realm are ignored.
+  - Touch fallback: a textarea paste box. In 易容 mode, import touches the DNA only.
+
+---
+
+## 7. Performance and quality tiers
+
+| item | budget (SwiftShader headless = CPU-bound JS is the same speed as real hardware; GPU numbers relative) |
+|-|-|
+| default DNA (legacy or GAME_DNA) | **0 ms init, 0 extra draws/tris; screenshots bit-identical** |
+| raw image extraction | ≤ 70 ms CPU (base64 + 3 `createImageBitmap`), only when a paint group is non-default |
+| paints | hair ≤ 45, head ≤ 25, `atlasDNA` 512² ≤ 70, `skinBody` ≤ 95 ms; uploads ≤ 5 ms each on a real GPU |
+| sculpt | ≤ 1 ms |
+| STEP 3 extras + `chBuild` rebuild | ≤ 15 + ≤ 30 ms, only when hairStyle ≠ long |
+| total boot apply (worst case, all groups) | ≤ 350 ms CPU, sliced ≤ 8 ms per frame on the title (heroine skip-masked while it runs, §3.6, hard reveal at 1.5 s); never awaited by `doStart` |
+| per frame CPU | body wrapper ≤ 0.02 ms; extras hair sim ≤ +0.03 ms; total ≤ +0.05 ms |
+| draws / tris | character main pass ≤ 14 + 2 draws (one extra hair material when hairStyle ≠ long; skipped parts subtract), ≤ 10.3 k + 1.5 k tris at med; reflection +1 draw on low/med |
+| perf tool | `tools/perf.mjs --quality med` with the default hero: draws ±0, tris ±0, swMs ≤ +2 % vs `.perf/route.json`; with a full custom hero: draws ≤ +3, tris ≤ +1 %, swMs ≤ +3 % |
+| creator screen | ≥ the game's fps at the same quality; slider repaint ≤ 1 per 120 ms per texture |
+| JS heap | ≤ +12 MB while the creator is open; ≤ +3 MB after (raw bitmaps released) |
+
+**Quality tiers: none added.** The draft's 低 rules are removed:
+- `RIB.on = false` on 低 would change the look of **every** player on 低, including legacy saves (breaks D3).
+- "hair sim every other frame" would flicker: `gcSample` resets the hair bones to rest every frame, so a skipped
+  solve shows the rest pose for one frame.
+- The STEP 3 extras are skinned to the existing `headBone`/`BoneHair1–4` (C:2098–2103), they add no bones or chains,
+  so there is nothing to make "rigid".
+- Ribbons and hair physics therefore behave exactly as today on every tier; the only DNA controls are `pRibbon`
+  (→ `RIB.on`) and `hairPhys` (→ `HAIRP.on`, default true).
+
+---
+
+## 8. Implementation steps (sequential) and acceptance
+
+Common rules for all steps:
+- `node build.mjs` must pass.
+- `XX.errors` must stay empty across every flow.
+- `#dev` screenshot (`tools/shot.mjs --url-hash '#dev'`) must be byte-identical to
+  `/tmp/claude-0/s/328128479500/scratchpad/fx4/reg/dev.png` of the same build config (re-capture it on the
+  post-figures build before STEP 1 if figures has landed since).
+- The full route playthrough `/tmp/claude-0/s/328128479500/scratchpad/fx4/fp.json` (steps `town/h0.js` → … →
+  `fp_21_reloaded`; the fx4 files are in the scratchpad, not the repo) must pass. **Correction:** it does *not* start
+  only via `XX.hud.start`: step `rl/sx/q01.js` clicks `#xhTitle [data-a=new]` then `[data-a=prologue]`, and
+  `fx4/hp.js` clicks `[data-a=skip]`; after the 80 hook both land in the creator. The one permitted adaptation:
+  copies `q01c.js` / `hpc.js` (in `cc/`) that, after the click, call `await XX.creator.debugAccept()` — commits a
+  hero with `GAME_DNA` and an **empty** rpg (no 出身, no 命格, no alloc, no name), i.e. legacy-equivalent stats and
+  look — and `fp_cc.json` pointing at them. Every other step and every PASS line stays as is, and the screenshots
+  must match the pre-change run. `debugAccept` is documented as test-only in XX_API.
+- Old-save screenshot comparisons are taken with `SET.hints = false` (the one-time 易容 hint and the 對鏡梳妝 prompt
+  near 沈家小院 are expected new pixels, tested separately).
+- Screenshots are 1280×720 (`--w 1280 --h 720`), stored under `.shots/cc/`.
+
+### STEP 1 — core, save, flow, 命格 (52 + 82 shell + 80 hooks + `XX.cam.stage`)
+**Build:**
+- 52: schema, `GAME_DNA`, `fixHero`, save, `onStart`, tables, mods source, grants, name, `term`/`fmt` + talk/toast wrappers.
+- 82: shell with the 命格 tab fully working, the other tabs stubbed, plus 仙籍卡, export/import of rpg, keyboard
+  and touch layout.
+- 80: the 5 hooks.
+- 50: `cam.stage`.
+
+**Accept:**
+1. **e2e new game:** title → 開始修行 → 自凡塵起 → creator opens (state `menu`, HUD hidden, stage camera) →
+   name 沈+「清瑤」, 出身 回春堂學徒, 天定, roll fates → 定命 → card → 入世.
+   - Then: the prologue starts at 沈家小院 as today.
+   - `XX.player.name==='沈清瑤'`; `TL().has('pill_11')===1`; `XX.combat.mods()` contains the fate mods.
+   - `hero.made==='creator'`, `granted===1`.
+   - Reload → 繼續 → same name/mods, no second grant.
+2. **跳過序章:** the creator offers a free surname; the start is at the sect plaza exactly as today (position equal to
+   baseline ± 0.1 m).
+3. **返回** from the creator → title; nothing written (`hero` absent).
+4. **Old saves:** before any code change, capture 4 fixtures from the pre-change build with
+   `JSON.stringify(localStorage)` into the scratchpad `cc/fix/*.json`: pre-town legacy, town mid-prologue,
+   route mid-climb, route done. Then load each one:
+   - 繼續 works;
+   - `hero` stays absent;
+   - mods/stats are equal to baseline (`JSON.stringify(XX.combat.derived())` and `XX.combat.mods()` identical; there is
+     no `XX.debug.combat`);
+   - 3 screenshots (idle at spawn, run, meditation) are **pixel-identical** to the pre-change build;
+   - the hint shows once.
+5. **Fates:** 500 automated rolls → ≤ 1 red, no duplicates, rerolls limited to 3 (+1).
+6. **Import:** a creator v7 JSON with a hostile payload (huge strings, `__proto__`, NaN, unknown fates) → sanitised,
+   no throw.
+7. Screenshots: `cc_s1_fate_desktop.png` (1280×720), `cc_s1_fate_portrait.png` (390×844), `cc_s1_card.png`.
+8. **Flow safety:**
+   - 返回 after changing the look (STEP 2+) → the title shows the previous look again; `XX.save.data` byte-equal to
+     before opening; `PL` (lv, exp, alloc, stones, learned) unchanged — the creator never touches `PL` before 入世.
+   - 跳過序章 via the creator: `S.player.yaw` and `S.cam` equal the baseline start (± 0.01).
+   - A plain `XX.hud.start(true)` after a custom hero existed → `hero.made==='legacy'`, look back to `GAME_DNA`.
+   - Typing 「清瑤」 (IME composition events) and the letters q/e/r/z in the name field → no tab switch, no roll.
+   - Drag/wheel over the stage → `S.cam.yaw/pitch/dist` unchanged after close.
+   - 易容 from the pause menu → close → state `play`; refused while dead / in the ring duel.
+   - Page reload while the creator is open → title, nothing saved.
+   - A `--no-glb` build: the creator shows only the 命格 tab and completes a new game without errors.
+
+### STEP 2 — appearance core (53 + the 身段/容顏/髮(colour)/衣飾 tabs + 50 `lookParams`)
+**Build:** §3.2–3.5 (except hair styles), the boot job queue, the creator live preview with throttle, DNA
+export/import.
+
+**Accept:**
+1. **Identity:** `atlasDNA(512, GAME_PAL)` vs `hfAtlasXX(512)` max diff ≤ 1. With `GAME_DNA` the apply queue is
+   empty, and screenshots equal STEP 1.
+2. **Feet on the ground:** for each body preset (原身/修長/嬌小/豐盈), feet are within ±1 cm of the ground at idle and
+   run. The meditation seat height is unchanged within ±2 cm.
+3. **Face:** after a sculpt, `CH.posBuf` read back (`getBufferSubData`, headless) equals `md.pos` on the head range, and
+   stays equal after 600 frames incl. meditation (nothing rewrites it). Skin-body identity: default skin →
+   `skinBody` output equals the engine body texture within 1/255.
+4. Screenshots (1280×720), each with the stage camera, plus in-world views:
+   - 全身 for 4 body presets;
+   - 面容 for 3 face presets × 2 make-up sets;
+   - hair colours: black original, silver + blue tip;
+   - 6 sect palettes in world daylight;
+   - parts off (紗, 袖, 腰帶) — no body holes visible;
+   - 3 blade palettes;
+   - the same character in the 煙雨鎮 street, at the stele and in sword flight (fog, shadow, reflection intact).
+5. **Save/reload:** custom DNA → reload → boot apply ≤ 350 ms (timed by `XX.hero.stats().applyMs`) → identical
+   screenshot.
+6. **DNA export/import** round-trip → equal `hero` JSON.
+7. **Perf:** the §7 rows (default and full custom).
+
+### STEP 3 — hair styles, 易容, 稱謂, 87 hooks (after the figures STEP 2 has merged)
+**Build:**
+- Hair extras (port `hairExtrasBuild` C:2098 and the tuck sculpt). It samples the T-pose with `gcSample` and calls
+  `gcMats` (C:2104–2105), which resets `g.sh.w/wf`: run it with `BODY.suspend = 1` (no body scale, and 50's sit/relax
+  must be inactive: `MED.w === 0`), **only in state `title` or `menu`**, never in `play`, and re-sample the current
+  clip afterwards.
+- One `chBuild(md)` rebuild (never `chTextures`; assert `CH.glTex.length` is unchanged), with this checklist after
+  the rebuild:
+  - `md.name` still matches /claris/i;
+  - `md.gc.C.yujian` and `g.sh` intact;
+  - `HAIRP.ch = null` (re-init);
+  - `RIB.ready = false`;
+  - `m.skip` re-applied;
+  - 50's look re-applied (by identity);
+  - `CH.morph.base` re-sculpted;
+  - `CH.scale` still uses the cached `H0` (§3.2);
+  - `HIT.ver` bumped (chBuild does it).
+- 易容 from the pause menu and the mirror; 稱謂 `fmt` wrappers; 87's 3 lines; the optional 志向 seal.
+
+**Accept:**
+1. 5 hair styles × run/flight/meditation screenshots on 低 and 中: no clipping through the head; extras follow the
+   simulated `BoneHair` chains.
+2. Toggling quality 低↔中 live → no error; `RIB.on` unchanged (= `pRibbon`); a legacy save on 低 is pixel-identical
+   to the pre-change build.
+3. **Stele:** 自擇 天水 → banner 「靈根・天水靈根」 上品, `RS.root==='water'`, mpRegen +3.6 active after.
+   天定 hero and legacy save → `RS.root` equals the baseline `computeRoot()` for the same notes/stats; 天定 shows a
+   graded label whose top element is that root. 跳過序章 + 天定 → root revealed at start.
+4. The rite card shows the created name. With `addr:'f'`: 雲裳 says 師妹, the 鏢局 line says 小姑娘, 藍鳳兒's toast and
+   float bubble say 小妹妹. A legacy save keeps all three male forms.
+5. **易容** at the mirror → change hair and colours → confirm → reload → kept. 命格 is read-only; refused in a duel.
+6. The full route playthrough (`fp_cc.json`, §8 common rules) passes, plus a **new run with a created character**:
+   `q01` variant `q01h.js` fills the creator (custom DNA, 回春堂學徒, fixed fates via a seeded roll) and clicks 入世
+   through the real UI. All steps PASS and the screenshots show the custom look. Note that fate mods make fights
+   slightly easier; PASS lines, not timings, are compared.
+7. Perf §7 with a hair style ≠ long.
+
+### STEP 4 (optional) — poses and combat affinity
+- Relax idle hands, meditation palm IK (§4.6).
+- Element affinity through the existing `dmg_<el>` mod key (60:458): +3 % for skills of the root element, only after
+   the stele (or at start for 跳過序章). No combat hook.
+- Shader items (skin gloss, skirt sway/drape) are proposed to the engine lane separately.
+- **Accept:** meditation and idle screenshots before/after; IK hand-to-knee error ≤ 2 cm across body presets; no
+  per-frame allocation (heap flat over 600 frames).
+
+---
+
+## 9. Coordination with the concurrent NPC-figure work (`figures.md`)
+- **Do not touch** `46-figures.js`, `47-route-build.js`, `45-town.js`, `docs/modules/figures.md`, `route.md`
+  figure sections.
+- **Conflict points:**
+  1. **87-route-life.js:** figures adds 2 lines (`syncFigs` passes `who`; `plazaUp` sets `ys.who`). Ours are 3 lines in
+     other functions (`chanTick` ×2 — stele element + banner — and `bark()`); `computeRoot` and the 「師弟」 string are
+     no longer edited (§5.2, §5.4). They land **only after figures STEP 2 is merged**, as a separate rebased commit.
+     `46-figures.js` already exists in the working tree (figures in progress): re-read 87 before landing.
+  1b. **Wrapped globals:** only 50 wraps engine functions today (`clHairSim`, `gcMats`, 50:754–755); 46/47 wrap none,
+     and nobody wraps `XX.ui.talk/toast`. Our wrappers (`gcSample`, `clHairSim`, `gcMats` in 53; `XX.ui.talk/toast` in
+     52) sit outside 50's. If figures later wraps any of them, the load order (46 < 50 < 52/53) keeps ours outermost.
+  1c. **50-player.js** is not in the figures file list; our ≈ 50 lines there do not conflict.
+  2. **engine.html:** neither workflow edits it. If a later figures deviation needs engine edits, re-check the
+     `drawChar`, `chBuild`, `gcMats`, `hfAtlasXX` and `CH.morph` line references used here.
+  3. **GL:** 46 owns UBO bindings 0–1 and its own program. We use no UBO, no program, and unit 7 only transiently
+     (46 re-binds its atlas on unit 7 before each draw, 46:1546, so a repaint upload in between is harmless). Never
+     unit 14/15 (the engine's `chTextures`/bone texture units).
+  4. **Global `EL_LIST`/`EL_T`:** 50 appends `ling`/`lingjian`; we update those entries in place and never append.
+     46 does not use `EL_LIST`.
+  5. **`hfGenerate` lineage:** 46 copies the method; we do not change the engine's `hfGenerate`/`hfBuild`.
+  6. **Perf baselines:** `.perf/route.json` and `fig.json` move when figures lands. Re-baseline the §7 comparisons
+     on the post-figures build.
+  7. **`XX_API.md`:** both add addenda; append ours after the figures addendum.
+  8. **Event names:** ours are `heroApplied`, `heroCommit`, `creatorOpen`, `creatorClose`. No clash with
+     `faceSlip`, `trial`, `duelStart`.
+
+---
+
+## 10. Licence / credit (binding)
+- Claris © gacogames, CC BY-NC 4.0:
+  - `CLARIS_CREDIT` stays in `#gcCredit`, which shows while `/claris/i.test(CH.md.name)`. Rebuilds keep the name.
+  - The creator footer, the 仙籍卡 PNG (it contains a render of the modified model — an adaptation, so attribution
+    and "modified" are required there; `CLARIS_CREDIT` already says 已修改) and the exported JSON carry the credit.
+    `CLARIS_CREDIT` is a lexical `const`: read it bare, not as `window.CLARIS_CREDIT` (which is `undefined`).
+  - The credit also shows in a `--no-glb` build only when a Claris model is actually loaded (unchanged engine rule).
+  - No commercial use.
+  - Note for the user (not a game change): the uploaded creator page v21 itself embeds the Claris GLB but shows no
+    credit anywhere; if that page is shared on its own it should get the same credit line.
+- The creator code is the user's own work, ported with attribution in README.
+
+## 11. Public API (to document in XX_API)
+- `XX.hero`:
+  - `get()`, `commit(hero)`, `reset()`, `onStart(isNew, opt)`
+  - `ready` (Promise), `apply(dna, {groups})`
+  - `stele(el)`, `steleBanner(el)`, `term(m,f)`, `fmt(s)`, `mods()`
+  - `tables`, `GAME_DNA`, `fix(o)`, `stats()`
+  - `look.*` (53)
+- `XX.creator`: `open({mode:'new'|'mirror', skip}, onDone, onBack)`, `close()`, `isOpen()`; test-only
+  `debugAccept()` (§8).
+- 50: `XX.cam.stage(o|null)`, `XX.playerFx.lookParams(o)`, `XX.playerFx.medW()`.
+- `tools/perf.mjs --eval-file` (STEP 2).
+
+---
+
+## 12. Review changes (adversarial review against the code, 2026-12-16)
+
+Every claim in the draft was checked against `src/engine.html`, `src/xx/*.js`, `cc/main.js` and the fx4 scripts.
+Changes made in this file, and why:
+
+| # | where | problem found in the code | change |
+|-|-|-|-|
+| R1 | §2.1, §8 | The fx4 playthrough does **not** start only via `XX.hud.start`: `rl/sx/q01.js` clicks `[data-a=prologue]` and `fx4/hp.js` clicks `[data-a=skip]`. After the 80 hook both would open the creator and the gate would fail. | One documented adaptation (`q01c.js`/`hpc.js` + `XX.creator.debugAccept()` = legacy-equivalent hero); everything else unchanged; absolute scratchpad paths for fx4. |
+| R2 | §2.2, §3.6, §7 | The heroine is **visible on the title** (title screenshot `.shots/route/f73_01_title.png`); 50:888 is the spirit-FX flag, not the character. "Painted while the title hides her" was false; the boot apply would visibly pop. | Skip-mask her while the boot queue runs (≤ 1.5 s), atomic swaps. |
+| R3 | §2.1, §3.6 | `doStart` awaiting `XX.hero.ready` would make it async; scripts call `XX.hud.start` and expect `play` on return. | `doStart` stays synchronous. |
+| R4 | §3.2 | Scaling bones in an outer `gcMats` wrapper runs *after* 50's sit IK and the hair solve (both in the `clHairSim` path), so hands-on-knees/feet and hair would be solved on the unscaled skeleton. The restore buffer was also unnecessary: `gcSample` resets all locals to rest every frame. Cross-fade happens after sampling. | `gcSample` flag + outer `clHairSim`/`gcMats` wrappers apply the scale after the blend and before 50's poses; no restore; lift converted to parent space; legs blend to 1 by `MED.w`; `seatK` for `SIT.seat`; scale uses `H0` cached at charReady. |
+| R5 | §3.3, §8 | Claris (glTF) has **no morphs** (`morphs:[]`), so there is no blink and `CH.morph.base` never rewrites the buffer; the "blink still works" test was impossible. | Corrected; test replaced by a buffer read-back. |
+| R6 | §3.1, §3.5 | No `Hanfu_OuterSkirt` exists, and in game mode `hfCullBody` deletes the body under `Hanfu_InnerSkirt` → hiding 裙 shows holes. Also `m.skip=false` would un-skip transparent materials. | 裙 toggle removed; `skip = origSkip \|\| partOff`. |
+| R7 | §3.4 | The engine's body texture is `hfRecolorPx(…,'hanfu')`-recoloured, not raw; painting skin on the raw image would drop the robe recolour. | `skinBody` = engine `hfRecolorPx` + skin tint, with an identity test. |
+| R8 | §3.3 | No gate for `--no-glb`, a cached PMX or a user model (`#clarisGLB` missing / name not Claris). | Model gate; RPG-only creator in that case. |
+| R9 | §1 | `CH`, `RIB`, `CLARIS_CREDIT`, `EL_LIST` are lexical `const`s — `window.CH` is `undefined`. | Module rule: bare names with `typeof` guards. |
+| R10 | §7 | 低-tier rules broke D3 (ribbons vanish for every 低 player, legacy too) and "hair sim every other frame" flickers (hair bones reset each frame). Extras add no bones, so "rigid extras" was moot. | No tier rules; `pRibbon`/`hairPhys` only. |
+| R11 | §4 | 50 **already has** relaxed idle arms (`RELAX`) and a lotus pose with hands on the knees (`SIT`). | STEP 4 is a compare-and-tune pass inside 50, not a port. |
+| R12 | §5.4 | The stele root is a shipped mechanic (earned from skill use / stats, route.md §5.3). Overriding it with the creator's root silently removes it. Thunder→metal also contradicted 87's lightning→fire. 跳過序章 never reaches the stele. | 天定 keeps `computeRoot`'s element (the roll only gives the grade); 自擇 overrides; 紫雷→fire; 跳過序章 reveals at start; `computeRoot` itself untouched. |
+| R13 | §5.4, STEP 4 | Element damage affinity "needs a combat hook" — false: 60 reads `mod('dmg_'+el)`. | Uses the existing mod key. |
+| R14 | §5.2 | The player is addressed as male in 3 places (87:617 師弟, 85:566 小兄弟, 87:226 小哥哥), not 1; the draft's plan left 85 wrong. | `XX.hero.fmt` via `XX.ui.talk/toast` wrappers (no 85 edit) + 1 line in 87 `bark()`. |
+| R15 | §5.6 | The preview used `XX.combat.derived()`, but at the title `PL` still holds the previous save; computing a Lv1 preview would require mutating it before 入世. | Pure preview in 52; nothing touches `PL`/saves before 入世; `alloc0` applied after `begin()`. |
+| R16 | §2.1 | Grants "after begin()" needed a second 80 hook; `onNewGame` before `newChar`/`begin` would be wiped. | Single `onStart` line after `begin()` (still 5 hooks in 80). |
+| R17 | §2.1 | 返回/取消 left the previewed look on the live character; a plain new game kept a stale custom look. | Revert on 返回/取消; `onStart` without hero re-applies `GAME_DNA`; 重入仙途 pre-fills the old DNA. |
+| R18 | §2.2 | 80 overwrites `body.dataset.xs` on every state change; the draft set it to `'creator'`. Title→menu already hides the title overlay via 80's listener. | `body.xc-open` class; reuse 80's own listener for title hide/show. |
+| R19 | §2.2 | The engine's canvas drag/wheel handlers move `S.cam` in every state; rotating `S.player.yaw` would change the 跳過序章 start yaw (no teleport there) and trigger turn-lean. | Stage camera orbits; `#xcDrag` capture layer; model yaw never touched; camera collision kept. |
+| R20 | §2.3 | Shortcuts `Q/E/R/Z/1–5` would fire while typing a name (and during CJK IME composition). | Ignore in text inputs / `isComposing`; capture-phase listener. |
+| R21 | §2.1 | 易容 from the pause menu would return to `paused` with the pause panel already closed. | Returns to `play`. |
+| R22 | §5.3 | 命格 coin grants stack with 出身 grants (up to 56 文). | Total capped at 60 文 (< 90 文 robe); item ids/prices verified. |
+| R23 | §6 | Save is debounced 400 ms. | `flush()` after commit; grants and `granted` share one blob. |
+| R24 | §8 | `XX.debug.combat()` does not exist; old-save shots would catch the new hint/prompt. | `derived()`/`mods()` diff; hints off for pixel tests; new flow-safety tests (返回, yaw, PL untouched, IME, drag, pause, reload, `--no-glb`). |
+| R25 | §1, §7 | `tools/perf.mjs` cannot seed a custom hero. | Additive `--eval-file` flag in STEP 2. |
+| R26 | STEP 3 | `hairExtrasBuild` samples a T-pose and calls `gcMats`, resetting `g.sh.w/wf`; with our wrappers it would bake the body scale/sit pose into the extras. | `BODY.suspend`, `MED.w === 0`, only in `title`/`menu`, re-sample afterwards. |
+| R27 | §9, §10 | 46 is already in the tree; card PNG is an adaptation; `CLARIS_CREDIT` is not on `window`; the user's own v21 page shows no credit. | Coordination and licence notes updated. |
+
+Verified as correct (no change): `drawChar` honours `m.skip` (E:2716); `RIB.on`/`HAIRP.on` exist and are honoured;
+`hfAtlasXX` at E:3119; `XX.townLife.give/addCoins/joined`, `XX.route.life.duel`, `XX.combat.allocateStat/derived/
+mods/recalc`, `C.modSources`; all 21 mod keys of §5.5 exist in 60; `pill_11`/`it_43`/`ration` and their prices;
+the rite card reads `XX.player.name` (87:693); `XX.setState('menu')` is a valid state and 70 does not attack in it;
+`#dev` skips modules ≥ 10; texture unit 7 is the module scratch unit.
+
+### Open questions for the user (defaults chosen; the spec follows the default unless told otherwise)
+1. **稱謂 default for new characters = 師妹 (female forms)**, because the model is Claris. Legacy saves keep today's
+   male forms. Alternative: keep male forms for everyone.
+2. **靈根 「天定」 = the stele still reads your play style** (today's mechanic) and the hidden roll only sets how pure
+   the root is; 「自擇」 picks the element outright. Alternative: 天定 fully decides the element at creation.
+3. **No 裙 (skirt) toggle** — the game cuts the body under the skirt; offering it would need an engine change.
+   Alternative: an engine-lane change to keep the cut triangles in a separate hidden material (out of this spec).
