@@ -25,8 +25,8 @@ const PI = Math.PI;
 // flat pads carved into the terrain: {x,z,r,y,b(blend metres)}
 const PADS = [
   { id: 'terrace', x: 0, z: 0, r: 46, y: TERR_Y, b: 7, paved: 1 },
-  { id: 'gatePlaza', x: 0, z: -174, r: 23, y: 6, b: 10, paved: 1 },
-  { id: 'landing', x: 4, z: -101, r: 12, y: 24, b: 5, paved: 1 },
+  { id: 'gatePlaza', x: 0, z: -174, r: 23, y: 6, b: 10, paved: 1, carve: 1 },   // [XX route] old 山門 plaza: terrain only (keeps the town shelf identical), not exported
+  { id: 'landing', x: 4, z: -101, r: 12, y: 24, b: 5, paved: 1, gone: 1 },          // [XX route] gone (pre-route decisions only)
   { id: 'pagodaE', x: 112, z: 14, r: 17, y: 46, b: 7, paved: 1 },
   { id: 'pagodaW', x: -70, z: 87, r: 14, y: 52, b: 6, paved: 1 },
   { id: 'lakePav', x: -85, z: -14, r: 8, y: 3, b: 5, paved: 1 },
@@ -45,38 +45,42 @@ const PADS = [
 
 // walkable ramps. pts: [x, y, z]. w = full width (m). stairs:true => the arch module meshes steps on top.
 const PATHS = [
-  { id: 'stairsMainLo', name: '登仙階（下）', stairs: true, w: 10, pts: [[0, 6, -152], [0, 24, -110]] },
-  { id: 'stairsMainUp', name: '登仙階（上）', stairs: true, w: 10, pts: [[0, 24, -92], [0, 40, -46]] },
-  { id: 'gateRoad', name: '山門道', w: 7, pts: [[0, 6, -197], [0, 6, -152]] },
-  { id: 'stairsLake', name: '觀瀑階', stairs: true, w: 5, pts: [[-36, 40, -28], [-58, 28, -44], [-82, 14, -50], [-100, 4.5, -44], [-98, 2.6, -30]] },
+  { id: 'stairsMainLo', name: '登仙階（下）', stairs: true, w: 10, pts: [[0, 6, -152], [0, 24, -110]], gone: 1 },
+  { id: 'stairsMainUp', name: '登仙階（上）', stairs: true, w: 10, pts: [[0, 24, -92], [0, 40, -46]], gone: 1 },
+  { id: 'gateRoad', name: '山門道', w: 7, pts: [[0, 6, -197], [0, 6, -152]], gone: 1 },
+  { id: 'stairsLake', name: '觀瀑階', stairs: true, w: 5, pts: [[-36, 40, -28], [-58, 28, -44], [-82, 14, -50], [-100, 4.5, -44], [-98, 2.6, -30]], gone: 1 },
   { id: 'lakeShore', name: '湖畔徑', w: 3.5, pts: [[-98, 2.6, -30], [-90, 3, -21], [-85, 3, -14], [-81, 2.6, 2], [-83, 2.4, 24], [-90, 2.4, 40]] },
-  { id: 'bambooRoad', name: '竹林徑', w: 3.5, pts: [[-22, 6, -174], [-58, 8, -163], [-98, 6.5, -142], [-128, 3.6, -113], [-142, 2.2, -105]] },
+  { id: 'bambooRoad', name: '竹林徑', w: 3.5, pts: [[-22, 6, -174], [-58, 8, -163], [-98, 6.5, -142], [-128, 3.6, -113], [-142, 2.2, -105]], gone: 1 },
   { id: 'bambooLake', name: '竹溪徑', w: 3.5, pts: [[-98, 6.5, -142], [-103, 8, -112], [-104, 7, -80], [-100, 4.5, -44]] },
   { id: 'shrineRoad', name: '溪西徑', w: 3.5, pts: [[-160, 2.2, -99], [-172, 4, -92], [-181, 5, -86]] },
-  { id: 'mapleRoad', name: '楓谷徑', w: 3.5, pts: [[22, 6, -174], [60, 8, -166], [100, 10, -142], [140, 12, -112], [165, 18, -86], [177, 24, -71]] },
+  { id: 'mapleRoad0', name: '楓谷徑', w: 3.5, pts: [[22, 6, -174], [60, 8, -166], [100, 10, -142], [140, 12, -112], [165, 18, -86], [177, 24, -71]], gone: 1 },
+  { id: 'mapleRoad', name: '楓谷徑', w: 3.5, pts: [[100, 10, -142], [140, 12, -112], [165, 18, -86], [177, 24, -71]], nopre: 1 },   // [XX route] loses its first three nodes
   { id: 'mapleClimb', name: '楓嶺階', stairs: true, w: 4, pts: [[165, 18, -86], [152, 30, -46], [130, 42, -8], [118, 46, 4]] },
   { id: 'bridgeAppW', name: '橋西', w: 5, pts: [[42, 40, 6], [53, 40, 6]] },
   { id: 'bridgeAppE', name: '橋東階', stairs: true, w: 5, pts: [[87, 40, 6], [100, 46, 10]] },
   { id: 'swordRoad', name: '劍冢道', stairs: true, w: 4.5, pts: [[112, 46, 28], [118, 52, 68], [124, 60, 112], [137, 68, 148], [144, 70, 159]] },
   { id: 'northRoad', name: '後山徑', w: 3.5, pts: [[-30, 40, 34], [-35, 40, 62], [-31, 38, 98]] },
   { id: 'pagodaWRoad', name: '藏經階', stairs: true, w: 4, pts: [[-37, 38, 97], [-50, 46, 93], [-60, 52, 89]] },
-  { id: 'coldStairs', name: '寒潭階', stairs: true, w: 4, pts: [[-33, 38, 104], [-44, 26, 127], [-58, 12, 147], [-70, 2.6, 160]] }
+  { id: 'coldStairs', name: '寒潭階', stairs: true, w: 4, pts: [[-33, 38, 104], [-44, 26, 127], [-58, 12, 147], [-70, 2.6, 160]], gone: 1 }
 ];
 
 // real water (the engine water plane is y = 0): capsules {x0,z0,x1,z1,r}. Everything outside is dry (cloud sea below).
 const LAKE = { x: -128, z: 8, r: 38 };
 const POOL = { x: -108, z: 176, r: 25 };
-const CREEK = [[-134, -24], [-136, -62], [-151, -102], [-176, -134], [-203, -156]];
+const CREEK0 = [[-134, -24], [-136, -62], [-151, -102], [-176, -134], [-203, -156]];
+const CREEK = CREEK0.concat([[-205, -178]]);     // [XX route] one more node: 竹溪 spills into the SW cloud inlet
 const WATER = [
   { x0: LAKE.x, z0: LAKE.z, x1: LAKE.x, z1: LAKE.z, r: LAKE.r + 12 },
   { x0: POOL.x, z0: POOL.z, x1: POOL.x, z1: POOL.z, r: POOL.r + 10 }
 ];
-for (let i = 0; i < CREEK.length - 1; i++) WATER.push({ x0: CREEK[i][0], z0: CREEK[i][1], x1: CREEK[i + 1][0], z1: CREEK[i + 1][1], r: 9 });
+for (let i = 0; i < CREEK0.length - 1; i++) WATER.push({ x0: CREEK[i][0], z0: CREEK[i][1], x1: CREEK[i + 1][0], z1: CREEK[i + 1][1], r: 9 });
 
 // back peak 雲夢主峰 (west of the lake) with the hanging valley that feeds the great waterfall
 const PEAK = { x: -232, z: 6, rx: 62, rz: 86, top: 90 };
-const WFALL = { z: 8, top: 66, lipX: -173.4, v0: 3.1, width: 12 };
-const WF_IX = WFALL.lipX + WFALL.v0 * Math.sqrt(2 * (WFALL.top + .2) / 9.81);
+const WFALL = { z: 8, top: 66, lipX: -173.4, v0: 3.1, width: 12 };   // old coordinates (height() body); exported top = 66 + LIFT
+const WF_IX0 = WFALL.lipX + WFALL.v0 * Math.sqrt(2 * (WFALL.top + .2) / 9.81);
+const WF_TOP = WFALL.top + 110;     // [XX route] the lip is lifted with the peak: 雲夢飛瀑 falls 176 m into the lake
+const WF_IX = WFALL.lipX + WFALL.v0 * Math.sqrt(2 * (WF_TOP + .2) / 9.81);
 
 const COLD_FALL = { px: -120.7, pz: 195.1 };
 
@@ -85,7 +89,8 @@ const CHASM = [[76, -62], [67, -22], [71, 22], [63, 64], [70, 104], [57, 150], [
 
 // island footprint: union of discs (signed distance, noise-warped)
 const BLOBS = [[0, -12, 202], [-150, -62, 112], [-196, 8, 100], [150, -104, 104], [142, 128, 110], [-98, 160, 92], [-20, 120, 120],
-  [0, -288, 100], [-56, -240, 50], [58, -246, 44], [0, -220, 70]];   // [XX town] the low shelf of 煙雨鎮 south of the 山門 (docs/modules/town.md §1.1);
+  [0, -288, 100], [-56, -240, 50], [58, -246, 44], [0, -220, 70],
+  [-150, -292, 60], [-205, -264, 52], [-250, -218, 40], [-258, -172, 26], [-282, -246, 24], [-112, -320, 40], [-92, -258, 26], [-230, -136, 28]];   // (the last two: town connector, isthmus north shoulder)   // [XX route] 青冥林 west lobe, 鷹嘴脊 isthmus, 虎嘯岩 den, town connector   // [XX town] the low shelf of 煙雨鎮 south of the 山門 (docs/modules/town.md §1.1);
   // the 4th disc (not in the spec) closes the noise-warped gap between the main disc and the shelf under the 望鎮台 scarp
 
 // unreachable karst spires. in-island ones first (hand placed), the outer ring is generated.
@@ -143,7 +148,7 @@ const ANCH = [
   [-232, 6, 70, 1],
   [0, -288, 1.6, 1.6], [-40, -300, 1.8, 1], [36, -290, 1.8, 1], [0, -240, 2, 1]     // [XX town] keep the shelf low (faded out north of z -150)
 ];
-const N_ANCH0 = ANCH.length - 4, N_BLOB0 = 7;   // [XX town] the pre-town sets (see heightPre: decisions that must not change outside the town)
+const N_ANCH0 = ANCH.length - 4, N_BLOB0 = 7, N_BLOB1 = 11;   // N_BLOB1: [XX route] the post-town, pre-route set   // [XX town] the pre-town sets (see heightPre: decisions that must not change outside the town)
 
 // ------------------------------------------------------------------ [XX town] 煙雨鎮 — the mortal water town below the 山門
 // Canonical layout (docs/modules/town.md). Terrain: flatten (7b) + canal carve (8b) in height(); water: WATER capsules;
@@ -219,7 +224,10 @@ function lotDist(L, x, z) {
 const MAINX = z => { const P = CANALS[0].pts; for (let i = 0; i < P.length - 1; i++) if (z <= P[i][1] && z >= P[i + 1][1]) return lerp(P[i][0], P[i + 1][0], (P[i][1] - z) / (P[i][1] - P[i + 1][1])); return P[z > P[0][1] ? 0 : P.length - 1][0]; };
 const TOWN_PATHS = [
   { id: 'xiashan', name: '下山道', stairs: true, w: 6, pts: [[0, 6, -197], [0, TOWN_Y, -211]] },
-  { id: 'zhenxiRoad', name: '鎮西道', w: 3.5, pts: [[-44, TOWN_Y, -236], [-54, 2.3, -222], [-56, 4.8, -204], [-55, 7, -184], [-58, 8, -164]] },
+  // [XX route] the old 鎮西道 climbed north to the 山門 plaza: terrain only now (the town shelf stays byte-identical); the new one
+  // leaves 鎮西街 for the 西柵門 and the 青冥林 (road field only: no carve, so the town ground is untouched)
+  { id: 'zhenxiRoad0', name: '鎮西道', w: 3.5, carve: 1, pts: [[-44, TOWN_Y, -236], [-54, 2.3, -222], [-56, 4.8, -204], [-55, 7, -184], [-58, 8, -164]] },
+  { id: 'zhenxiRoad', name: '鎮西道', w: 3.5, noCarve: 1, trail: 1, pts: [[-44, TOWN_Y, -236], [-58, 1.8, -241], [-72, 2, -247]] },
   { id: 'zhenxi', name: '鎮西街', w: 4, pts: [[-9, TOWN_Y, -233.5], [-44, TOWN_Y, -236]] },
   { id: 'zhenqian', name: '鎮前街', w: 3.2, pts: [[-11.35, TOWN_Y, -231], [-11.35, TOWN_Y, -264]] },   // spec x -10.5 w 3.5: nudged between 鏢局 (x ≤ -13) and w3/w4 (x ≥ -9.7)
   { id: 'zhongzhou', name: '中洲橫街', w: 3, pts: [[-28.8, TOWN_Y, -300], [-9.2, TOWN_Y, -300]] },
@@ -242,7 +250,7 @@ const TOWN_PADS = PADS.filter(p => p.town);
 function townGround(x, z) {
   let d = 1e9;
   for (const L of TOWN_LOTS) { if (x < L.bb[0] - 8 || x > L.bb[1] + 8 || z < L.bb[2] - 8 || z > L.bb[3] + 8) continue; const e = lotDist(L, x, z); if (e < d) d = e; }
-  if (d > 3) for (const p of TOWN_PATHS) { if (p.id === 'zhenxiRoad' || p.id === 'xiashan') continue; const e = polyDist3(x, z, p.pts) - p.w * .5; if (e < d) d = e; }
+  if (d > 3) for (const p of TOWN_PATHS) { if (p.id === 'zhenxiRoad' || p.id === 'zhenxiRoad0' || p.id === 'xiashan') continue; const e = polyDist3(x, z, p.pts) - p.w * .5; if (e < d) d = e; }
   if (d > 3) for (const p of TOWN_PADS) { const e = hyp(x - p.x, z - p.z) - p.r; if (e < d) d = e; }
   if (d > 3) { const e = canalDist(x, z) - 3.5; if (e < d) d = e; }
   const g = ss(3, 8, d);
@@ -287,16 +295,317 @@ function waterDist(x, z) { // <0 inside a water region (by the capsule radius)
   return d;
 }
 let PRE_F = false;          // [XX town] true while heightPre() runs: the terrain as it was before the town
-const PRE_ON = () => { PRE_F = true; }, PRE_OFF = () => { PRE_F = false; };
+let OLDR = false;           // [XX route] true while heightPre() or heightPrt() runs: the terrain as it was before the route
+const PRE_ON = () => { PRE_F = OLDR = true; }, PRE_OFF = () => { PRE_F = OLDR = false; };
 function blobSD(x, z) { // signed distance to the island footprint (<0 inside)
   let d = 1e9;
-  const nb = PRE_F ? N_BLOB0 : BLOBS.length;
+  const nb = PRE_F ? N_BLOB0 : OLDR ? N_BLOB1 : BLOBS.length;
   for (let i = 0; i < nb; i++) { const b = BLOBS[i], e = hyp(x - b[0], z - b[1]) - b[2]; if (e < d) d = e; }
   return d + 16 * N2(x * .011 + 4.1, z * .011 - 2.7, 3) + 7 * N2(x * .075, z * .075 + 9, 2);
 }
 
+// ------------------------------------------------------------------ [XX route] 登仙之路 (docs/modules/route.md §2)
+// The sect massif is lifted by LIFT through one mask M(x,z) (1 = massif, 0 = lowland: 青冥林 / creek / lake / town / cold pit);
+// all old data stays in OLD coordinates inside height(), every exported y of lifted data is old y + LIFT. A cloud rift 雲隙
+// cuts the town off from the massif; the only land route is town → 西林 lobe → 鷹嘴脊 isthmus → creek → bamboo → 問道坪 →
+// 千級天梯 (switchbacks up the south face, box FACE) → 山門 → plaza. heightPre() (PRE_F) skips every route term.
+const LIFT = 110;
+// west lowland polygon (x,z): bamboo, creek, shrine, lake basin, camp belt, west lobe (spec WL, vertices moved ≤ 10 m:
+// lake shore path / 觀瀑亭 kept low, great-fall lip lifted, den rim low)
+const WL = [[-62, -176], [-60, -150], [-62, -120], [-66, -90], [-72, -60], [-74, -30], [-76, 0], [-78, 30], [-94, 52], [-122, 60], [-150, 58],
+  [-166, 44], [-167, 20], [-166, -6], [-176, -30], [-200, -48], [-240, -62], [-275, -110], [-292, -170], [-308, -260], [-282, -322], [-200, -352],
+  [-120, -347], [-90, -300], [-75, -240], [-70, -200]];
+const WL_BB = [-310, -58, -355, 62];
+const RIFT = [[-140, -187], [-112, -186], [-70, -185.5], [-30, -185.5], [10, -185.3], [45, -188], [80, -196], [122, -206], [150, -212]];
+const RIFT_HW = 8, RIFT_LIP = 3.3;
+const riftZ = x => { const P = RIFT; if (x <= P[0][0]) return P[0][1]; for (let i = 0; i < P.length - 1; i++) if (x <= P[i + 1][0]) return lerp(P[i][1], P[i + 1][1], (x - P[i][0]) / (P[i + 1][0] - P[i][0])); return P[P.length - 1][1]; };
+const PIT = { x: POOL.x, z: POOL.z, r: 46 };
+const FACE = { x0: -62, x1: 64, z0: -200, z1: -52 };     // the stair face box (face field instead of M)
+// signed distance to a closed polygon [[x,z]…] (<0 inside)
+function polySD(x, z, P) {
+  let d = 1e9, inside = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const a = P[j], b = P[i];
+    const e = segDist(x, z, a[0], a[1], b[0], b[1]); if (e < d) d = e;
+    if (((b[1] > z) !== (a[1] > z)) && (x < (a[0] - b[0]) * (z - b[1]) / (a[1] - b[1]) + b[0])) inside = !inside;
+  }
+  return inside ? -d : d;
+}
+// distance (m) from the LOW set into the lifted side (≤ 0 inside the lowland)
+function lowDist(x, z) {
+  let d = 1e9;
+  if (x > WL_BB[0] - 40 && x < WL_BB[1] + 40 && z > WL_BB[2] - 40 && z < WL_BB[3] + 40) d = polySD(x, z, WL);
+  if (d <= 0) return d;
+  if (x >= -112 && x <= 150 && z < -140) { const e = z - (riftZ(x) - 5); if (e < d) d = e; if (d <= 0) return d; }   // everything south of the rift (town side)
+  { const dx = x - PIT.x, dz = z - PIT.z; if (dx > -90 && dx < 90 && dz > -90 && dz < 90) { const e = hyp(dx, dz) - PIT.r - 5 * N2(x * .04 + 9, z * .04, 2); if (e < d) d = e; } }
+  return d;
+}
+// lift mask: 0 in the lowland, a cliff band (talus then a sheer wall) on the lifted side, 1 beyond
+function liftM(x, z) {
+  const d = lowDist(x, z);
+  if (d > 30) return 1;
+  // near the great fall the band is narrow so the lip (x -173.4) is fully lifted while the lake shore (x ≥ -166) is low
+  const nf = (x < -150 && x > -190 && z > -24 && z < 40) ? 1 - ss(14, 30, Math.abs(z - WFALL.z)) : 0;
+  const band = lerp(14, 5.5, nf), t = (d + lerp(4 * N2(x * .045 + 21, z * .045 - 7, 2), .3, nf)) / band;
+  if (t <= 0) return 0;
+  return t < .3 ? .05 * ss(0, .3, t) : t >= 1 ? 1 : .05 + .95 * ss(.3, 1, t);
+}
+// ---- 千級天梯 layout (exactly 1000 steps; numbered landings every 100; turning pads at the corners; spec §2.4) ----
+const ST = { FOOT_Y: 8, TOP_Y: 150, STEPS: 1000, W: 7, LAND_L: 10, LAND_W: 14 };
+ST.RISE = (ST.TOP_Y - ST.FOOT_Y) / ST.STEPS;
+// corners (spec K moved ≤ 4 m and re-solved: L2 = turn 1 and L9 = turn 4 are merged corner landings)
+const ST_K = [[-44, -166], [43, -150], [-48, -120], [48, -104], [-43, -76], [0, -56]];
+const ST_PAD = [null, { hx: 7, land: 'L2' }, { hx: 4.5 }, { hx: 4.5, bulge: 6 }, { hx: 7, land: 'L9' }];   // legs attach 5 m either side of the pad centre
+const ST_FC = { x: 0, z: -56, r: 10, y: ST.TOP_Y };          // 山門前 forecourt (L10)
+const LAND_NAME = ['', '第一百級', '第二百級', '第三百級', '第四百級', '第五百級', '第六百級', '第七百級', '第八百級', '第九百級', '山門前'];
+const stairLay = (function () {
+  const K = ST_K, A = [], B = [];
+  for (let i = 1; i <= 4; i++) { const sx = i % 2 ? 1 : -1, hx = ST_PAD[i].hx; A[i] = [K[i][0] - sx * hx, K[i][1] - 5]; B[i] = [K[i][0] - sx * hx, K[i][1] + 5]; }
+  const len = (a, b) => hyp(b[0] - a[0], b[1] - a[1]);
+  const F = K[0], fd = [A[1][0] - F[0], A[1][1] - F[1]], fl = hyp(fd[0], fd[1]), F4 = [F[0] + fd[0] / fl * 4, F[1] + fd[1] / fl * 4];
+  const l1 = len(F4, A[1]), l2 = len(B[1], A[2]), l3 = len(B[2], A[3]), l4 = len(B[3], A[4]);
+  const r = (l2 + l3 + l4 - 60) / 700, n5 = Math.round((l2 - 20) / r - 200), n7 = Math.round(300 - (l4 - 20) / r);
+  const fcd = [ST_FC.x - B[4][0], ST_FC.z - B[4][1]], fcl = hyp(fcd[0], fcd[1]), E = [ST_FC.x - fcd[0] / fcl * ST_FC.r, ST_FC.z - fcd[1] / fcl * ST_FC.r];
+  // legs: start, end, items ('f' n = flight of n steps, 'L' k = numbered landing k)
+  const legs = [
+    { a: F4, b: A[1], it: [['f', 100], ['L', 1], ['f', 100]] },
+    { a: B[1], b: A[2], it: [['f', 100], ['L', 3], ['f', 100], ['L', 4], ['f', n5]] },
+    { a: B[2], b: A[3], it: [['f', 100 - n5], ['L', 5], ['f', 100], ['L', 6], ['f', n7]] },
+    { a: B[3], b: A[4], it: [['f', 100 - n7], ['L', 7], ['f', 100], ['L', 8], ['f', 100]] },
+    { a: B[4], b: E, it: [['f', 100]] }
+  ];
+  const nodes = [], seg = [], lands = [], turns = [], runs = [];
+  let step = 0, y = ST.FOOT_Y;
+  const node = (x, z, kind, id) => { nodes.push({ x, z, y, step, kind, id: id || null }); };
+  node(F[0], F[1], 'foot', 'foot'); node(F4[0], F4[1], 'flat', 'foot');
+  legs.forEach((g, li) => {
+    const L = len(g.a, g.b), dx = (g.b[0] - g.a[0]) / L, dz = (g.b[1] - g.a[1]) / L;
+    let flats = 0, nSteps = 0; for (const t of g.it) if (t[0] === 'L') flats += ST.LAND_L; else nSteps += t[1];
+    const run = (L - flats) / nSteps; g.run = run; g.len = L; g.dir = [dx, dz];
+    let s = 0;
+    for (const t of g.it) {
+      if (t[0] === 'f') { const n = t[1]; if (n <= 0) continue; runs.push(+run.toFixed(4)); s += n * run; step += n; y = ST.FOOT_Y + step * ST.RISE; node(g.a[0] + dx * s, g.a[1] + dz * s, 'flight', null); }
+      else { const k = t[1]; const s0 = s; s += ST.LAND_L; node(g.a[0] + dx * s, g.a[1] + dz * s, 'land', 'L' + k); lands.push({ k, leg: li, s0, s1: s, dir: [dx, dz], a: [g.a[0] + dx * s0, g.a[1] + dz * s0], b: [g.a[0] + dx * s, g.a[1] + dz * s] }); }
+    }
+    if (li < 4) {   // corner pad: lower attach A → centre → upper attach B
+      const i = li + 1, C = K[i], p = ST_PAD[i];
+      nodes[nodes.length - 1].kind = p.land ? 'land' : 'turn'; nodes[nodes.length - 1].id = p.land || 't' + i;
+      node(C[0], C[1], p.land ? 'land' : 'turn', p.land || 't' + i); node(B[i][0], B[i][1], p.land ? 'land' : 'turn', p.land || 't' + i);
+      if (p.land) lands.push({ k: +p.land.slice(1), corner: i, pad: true }); else turns.push({ id: 't' + i, step, x: C[0], z: C[1], y, hx: p.hx, hz: 8.5, bulge: p.bulge || 0 });
+    }
+  });
+  node(ST_FC.x, ST_FC.z, 'land', 'L10'); nodes[nodes.length - 2].kind = 'land'; nodes[nodes.length - 2].id = 'L10'; lands.push({ k: 10, fc: true });
+  let S = 0; for (let i = 0; i < nodes.length; i++) { if (i) S += hyp(nodes[i].x - nodes[i - 1].x, nodes[i].z - nodes[i - 1].z); nodes[i].s = S; }
+  return { K, A, B, F, F4, E, legs, nodes, lands, turns, runs, n5, n7, len: S };
+})();
+// landing records (spec §2.10) and rect pads for the landings / pads
+const ST_LAND = [], RPADS = [];
+{
+  const Lr = stairLay;
+  const yawOf = (dx, dz) => Math.atan2(dx, dz);
+  for (const q of Lr.lands) {
+    const k = q.k, id = 'L' + k, y = ST.FOOT_Y + k * 100 * ST.RISE;
+    let rec;
+    if (q.fc) {        // 山門前 forecourt: the barrier is the gate opening
+      rec = { id, step: 1000, name: LAND_NAME[k], x: ST_FC.x, y: ST_FC.y, z: ST_FC.z, yaw: 0, w: 20, l: 20, turn: false, r: ST_FC.r,
+        guard: [{ x: 0, z: -53.5, yaw: PI }], barrier: { a: [-10.6, -51], b: [10.6, -51], y: ST_FC.y }, arenaR: 8, back: { x: -3, z: -62.5, yaw: .35 } };
+    } else if (q.pad) {   // merged corner landing: barrier across the upper leg's start
+      const i = q.corner, C = Lr.K[i], p = ST_PAD[i], up = Lr.legs[i].dir, Bp = Lr.B[i], Ap = Lr.A[i], sx = i % 2 ? 1 : -1;
+      const yaw = yawOf(up[0], up[1]), rx = up[1], rz = -up[0], bx = Bp[0] + up[0] * .5, bz = Bp[1] + up[1] * .5, hw = ST.W / 2 + 1.1;
+      rec = { id, step: k * 100, name: LAND_NAME[k], x: C[0], y, z: C[1], yaw, w: 17, l: p.hx * 2, turn: true,
+        guard: [{ x: C[0] - sx * 3, z: C[1] + 4.2, yaw: yawOf(-up[0], -up[1]) }, { x: C[0] + sx * 1.5, z: C[1] + 3, yaw: yawOf(-up[0], -up[1]) }, { x: C[0] + sx * 1.5, z: C[1] + 6.2, yaw: yawOf(-up[0], -up[1]) }],
+        barrier: { a: [bx - rx * hw, bz - rz * hw], b: [bx + rx * hw, bz + rz * hw], y }, arenaR: 7.5, back: { x: Ap[0] + sx * 3, z: Ap[1] - 1, yaw: yawOf(sx, 0) } };
+      RPADS.push({ id: 'pad' + id, land: id, x: C[0], z: C[1], ux: 1, uz: 0, hl: p.hx, hw: 8.5, y, b: .05 });
+    } else {
+      const dx = q.dir[0], dz = q.dir[1], cx = (q.a[0] + q.b[0]) / 2, cz = (q.a[1] + q.b[1]) / 2, rx = dz, rz = -dx, w = k === 6 ? 16 : ST.LAND_W, hw = ST.W / 2 + 1.1;
+      const bx = q.b[0] + dx * .5, bz = q.b[1] + dz * .5, gy = yawOf(-dx, -dz);
+      rec = { id, step: k * 100, name: LAND_NAME[k], x: cx, y, z: cz, yaw: yawOf(dx, dz), w, l: ST.LAND_L, turn: false,
+        guard: [-1, 0, 1].map(o => ({ x: cx + dx * 2.6 + rx * o * 3.4, z: cz + dz * 2.6 + rz * o * 3.4, yaw: gy })).sort((a, b) => hyp(a.x - cx - dx * 2.6, a.z - cz - dz * 2.6) - hyp(b.x - cx - dx * 2.6, b.z - cz - dz * 2.6)),
+        barrier: { a: [bx - rx * hw, bz - rz * hw], b: [bx + rx * hw, bz + rz * hw], y }, arenaR: 8, back: { x: cx - dx * 2.8, z: cz - dz * 2.8, yaw: yawOf(dx, dz) } };
+      // the bulge is a notch cut into the rock on the uphill (north) side; a south bulge would sit over the rock shelf below,
+      // whose top rises along the leg to within a step of the landing. The notch keeps ≥ 3 m of rock to the next leg up.
+      const sg = rz < 0 ? -1 : 1, rh = ST.W / 2 + .35, up = Lr.legs[q.leg + 1];
+      const segD = (px, pz) => up ? segDist(px, pz, up.a[0], up.a[1], up.b[0], up.b[1]) : 1e9;
+      let ext = w - 2 * rh;
+      while (ext > 0 && Math.min(segD(q.a[0] + sg * rx * (rh + ext), q.a[1] + sg * rz * (rh + ext)), segD(q.b[0] + sg * rx * (rh + ext), q.b[1] + sg * rz * (rh + ext))) < rh + 3) ext -= .25;
+      ext = Math.max(ext, 0); rec.w = 2 * rh + ext;
+      RPADS.push({ id: 'pad' + id, land: id, x: cx + sg * rx * ext / 2, z: cz + sg * rz * ext / 2, ux: dx, uz: dz, hl: ST.LAND_L / 2, hw: rh + ext / 2, y, b: .05 });
+    }
+    ST_LAND.push(rec);
+  }
+  ST_LAND.sort((a, b) => a.step - b.step);
+  RPADS.push({ id: 'padGate', x: 0, z: -49, ux: 0, uz: 1, hl: 5, hw: 10.6, y: ST.TOP_Y, b: 2 });     // forecourt → 山門 opening → plaza, level
+  for (const t of stairLay.turns) RPADS.push({ id: 'pad' + t.id, turn: t.id, x: t.x + (t.bulge ? t.bulge / 2 : 0), z: t.z, ux: 1, uz: 0, hl: t.hx + (t.bulge ? t.bulge / 2 : 0), hw: t.hz, y: t.y, b: .05 });
+  for (const r of RPADS) { const e = Math.abs(r.ux) * r.hl + Math.abs(r.uz) * r.hw, f = Math.abs(r.uz) * r.hl + Math.abs(r.ux) * r.hw; r.bb = [r.x - e - 3, r.x + e + 3, r.z - f - 3, r.z + f + 3]; r.rr = hyp(r.hl, r.hw); }
+}
+const rectDist = (r, x, z) => { const dx = x - r.x, dz = z - r.z, a = Math.abs(dx * r.ux + dz * r.uz) - r.hl, b = Math.abs(dx * r.uz - dz * r.ux) - r.hw; return a > 0 || b > 0 ? hyp(Math.max(a, 0), Math.max(b, 0)) : Math.max(a, b); };
+// the 千級天梯 path (one node at every flight end / landing end: rampY is exact everywhere)
+const TIANTI = { id: 'tianti', name: '千級天梯', stairs: true, tianti: true, w: ST.W, blend: 1.6, pts: stairLay.nodes.map(n => [n.x, n.y, n.z]) };
+// face rungs: legs (strips), corner pads, foot pad and forecourt, as functions of x (spec §2.4: legs on ledges cut into sheer rock)
+const RUNGS = (function () {
+  const R = [], nd = stairLay.nodes;
+  // split the node list into straight legs at the pads (pad nodes belong to the pads)
+  const legNodes = []; let cur = [];
+  for (let i = 1; i < nd.length - 1; i++) {   // skip the foot centre and the forecourt centre
+    const n = nd[i]; cur.push(n);
+    if ((n.kind === 'turn' || (n.kind === 'land' && /^L(2|9)$/.test(n.id))) && cur.length > 1) { legNodes.push(cur); cur = []; i += 2; cur.push(nd[i]); }
+  }
+  if (cur.length > 1) legNodes.push(cur);
+  legNodes.forEach((L, li) => {
+    const P = L.slice().sort((a, b) => a.x - b.x), a = P[0], b = P[P.length - 1], ang = Math.atan2(b.z - a.z, b.x - a.x);
+    R.push({ id: 'leg' + (li + 1), low: li === 0, xa: a.x, xb: b.x, hz: ST.W / 2 / Math.cos(ang) + .3, P,
+      zAt(x) { const t = (x - this.xa) / (this.xb - this.xa); return lerp(this.P[0].z, this.P[this.P.length - 1].z, t); },
+      yAt(x) { const P = this.P; for (let i = 0; i < P.length - 1; i++) if (x <= P[i + 1].x) return lerp(P[i].y, P[i + 1].y, (x - P[i].x) / (P[i + 1].x - P[i].x || 1)); return P[P.length - 1].y; } });
+  });
+  for (let i = 1; i <= 4; i++) {
+    const C = stairLay.K[i], p = ST_PAD[i], y = ST.FOOT_Y + stairLay.nodes.find(n => n.id === (p.land || 't' + i)).step * ST.RISE;
+    const xa = i % 2 ? C[0] - p.hx : -52.5, xb = i % 2 ? 52.5 : C[0] + p.hx;     // west pads share x ≥ -52.5, east pads x ≤ 52.5
+    R.push({ id: p.land || 't' + i, low: i === 1, xa, xb, hz: 8.5, zc: C[1], y, zAt() { return this.zc; }, yAt() { return this.y; } });
+  }
+  R.push({ id: 'foot', low: true, xa: -50, xb: -37, hz: 7, zAt() { return -166; }, yAt() { return ST.FOOT_Y; } });
+  R.push({ id: 'L10', xa: -ST_FC.r, xb: ST_FC.r, hz: ST_FC.r, zAt() { return ST_FC.z; }, yAt() { return ST_FC.y; } });
+  return R;
+})();
+// face field inside FACE: h0 = old (unlifted) terrain, hl = lifted terrain
+function faceH(x, z, h0, hl) {
+  let lo = null, loZ = -1e9, hi = null, hiZ = 1e9, loY = 0;
+  for (let i = 0; i < RUNGS.length; i++) {
+    const r = RUNGS[i]; if (x < r.xa || x > r.xb) continue;
+    const zc = r.zAt(x), hz = r.id === 'L10' ? Math.sqrt(Math.max(ST_FC.r * ST_FC.r - x * x, 0)) : r.hz;
+    if (z >= zc - hz && z <= zc + hz) return r.yAt(x);
+    if (zc + hz < z) { if (zc > loZ) { loZ = zc; lo = r; } }
+    else if (zc < hiZ) { hiZ = zc; hi = r; }
+  }
+  if (!lo) return !hi ? (x < 0 ? h0 : hl) : (x < 0 || hi.low ? h0 : hl);
+  // between two legs: a rock shelf 6.5 m below the upper leg and ≥ 10 m above the lower one, so each leg runs along the
+  // top of a sheer band (seen from the town) and there is no way up but the treads (≥ 2 walk / jump steps over the 2 m
+  // grid); above the top rung the rock stands 9.5 m over it and only connects to the plaza.
+  const n = N2(x * .13 + 3, z * .13 - 5, 2);
+  if (!hi) return lo.yAt(x) + 9.5 + .7 * n;
+  return Math.max(hi.yAt(x) - 6.5, lo.yAt(x) + 10) + .6 * n;
+}
+// new pads (final heights): camp, foot, forecourt, den, hut, 千年古樟 clearing (+ the rect landing pads)
+const PADS2 = [
+  { id: 'camp', name: '問道坪', x: -70, z: -158, r: 11, y: 8, b: 4, pave: 5, trailPave: 11 },
+  { id: 'foot', name: '天梯腳', x: -42, z: -166, r: 7, y: 8, b: 3, pave: 7 },
+  { id: 'forecourt', name: '山門前', x: 0, z: -56, r: 10, y: ST.TOP_Y, b: 1.2, pave: 10 },
+  { id: 'den', name: '虎嘯岩', x: -284, z: -246, r: 13, y: 14, b: 5, trailPave: 9 },
+  { id: 'hut', name: '獵戶棚', x: -226, z: -258, r: 6, y: null, b: 4, trailPave: 6 },
+  { id: 'treeHollow', name: '千年古樟', x: -168, z: -296, r: 10, y: null, b: 6 }
+];
+// forest trails (w 3, earth look) and the side trails; y are snapped to the terrain at the first bake (routeInit)
+const PATHS2 = [TIANTI,
+  { id: 'xilinRoad', name: '西林道', w: 3, trail: true, pts: [[-72, 2, -247], [-102, 3, -256], [-132, 4, -272], [-165, 5, -280], [-198, 6, -268], [-228, 7, -246], [-252, 8, -212], [-258, 8, -180], [-246, 7, -152], [-228, 6, -138], [-206, 5, -122], [-196, 5, -104], [-181, 5, -86]] },
+  { id: 'zhuxiRoad', name: '竹林徑', w: 3.5, trail: true, pts: [[-142, 2.2, -105], [-128, 3.6, -113], [-98, 6.5, -142], [-80, 8, -155], [-70, 8, -158], [-50, 8, -164.5], [-44, 8, -166]] },
+  { id: 'pondPath', name: '墨潭徑', w: 2.5, trail: true, pts: [[-165, 5, -280], [-180, 5, -292], [-189, 4, -298]] },
+  { id: 'denPath', name: '虎嘯徑', w: 2.5, trail: true, pts: [[-228, 7, -246], [-250, 9, -250], [-268, 13, -247]] },
+  { id: 'cratePath', name: '林口小徑', w: 2.5, trail: true, pts: [[-102, 3, -256], [-111, 3, -263], [-116, 3, -266]] }
+];
+for (const p of PATHS2) {
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (const q of p.pts) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); }
+  const m = p.w * .5 + 12; p.bb = [x0 - m, x1 + m, z0 - m, z1 + m]; p.route = true;
+  let len = 0; for (let i = 0; i < p.pts.length - 1; i++) len += hyp(p.pts[i + 1][0] - p.pts[i][0], p.pts[i + 1][2] - p.pts[i][2]); p.len = len;
+}
+const POND = { x: -199, z: -309, r: 12, bed: -1.6 };   // [XX route] (AD17) r 9 → 12, centre moved 5 m SW so the tortoise stele keeps its bank
+WATER.push({ x0: POND.x, z0: POND.z, x1: POND.x, z1: POND.z, r: POND.r + 3, g: 2, route: 1 });
+WATER.push({ x0: CREEK0[CREEK0.length - 1][0], z0: CREEK0[CREEK0.length - 1][1], x1: CREEK[CREEK.length - 1][0], z1: CREEK[CREEK.length - 1][1], r: 9, g: 2, route: 1 });
+// rocky knolls in the forest (break the sight lines; one steep side): [x, z, r, h, steep-side angle]
+const KNOLLS = [[-140, -306, 15, 9, 2.2], [-232, -290, 13, 8, -1.2], [-182, -252, 11, 6, .4], [-118, -292, 10, 7, 3.4], [-262, -270, 9, 6, 1.3], [-210, -330, 12, 7, -2.6], [-218, -150, 10, 7, .8], [-236, -112, 11, 8, -2]];
+// spires inside the stair face are removed (they stood beside the old 登仙階); lifted tops are filled lazily (liftM needs the engine noise)
+const SPIRE_LIFT = new Float32Array(SPIRES.length).fill(NaN);
+for (const s of SPIRES) s.inFace = !s.outer && s.x > FACE.x0 - 4 && s.x < FACE.x1 + 4 && s.z > FACE.z0 + 30 && s.z < FACE.z1;
+{ // outer spires above the plaza's horizon: taller (the sect now stands 110 m higher); the south sector (the town's sky) stays
+  for (let i = N_INNER; i < SPIRES.length; i++) { const s = SPIRES[i], a = Math.atan2(s.x, s.z); if (s.top > 110 && Math.abs(Math.abs(a) - PI) > .62) s.boost = 55; }
+}
+// lazy route init (needs the engine noise): trail node heights snapped to the terrain and smoothed (slope ≤ .35)
+let ROUTE_OK = false, ROUTE_BUSY = false;
+function routeInit() {
+  if (ROUTE_OK || ROUTE_BUSY || typeof fbm !== 'function') return;
+  ROUTE_BUSY = true;
+  try {
+    for (const p of PATHS2) {
+      if (!p.trail) continue;
+      const src = p.pts, out = [];
+      for (let i = 0; i < src.length - 1; i++) {
+        const a = src[i], b = src[i + 1], L = hyp(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 8));
+        for (let k = 0; k < n; k++) { const t = k / n; out.push([lerp(a[0], b[0], t), 0, lerp(a[2], b[2], t)]); }
+      }
+      out.push([src[src.length - 1][0], 0, src[src.length - 1][2]]);
+      for (const q of out) { let s = 0; for (const o of [[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]]) s += height(q[0] + o[0], q[2] + o[1]); q[1] = s / 5; }
+      for (let it = 0; it < 3; it++) for (let i = 1; i < out.length - 1; i++) out[i][1] = (out[i - 1][1] + 2 * out[i][1] + out[i + 1][1]) / 4;
+      if (p.id === 'zhuxiRoad') { out[0][1] = 2.2; for (const q of out) if (hyp(q[0] + 70, q[2] + 158) < 12 || hyp(q[0] + 44, q[2] + 166) < 4) q[1] = 8; }
+      if (p.id === 'denPath' || p.id === 'pondPath' || p.id === 'cratePath') {     // side trails: from the main trail's height to their end, straight
+        const X = PATHS2[1], a = out[0]; let best = 1e9, y0 = a[1];
+        for (const q of X.pts) { const d = hyp(q[0] - a[0], q[2] - a[2]); if (d < best) { best = d; y0 = q[1]; } }
+        const y1 = p.id === 'denPath' ? 14 : out[out.length - 1][1], L = p.len;
+        let s = 0; for (let i = 0; i < out.length; i++) { if (i) s += hyp(out[i][0] - out[i - 1][0], out[i][2] - out[i - 1][2]); out[i][1] = lerp(y0, y1, s / L); }
+        p.pts.length = 0; for (const q of out) p.pts.push(q); continue;
+      }
+      for (let it = 0; it < 4; it++) {
+        for (let i = 1; i < out.length; i++) { const L = hyp(out[i][0] - out[i - 1][0], out[i][2] - out[i - 1][2]), m = .3 * L; out[i][1] = clamp(out[i][1], out[i - 1][1] - m, out[i - 1][1] + m); }
+        for (let i = out.length - 2; i >= 0; i--) { const L = hyp(out[i][0] - out[i + 1][0], out[i][2] - out[i + 1][2]), m = .3 * L; out[i][1] = clamp(out[i][1], out[i + 1][1] - m, out[i + 1][1] + m); }
+      }
+      p.pts.length = 0; for (const q of out) p.pts.push(q);
+    }
+    for (const pd of PADS2) if (pd.y == null) pd.y = height(pd.x, pd.z);
+    for (let i = 0; i < SPIRES.length; i++) { const s = SPIRES[i]; SPIRE_LIFT[i] = s.outer ? (s.boost || 0) : s.inFace ? 0 : LIFT * liftM(s.x, s.z); }
+    ROUTE_OK = true;
+  } catch (e) { if (XX.logErr) XX.logErr('world:routeInit', e); }
+  ROUTE_BUSY = false;
+}
+// route terms (after the old body, before the spires): lift, chasm core, face, pads, knolls, pond, den rim, trails, bastions, rift
+function routeTerms(x, z, h0) {
+  let h = h0 + LIFT * liftM(x, z) * ss(FLOOR + 1, FLOOR + 24, h0);      // the abyss floor round the island is not lifted
+  // the chasm keeps its floor in the abyss (the old carve lifted with both rims)
+  if (x > 24 && x < 100 && z > -60 && h < 75 && h0 < -20) h = h0;
+  // stair face
+  if (x > FACE.x0 && x < FACE.x1 && z > FACE.z0 && z < FACE.z1) {
+    const w = Math.min(ss(FACE.x0, FACE.x0 + 4, x), 1 - ss(FACE.x1 - 4, FACE.x1, x), ss(FACE.z0, FACE.z0 + 4, z));
+    if (w > 0) { const hf = faceH(x, z, h0, h); h = w >= 1 ? hf : lerp(h, hf, w); }
+  }
+  // forest knolls (rolling forest floor with rocky outcrops)
+  if (x < -100 && z < -100) for (let i = 0; i < KNOLLS.length; i++) {
+    const k = KNOLLS[i], dx = x - k[0], dz = z - k[1]; if (dx > k[2] || dx < -k[2] || dz > k[2] || dz < -k[2]) continue;
+    const d = hyp(dx, dz) / k[2]; if (d >= 1) continue;
+    const side = (dx * Math.cos(k[4]) + dz * Math.sin(k[4])) / k[2];
+    h += k[3] * ss(1, lerp(.55, .82, ss(-.2, .6, side)), d) * (.85 + .3 * N2(x * .2 + i, z * .2, 2));
+  }
+  // pads (round, then the rect landings / turning pads)
+  for (let i = 0; i < PADS2.length; i++) {
+    const p = PADS2[i]; if (p.y == null) continue; const d = hyp(x - p.x, z - p.z);
+    if (d < p.r + p.b) { const w = 1 - ss(p.r, p.r + p.b, d); h = lerp(h, p.y, w); }
+  }
+  if (x > FACE.x0 && x < FACE.x1 && z > FACE.z0 && z < FACE.z1 + 12) for (let i = 0; i < RPADS.length; i++) {
+    const r = RPADS[i]; if (x < r.bb[0] || x > r.bb[1] || z < r.bb[2] || z > r.bb[3]) continue;
+    const d = rectDist(r, x, z); if (d < r.b) h = lerp(r.y, h, ss(0, r.b, d));
+  }
+  // 墨潭 pond basin + the 虎嘯岩 den rim (one entrance from the east)
+  { const d = hyp(x - POND.x, z - POND.z) - POND.r; if (d < 6) h = Math.min(h, d < 0 ? lerp(POND.bed, .1, ss(-6, 0, d)) : lerp(.1, h, ss(0, 6, d))); }
+  { const dx = x + 284, dz = z + 246, d = hyp(dx, dz); if (d > 12 && d < 21) { const ent = 1 - ss(.35, .6, Math.abs(Math.atan2(dz, dx))); h += (1 - ent) * 5.5 * ss(12.8, 14.5, d) * (1 - ss(18, 21, d)) * (.8 + .4 * N2(x * .3, z * .3, 2)); } }
+  // ramps (stairs / trails), same carve as the old body (butt ends); the 千級天梯 has a 1.6 m blend so the walls stay sheer
+  if (ROUTE_OK) for (let i = 0; i < PATHS2.length; i++) {
+    const p = PATHS2[i], bb = p.bb; if (p.tianti || x < bb[0] || x > bb[1] || z < bb[2] || z > bb[3]) continue;
+    const d = rampDist(p, x, z), hw = p.w * .5;
+    if (d < hw + 9) h = lerp(rampY, h, ss(hw + .5, hw + (p.stairs ? 6 : 8.5), d));
+  }
+  // (the 千級天梯 itself is not ramp-carved: the face field's rungs are its exact tread line with hard edges — a blend band
+  // along a slanted leg would be a walkable ramp up to the rock between the legs)
+  // 山門 bastions: rock walls flank the gate so the forecourt reaches the plaza only through the gate
+  if (z > -60 && z < -43 && x > -24 && x < 24) { const ax = Math.abs(x); if (ax > 10.6) { const k = ss(10.6, 11.2, ax) * (1 - ss(21, 23, ax)) * ss(-60.5, -59.8, z) * (1 - ss(-44.6, -44, z)); h = Math.max(h, lerp(h, ST.TOP_Y + 13 + 1.5 * N2(x * .3, z * .3, 2), k)); } }
+  // the rift 雲隙 (last: nothing fills it)
+  if (x > -150 && x < 160 && z < -150 && z > -240 && !(z < -199 && x > TOWN_BB[0] && x < TOWN_BB[1] && townE(x, z) < 1)) {   // (the town shelf stays byte-identical)
+    const rz = riftZ(x), dz = z - rz; let hw = RIFT_HW + 1.6 * N2(x * .06 + 7, z * .06, 2);
+    if (dz < 0 && x > -40 && x < 40) hw = Math.min(hw, RIFT_HW);           // the 望鎮台 deck (back wall z -198.6) stays whole
+    const d = Math.abs(dz) * (x > 60 ? Math.cos(Math.atan2(10, 42)) : 1);
+    if (d < hw + RIFT_LIP) h = lerp(FLOOR, h, ss(hw, hw + RIFT_LIP, d));
+  }
+  return h;
+}
+
 // ------------------------------------------------------------------ the height function
 function height(x, z) {
+  if (!OLDR && !ROUTE_OK) routeInit();
   // 0. far outside: only spires on the abyss floor
   const sd = blobSD(x, z);
   let h;
@@ -331,7 +640,7 @@ function height(x, z) {
         const ang = Math.atan2(dz, dx), t = d0 - LAKE.r - 5 * Math.sin(ang * 3 + 1.2) - 3 * Math.sin(ang * 5 - .7);
         const bed = t < 0 ? lerp(-4.2, .1, ss(-17, 0, t)) : lerp(.1, 2.3, ss(0, 8, t));
         h = Math.min(h, lerp(bed, h, ss(5, 19, t)));
-        const pd = hyp(x - WF_IX, z - WFALL.z);                    // plunge pool under the great waterfall
+        const pd = hyp(x - (OLDR ? WF_IX0 : WF_IX), z - WFALL.z);  // plunge pool under the great waterfall
         if (pd < 13) h = Math.min(h, lerp(-3.6, h, ss(6, 13, pd)));
       }
     }
@@ -345,8 +654,8 @@ function height(x, z) {
         if (pd < 9) h = Math.min(h, lerp(-2.8, h, ss(3.5, 9, pd)));
       }
     }
-    if (x < -110 && x > -225 && z < 0 && z > -175) {
-      const d = polyDist(x, z, CREEK);
+    if (x < -110 && x > -225 && z < 0 && z > (OLDR ? -175 : -192)) {
+      const d = polyDist(x, z, OLDR ? CREEK0 : CREEK);
       if (d < 26) { const bed = d < 4.5 ? lerp(-1.5, .1, ss(1, 4.5, d)) : lerp(.1, 1.8, ss(4.5, 9, d)); h = Math.min(h, lerp(bed, h, ss(7, 20, d))); }
     }
     // 5. back peak with the hanging valley of the great waterfall
@@ -374,7 +683,7 @@ function height(x, z) {
     }
     // 7. flat pads
     for (let i = 0; i < PADS.length; i++) {
-      const p = PADS[i]; if (PRE_F && p.town) continue;
+      const p = PADS[i]; if (PRE_F ? p.town : !OLDR && p.gone) continue;
       const d = hyp(x - p.x, z - p.z);
       if (d < p.r + p.b) { const w = 1 - ss(p.r, p.r + p.b, d); h = lerp(h, p.y, p.soft ? w * p.soft : w); }
     }
@@ -387,7 +696,7 @@ function height(x, z) {
     // 8. ramps (stairs / paths): the terrain is set to the path height within the width and blended out beyond
     for (let i = 0; i < RAMPS.length; i++) {
       const p = RAMPS[i], bb = p.bb;
-      if (x < bb[0] || x > bb[1] || z < bb[2] || z > bb[3] || (PRE_F && p.town)) continue;
+      if (x < bb[0] || x > bb[1] || z < bb[2] || z > bb[3] || (PRE_F ? (p.town || p.nopre) : OLDR ? (p.nopre || p.noCarve) : (p.gone || p.noCarve))) continue;
       const d = rampDist(p, x, z), hw = p.w * .5;
       if (d < hw + 9) h = lerp(rampY, h, ss(hw + .5, hw + (p.stairs ? 6 : 8.5), d));
     }
@@ -419,11 +728,14 @@ function height(x, z) {
       if (tS > 0) { const ln = 1.5 * N2(x * .08 + 3, z * .08, 2); h = lerp(h, Math.min(h, -11 + 3 * N2(x * .05, z * .05 + 5, 2)), ss(-6.5 + ln, -3.2 + ln, sd) * tS); }
       if (sd > 0) h = lerp(h, FLOOR, ss(0, 14, sd));
     }
+    // [XX route] 登仙之路: lift, stair face, forest, rift (docs/modules/route.md §2)
+    if (!OLDR) h = routeTerms(x, z, h);
   }
   // 10. spires
   for (let i = 0; i < SPIRES.length; i++) {
     const s = SPIRES[i], dx = x - s.x, dz = z - s.z, R = s.r * 1.25;
     if (dx > R || dx < -R || dz > R || dz < -R) continue;
+    let sl = 0; if (!OLDR) { if (s.inFace) continue; sl = SPIRE_LIFT[i]; if (sl !== sl) sl = 0; }
     const a = Math.atan2(dz, dx);
     const e = hyp(dx, dz) / (s.r * (1 + .16 * Math.sin(a * 3 + s.seed) + .09 * Math.sin(a * 7 - s.seed * 2))) * (1 + .13 * N2(x * .1 + s.seed, z * .1, 2));
     if (e >= 1.15) continue;
@@ -431,7 +743,7 @@ function height(x, z) {
     const es = e / .72, es2 = es * es, shaft = es < 1 ? 1 - es2 * es2 * es2 : 0;
     const sf = clamp(.42 + .9 * N2(Math.cos(a) * 1.3 + s.seed, Math.sin(a) * 1.3 - s.seed, 2), 0, .72), e4 = e * e * e * e, shoulder = sf * Math.max(1 - e4 * e4, 0);
     const col = Math.max(shaft * (.84 + .16 * Math.cos(es * 1.5)), shoulder);
-    const top = s.top + (s.r > 14 ? 12 * N2(x * .05 + s.seed, z * .05, 2) : 4 * N2(x * .09 + s.seed, z * .09, 2));
+    const top = sl + s.top + (s.r > 14 ? 12 * N2(x * .05 + s.seed, z * .05, 2) : 4 * N2(x * .09 + s.seed, z * .09, 2));
     const y = FLOOR + (top - FLOOR) * col - 6 * ss(1, 1.15, e);
     if (y > h) h = y;
   }
@@ -447,11 +759,12 @@ function heightPre(x, z) { PRE_ON(); try { return height(x, z); } finally { PRE_
 window.XX_heightPre = heightPre;
 // the pre-town footprint / water / pads / paths, for the same decisions (30-world, engine cliff boulders)
 const PRE_WIN = [-118, 112, -398, -158];      // x0, x1, z0, z1: outside it height() === heightPre() (checked offline, 2 m grid)
-const PRE_N = 512, PRE_CELL = 2, PRE_HALF = 512, preNodes = new Map();
-const preNode = (i, j) => { const k = j * PRE_N + i; let v = preNodes.get(k); if (v === undefined) { v = heightPre(-PRE_HALF + i * PRE_CELL, -PRE_HALF + j * PRE_CELL); preNodes.set(k, v); } return v; };
+// [XX route] the route changes the terrain everywhere (lift): PRE now describes the pre-town AND pre-route world on the whole map
+const PRE_N = 512, PRE_CELL = 2, PRE_HALF = 512, preNodes = new Float32Array((PRE_N + 1) * (PRE_N + 1)).fill(NaN); let preCount = 0;
+const preNode = (i, j) => { const k = j * (PRE_N + 1) + i; let v = preNodes[k]; if (v !== v) { v = preNodes[k] = heightPre(-PRE_HALF + i * PRE_CELL, -PRE_HALF + j * PRE_CELL); preCount++; } return v; };
 const PRE = {
   win: PRE_WIN,
-  inWin: (x, z) => x > PRE_WIN[0] && x < PRE_WIN[1] && z > PRE_WIN[2] && z < PRE_WIN[3],
+  inWin: (x, z) => x > -510 && x < 510 && z > -510 && z < 510,     // [XX route] everywhere (was the town window PRE_WIN)
   // bilinear like the engine's hBase over the baked grid, nodes evaluated lazily (only where a decision asks)
   hAt(x, z) {
     const tx = clamp((x + PRE_HALF) / PRE_CELL, 0, PRE_N - 1.001), tz = clamp((z + PRE_HALF) / PRE_CELL, 0, PRE_N - 1.001), i = Math.floor(tx), j = Math.floor(tz), fx = tx - i, fz = tz - j;
@@ -462,12 +775,33 @@ const PRE = {
   padAt(x, z, margin) { for (const p of PADS) if (!p.soft && !p.town && hyp(x - p.x, z - p.z) < p.r + (margin || 0)) return p; return null; },
   pathDist(x, z, stairsOnly) {
     let best = 1e9;
-    for (const p of PATHS) { if (p.town || (stairsOnly && !p.stairs)) continue; const bb = p.bb; if (x < bb[0] - 30 || x > bb[1] + 30 || z < bb[2] - 30 || z > bb[3] + 30) continue; const d = rampDist(p, x, z) - p.w * .5; if (d < best) best = d; }
+    for (const p of PATHS) { if (p.town || p.nopre || (stairsOnly && !p.stairs)) continue; const bb = p.bb; if (x < bb[0] - 30 || x > bb[1] + 30 || z < bb[2] - 30 || z > bb[3] + 30) continue; const d = rampDist(p, x, z) - p.w * .5; if (d < best) best = d; }
     return Math.max(best, 0);
   },
-  nodes: () => preNodes.size
+  nodes: () => preCount
 };
-window.XX_hPre = function (x, z) { return PRE.inWin(x, z) ? PRE.hAt(x, z) : null; };   // engine cliff boulders (null = use the baked terrain)
+// [XX route] the post-town, pre-route terrain (town window only): 30-world's town new-land pass decides on it, so the trees /
+// rocks it adds round the town stay exactly as before the route
+function heightPrt(x, z) { OLDR = true; try { return height(x, z); } finally { OLDR = false; } }
+const prtNodes = new Map();
+const prtNode = (i, j) => { const k = j * (PRE_N + 1) + i; let v = prtNodes.get(k); if (v === undefined) { v = heightPrt(-PRE_HALF + i * PRE_CELL, -PRE_HALF + j * PRE_CELL); prtNodes.set(k, v); } return v; };
+const PRT = {
+  win: PRE_WIN,
+  hAt(x, z) {
+    const tx = clamp((x + PRE_HALF) / PRE_CELL, 0, PRE_N - 1.001), tz = clamp((z + PRE_HALF) / PRE_CELL, 0, PRE_N - 1.001), i = Math.floor(tx), j = Math.floor(tz), fx = tx - i, fz = tz - j;
+    return lerp(lerp(prtNode(i, j), prtNode(i + 1, j), fx), lerp(prtNode(i, j + 1), prtNode(i + 1, j + 1), fx), fz);
+  },
+  inIsland(x, z) { OLDR = true; try { return blobSD(x, z) < -6; } finally { OLDR = false; } },
+  isWater(x, z) { let d = 1e9; for (const c of WATER) { if (c.route) continue; const e = segDist(x, z, c.x0, c.z0, c.x1, c.z1) - c.r; if (e < d) d = e; } return d < 0; },
+  padAt(x, z, margin) { for (const p of PADS) if (!p.soft && hyp(x - p.x, z - p.z) < p.r + (margin || 0)) return p; return null; },
+  pathDist(x, z) {
+    let best = 1e9;
+    for (const p of PATHS) { if (p.nopre || p.route || (p.town && p.trail)) continue; const bb = p.bb; if (x < bb[0] - 30 || x > bb[1] + 30 || z < bb[2] - 30 || z > bb[3] + 30) continue; const d = rampDist(p, x, z) - p.w * .5; if (d < best) best = d; }
+    return Math.max(best, 0);
+  }
+};
+window.XX_hPre = function (x, z) { return PRE.inWin(x, z) ? PRE.hAt(x, z) : null; };
+window.XX_liftAt = function (x, z) { return liftAt(x, z); };   // [XX route] engine cliff boulders: placed y = pre-route decision height + lift   // engine cliff boulders (null = use the baked terrain)
 
 // ------------------------------------------------------------------ engine set pieces
 // SITES = engine pond basins (aquatic plants): two shallow lily coves on the jade lake.
@@ -478,48 +812,59 @@ XX.worldData = {
     { kind: 'B', x: -112, z: -29, rot: .3, along: 11, across: 7, D: 1.1, seed: 7.7 },
     { kind: 'A', x: -17, z: -353, rot: .4, along: 8, across: 5, D: 1.0, seed: 5.3, iso: true }      // [XX town] lotus in the 南湖 west bay (iso: own duckweed box)
   ],
-  WF: { x: WFALL.lipX + 13.5, z: WFALL.z, top: WFALL.top, lipX: WFALL.lipX, v0: WFALL.v0, width: WFALL.width },
+  WF: { x: WFALL.lipX + 13.5, z: WFALL.z, top: WF_TOP, lipX: WFALL.lipX, v0: WFALL.v0, width: WFALL.width },   // [XX route] lip lifted: 176 m fall
   WATER,                 // [XX world] real-water capsules (engine waterH / water shader gate)
   CLOUD_Y, FLOOR
 };
 Object.assign(XX.flags, { noRiver: true, noSea: true, noRaft: true, noWaterfall: false });
 
 // ------------------------------------------------------------------ XX.world
+// [XX route] exports: every lifted y = old y + LIFT (old data stays in old coordinates inside height()); gone / carve-only
+// entries are not exported; PATHS2 / PADS2 / RPADS (final y) are appended.
+const LIFTED_PADS = new Set(['terrace', 'pagodaE', 'pagodaW', 'maplePav', 'arena', 'arenaRim', 'bridgeW', 'bridgeE', 'tower', 'fork']);
+const LIFTED_PATHS = new Set(['mapleClimb', 'bridgeAppW', 'bridgeAppE', 'swordRoad', 'northRoad', 'pagodaWRoad', 'mapleRoad']);
+const liveOld = p => !p.gone && !p.carve;
+const EXP_PATHS = PATHS.filter(liveOld).map(p => LIFTED_PATHS.has(p.id) ? Object.assign({}, p, { pts: p.pts.map(q => [q[0], q[1] + LIFT, q[2]]), lifted: true }) : p).concat(PATHS2);
+const EXP_PATH = {}; for (const p of EXP_PATHS) EXP_PATH[p.id] = p;
+const EXP_PADS = PADS.filter(p => liveOld(p)).map(p => LIFTED_PADS.has(p.id) ? Object.assign({}, p, { y: p.y + LIFT, lifted: true }) : p);
+const ALL_PADS = EXP_PADS.filter(p => !p.soft).concat(PADS2);
 const site = (id, kind, name, x, z, y, yaw, pad, extra) => Object.assign({ id, kind, name, x, z, y, yaw, scale: 1, pad }, extra || {});
+const T3 = stairLay.turns.find(t => t.id === 't3');
 const sites = [
-  site('gate', 'gate', '雲夢山門', 0, -154, 6, PI, 12, { w: 14 }),
-  site('hall', 'hall', '雲夢大殿', 0, 25, TERR_Y, PI, 19, { scale: 1.15 }),
-  site('pagodaE', 'pagoda', '聽濤塔', 112, 14, 46, -PI / 2, 13, { floors: 7 }),
-  site('pagodaW', 'pagoda', '藏經塔', -70, 87, 52, PI * .75, 11, { floors: 5, scale: .85 }),
+  site('gate', 'gate', '雲夢山門', 0, -51, ST.TOP_Y, PI, 10, { w: 16, scale: 1.6 }),          // [XX route] on the terrace's south rim, facing down the 千級天梯
+  site('hall', 'hall', '雲夢大殿', 0, 25, TERR_Y + LIFT, PI, 19, { scale: 1.15 }),
+  site('pagodaE', 'pagoda', '聽濤塔', 112, 14, 46 + LIFT, -PI / 2, 13, { floors: 7 }),
+  site('pagodaW', 'pagoda', '藏經塔', -70, 87, 52 + LIFT, PI * .75, 11, { floors: 5, scale: .85 }),
   site('pavLake', 'pavilion', '觀瀑亭', -85, -14, 3, -PI / 2, 7),
-  site('pavStair', 'pavilion', '半山亭', 11, -101, 24, -PI / 2, 5.5, { scale: .85 }),
-  site('pavMaple', 'pavilion', '落霞亭', 177, -71, 24, -PI * .75, 8),
-  site('bridgeYun', 'bridge', '渡雲橋', 70, 6, TERR_Y, PI / 2, 5, { len: 34, w: 5, a: [53, TERR_Y, 6], b: [87, TERR_Y, 6], arch: 2.2 }),
+  site('pavStair', 'pavilion', '半山亭', T3.x + T3.bulge + 1, T3.z, T3.y, -PI / 2, 5.5, { scale: .85 }),   // [XX route] on turn 3 of the 千級天梯 (bulge east)
+  site('pavMaple', 'pavilion', '落霞亭', 177, -71, 24 + LIFT, -PI * .75, 8),
+  site('bridgeYun', 'bridge', '渡雲橋', 70, 6, TERR_Y + LIFT, PI / 2, 5, { len: 34, w: 5, a: [53, TERR_Y + LIFT, 6], b: [87, TERR_Y + LIFT, 6], arch: 2.2 }),
   site('bridgeXi', 'bridge', '竹溪橋', -151, -102, 2.2, PI / 2 + .12, 3, { len: 19, w: 3.2, a: [-142, 2.2, -105], b: [-160, 2.2, -99], arch: 1.2, scale: .7 }),
-  site('tower', 'tower', '摘星樓', -224, -24, 118, PI / 2, 10, { note: '主峰之巔，唯御劍可達' }),
-  site('altar', 'altar', '劍冢祭壇', 150, 182, 70, PI, 6, { arena: 24 }),
+  site('tower', 'tower', '摘星樓', -224, -24, 118 + LIFT, PI / 2, 10, { note: '主峰之巔，唯御劍可達' }),
+  site('altar', 'altar', '劍冢祭壇', 150, 182, 70 + LIFT, PI, 6, { arena: 24 }),
   site('shrine', 'altar', '溪畔石龕', -181, -86, 5, PI / 2, 4, { scale: .5, minor: true })
 ];
-for (const p of PATHS) {
-  if (p.stairs) sites.push(site(p.id, 'stairs', p.name, p.pts[0][0], p.pts[0][2], p.pts[0][1], 0, p.w * .5, { path: p.id, w: p.w, pts: p.pts }));
+for (const p of EXP_PATHS) {
+  if (p.stairs && !p.town) sites.push(site(p.id, 'stairs', p.name, p.pts[0][0], p.pts[0][2], p.pts[0][1], 0, p.w * .5, { path: p.id, w: p.w, pts: p.pts, tianti: !!p.tianti }));
 }
-sites.push(site('lanMainLo', 'lanternPath', '登仙階燈列', 0, -152, 6, 0, 0, { path: 'stairsMainLo', pts: PATH.stairsMainLo.pts, w: PATH.stairsMainLo.w, offset: 6, spacing: 8, both: true }));
-sites.push(site('lanMainUp', 'lanternPath', '登仙階燈列', 0, -92, 24, 0, 0, { path: 'stairsMainUp', pts: PATH.stairsMainUp.pts, w: PATH.stairsMainUp.w, offset: 6, spacing: 8, both: true }));
-sites.push(site('lanGate', 'lanternPath', '山門道燈列', 0, -197, 6, 0, 0, { path: 'gateRoad', pts: PATH.gateRoad.pts, w: PATH.gateRoad.w, offset: 4.5, spacing: 9, both: true }));
-sites.push(site('lanLake', 'lanternPath', '觀瀑階燈列', -36, -28, 40, 0, 0, { path: 'stairsLake', pts: PATH.stairsLake.pts, w: PATH.stairsLake.w, offset: 3.4, spacing: 11, both: false }));
-sites.push(site('lanSword', 'lanternPath', '劍冢道燈列', 112, 28, 46, 0, 0, { path: 'swordRoad', pts: PATH.swordRoad.pts, w: PATH.swordRoad.w, offset: 3.2, spacing: 14, both: false }));
+sites.push(site('lanSword', 'lanternPath', '劍冢道燈列', 112, 28, 46 + LIFT, 0, 0, { path: 'swordRoad', pts: EXP_PATH.swordRoad.pts, w: EXP_PATH.swordRoad.w, offset: 3.2, spacing: 14, both: false }));
 
 const zones = [
   { id: 'sect', name: '雲夢宗', kind: 'safe', x: 0, z: 0, r: 52, lv: [1, 1], safe: true, prio: 5 },
-  { id: 'gate', name: '山門', kind: 'safe', x: 0, z: -174, r: 26, lv: [1, 1], safe: true, prio: 5 },
-  { id: 'town', name: '煙雨鎮', kind: 'town', x: -4, z: -284, r: 92, lv: [1, 1], safe: true, prio: 5 },   // [XX town] (after 'gate': the plaza keeps its banner)
-  { id: 'stairs', name: '登仙階', kind: 'safe', x0: -9, z0: -152, x1: 9, z1: -44, lv: [1, 1], safe: true, prio: 4 },
-  { id: 'bamboo', name: '靈竹林', kind: 'wild', x: -122, z: -128, r: 68, lv: [1, 5], element: 'wood' },
-  { id: 'maple', name: '落霞楓谷', kind: 'wild', x: 146, z: -112, r: 74, lv: [5, 10], element: 'fire' },
-  { id: 'lake', name: '碧玉湖', kind: 'scenic', x: -116, z: 4, r: 56, lv: [3, 6], element: 'water' },
+  { id: 'town', name: '煙雨鎮', kind: 'town', x: -4, z: -284, r: 92, lv: [1, 1], safe: true, prio: 5 },
+  { id: 'camp', name: '問道坪', kind: 'safe', x: -66, z: -160, r: 18, lv: [1, 1], safe: true, prio: 6 },
+  { id: 'tianti', name: '千級天梯', kind: 'trial', x0: FACE.x0, z0: -172, x1: 54, z1: -52, lv: [3, 12], noSpawn: true, prio: 4 },
+  { id: 'forestEdge', name: '林口', kind: 'wild', x: -112, z: -262, r: 36, lv: [1, 3], element: 'wood', prio: 2 },
+  { id: 'den', name: '虎嘯岩', kind: 'boss', x: -284, z: -246, r: 30, lv: [8, 8], element: 'earth', arena: { x: -284, z: -246, r: 13, y: 14 }, prio: 3 },
+  { id: 'forestDeep', name: '古林深處', kind: 'wild', x: -248, z: -196, r: 48, lv: [4, 7], element: 'wood', prio: 1 },
+  { id: 'forestW', name: '青冥林', kind: 'wild', x: -190, z: -278, r: 62, lv: [2, 5], element: 'wood' },
+  { id: 'shrineWood', name: '溪西林', kind: 'wild', x: -214, z: -118, r: 42, lv: [3, 6], element: 'wood' },
+  { id: 'bamboo', name: '靈竹林', kind: 'wild', x: -118, z: -122, r: 52, lv: [3, 6], element: 'wood' },
+  { id: 'maple', name: '落霞楓谷', kind: 'wild', x: 146, z: -112, r: 74, lv: [8, 11], element: 'fire' },
+  { id: 'lake', name: '碧玉湖', kind: 'scenic', x: -116, z: 4, r: 56, lv: [4, 7], element: 'water' },
   { id: 'coldPool', name: '寒潭', kind: 'wild', x: -84, z: 166, r: 48, lv: [10, 15], element: 'water' },
   { id: 'swordRoad', name: '劍冢古道', kind: 'wild', x: 122, z: 96, r: 46, lv: [12, 16], element: 'metal' },
-  { id: 'swordTomb', name: '劍冢', kind: 'boss', x: 150, z: 182, r: 44, lv: [15, 20], element: 'metal', arena: { x: 150, z: 182, r: 24, y: 70 }, prio: 3 },
+  { id: 'swordTomb', name: '劍冢', kind: 'boss', x: 150, z: 182, r: 44, lv: [15, 20], element: 'metal', arena: { x: 150, z: 182, r: 24, y: 70 + LIFT }, prio: 3 },
   { id: 'north', name: '後山', kind: 'wild', x: -6, z: 150, r: 60, lv: [8, 12], element: 'earth' },
   { id: 'pagodaE', name: '聽濤峰', kind: 'scenic', x: 112, z: 14, r: 24, lv: [1, 1], safe: true, prio: 4 }
 ];
@@ -546,7 +891,7 @@ let XX_TOWN = null;
     ['temple', '土地廟', 'xubo', 'temple', [-12.4, -220.4], 'temple'], ['farm1', '許家農舍', 'xuDaniang', 'farm1', [-42.9, -324], 'farm'],
     ['farm2', '織布人家', 'linDaniang', 'farm2', [-41.4, -284], 'farm'], ['farm3', '河邊民居', 'ashun', 'farm3', [-36, -348], 'farm'],
     ['gate', '鎮口牌坊', 'zhao', 'gate', [4, -218.5], 'gate'], ['ferry', '南渡口', 'boatman', 'ferry', [9, -351.2], 'ferry'],
-    ['sectGate', '雲夢山門', 'yunshang', null, [2.5, -160], 'sect']
+    ['sectGate', '問道坪', 'yunshang', null, [-66, -156], 'sect']   // [XX route] 雲裳 waits at the camp below the 千級天梯
   ];
   const lotById = {}; for (const L of TOWN_LOTS) lotById[L.id] = L;
   const sites = S3.map(a => { const L = a[3] && lotById[a[3]]; return { id: a[0], name: a[1], npc: a[2], lot: a[3], x: L ? L.x : a[4][0], z: L ? L.z : a[4][1], door: a[4].slice(), icon: a[5] }; });
@@ -569,7 +914,7 @@ let XX_TOWN = null;
     F('ashun', '阿順', '放雞', 'kid', 'farm3', -36, -348, SE_, 'boy,patched', 'idle', { scale: .75 }),
     F('zhao', '老趙', '守鎮民兵', 'guard', 'gate', 4, -218.5, N_, 'man,brown,spear', 'idle'),
     F('boatman', '老船夫', '', 'ferry', 'ferry', 9, -351.2, W_, 'oldman,douli,suoyi', 'idle'),
-    F('yunshang', '雲裳', '接引弟子', 'sect', 'sectGate', 2.5, -160, S_, 'woman,young,sect', 'idle'),
+    F('yunshang', '雲裳', '接引弟子', 'sect', 'sectGate', -66, -156, W_, 'woman,young,sect', 'idle'),
     // ambient (short barks only)
     F('washer', '洗衣婦', '', 'ambient', null, 5.0, -247, E_, 'woman,blue,headscarf', 'wash', { ambient: true }),
     F('fisher', '漁翁', '', 'ambient', null, -17, -352, S_, 'oldman,douli', 'fish', { ambient: true }),
@@ -628,7 +973,7 @@ let XX_TOWN = null;
     { id: 'post2', name: '木人樁', kind: 'dummyPost', site: 'dojo', x: -12.8, z: -290.5, yaw: W_, r: 1 },
     { id: 'post3', name: '木人樁', kind: 'dummyPost', site: 'dojo', x: -12.8, z: -293.5, yaw: W_, r: 1 },
     { id: 'incense', name: '香爐', kind: 'incense', site: 'temple', x: -13.2, z: -218, r: 1.8 },
-    { id: 'crate', name: '吳貨郎的貨箱', kind: 'quest', site: null, x: -90, z: -153, r: 1.8 },        // spec (-84,-158) is inside a bamboo clump: nearest open ground 4 m off 竹林徑
+    { id: 'crate', name: '吳貨郎的貨箱', kind: 'quest', site: null, x: -118, z: -268, r: 1.8 },        // [XX route] 林口竹叢 at the forest edge (cratePath)        // spec (-84,-158) is inside a bamboo clump: nearest open ground 4 m off 竹林徑
     { id: 'northPier', name: '北碼頭', kind: 'ferry', site: 'gate', x: 11, z: -213, r: 1.8 },
     { id: 'well', name: '水井', kind: 'well', site: null, x: 6, z: -296, r: 1.2 }
   ];
@@ -657,7 +1002,7 @@ let XX_TOWN = null;
     canals: CANALS.map(c => ({ id: c.id, name: c.name, hw: c.hw, pts: c.pts.map(p => p.slice()) })),
     basins: BASINS.map(b => Object.assign({}, b)),
     bridges,
-    streets: TOWN_PATHS.map(p => ({ id: p.id, name: p.name, w: p.w, stairs: !!p.stairs, quay: p.quay || null, pts: P3(p.pts) })),
+    streets: TOWN_PATHS.filter(p => !p.carve).map(p => ({ id: p.id, name: p.name, w: p.w, stairs: !!p.stairs, quay: p.quay || null, pts: P3(p.pts) })),
     pads: TOWN_PADS.map(p => ({ id: p.id, x: p.x, z: p.z, r: p.r, y: p.y })),
     lots: TOWN_LOTS.map(L => ({ id: L.id, style: L.style, x: L.x, z: L.z, yaw: L.yaw, w: L.w, d: L.d, floors: L.floors, site: L.site, bb: L.bb.slice() })),
     sites, npcs, props, willows, boats,
@@ -677,7 +1022,7 @@ let XX_TOWN = null;
       for (const L of TOWN_LOTS) if (lotDist(L, x, z) <= m) return 'lot';
       for (const b of bridges) if (segDist(x, z, b.a[0], b.a[1], b.b[0], b.b[1]) < b.w * .5 + m) return 'bridge';
       for (const p of TOWN_PADS) if (hyp(x - p.x, z - p.z) < p.r + m) return 'pad';
-      for (const p of TOWN_PATHS) if (polyDist3(x, z, p.pts) < p.w * .5 + m) return 'street';
+      for (const p of TOWN_PATHS) if (!p.carve && polyDist3(x, z, p.pts) < p.w * .5 + m) return 'street';
       return null;
     }
   };
@@ -685,42 +1030,139 @@ let XX_TOWN = null;
 }
 
 
+// ------------------------------------------------------------------ [XX route] XX.world.route (static; docs/modules/route.md §2.8)
+const LIVE_PATHS = PATHS.filter(liveOld).concat(PATHS2);
+function liftAt(x, z) { return LIFT * liftM(x, z); }
+const TRAILS = PATHS2.filter(p => p.trail);
+function trailDist(x, z) {
+  let best = 1e9;
+  for (let i = 0; i < TRAILS.length; i++) { const p = TRAILS[i], bb = p.bb; if (x < bb[0] - 20 || x > bb[1] + 20 || z < bb[2] - 20 || z > bb[3] + 20) continue; const d = rampDist(p, x, z) - p.w * .5; if (d < best) best = d; }
+  return Math.max(best, 0);
+}
+const FOREST_ZONES = ['forestEdge', 'forestW', 'forestDeep', 'den', 'shrineWood'];
+const FOREST_CIRC = zones.filter(q => FOREST_ZONES.indexOf(q.id) >= 0);
+const CLEARINGS = [
+  { id: 'camp', name: '問道坪', x: -70, z: -158, r: 13 }, { id: 'hut', name: '獵戶棚', x: -226, z: -258, r: 7 },
+  { id: 'treeHollow', name: '千年古樟', x: -168, z: -296, r: 8 }, { id: 'den', name: '虎嘯岩', x: -284, z: -246, r: 14 },
+  { id: 'pond', name: '墨潭', x: POND.x, z: POND.z, r: POND.r + 3 }, { id: 'shrine', name: '溪畔石龕', x: -181, z: -86, r: 8 }
+];
+// canopy density 0..1: the forest zones + the west lowland south of the lake, minus trails / clearings / water
+function forestMask(x, z) {
+  if (x > -60 || z > -40 || z < -360 || x < -320) return 0;
+  let f = 0;
+  for (let i = 0; i < FOREST_CIRC.length; i++) { const q = FOREST_CIRC[i], d = hyp(x - q.x, z - q.z); if (d < q.r + 12) { const v = 1 - ss(q.r * .75, q.r + 12, d); if (v > f) f = v; } }
+  if (f < 1 && z < -60 && x < -90) {
+    // the west lowland: dark wood thins out toward the 靈竹林 (keeps the grove airy and its view cheap)
+    const b = zones[9], v = (1 - ss(-14, 2, lowDist(x, z))) * .85 * ss(b.r + 8, b.r + 48, hyp(x - b.x, z - b.z));
+    if (v > f) f = v;
+  }
+  if (f <= 0) return 0;
+  if (x < -100) { const b = zones[9]; const bd = hyp(x - b.x, z - b.z); if (bd < b.r) f *= ss(b.r * .6, b.r, bd) * .6 + .4; }   // 靈竹林: bamboo, lighter canopy
+  for (let i = 0; i < CLEARINGS.length; i++) { const c = CLEARINGS[i], d = hyp(x - c.x, z - c.z); if (d < c.r + 4) f *= ss(c.r - 2, c.r + 4, d); }
+  if (f > 0) f *= ss(1, 5, trailDist(x, z));
+  return f;
+}
+const ROUTE_API = {
+  LIFT, liftAt, unlift: (x, z, y) => y - liftAt(x, z),
+  rift: { pts: RIFT, hw: RIFT_HW },
+  face: { x0: FACE.x0, z0: -172, x1: 54, z1: -52 },
+  camp: { x: -70, y: 8, z: -158, r: 11 }, foot: { x: -42, y: ST.FOOT_Y, z: -166, r: 7 },
+  gate: { x: 0, y: ST.TOP_Y, z: -51, yaw: PI }, forecourt: { x: 0, y: ST.TOP_Y, z: -56, r: 10 },
+  plaza: { x: 0, y: TERR_Y + LIFT, z: 0, r: 46, stele: { x: -15, z: -20, yaw: PI }, ring: { x: 17, z: -18, r: 8, y: TERR_Y + LIFT + 1 }, elder: { x: 0, z: 8, yaw: PI }, yunshang: { x: -6, z: -34, yaw: PI } },
+  forest: {
+    zones: FOREST_ZONES.slice(), trail: 'xilinRoad', clearings: CLEARINGS,
+    landmarks: [{ id: 'guzhang', name: '千年古樟', x: -168, z: -300 }, { id: 'yingzui', name: '鷹嘴脊', x: -258, z: -176 }, { id: 'motan', name: '墨潭', x: POND.x, z: POND.z }, { id: 'huxiao', name: '虎嘯岩', x: -284, z: -246 }, { id: 'linkou', name: '林口', x: -102, z: -256 }],
+    den: { x: -284, y: 14, z: -246, r: 13 }, pond: { x: POND.x, y: 0, z: POND.z, r: POND.r }
+  },
+  forestMask, trailDist,
+  isRouteLocked(x, z) { return (x >= FACE.x0 && x <= 54 && z >= -172 && z <= -52 && !(hyp(x + 42, z + 166) < 9)) || (blobSD(x, z) < 4 && liftM(x, z) > .5 && !(x >= FACE.x0 && x <= 54 && z >= -200 && z <= -52)); },
+  stair: (function () {
+    const nd = stairLay.nodes, n = nd.length;
+    const out = { FOOT_Y: ST.FOOT_Y, TOP_Y: ST.TOP_Y, STEPS: ST.STEPS, steps: ST.STEPS, rise: ST.RISE, RISE: ST.RISE, w: ST.W, nodes: TIANTI.pts, landings: ST_LAND, turns: stairLay.turns, len: stairLay.len, runs: stairLay.runs };
+    const bb = []; for (let i = 0; i < n - 1; i++) { const a = nd[i], b = nd[i + 1]; bb.push([Math.min(a.x, b.x) - 12, Math.max(a.x, b.x) + 12, Math.min(a.z, b.z) - 12, Math.max(a.z, b.z) + 12]); }
+    const landOf = (a, b) => a.step === b.step ? (a.id && a.id[0] === 'L' ? a.id : b.id && b.id[0] === 'L' ? b.id : null) : null;
+    out.posAt = function (step) {
+      step = clamp(Math.round(step), 0, ST.STEPS);
+      const L = ST_LAND.find(q => q.step === step); if (L) return { x: L.x, y: L.y, z: L.z, yaw: L.yaw };
+      for (let i = 0; i < n - 1; i++) {
+        const a = nd[i], b = nd[i + 1]; if (b.step === a.step || step < a.step || step > b.step) continue;
+        const t = (step - a.step - .5) / (b.step - a.step), tc = clamp(t, 0, 1);    // the centre of tread k
+        return { x: lerp(a.x, b.x, tc), y: ST.FOOT_Y + step * ST.RISE, z: lerp(a.z, b.z, tc), yaw: Math.atan2(b.x - a.x, b.z - a.z) };
+      }
+      const f = nd[0]; return { x: f.x, y: f.y, z: f.z, yaw: Math.atan2(nd[1].x - f.x, nd[1].z - f.z) };
+    };
+    const R = { step: 0, s: 0, d: 1e9, landing: null };
+    out.stepAt = function (x, z) {
+      let best = 1e9, bi = -1, bt = 0;
+      for (let i = 0; i < n - 1; i++) {
+        const b = bb[i]; if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue;
+        const A = nd[i], B = nd[i + 1], dx = B.x - A.x, dz = B.z - A.z, l2 = dx * dx + dz * dz || 1;
+        let t = ((x - A.x) * dx + (z - A.z) * dz) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const d = hyp(x - A.x - dx * t, z - A.z - dz * t); if (d < best) { best = d; bi = i; bt = t; }
+      }
+      if (bi < 0) { R.step = z > -100 ? ST.STEPS : 0; R.s = z > -100 ? stairLay.len : 0; R.d = 1e9; R.landing = null; return R; }
+      const A = nd[bi], B = nd[bi + 1];
+      R.d = best; R.s = lerp(A.s, B.s, bt); R.landing = landOf(A, B);
+      R.step = A.step === B.step ? A.step : clamp(Math.floor(A.step + bt * (B.step - A.step) + 1e-6) + 1, A.step + 1, B.step);
+      if (bt <= 0 && A.step !== B.step) R.step = A.step;
+      return R;
+    };
+    return out;
+  })()
+};
+XX.route = Object.assign(XX.route || {}, { world: ROUTE_API });
+
 XX.world = {
   name: '雲夢仙山',
   spawn: { x: -37, z: -3, yaw: -1.42, pitch: -.12, dist: 7 },
   safeZone,
   cloudSea: { y: CLOUD_Y, floor: FLOOR, thickness: 14, color: [.93, .95, .98], note: 'terrain outside the mountain is below y; the engine water plane only exists inside XX.world.water' },
   sites, zones,
-  stairs: PATHS.filter(p => p.stairs).map(p => ({ id: p.id, name: p.name, w: p.w, pts: p.pts })),
-  paths: PATHS.map(p => ({ id: p.id, name: p.name, w: p.w, stairs: !!p.stairs, town: !!p.town, quay: p.quay || null, pts: p.pts, len: p.len })),
-  pads: PADS.filter(p => !p.soft).map(p => ({ id: p.id, x: p.x, z: p.z, r: p.r, y: p.y })),
+  // the 千級天梯 is not in W.stairs: arch's generic 0.5 m stair builder rounds the switchback corners into the rock; its
+  // 1000 real treads are built by the route build lane from W.route.stair (docs/modules/route.md §3)
+  stairs: EXP_PATHS.filter(p => p.stairs && !p.tianti).map(p => ({ id: p.id, name: p.name, w: p.w, pts: p.pts, tianti: !!p.tianti })),
+  paths: EXP_PATHS.map(p => ({ id: p.id, name: p.name, w: p.w, stairs: !!p.stairs, town: !!p.town, trail: !!p.trail, tianti: !!p.tianti, quay: p.quay || null, pts: p.pts, len: p.len })),
+  pads: ALL_PADS.map(p => ({ id: p.id, x: p.x, z: p.z, r: p.r, get y() { return p.y; } })).concat(RPADS.map(r => ({ id: r.id, x: r.x, z: r.z, r: Math.max(r.hl, r.hw), y: r.y, rect: { ux: r.ux, uz: r.uz, hl: r.hl, hw: r.hw } }))),
+  unsafe: [],            // [XX route] {x,z,r,on()} holes in the safe zones, checked first (L: the duel ring)
   water: WATER, lake: Object.assign({ y: 0, name: '碧玉湖' }, LAKE), pool: Object.assign({ y: 0, name: '寒潭' }, POOL), creek: CREEK,
   chasm: CHASM, spires: SPIRES, peak: PEAK,
   town: XX_TOWN,         // [XX town] 煙雨鎮 static layout (docs/modules/town.md §1.5)
   waterfalls: [
-    { id: 'main', name: '雲夢飛瀑', engine: true, x: WFALL.lipX, z: WFALL.z, top: WFALL.top, base: 0, yaw: PI / 2, width: WFALL.width, v0: WFALL.v0 },
+    { id: 'main', name: '雲夢飛瀑', engine: true, x: WFALL.lipX, z: WFALL.z, top: WF_TOP, base: 0, yaw: PI / 2, width: WFALL.width, v0: WFALL.v0 },
     // the falls below are resolved against the baked terrain at ready (x, z, top, v0 are filled in; ok:true when found)
-    { id: 'cold', name: '寒潭瀑', kind: 'plunge', px: COLD_FALL.px, pz: COLD_FALL.pz, yaw: 2.556, top: 44, base: 0, width: 5 },
-    { id: 'creek', name: '竹溪落雲', kind: 'spill', ax: -176, az: -134, yaw: -2.255, top: -.1, base: CLOUD_Y - 32, width: 6.5, v0: 2.4 },
+    { id: 'cold', name: '寒潭瀑', kind: 'plunge', px: COLD_FALL.px, pz: COLD_FALL.pz, yaw: 2.556, top: 154, base: 0, width: 5 },
+    { id: 'creek', name: '竹溪落雲', kind: 'spill', ax: -203, az: -160, yaw: -3.05, top: -.1, base: CLOUD_Y - 32, width: 6.5, v0: 2.4 },
     { id: 'chasm', name: '斷雲瀑', kind: 'spill', ax: 50, az: -24, yaw: PI / 2, base: CLOUD_Y - 32, width: 2.8, v0: 1.8 },
     // [visual] thin rim falls so that water is visible from the hall, the bridge and the gate as well (resolved at ready; skipped when no ledge is found)
     { id: 'chasmN', name: '斷雲細瀑', kind: 'spill', ax: 50, az: 34, yaw: PI / 2, base: CLOUD_Y - 32, width: 1.8, v0: 1.5 },
-    { id: 'rimW', name: '西崖垂瀑', kind: 'spill', ax: -34, az: 20, yaw: -PI / 2, base: 1, width: 2.0, v0: 1.5 },
+    { id: 'rimW', name: '西崖垂瀑', kind: 'spill', ax: -40, az: 20, yaw: -PI / 2, base: 1, width: 2.4, v0: 1.6 },   // [XX route] a 150 m veil into the lake lowland
     // [XX town] 登仙垂瀑 now spills from the 望鎮台 rim into 鎮口潭, the source of the 玉帶河 (fixed lip: the scarp is too low for 'spill')
     { id: 'gateS', name: '登仙垂瀑', kind: 'fixed', x: 16, z: -201.2, top: 5.85, base: 0, yaw: PI, width: 2.2, v0: 3.4, town: true },
-    { id: 'terrS', name: '南崖垂瀑', kind: 'spill', ax: -24, az: -30, yaw: PI * .8, base: CLOUD_Y - 32, width: 1.8, v0: 1.5 }
+    { id: 'terrS', name: '南崖垂瀑', kind: 'spill', ax: -46, az: -36, yaw: -PI * .8, base: 6, width: 1.8, v0: 1.5 },   // [XX route] into the bamboo lowland (west of the face)
+    { id: 'tianS', name: '天垂瀑', kind: 'spill', ax: 64, az: -172, yaw: PI, base: CLOUD_Y - 32, width: 3, v0: 2 }       // [XX route] from the massif's south cliff into the rift
   ],
   pois: [
-    { id: 'vista', name: '觀瀑台', x: -40, z: -4, y: TERR_Y, note: '宗門廣場西緣，正對雲夢飛瀑' },
+    { id: 'vista', name: '觀瀑台', x: -40, z: -4, y: TERR_Y + LIFT, note: '宗門廣場西緣，正對雲夢飛瀑' },
     { id: 'lotus', name: '蓮灣', x: -88, z: 8, y: 0 },
     { id: 'spirePair', name: '雙筍峰', x: -146, z: 44, y: 44 },
-    { id: 'cliffEdge', name: '登仙台', x: 0, z: -196, y: 6 },
-    { id: 'townView', name: '望鎮台', x: 7.75, z: -207, y: 6, note: '山門廣場南緣的觀景台，俯瞰煙雨鎮' },
-    { id: 'summit', name: '主峰之巔', x: -224, z: -24, y: 118 }
+    { id: 'townView', name: '望鎮台', x: 7.75, z: -207, y: 6, note: '望鎮台：隔著雲隙，可見千級天梯' },
+    { id: 'summit', name: '主峰之巔', x: -224, z: -24, y: 118 + LIFT },
+    // [XX route]
+    { id: 'camp', name: '問道坪', x: -70, z: -158, y: 8, note: '天梯腳下的林間空地，求仙者在此登記' },
+    { id: 'huiwang', name: '回望台', x: ST_LAND[1].x, z: ST_LAND[1].z, y: ST_LAND[1].y, note: '第二百級：回望雲隙對岸的煙雨鎮' },
+    { id: 'yunzhong', name: '雲中', x: ST_LAND[4].x, z: ST_LAND[4].z, y: ST_LAND[4].y, note: '第五百級：山嵐自階前漫過' },
+    { id: 'banshan', name: '半山亭', x: T3.x + T3.bulge + 1, z: T3.z, y: T3.y, note: '天梯半途的歇腳亭' },
+    { id: 'tianmen', name: '天門回首', x: 0, z: -58, y: ST.TOP_Y, note: '山門前：千級天梯盡在腳下' },
+    { id: 'guzhang', name: '千年古樟', x: -168, z: -300, y: 6, note: '青冥林深處的千年古樟' },
+    { id: 'huxiao', name: '虎嘯岩', x: -284, z: -246, y: 14 },
+    { id: 'motan', name: '墨潭', x: POND.x, z: POND.z, y: 0 },
+    { id: 'yingzui', name: '鷹嘴脊', x: -258, z: -176, y: 8, note: '林海與竹溪之間唯一的山脊' }
   ],
   // helpers (pure functions of the layout; valid before the engine exists)
   isSafe(x, z) {
+    const U = XX.world.unsafe; for (let i = 0; i < U.length; i++) { const u = U[i]; if (hyp(x - u.x, z - u.z) < u.r && (!u.on || u.on())) return false; }   // [XX route]
     if (XX_TOWN && XX_TOWN.isTown(x, z)) return true;          // [XX town] the whole shelf, also its corners outside the zone circle
+    if (x >= FACE.x0 && x <= 54 && z >= -172 && z <= -52 && hyp(x, z) > 52) return false;   // [XX route] the 千級天梯 is a trial, never safe
     for (const zn of zones) {
       if (!zn.safe) continue;
       if (zn.r != null ? hyp(x - zn.x, z - zn.z) < zn.r : (x >= zn.x0 && x <= zn.x1 && z >= zn.z0 && z <= zn.z1)) return true;
@@ -731,11 +1173,17 @@ XX.world = {
   inIsland(x, z) { return blobSD(x, z) < -6; },
   pathDist(x, z, stairsOnly) { // distance (m) to the nearest path edge (0 = on it)
     let best = 1e9;
-    for (const p of PATHS) { if (stairsOnly && !p.stairs) continue; const bb = p.bb; if (x < bb[0] - 30 || x > bb[1] + 30 || z < bb[2] - 30 || z > bb[3] + 30) continue; const d = rampDist(p, x, z) - p.w * .5; if (d < best) best = d; }
+    for (let i = 0; i < LIVE_PATHS.length; i++) { const p = LIVE_PATHS[i]; if (stairsOnly && !p.stairs) continue; const bb = p.bb; if (x < bb[0] - 30 || x > bb[1] + 30 || z < bb[2] - 30 || z > bb[3] + 30) continue; const d = rampDist(p, x, z) - p.w * .5; if (d < best) best = d; }
     return Math.max(best, 0);
   },
-  padAt(x, z, margin) { for (const p of PADS) if (!p.soft && hyp(x - p.x, z - p.z) < p.r + (margin || 0)) return p; return null; },
+  padAt(x, z, margin) {
+    const m = margin || 0;
+    for (let i = 0; i < ALL_PADS.length; i++) { const p = ALL_PADS[i]; if (hyp(x - p.x, z - p.z) < p.r + m) return p; }
+    for (let i = 0; i < RPADS.length; i++) { const r = RPADS[i]; if (x > r.bb[0] - m && x < r.bb[1] + m && z > r.bb[2] - m && z < r.bb[3] + m && rectDist(r, x, z) < m) return r; }
+    return null;
+  },
   chasmDist(x, z) { return (x > 10 && x < 115 && z > -95) ? polyDist(x, z, CHASM) : 1e9; },
   heightFn: height,
-  _int: { PADS, PATHS, rampDist, getRampY: () => rampY, waterDist, blobSD, polyDist, segDist, ss, lerp, clamp, townE, canalDist, townGround, TOWN_LOTS, TOWN_PATHS, heightPre, PRE }
+  route: ROUTE_API,
+  _int: { LIVE_PATHS, LIVE_PADS: ALL_PADS, LIFT, liftAt, rectDist, PADS, PATHS, rampDist, getRampY: () => rampY, waterDist, blobSD, polyDist, segDist, ss, lerp, clamp, townE, canalDist, townGround, TOWN_LOTS, TOWN_PATHS, heightPre, PRE, PRT, PATHS2, PADS2, RPADS, stairLay, ST_LAND, liftM, lowDist, routeInit }
 };

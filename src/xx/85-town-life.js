@@ -10,7 +10,9 @@ if (!WT || !WT.npcs) { XX.logErr('townLife', new Error('XX.world.town missing �
 const PL = XX.player, P = S.player, C = XX.combat;
 const hyp = Math.hypot, clamp = XX.clamp;
 const SECT_SPAWN = Object.assign({}, W.spawn || { x: -37, z: -3, yaw: -1.42 });     // the original boot / sect respawn point
-const SPAWNS = { home: WT.spawns.home, temple: WT.spawns.temple, sect: SECT_SPAWN };
+const SPAWNS = { home: WT.spawns.home, temple: WT.spawns.temple, sect: SECT_SPAWN,
+  // [XX route] 溪畔石龕 (after visiting it once) and 問道坪 (after registering with 雲裳)
+  shrine: { x: -176, z: -92, yaw: -2.2 }, camp: { x: -68, z: -160, yaw: 2.2 } };
 const toast = m => { try { XX.ui.toast(m); } catch (e) { /* hud missing */ } };
 const floatAt = (x, y, z, t, c, s) => { try { XX.ui.floatText(x, y, z, t, c || '#fff6e2', s || .9); } catch (e) { /* hud missing */ } };
 
@@ -36,7 +38,14 @@ const ITEMS = {
   toadVenom: { name: '石蟾酥', kind: 'mat', sell: 10, desc: '回春堂兩份換一顆小還丹' },
   parcel: { name: '鏢局包裹', kind: 'quest', desc: '鏢局託付的包裹' },
   crate: { name: '吳貨郎的貨箱', kind: 'quest', desc: '要交給南渡口的老船夫' },
-  letter: { name: '薦書', kind: 'quest', desc: '沈族長親筆的薦書，交給山門前的接引弟子' }
+  letter: { name: '薦書', kind: 'quest', desc: '沈族長親筆的薦書，交給天梯腳問道坪的接引弟子' },
+  // [XX route] 登仙之路 (route.md §6.1, §8): the 問道牌 and the 青冥林 materials
+  token: { name: '問道牌', kind: 'quest', desc: '千級天梯競者的名牌，至山門前出示' },
+  wolfFang: { name: '狼牙', kind: 'mat', sell: 6, desc: '灰狼的犬齒，鎮上人拿來辟邪' },
+  boarHide: { name: '山豬皮', kind: 'mat', sell: 8, desc: '粗硬的山豬皮，可做皮甲' },
+  spiderSilk: { name: '蛛絲', kind: 'mat', sell: 8, desc: '墨蛛吐的絲，韌而不斷' },
+  treeHeart: { name: '古木心', kind: 'mat', sell: 20, desc: '古木精的木心，帶著一縷靈氣' },
+  tigerBone: { name: '虎骨', kind: 'mat', sell: 60, desc: '白額山君的骨，價值不菲' }
 };
 const iname = id => (ITEMS[id] && ITEMS[id].name) || (XX.DB && XX.DB.pill && XX.DB.pill[id] && XX.DB.pill[id].name) || id;
 const BUFFS = {
@@ -47,15 +56,17 @@ const BUFFS = {
   whet: { name: '刀鋒淬亮', ch: '鋒', dur: 180, mods: { physAtk: 10 }, desc: '外功 +10%' }
 };
 const PRICE = { pill_11: 24, pill_12: 56, pill_13: 60, it_25: 20, it_43: 15, ration: 4, eq_rb_01: 90, food: 8, tea: 2, rest: 10, incense: 5, ferry: 2, rumor: 3, forge: 30, forgeNoIron: 80, up: [40, 60, 80] };
-const DROPS = { zhuling: 'zlMarrow', qinghu: 'foxPelt', shichan: 'toadVenom' };
+const DROPS = { zhuling: 'zlMarrow', qinghu: 'foxPelt', shichan: 'toadVenom', huilang: 'wolfFang', yezhu: 'boarHide', mozhu: 'spiderSilk', gumu: 'treeHeart', shanjun: 'tigerBone' };
+const DROP_SURE = { gumu: 1, shanjun: 1 };                   // [XX route] always drop
+const FOREST_Z = { forestEdge: 1, forestW: 1, forestDeep: 1, shrineWood: 1, den: 1 };
 const JOBS = [
   { id: 'd_letter', kind: 'deliver', name: '送家書', text: '把一封家書送到織布人家的林大娘手上。', target: 'linDaniang', reward: 15 },
   { id: 'd_tea', kind: 'deliver', name: '送新茶', text: '把一包明前新茶送到臨水客棧許掌櫃處。', target: 'xu', reward: 12 },
   { id: 'd_receipt', kind: 'deliver', name: '送鏢銀收據', text: '把鏢銀收據交給永和當鋪的錢朝奉。', target: 'qian', reward: 20 },
-  { id: 'h_zl', kind: 'hunt', name: '清剿竹靈', text: '靈竹林竹靈擾人，擊退五隻。', type: 'zhuling', need: 5, reward: 30, at: 'bamboo' },
-  { id: 'h_fox', kind: 'hunt', name: '獵青狐', text: '青狐夜裡偷雞，擊退三隻。', type: 'qinghu', need: 3, reward: 36, at: 'bamboo' },
+  { id: 'h_zl', kind: 'hunt', name: '清剿竹靈', text: '林口竹叢的竹靈擾人，擊退五隻。', type: 'zhuling', need: 5, reward: 30, at: 'forestEdge' },
+  { id: 'h_fox', kind: 'hunt', name: '獵青狐', text: '青狐夜裡偷雞，擊退三隻。', type: 'qinghu', need: 3, reward: 36, at: 'forestW' },
   { id: 'h_toad', kind: 'hunt', name: '除石蟾', text: '碧玉湖畔石蟾傷人，在湖邊擊退三隻。', type: 'shichan', zone: 'lake', need: 3, reward: 40, at: 'lake' },
-  { id: 'h_elite', kind: 'hunt', name: '懸賞精英', text: '靈竹林或碧玉湖出沒的精英妖物，擊敗一隻。', elite: true, need: 1, reward: 60, item: 'pill_12', at: 'bamboo' }
+  { id: 'h_elite', kind: 'hunt', name: '懸賞精英', text: '青冥林或碧玉湖出沒的精英妖物，擊敗一隻。', elite: true, need: 1, reward: 60, item: 'pill_12', at: 'forestW' }
 ];
 const RUMORS = [
   { id: 'vista', name: '觀瀑台', x: -40, z: -4, line: '宗門廣場西緣有座觀瀑台，正對雲夢飛瀑。聽說晨霧散開的那一刻，瀑前會掛一道彩虹。' },
@@ -65,6 +76,8 @@ const RUMORS = [
   { id: 'xia', name: '落霞亭', x: 177, z: -71, line: '楓谷盡頭有座落霞亭。黃昏時整座山谷紅得像火，可惜赤楓狼也多。' },
   { id: 'cold', name: '寒潭', x: -108, z: 176, line: '後山寒潭終年不凍，潭底據說臥著一條蛟，冷氣能凍裂刀刃。' },
   { id: 'tomb', name: '劍冢', x: 150, z: 182, line: '劍冢埋著前代劍修的殘劍，夜裡常有劍鳴……千萬別獨自上去。' },
+  { id: 'tianti', name: '千級天梯', x: -42, z: -166, line: '山門的路斷了，聽說要穿過青冥林，從天梯腳上千級天梯。' },
+  { id: 'shanjun', name: '虎嘯岩', x: -284, z: -246, line: '青冥林西邊的虎嘯岩，住著一頭吊睛白額的山君。' },
   { id: 'star', name: '摘星樓', x: -224, z: -24, line: '主峰之巔有座摘星樓。能上得去的，都是真正的仙人了。' }
 ];
 const MAIN = [
@@ -73,11 +86,11 @@ const MAIN = [
   { t: '族長之召', x: '過歸家橋，到沈氏祠堂見族長', k: 'npc', id: 'elder' },
   { t: '青竹三式', x: '在青竹武館練成 普攻／閃避／武技', k: 'npc', id: 'qin' },
   { t: '順水鏢局', x: '到順水鏢局見鏢師阿武', k: 'npc', id: 'awu' },
-  { t: '竹林驚擾', x: '出鎮西道，擊退竹靈，取回貨箱', k: 'prop', id: 'crate' },
+  { t: '竹林驚擾', x: '出鎮西柵門，到林口竹叢擊退竹靈，取回貨箱', k: 'prop', id: 'crate' },
   { t: '渡口送件', x: '把貨箱交給南渡口的老船夫', k: 'npc', id: 'boatman' },
   { t: '薦書', x: '回沈氏祠堂見族長', k: 'npc', id: 'elder' },
-  { t: '登仙', x: '登上下山道，把薦書交給山門前的接引弟子', k: 'npc', id: 'yunshang' },
-  { t: '自由修行', x: '登仙階上宗門，或往靈竹林歷練', k: null }
+  { t: '登仙之路', x: '出西柵門，穿過青冥林，往天梯腳的問道坪', k: 'npc', id: 'yunshang' },     // [XX route] sub-stages: XX.route.life.quest()
+  { t: '自由修行', x: '御劍遨遊，或往後山、楓谷歷練', k: null }
 ];
 const MORTAL_FAC = { jw: 1, jn: 1, mo: 1, mu: 1 };   // 江湖 factions a mortal may learn: 兵器百解 經脈心法 佛道武林 毒影刺殺
 const SEAL = { shenShen: '沈', elder: '沈', qin: '秦', awu: '武', xu: '許', zhou: '周', ye: '葉', wu: '吳', lian: '蓮', qian: '錢', xubo: '徐', xuDaniang: '許', linDaniang: '林', ashun: '順', zhao: '趙', boatman: '船', yunshang: '雲' };
@@ -96,13 +109,20 @@ const BARKS = {
   stroll: ['好一條玉帶河。', '聽說山上的仙人能踏雲而行。'], stroll2: ['過了橋就是娘家，走慣了。', '這雨細得像針，不撐傘也罷。'],
   teaGuest: ['阿蓮的茶，泡得比城裡還好。', '聽說竹林那邊鬧妖？'], storyteller: ['話說那雲夢宗開山祖師，一劍斷雲……', '欲知後事如何，且聽下回分解。'],
   wellKid: ['井裡有月亮！', '我們在比誰丟的石子響！'], porter: ['借過——擔子重！', '這一擔是送去客棧的米。'],
-  farmer: ['春雨貴如油，田裡的秧該插了。', '鎮西道上去就是竹林，少往裡走。'], oldman: ['老了，走兩步歇三步。', '這鎮子，我看了七十年，越看越好看。'],
+  farmer: ['春雨貴如油，田裡的秧該插了。', '出了西柵門就是青冥林，少往深處走。'], oldman: ['老了，走兩步歇三步。', '這鎮子，我看了七十年，越看越好看。'],
   nightGuest: ['客棧的黃酒，暖身子。', '夜裡的河，比白天還好看。'], waiter: ['客官裡邊請——', '灶上還溫著一壺酒。'],
   scholar2: ['夜雨剪春韭……', '燈下讀書，聽雨最宜。'], lamp: ['夜路黑，跟著燈走。', '橋頭石階滑，當心。'], lamp2: ['給爹送燈去。', '燈籠是我自己糊的，好看麼？']
 };
 // [AD-23] engine rabbits never spawn in, wander into or flee into the town shelf (engine rbInitCand / rbSpawnNear / rbFlower /
 // rbNextHop ask this through xxCall, game mode only); 2 m margin so they do not sit on the boundary walls either
-window.XX_noRabbit = function (x, z) { const t = XX.world && XX.world.town; return !!(t && t.isTown && (t.isTown(x, z) || t.isTown(x + 2, z) || t.isTown(x - 2, z) || t.isTown(x, z + 2) || t.isTown(x, z - 2))); };
+window.XX_noRabbit = function (x, z) {
+  const t = XX.world && XX.world.town, R = XX.world && XX.world.route;
+  if (R && R.forestMask && R.forestMask(x, z) > .15) return true;      // [XX route] no rabbits in 青冥林 (wolves eat them)
+  // [XX route AD12] nor at 林口 (the forestEdge zone, 6 m margin), nor on the 選拔 plaza / 神道 / 山門前 forecourt
+  const fx = x + 112, fz = z + 262; if (fx * fx + fz * fz < 42 * 42) return true;
+  if (x * x + z * z < 56 * 56 || (x > -14 && x < 14 && z > -70 && z < -20)) return true;
+  return !!(t && t.isTown && (t.isTown(x, z) || t.isTown(x + 2, z) || t.isTown(x - 2, z) || t.isTown(x, z + 2) || t.isTown(x, z - 2)));
+};
 const barkOf = n => BARKS[n.id] || (n.bk && BARKS[n.bk]) || ['……'];
 
 // =====================================================================================================
@@ -237,7 +257,11 @@ function quest() {
   if (m < 9) {
     const d = MAIN[m]; Q.title = '拜入雲夢・' + d.t; Q.text = d.x; Q.target = targetOf(d.k, d.id);
     if (m === 3) { Q.progress = [dojoCount(), 3]; Q.text = '在青竹武館練成 普攻／閃避／武技（' + dojoCount() + '/3）'; const nx = !(ST.dojo & 1) ? '普攻三連' : !(ST.dojo & 2) ? '閃避' : '武技'; Q.text += '　下一式：' + nx; }
-    if (m === 5) { const k = Math.min(3, ST.flags.crateKills | 0); Q.progress = [k, 3]; Q.text = k < 3 ? '出鎮西道，擊退竹靈（' + k + '/3），取回貨箱' : '竹靈已退，取回貨箱'; }
+    if (m === 5) { const k = Math.min(3, ST.flags.crateKills | 0); Q.progress = [k, 3]; Q.text = k < 3 ? '出鎮西柵門，到林口竹叢擊退竹靈（' + k + '/3），取回貨箱' : '竹靈已退，取回貨箱'; }
+    if (m === 8) {      // [XX route] 登仙之路: route sub-stage (forest / camp / climb / plaza)
+      const RL = XX.route && XX.route.life; let r = null; try { r = RL && RL.quest ? RL.quest() : null; } catch (e) { r = null; }
+      if (r && r.title) { Q.title = r.title; Q.text = r.text; Q.progress = r.progress || null; Q.target = r.k === 'npc' ? targetOf('npc', r.id) : r.k === 'pos' ? (TGT.kind = 'pos', TGT.id = 'route', TGT.x = r.x, TGT.z = r.z, TGT.y = isFinite(r.y) ? r.y : groundAt(r.x, r.z), TGT.h = 3, TGT) : null; }
+    }
     return Q;
   }
   const j = ST.job;
@@ -278,6 +302,8 @@ function applyRespawn() {
 function setRespawn(k) { if (!SPAWNS[k]) return false; ST.respawn = k; save(); applyRespawn(); return true; }
 function respawnLabel() {
   if (ST.respawn === 'sect') return null;
+  if (ST.respawn === 'shrine') return { btn: '回石龕', sb: '氣血歸零……\n土地石龕庇佑，重整旗鼓。' };
+  if (ST.respawn === 'camp') return { btn: '回問道坪', sb: '氣血歸零……\n回到天梯腳的問道坪，調息再戰。' };
   return ST.respawn === 'home' ? { btn: '回家', sb: '氣血歸零，魂歸故里……\n回到沈家小院，重整旗鼓。' } : { btn: '回土地廟', sb: '氣血歸零，魂歸故里……\n土地公庇佑，重整旗鼓。' };
 }
 function setTod(h) { try { if (XX.atmo && XX.atmo.set) { XX.atmo.set({ tod: h }); return; } } catch (e) { /* atmo optional */ } try { XX.debug.setTod(h); } catch (e) { /* engine */ } }
@@ -286,24 +312,30 @@ function resetRuntime() { crateClear(); DR.on = null; DR.cue = null; try { if (d
 // Returns {teleport, banner}: teleport → the HUD respawns the player at XX.world.spawn (the chosen start).
 function begin(isNew, opt) {
   opt = opt || {}; resetRuntime();
+  const RL = XX.route && XX.route.life;
   if (isNew) {
     ST = opt.skip ? legacy('skip') : blank('town'); modsDirty = true;
     applyRespawn(); save(); recalc();
+    try { if (RL && RL.begin) RL.begin(true, opt); } catch (e) { XX.logErr('townLife.routeBegin', e); }
     if (opt.skip) return { teleport: false };
     try { if (XX.atmo && XX.atmo.preset) XX.atmo.preset('morning'); } catch (e) { /* atmo */ }
     setTod(7);
     return { teleport: true, banner: ['煙雨鎮', '雲夢山下・凡塵水鄉'] };
   }
   applyRespawn(); recalc();
+  try { if (RL && RL.begin) RL.begin(false, opt); } catch (e) { XX.logErr('townLife.routeBegin', e); }
   return { teleport: !ST.sect };
 }
 function joinSect() {
   if (ST.sect) return false;
-  take('letter', has('letter'));
+  take('letter', has('letter')); take('token', has('token'));
   ST.sect = true; setStage(9, true); ST.respawn = 'sect'; applyRespawn(); ST.flags.freeT = 0; save();
-  try { PL.skillPts = (PL.skillPts | 0) + 2; if (C.addStones) C.addStones(30); else PL.stones = (PL.stones | 0) + 30; if (C.save) C.save(); } catch (e) { XX.logErr('townLife.join', e); }
+  // [XX route] §5.4: +3 skill points, +50 靈石, flight unlocked
+  try { PL.skillPts = (PL.skillPts | 0) + 3; if (C.addStones) C.addStones(50); else PL.stones = (PL.stones | 0) + 50; if (C.save) C.save(); } catch (e) { XX.logErr('townLife.join', e); }
+  XX.flags.flight = true;
   try { XX.ui.banner('拜入雲夢宗', '自此踏上仙途', 'gold'); } catch (e) { /* hud */ }
   XX.emit('joinSect');
+  setTimeout(() => toast('御劍：空中再按 Space 御劍飛行'), 2600);
   try { XX.save.flush(); } catch (e) { /* storage */ }
   return true;
 }
@@ -411,11 +443,13 @@ XX.on('enemyKilled', e => {
   if (!e || e.dummy) return;
   if (e.townCrate && ST.main === 5) { ST.flags.crateKills = Math.min(3, (ST.flags.crateKills | 0) + 1); save(); if (ST.flags.crateKills >= 3) toast('竹靈已退，去取回貨箱。'); syncProps(); }
   const z = (e.zone && (W.zones || []).find(q => q.id === e.zone)) || (XX.zoneAt ? XX.zoneAt(e.x, e.z) : null);
-  const low = !!(z && z.lv && z.lv[1] <= 6 && !z.safe);
+  const low = !!(z && z.lv && (z.lv[1] <= 6 || FOREST_Z[z.id]) && !z.safe);     // [XX route] all of 青冥林 (incl. 古林深處 / 虎嘯岩) pays copper
   if (low && !e.summon) {
-    const c = 1 + Math.floor(Math.random() * 4) + (e.elite ? 10 : 0); addCoins(c, 'kill');
+    const c = e.boss ? 60 : 1 + Math.floor(Math.random() * 4) + (e.elite ? 10 : 0); addCoins(c, 'kill');
     floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + .9, e.z, '銅錢 +' + c, '#f3d58a', .8);
-    const drop = DROPS[e.type]; if (drop && Math.random() < .35) { give(drop, 1); floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + 1.35, e.z, iname(drop), '#cfe8c0', .8); }
+    const fz = !!FOREST_Z[e.zone || (z && z.id)], sure = DROP_SURE[e.type];
+    if (fz && !sure && Math.random() < .15) { give('herb', 1); floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + 1.8, e.z, iname('herb'), '#cfe8c0', .8); }
+    const drop = DROPS[e.type]; if (drop && Math.random() < (sure ? 1 : fz ? .25 : .35)) { give(drop, 1); floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + 1.35, e.z, iname(drop), '#cfe8c0', .8); }
   }
   const j = ST.job; if (j && j.kind === 'hunt' && (j.have | 0) < j.need) {
     const J = JOBS.find(q => q.id === j.id); if (!J) return;
@@ -504,12 +538,12 @@ const D = {
       : m === 2 ? '雲夢宗六十年一開山門，凡有靈根者皆可登階求道。你自小筋骨不凡……可仙途凶險。先到青竹武館隨秦師父練熟拳腳，再替鎮上辦一件事，我便修書一封，薦你上山。'
         : m === 3 ? '武館就在中洲，過小西橋便是。秦師父的話，要聽。'
           : m < 7 ? '鏢局阿武那邊的事，辦妥了再來見我。'
-            : m === 7 ? '去吧。過鎮口牌坊，沿下山道上去，便是雲夢山門。山門前有接引弟子，把薦書交給她。'
+            : m === 7 ? '去吧。舊山道早年崩塌了，得出西柵門，穿過青冥林，到天梯腳的問道坪。那裡有接引弟子，把薦書交給她，再登千級天梯。'
               : m === 8 ? '薦書收好，莫要弄丟了。'
                 : '沈家出了個仙師，祖宗面上有光。');
     if (m === 2) setStage(3);
     if (m === 7) { give('letter', 1); setStage(8, true); toast('獲得「薦書」'); toast('主線・' + MAIN[8].t + '：' + MAIN[8].x); }
-    d.choices.push(ch('問雲夢宗', () => D.elder('雲夢宗在雲海之上，宗門前有登仙階千級。修仙之人以靈石為貨，與我們凡人用的銅錢不同。入了宗門，可別忘了鎮上的鄉親。')));
+    d.choices.push(ch('問雲夢宗', () => D.elder('雲夢宗在雲海之上，宗門前有千級天梯，攔路的都是各地來求仙的好手。修仙之人以靈石為貨，與我們凡人用的銅錢不同。入了宗門，可別忘了鎮上的鄉親。')));
     return d;
   },
   qin(msg) {
@@ -530,7 +564,7 @@ const D = {
     if (m === 4) setStage(5);
     const mm = ST.main;
     d.text = msg || (mm < 4 ? '鏢局只接正經生意。小兄弟要找差事，先把武館的功夫練熟。'
-      : mm === 5 ? '前日吳貨郎從鎮西道進竹林收山貨，被竹靈驚了，貨箱落在林邊。你去把貨箱取回來——竹靈怕的是刀，不是人。'
+      : mm === 5 ? '前日吳貨郎出西柵門進林口收山貨，被竹靈驚了，貨箱落在林口竹叢邊。你去把貨箱取回來——竹靈怕的是刀，不是人。'
         : mm === 6 ? '貨箱交給南渡口的老船夫，他今晚就要裝船。'
           : jobLine());
     if (mm >= 6) addJobChoices(d, t => D.awu(t));
@@ -607,9 +641,9 @@ const D = {
   linDaniang(msg) { const d = base('linDaniang', msg || (ST.flags.p_basket ? '路上買點吃的，別餓著。' : '竹籃裡的銅錢，是替你留的。')); const dc = deliverCh('linDaniang', t => D.linDaniang(t)); if (dc) d.choices.push(dc); return d; },
   ashun(msg) { return base('ashun', msg || (ST.flags.p_waterJar ? '朝奉說那是古錢嗎？哇！' : '水缸邊撿到一枚舊錢，你拿去問問朝奉吧！')); },
   zhao(msg) {
-    const d = base('zhao', msg || '往北上下山道是仙門，往西出鎮西道是竹林，走遠記得帶藥。');
-    d.choices.push(ch('問路', () => D.zhao('鎮口往北是下山道，登上去便是山門；鎮西道出牌坊往西，通靈竹林；南湖邊有渡口，北碼頭就在這兒旁邊，兩文錢坐一趟。')));
-    d.choices.push(ch('江湖提點', () => D.zhao('竹林裡的竹靈會遠遠丟竹葉鏢，別站著挨；青狐撲人前會伏低身子，看準了就閃。打不過就跑，回鎮上可沒有妖物。')));
+    const d = base('zhao', msg || '舊山道崩了。要上仙門，得出西柵門穿過青冥林，走遠記得帶藥。');
+    d.choices.push(ch('問路', () => D.zhao('出西柵門往西是青冥林，林子盡頭是天梯腳的問道坪，千級天梯上去便是山門；林子東邊通靈竹林；南湖邊有渡口，北碼頭就在這兒旁邊，兩文錢坐一趟。')));
+    d.choices.push(ch('江湖提點', () => D.zhao('竹林裡的竹靈會遠遠丟竹葉鏢，別站著挨；青狐撲人前會伏低身子，看準了就閃。青冥林的灰狼成群，夜裡更凶，西邊虎嘯岩千萬別去。打不過就跑，回鎮上可沒有妖物。')));
     d.choices.push(ferryCh('south', t => D.zhao(t)));
     return d;
   },
@@ -625,8 +659,16 @@ const D = {
   },
   yunshang(msg) {
     const m = ST.main, d = base('yunshang');
-    if (!ST.sect && m === 8 && has('letter')) { joinSect(); d.text = msg || '凡塵中人……沈家的孩子？薦書在此，靈根亦清。好——自今日起，你便是雲夢宗外門弟子。'; d.choices.push(ch('拜謝', () => null, { pri: true })); return d; }
-    d.text = msg || (ST.sect ? '登仙階上便是宗門。修行之事，靜心為要。' : '山門重地。持薦書者，方可入門。');
+    // [XX route] 問道坪 registration (route.md §6.1): 雲裳 takes the 薦書, gives the 問道牌; joining happens at the 選拔
+    const RL = XX.route && XX.route.life, rs = RL && RL.stage ? RL.stage() : '';
+    if (!ST.sect && m === 8 && has('letter') && RL && RL.register && RL.register()) {
+      d.text = msg || '凡塵中人……沈家的孩子？薦書收下了，名冊上記你一筆。這塊問道牌你拿著。\n千級天梯，九關攔路，十關見門。勝者登階，敗者退下。到得了山門，才有資格參加選拔。';
+      d.choices.push(ch('謝師姐', () => null, { pri: true })); return d;
+    }
+    if (!ST.sect && m === 8 && !RL && has('letter')) { joinSect(); d.text = msg || '薦書在此，靈根亦清。好——自今日起，你便是雲夢宗外門弟子。'; d.choices.push(ch('拜謝', () => null, { pri: true })); return d; }
+    d.text = msg || (ST.sect ? '千級天梯上便是宗門。修行之事，靜心為要。'
+      : rs === 'climb' ? '問道牌收好。千級天梯，九關攔路，十關見門。敗了便回這裡調息，再上去。'
+        : rs === 'plaza' ? '你已登頂，選拔在山門後的廣場。' : '問道坪只收持薦書的人。千級天梯，不是誰都上得去的。');
     if (ST.sect) d.choices.push(ch('請教修行', () => D.yunshang('靈石是修行之資，擊退妖物、服丹回氣都用得上。技能書裡的仙門功法，如今你都可以修習了。')));
     return d;
   }
@@ -789,7 +831,7 @@ XX.reg('tick', function townLifeTick(dt) {
   crateTick(); dojoTick(); syncProps();
   if (regSrc !== 'town' && TB()) bindAll();
   for (const r of RUMORS) if (ST.flags['ru_' + r.id] && !ST.flags['rv_' + r.id] && hyp(P.x - r.x, P.z - r.z) < 25) { ST.flags['rv_' + r.id] = 1; save(); mkT = -1; toast('尋得傳聞之地・' + r.name); }
-  if (ST.main === 9 && !ST.flags.freeHide && XX.state === 'play') { ST.flags.freeT = (ST.flags.freeT || 0) + .25; if (ST.flags.freeT > 600 || (XX.zone && XX.zone.id === 'sect')) { ST.flags.freeHide = 1; save(); } }
+  if (ST.main === 9 && !ST.flags.freeHide && XX.state === 'play') { ST.flags.freeT = (ST.flags.freeT || 0) + .25; if (ST.flags.freeT > 600 || (XX.zone && XX.zone.id === 'sect' && ST.flags.freeT > 30)) {   /* [XX route] joining happens on the plaza: show it a while first */ ST.flags.freeHide = 1; save(); } }
 }, 'townLifeTick');
 XX.onReady(function townLifeInit() { bindAll(); syncProps(); applyRespawnIfPlaying(); }, 'townLifeInit');
 function applyRespawnIfPlaying() { if (XX.state === 'play') applyRespawn(); }

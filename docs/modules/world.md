@@ -9,25 +9,34 @@ Engine water plane is y = 0. Cloud sea is y = -12, abyss floor y = -64.
 
 ## Layout
 
+[XX route] the sect massif is lifted by `LIFT = 110` m (one mask `M`, `docs/modules/route.md` §2); the town, the bamboo / creek
+lowland, the lake basin and the cold pool stay low. All old data stays in old coordinates inside `height()`; every exported
+y of lifted data is old y + 110.
+
 | place | centre (x,z) | ground y | notes |
 |---|---|---|---|
-| 宗門廣場 main terrace | 0, 0 | 40 | flat r 46, paved r 31, spawn, safe zone r 52 |
-| 山門 gate plaza | 0, -174 | 6 | flat r 23, paved r 16 |
-| 半山 landing | 4, -101 | 24 | between the two stair flights |
-| 碧玉湖 jade lake | -128, 8 | 0 (water) | r 38, fed by 雲夢飛瀑 (66 m) from the west peak |
-| 主峰 back peak | -232, 6 | up to ~118 | 摘星樓 site on top (unreachable on foot, flight/landmark) |
-| 斷雲 chasm | x ~ 70, z -60..60 | floor -56 | 34 m gap between terrace and 聽濤峰; needs 渡雲橋 |
-| 竹溪 creek | lake -> (-200,-154) | 0 (water) | runs south-west through the bamboo grove, spills into the clouds |
-| 寒潭 cold pool | -108, 176 | 0 (water) | r 25, own 44 m fall |
-| 劍冢 arena | 150, 182 | 70 | flat r 24 paved circle (boss), ring of standing stones at r ~30 |
-| karst spires | everywhere outside | up to ~190 | 46 generated outer + hand-placed inner, unreachable |
+| 宗門廣場 main terrace | 0, 0 | 150 | flat r 46, paved r 31, spawn, safe zone r 52; 選拔 ground |
+| 雲夢山門 | 0, -51 | 150 | on the terrace's south rim in a rock notch (天門): bastions \|x\| 10.6…23 at y ≥ 163; forecourt (0,-56) r 10 |
+| 千級天梯 stair face | box x -62…64, z -200…-52 | 8 → 150 | 1000 steps, 5 switchback legs on rock ledges (table in route.md §2.12) |
+| 問道坪 camp | -70, -158 | 8 | stair foot (-42,-166) r 7; 雲裳 waits here (-66,-156) |
+| 雲隙 rift | z ≈ -186 (x -140…150) | abyss | cuts the town off from the massif; 望鎮台 balcony over it |
+| 青冥林 forest | west lobe (-150…-300, -150…-350) | 2 … 14 | dense dark forest, 西林道 trail, 墨潭 pond (-196,-305), 虎嘯岩 den (-284,-246) y 14 |
+| 鷹嘴脊 isthmus | -258, -176 | 8 | the only land link forest ↔ creek / bamboo lowland |
+| 碧玉湖 jade lake | -128, 8 | 0 (water) | r 38, fed by 雲夢飛瀑 (now 176 m) from the lifted west peak |
+| 主峰 back peak | -232, 6 | up to ~228 | 摘星樓 site on top (flight only) |
+| 斷雲 chasm | x ~ 70, z -60..60 | abyss | 34 m gap between terrace and 聽濤峰 (deck y 150); 渡雲橋 |
+| 竹溪 creek | lake -> (-205,-178) | 0 (water) | spills into the SW cloud inlet |
+| 寒潭 cold pool | -108, 176 | 0 (water) | r 25, in a ~150 m pit (flight only after joining); fall top 142 (resolved) |
+| 劍冢 arena | 150, 182 | 180 | flat r 24 paved circle (boss) |
+| 落霞楓谷 maple valley | 146, -112 | 122-134 | lifted; reached from 聽濤峰 by 楓嶺階 |
+| karst spires | everywhere outside | up to ~250 | inner ones lifted with the massif, outer ones with top > 110 outside the town's sky +55 |
 
 ## Public API (`XX.world`, alias `W`)
 
 Available at early-module time (before the engine builds), so every later module can read it at load:
 
 - `W.name` '雲夢仙山'
-- `W.spawn` `{x:-37, z:-3, y:40, yaw:-1.42, pitch:-.12, dist:7}` — terrace west rim facing the waterfall. `y` is filled at onReady.
+- `W.spawn` `{x:-37, z:-3, y:150, yaw:-1.42, pitch:-.12, dist:7}` — terrace west rim facing the waterfall. `y` is filled at onReady.
 - `W.safeZone` `{x:0, z:0, r:52}`; `W.isSafe(x,z) -> bool` (true in any zone with `safe:true`: sect, gate, stairs rect, 聽濤峰).
 - `W.cloudSea` `{y:-12, floor:-64, thickness:14, color:[.93,.95,.98]}` — atmosphere renders the cloud layer here.
 - `W.sites[]` `{id, kind, name, x, z, y, gy, yaw, scale, pad, ...}` — `y` = intended base/deck height, `gy` = real terrain
@@ -45,13 +54,21 @@ Available at early-module time (before the engine builds), so every later module
 - `W.water` (capsules that allow the y=0 water plane), `W.lake {x,z,r}`, `W.pool`, `W.creek`, `W.chasm`, `W.spires[]`, `W.peak`.
 - `W.waterfalls[]` `{id, name, x, z, top, base, yaw, width, v0, ok, ix, iz, engine?}` — `main` 雲夢飛瀑 (engine WF),
   `cold` 寒潭瀑, `creek` 竹溪落雲, `chasm` 斷雲瀑. `W.fallImpact(id) -> {x,y,z}|null` (for audio / mist).
-- `W.pois[]` `{id,name,x,z,y}`: vista 觀瀑台, lotus 蓮灣, spirePair 雙筍峰, cliffEdge 登仙台, summit 主峰之巔.
+- `W.pois[]` `{id,name,x,z,y}`: vista 觀瀑台, lotus 蓮灣, spirePair 雙筍峰, summit 主峰之巔, townView 望鎮台, [XX route] camp 問道坪, huiwang 回望台, yunzhong 雲中台, banshan 半山亭, tianmen 天門, guzhang 古樟, huxiao 虎嘯岩, motan 墨潭, yingzui 鷹嘴脊 (cliffEdge removed).
 - `W.heightFn(x,z)` — the analytic height (same as `window.XX_heightFn`); use engine `hAt` at runtime.
 - `W.town` — 煙雨鎮 static layout (lots, canals, basins, bridges, streets, sites, NPCs, props, willows, boats, helpers
   `isTown / canalDist / lotAt / lotDist / reserved`). Full contract: `docs/modules/town.md` (§1.5 and "Lane A report").
   The town adds 4 blobs, 4 anchors (faded out north of z −150), pads `townSquare dojoYard hallYard ferryQuay`, 13 `town:true`
   paths (下山道 stairs, 鎮西道, 6 streets, 4 canal quays, 南湖岸), 13 `WATER` capsules with `g:1` (GLSL bbox early-out),
   zone `town` (safe, r 92) and POI `townView` 望鎮台. `W.isSafe` is also true anywhere on the shelf (`W.town.isTown`).
+- [XX route] `W.route` (= `XX.route.world`): the route data API — see `docs/modules/route.md` §2.8 / §2.12 (stair table,
+  landings, `posAt / stepAt`, `liftAt / unlift`, `forestMask`, `trailDist`, `isRouteLocked`, camp / foot / gate / plaza /
+  forest records). `W.pads` now also lists the route pads (round) and the landing / turning pads (`rect:{ux,uz,hl,hw}`);
+  `W.padAt` tests both. `W.paths[]` carry `trail` / `tianti` flags and final (lifted) y.
+- [XX route] Pre-route decisions: `W._int.PRE` now covers the whole map (pre-town AND pre-route terrain, Float32Array node
+  cache); `W._int.PRT` = post-town, pre-route terrain (town window) for the town's own new-land pass. Scatter: decided on the
+  old world, kept when `old h + liftAt = new h` and not on a new path / pad / water, placed on the new terrain; route land
+  gets its own seeded pass (`W.routeScatter {forest, trees, face, rocks}`); spire-crown pines follow their crowns.
 - Pre-town decisions: `W._int.PRE` (`hAt / blobSD / waterDist / padAt / pathDist / inWin`) and `window.XX_hPre(x,z)` give the
   terrain as it was before the town inside the window x −118…112, z −398…−158 (lazily evaluated 2 m nodes). Tree / rock /
   cliff-boulder decisions there are made on it, so every RNG sequence — and every tree and rock outside the town — is
@@ -76,44 +93,51 @@ fell into the cloud sea and was teleported back (toast '墜入雲海……一縷
 
 | id | kind | name | x | z | y |
 |---|---|---|---|---|---|
-| gate | gate | 雲夢山門 | 0 | -154 | 6 |
-| hall | hall | 雲夢大殿 | 0 | 25 | 40 |
-| pagodaE | pagoda | 聽濤塔 | 112 | 14 | 46 |
-| pagodaW | pagoda | 藏經塔 | -70 | 87 | 52 |
+| gate | gate | 雲夢山門 (w 16, scale 1.6) | 0 | -51 | 150 |
+| hall | hall | 雲夢大殿 | 0 | 25 | 150 |
+| pagodaE | pagoda | 聽濤塔 | 112 | 14 | 156 |
+| pagodaW | pagoda | 藏經塔 | -70 | 87 | 162 |
 | pavLake | pavilion | 觀瀑亭 | -85 | -14 | 3 |
-| pavStair | pavilion | 半山亭 | 11 | -101 | 24 |
-| pavMaple | pavilion | 落霞亭 | 177 | -71 | 24 |
-| bridgeYun | bridge | 渡雲橋 (len 34, deck y 40) | 70 | 6 | 40 |
+| pavStair | pavilion | 半山亭 (turn 3 of the 千級天梯) | 55 | -104 | 103.7 |
+| pavMaple | pavilion | 落霞亭 | 177 | -71 | 134 |
+| bridgeYun | bridge | 渡雲橋 (len 34, deck y 150) | 70 | 6 | 150 |
 | bridgeXi | bridge | 竹溪橋 (over the creek) | -151 | -102 | ~2 |
-| tower | tower | 摘星樓 | -224 | -24 | 118 |
-| altar | altar | 劍冢祭壇 (arena centre) | 150 | 182 | 70 |
+| tower | tower | 摘星樓 | -224 | -24 | 228 |
+| altar | altar | 劍冢祭壇 (arena centre) | 150 | 182 | 180 |
 | shrine | altar (minor) | 溪畔石龕 | -181 | -86 | 5 |
-| stairsMainLo / stairsMainUp | stairs | 登仙階 (w 10) | 0 | -152..-46 | 6 -> 24 -> 40 |
-| stairsLake | stairs | 觀瀑階 (w 5) | -36..-98 | -28..-30 | 40 -> 2.6 |
-| mapleClimb | stairs | 楓嶺階 | 165..118 | -86..4 | 18 -> 46 |
-| bridgeAppE | stairs | 橋東階 | 87..100 | 6..10 | 40 -> 46 |
-| swordRoad | stairs | 劍冢道 | 112..144 | 28..159 | 46 -> 70 |
-| pagodaWRoad | stairs | 藏經階 | -37..-60 | 97..89 | 38 -> 52 |
-| coldStairs | stairs | 寒潭階 | -33..-70 | 104..160 | 38 -> 2.6 |
-| lanMainLo, lanMainUp, lanGate, lanLake, lanSword | lanternPath | 燈列 | along the path | | |
+| mapleClimb, bridgeAppE, swordRoad, pagodaWRoad | stairs | (lifted +110) | | | |
+| tianti | stairs (`tianti:true`, site only — not in `W.stairs`) | 千級天梯 | -44 | -166 | 8 → 150 |
+| lanSword | lanternPath | 劍冢道燈列 | | | |
 
-Flat (non-stair) paths: gateRoad, lakeShore, bambooRoad, bambooLake, shrineRoad, mapleRoad, bridgeAppW, northRoad.
+Removed with the route: 登仙階 (stairsMainLo/Up), 山門道, 觀瀑階, 竹林徑 (old), 寒潭階, the west half of 楓谷徑, pads
+`landing` (and `gatePlaza`, kept as a terrain-only carve under the 望鎮台), lantern rows lanMainLo/Up, lanGate, lanLake,
+POI cliffEdge. Flat paths: lakeShore, bambooLake, shrineRoad, mapleRoad (rest), bridgeAppW, northRoad + the route trails
+(`trail:true`): xilinRoad 西林道 370 m, zhuxiRoad 竹林徑 118 m, pondPath, denPath, cratePath, town zhenxiRoad 鎮西道 (re-routed).
 
 ## Zones
 
 | id | name | kind | x | z | r | lv |
 |---|---|---|---|---|---|---|
 | sect | 雲夢宗 | safe | 0 | 0 | 52 | - |
-| gate | 山門 | safe | 0 | -174 | 26 | - |
-| stairs | 登仙階 | safe (rect) | | | | - |
+| town | 煙雨鎮 | town (safe) | -4 | -284 | 92 | - |
+| camp | 問道坪 | safe (prio 6) | -66 | -160 | 18 | - |
+| tianti | 千級天梯 | trial (rect x -62…54, z -172…-52, `noSpawn`, never safe) | | | | 3-12 |
+| forestEdge | 林口 | wild | -112 | -262 | 36 | 1-3 |
+| forestW | 青冥林 | wild | -190 | -278 | 62 | 2-5 |
+| forestDeep | 古林深處 | wild | -248 | -196 | 48 | 4-7 |
+| den | 虎嘯岩 | boss (`arena {x:-284,z:-246,r:13,y:14}`) | -284 | -246 | 30 | 8 |
+| shrineWood | 溪西林 | wild | -214 | -118 | 42 | 3-6 |
+| bamboo | 靈竹林 | wild | -118 | -122 | 52 | 3-6 |
 | pagodaE | 聽濤峰 | scenic, safe | 112 | 14 | 24 | - |
-| bamboo | 靈竹林 | wild | -122 | -128 | 68 | 1-5 |
-| lake | 碧玉湖 | scenic | -116 | 4 | 56 | 3-6 |
-| maple | 落霞楓谷 | wild | 146 | -112 | 74 | 5-10 |
+| lake | 碧玉湖 | scenic | -116 | 4 | 56 | 4-7 |
+| maple | 落霞楓谷 | wild | 146 | -112 | 74 | 8-11 |
 | north | 後山 | wild | -6 | 150 | 60 | 8-12 |
 | coldPool | 寒潭 | wild | -84 | 166 | 48 | 10-15 |
 | swordRoad | 劍冢古道 | wild | 122 | 96 | 46 | 12-16 |
-| swordTomb | 劍冢 | boss (`arena {x:150,z:182,r:24,y:70}`) | 150 | 182 | 44 | 15-20 |
+| swordTomb | 劍冢 | boss (`arena {x:150,z:182,r:24,y:180}`) | 150 | 182 | 44 | 15-20 |
+
+`W.isSafe(x,z)`: `W.unsafe[]` holes `{x,z,r,on()}` first (false), then the town shelf, then false anywhere in the stair face
+(outside the sect circle), then the safe zones.
 
 ## Engine hooks added (engine.html, `[XX world]`)
 
@@ -124,7 +148,10 @@ Flat (non-stair) paths: gateRoad, lakeShore, bambooRoad, bambooLake, shrineRoad,
   capsules; river flow / sea / shore profile / sand / road profile / river weeds / raft all off in game.
 - terrainFS: flagstone paving on paths and pads, tread/riser banding on stair paths, limestone cliffs (strata, streaks,
   moss, hanging green), jade grass palette (COMMON `grassBase`), mossy dark lake shore, fade to mist colour below the cloud top.
-- Trees: `TREE_CAP` 1400, 3-level card LOD in game; tint via integer part of `tree.seed` (0 jade, 1 gold, 2 maple red,
+- [XX route] `TREE_CAP` 2600; tint 5 `forestDark` (deep blue-green leaves, darker bark; not slender like tint 4); per-tree lean
+  `t.lx / t.lz` (instance iD.zw: trail canopy, hanging pines); `MOVE.flyTop` 380; trails (road field `.g = 1.001`) render
+  as packed earth with moss and roots, no stair banding; cliff boulders placed at pre-route decision height + `XX_liftAt`.
+- Trees: `TREE_CAP` 1400 (now 2600), 3-level card LOD in game; tint via integer part of `tree.seed` (0 jade, 1 gold, 2 maple red,
   3 blossom pink, 4 bamboo — slender/tall in the VS); flowers white/pink/lilac.
 - Extra falls drawn in `XX.drawFx` with program `xwFall` (reuses the engine waterfall FS).
 

@@ -31,8 +31,14 @@ const T = {
   lodMid: 32, lodFar: 64,        // AI every 3rd / 8th frame beyond these distances
   drawDist: 120, dieT: 1.35, spawnT: .7,
   staggerPct: .1,                // one hit ≥ this share of hpMax interrupts a normal mob's wind-up
-  spawner: true
+  spawner: true,
+  aggroCap: 8,                   // [XX route] new proximity aggro is deferred while this many enemies are already aggro'd
+  eliteNight: .1,                // [XX route] forest elite chance at night (tod < 5.5 or > 19.5)
+  respawnDen: 300                // [XX route] 白額山君 respawn
 };
+// [XX route] 青冥林 zones: shorter leash, longer respawn (kills keep the trail clear for a while), closer pop-in (route.md §8)
+const FT = { leash: 26, giveUp: 30, respawn: 45, minSpawnDist: 22, forest: true };
+const isNight = () => { const t = typeof S !== 'undefined' && S && isFinite(S.tod) ? S.tod : 12; return t < 5.5 || t > 19.5; };
 
 // reference player at a level (data pack curve): hp = level.hp + vit·24, pdef = vit·1.8, vit = 10 + Σ realm bonuses
 const REF = [];
@@ -146,6 +152,50 @@ const TYPES = {
     ]
   }
 };
+// [XX route] 青冥林 roster (route.md §8)
+Object.assign(TYPES, {
+  huilang: {
+    name: '灰狼', element: 'wood', hp: .95, atk: 1, speed: 6.6, r: .55, h: 1.15, aggro: 15, reach: 1.9, stride: 3.2, model: 'greywolf', pack: 3, assist: true,
+    attacks: [
+      { id: 'bite', anim: 'bite', shape: 'cone', min: 0, max: 2.5, cd: 2.1, wind: .5, act: .16, rec: .5, mult: .85, r: 2.8, angle: 100, lunge: 1.3 },
+      { id: 'pounce', anim: 'dash', shape: 'dash', min: 4, max: 9.5, cd: 6, wind: .7, act: .24, rec: .65, mult: 1.1, len: 8.5, w: 1.7, status: ST('bleed', .3) },
+      { id: 'howl', anim: 'cast', shape: 'self', min: 0, max: 12, cd: 18, wind: .8, rec: .4, mult: 0, howl: true, w8: .5 }
+    ]
+  },
+  yezhu: {
+    name: '山豬', element: 'earth', hp: 1.2, atk: 1.1, def: 1.3, speed: 4.6, r: .7, h: 1.05, aggro: 11, reach: 2, stride: 2.8, model: 'boar', pack: 2,
+    attacks: [
+      { id: 'charge', anim: 'dash', shape: 'dash', min: 3.5, max: 11, cd: 6.5, wind: .95, act: .42, rec: .9, mult: 1.25, len: 9, w: 1.9, kb: 5, w8: 1.4 },
+      { id: 'gore', anim: 'bite', shape: 'cone', min: 0, max: 2.6, cd: 2.6, wind: .6, act: .18, rec: .6, mult: .95, r: 2.9, angle: 90, kb: 2.5, lunge: 1 }
+    ]
+  },
+  mozhu: {
+    name: '墨蛛', element: 'poison_yin', hp: .8, atk: .95, speed: 4.8, r: .6, h: .8, aggro: 13, keep: [4, 9], stride: 4.4, model: 'spider', pack: 3,
+    attacks: [
+      { id: 'web', anim: 'cast', shape: 'shot', min: 3, max: 12, cd: 7, wind: .8, rec: .6, mult: .45, speed: 13, style: 'orb', status: ST('root', .85, 1, 1.5), cast: true },
+      { id: 'fangs', anim: 'bite', shape: 'cone', min: 0, max: 2.4, cd: 2.3, wind: .5, act: .16, rec: .5, mult: .85, r: 2.5, angle: 90, status: ST('poison', .5), lunge: 1 },
+      { id: 'leap', anim: 'leap', shape: 'leap', min: 3.5, max: 8, cd: 6, wind: .8, rec: .6, mult: 1, r: 2.2 }
+    ]
+  },
+  gumu: {
+    name: '古木精', element: 'wood', hp: 2.6, atk: 1.15, def: 1.6, mdef: 1.1, speed: 2.4, r: 1, h: 3, aggro: 12, reach: 2.8, stride: 1.2, model: 'treant', sa: 1, expMul: 3, regenSun: .02,
+    attacks: [
+      { id: 'vines', anim: 'cast', shape: 'vines', min: 2, max: 13, cd: 8, wind: 1.1, rec: .8, mult: .9, r: 2.2, n: 3, status: ST('root', .7, 1, 1.4), cast: true },
+      { id: 'branch', anim: 'sweep', shape: 'cone', min: 0, max: 3.6, cd: 3.2, wind: .8, act: .22, rec: .7, mult: 1.15, r: 4, angle: 140, kb: 3.5 }
+    ]
+  },
+  shanjun: {
+    name: '白額山君', title: '虎嘯岩之主', element: 'earth', hp: 5.5, atk: 1.15, def: 1.1, mdef: 1.2, speed: 6.2, r: 1.35, h: 2.1, aggro: 22, reach: 2.8, stride: 1.9,
+    model: 'tiger', boss: true, inArena: true, sa: 2, phases: [.5], banner: ['白額山君', '虎嘯山林'], bannerEnd: ['白額山君', '山君伏誅'], phaseBanner: ['山君暴怒', '白額山君'],
+    attacks: [
+      { id: 'claw', anim: 'bite', shape: 'cone', min: 0, max: 3.6, cd: 2.4, wind: .62, act: .2, rec: .55, mult: 1.0, r: 4.2, angle: 120, lunge: 1.4, w8: 2 },
+      { id: 'pounce', anim: 'dash', shape: 'dash', min: 5, max: 16, cd: 7, wind: .85, act: .3, rec: .75, mult: 1.3, len: 14, w: 2.6, kb: 4, chain: [0, 0, 2] },
+      { id: 'tail', anim: 'sweep', shape: 'circle', at: 'self', min: 0, max: 3.8, cd: 5.5, wind: .75, rec: .6, mult: 1.05, r: 4.6, kb: 5 },
+      { id: 'roar', anim: 'cast', shape: 'circle', at: 'self', min: 0, max: 9, cd: 13, wind: 1.1, rec: .8, mult: .45, r: 8.5, kb: 6, status: ST('slow', 1, 1, 3), shake: .45 },
+      { id: 'pack', anim: 'cast', shape: 'summon', min: 0, max: 40, cd: 70, wind: 1.2, rec: .8, mult: 0, ph: 2, n: [0, 0, 2], summonType: 'huilang', w8: 3 }
+    ]
+  }
+});
 for (const k in TYPES) { const t = TYPES[k]; t.id = k; t.def = t.def || 1; t.mdef = t.mdef || 1; for (const a of t.attacks) { a.act = a.act || .2; a.w8 = a.w8 || 1; } }
 
 // zone id → population. `pack` types spawn in groups. Zones that do not exist in XX.world.zones are skipped.
@@ -156,7 +206,13 @@ const ZPOP = {
   north: { cap: 6, mix: [['chilang', 3], ['fengyao', 2], ['bingpo', 2]] },
   coldPool: { cap: 7, mix: [['hanjiao', 3], ['bingpo', 4]] },
   swordRoad: { cap: 6, mix: [['jiankui', 4], ['bingpo', 2]] },
-  swordTomb: { cap: 6, mix: [['jiankui', 4], ['shikui', 1.4]], maxOf: { shikui: 2 }, boss: 'canjian' }
+  swordTomb: { cap: 6, mix: [['jiankui', 4], ['shikui', 1.4]], maxOf: { shikui: 2 }, boss: 'canjian' },
+  // [XX route] 青冥林 (route.md §8). mix entry [type, weight, {night, minLv}]; `tune` = per-zone leash / respawn
+  forestEdge: { cap: 5, mix: [['zhuling', 3], ['qinghu', 2], ['yezhu', 1, { minLv: 2 }]], tune: FT },
+  forestW: { cap: 10, mix: [['huilang', 4], ['yezhu', 2], ['qinghu', 2], ['mozhu', 2, { night: true }]], tune: FT, nightLv: 1 },
+  forestDeep: { cap: 8, mix: [['huilang', 3], ['mozhu', 3], ['gumu', 1.2]], maxOf: { gumu: 2 }, tune: FT, nightLv: 1 },
+  shrineWood: { cap: 6, mix: [['huilang', 2], ['zhuling', 2], ['qinghu', 2]], tune: FT, nightLv: 1, packMax: 2 },   // borders the 靈竹林: pairs, not packs of three
+  den: { cap: 0, mix: [], boss: 'shanjun', bossAt: 'centre', bossRespawn: 'respawnDen', tune: FT }
 };
 
 // ===============================================================================================================
@@ -166,6 +222,7 @@ const E = XX.enemies;              // shared array (contract)
 const LIVE = [];                   // our own live enemies (lock-on provider returns this same array every scan)
 const ZST = {};                    // zone id → {n, pending:[times], filled}
 let nextId = 1, boss = null, bossDeadT = -1e9, inCombat = 0;
+const BOSSES = {}, BOSS_DEAD = {};   // [XX route] zone id → live boss / death time (劍冢 and 虎嘯岩 each have one); `boss` = the engaged / nearest one
 
 function statsOf(type, lv, elite) {
   const t = typeof type === 'string' ? TYPES[type] : type; if (!t) return null;
@@ -191,6 +248,7 @@ function canStand(t, x, z, fromH, stepLen) {
   if (h < -.3 && !t.swim && !t.hover) return false;                                       // water
   if (h < -1.6 && !t.swim) return false;
   if (W.isSafe && W.isSafe(x, z)) return false;                                           // sect grounds, stairs …
+  const RF = W.route && W.route.face; if (RF && x >= RF.x0 - 2 && x <= RF.x1 + 2 && z >= RF.z0 - 6 && z <= RF.z1) return false;   // [XX route] monsters never set foot on the 千級天梯 face
   if (fromH != null) { const dh = h - fromH, lim = (t.hover ? 2.2 : 1.15) * (stepLen || .3) + .12; if (dh > lim || dh < -lim * 1.6) return false; }
   return true;
 }
@@ -219,9 +277,11 @@ function spawn(type, x, z, o) {
   // documented read-only aliases of the leash anchor (hx / hz)
   Object.defineProperty(e, 'homeX', { get() { return this.hx; }, enumerable: false, configurable: true });
   Object.defineProperty(e, 'homeZ', { get() { return this.hz; }, enumerable: false, configurable: true });
+  // [XX route] per-zone tuning (forest: shorter leash, longer respawn); night: aggro radius × 1.3
+  const zt = o.zone && ZPOP[o.zone] && ZPOP[o.zone].tune; if (zt) { e.leash = zt.leash; e.giveUp = zt.giveUp; e.respawnT = zt.respawn; e.forest = !!zt.forest; }
   E.push(e); LIVE.push(e);
   if (e.zone && ZST[e.zone]) ZST[e.zone].n++;
-  if (t.boss) boss = e;
+  if (t.boss) { boss = e; BOSSES[o.zone || '_'] = e; e.bossZone = o.zone || '_'; }
   XX.emit('enemySpawn', e);
   return e;
 }
@@ -230,6 +290,7 @@ function remove(e) {                         // silent removal (despawn); no rew
   cancelAttack(e); e.alive = false; e.dead = true; e.hp = 0; unlist(e);
   const i = E.indexOf(e); if (i >= 0) E.splice(i, 1);
   if (boss === e) boss = null;
+  if (e.bossZone && BOSSES[e.bossZone] === e) delete BOSSES[e.bossZone];
 }
 function clearAll() { for (let i = E.length - 1; i >= 0; i--) if (E[i] && E[i].T && E[i].onDeath === onDeath) remove(E[i]); for (const k in ZST) { ZST[k].n = 0; ZST[k].pending.length = 0; ZST[k].filled = false; } inCombat = 0; }
 
@@ -251,11 +312,11 @@ function onDeath(o) {
   e.expGiven = ex; e.stonesGiven = stn;
   try { if (ex > 0) C.gainExp(ex); if (stn > 0 && C.addStones) C.addStones(stn); else if (stn > 0) PL.stones = (PL.stones || 0) + stn; } catch (err) { XX.logErr('enemies.reward', err); }
   try { if (stn > 0) XX.ui.floatText(e.x, e.y + e.h * .6, e.z, '靈石 +' + stn, '#ffe9a0', .85); if (ex > 0) XX.ui.floatText(e.x, e.y + e.h * .6 + .45, e.z, '修為 +' + ex, '#d9c8ff', .85); } catch (err) { /* hud missing */ }
-  const zs = e.zone && ZST[e.zone]; if (zs && !e.summon && !e.boss) zs.pending.push(now() + (e.elite ? T.respawnElite : T.respawn) * (.8 + rnd() * .4));
+  const zs = e.zone && ZST[e.zone]; if (zs && !e.summon && !e.boss) zs.pending.push(now() + (e.elite ? max(T.respawnElite, e.respawnT || 0) : (e.respawnT || T.respawn)) * (.8 + rnd() * .4));
   if (e.boss) bossDied(e);
   if (typeof spawnPart === 'function') deathMotes(e, 10);
 }
-const EL_COL = { wood: [.5, 1, .6], fire: [1, .6, .25], earth: [1, .82, .5], water: [.5, .8, 1], ice: [.75, .95, 1], metal: [1, .95, .7], physical: [1, .95, .9] };
+const EL_COL = { poison_yin: [.6, .95, .45], wood: [.5, 1, .6], fire: [1, .6, .25], earth: [1, .82, .5], water: [.5, .8, 1], ice: [.75, .95, 1], metal: [1, .95, .7], physical: [1, .95, .9] };
 function deathMotes(e, n) {
   const q = typeof qName === 'string' && qName === 'low' ? .5 : 1; n = Math.round(n * q * (e.boss ? 3 : e.elite ? 1.6 : 1));
   if (typeof parts !== 'undefined' && parts.length > 2600) return;
@@ -278,7 +339,7 @@ function playerValid(e, range) {
 }
 function setAggro(e, assist) {
   if (e.aggro || e.passive || !e.alive) return;
-  e.aggro = true; e.aggroT = now(); if (e.state === 'idle' || e.state === 'wander' || e.state === 'return') { e.state = 'chase'; e.stT = 0; }
+  e.aggro = true; e.aggroT = now(); inCombat++; if (e.state === 'idle' || e.state === 'wander' || e.state === 'return') { e.state = 'chase'; e.stT = 0; }
   e.cdG = max(e.cdG, now() + .3 + rnd() * .5);
   XX.emit('enemyAggro', e);
   if (e.boss) bossEngage(e);
@@ -373,6 +434,12 @@ function startAttack(e, a, quick) {
         break;
       }
       case 'rain': case 'rings': case 'summon': bossCast(e, a, base); break;
+      case 'vines': {       // [XX route] 古木精: three root circles on and around the player
+        e.strikes = []; const n = a.n || 3, off = rnd() * TAU;
+        for (let k = 0; k < n; k++) { const rr = k ? 2.6 : 0, ang = off + k * TAU / max(1, n - 1), x = P.x + (P.vx || 0) * .3 + sin(ang) * rr, z = P.z + (P.vz || 0) * .3 + cos(ang) * rr;
+          e.strikes.push(C.enemyStrike(Object.assign({}, base, { shape: 'circle', x, z, r: a.r, delay: e.windDur + k * .18 }))); }
+        break;
+      }
       default: break;
     }
   } catch (err) { XX.logErr('enemies.attack', err); }
@@ -407,6 +474,8 @@ function startReturn(e) {
 function think(e, dt) {
   const t = e.T, tm = now();
   if (e.fl > 0) e.fl = max(0, e.fl - dt * 4.5);
+  // [XX route] 古木精 regrows in sunlit clearings (day, not hit for 3 s)
+  if (t.regenSun && !NIGHT && e.hp < e.hpMax && XX.time - (e.hitT || -9) > 3 && inClearing(e.x, e.z)) { e.hp = min(e.hpMax, e.hp + e.hpMax * t.regenSun * dt); if (rnd() < dt * 3 && typeof spawnPart === 'function') spawnPart(e.x + (rnd() - .5) * 1.4, e.y + rnd() * 2.4, e.z + (rnd() - .5) * 1.4, 0, .6, 0, [.6, 1, .55], .05, 1, 1.2, 5); }
   if (e.noAggroT > 0) e.noAggroT -= dt;
   e.mvT = 0;
   if (e.cc) {                                                   // stun / freeze: nothing happens, wind-ups are lost
@@ -433,7 +502,7 @@ function think(e, dt) {
     case 'chase': {
       e.stT += dt;
       if (e.boss) { if (!playerValid(e, 70) || hyp(P.x - e.cx, P.z - e.cz) > (e.arenaR || 24) + 16) { startReturn(e); break; } }
-      else if (!playerValid(e, T.giveUp) || hyp(e.x - e.hx, e.z - e.hz) > T.leash) { startReturn(e); break; }
+      else if (!playerValid(e, e.giveUp || T.giveUp) || hyp(e.x - e.hx, e.z - e.hz) > (e.leash || T.leash)) { startReturn(e); break; }
       if (!kb && tm >= e.cdG) { const a = pickAttack(e); if (a) { startAttack(e, a); break; } }
       const face = Math.atan2(P.x - e.x, P.z - e.z);
       if (!kb && !e.rooted) {
@@ -497,7 +566,10 @@ function think(e, dt) {
 }
 function lookForPlayer(e) {
   if (e.passive || e.noAggroT > 0) return false;
-  let r = e.T.aggro * (e.elite ? 1.1 : 1); if (PL.stealth) r *= .35;
+  if (inCombat >= T.aggroCap) return false;                    // [XX route] hard cap: new proximity aggro waits
+  let r = e.T.aggro * (e.elite ? 1.1 : 1) * (e.forest && NIGHT ? 1.3 : 1); if (PL.stealth) r *= .35;
+  // [XX route AD13] the 虎嘯岩 tiger engages only once the player is inside its arena (the den is seen before the boss bar shows)
+  if (e.T.inArena && e.arenaR && hyp(P.x - e.cx, P.z - e.cz) > e.arenaR - 1.5) return false;
   if (e.dist < r && playerValid(e, r)) { setAggro(e, true); return true; }
   return false;
 }
@@ -524,8 +596,12 @@ function separate() {
   }
 }
 
+let NIGHT = false;
+const CLR = () => (W.route && W.route.forest && W.route.forest.clearings) || [];
+function inClearing(x, z) { const L = CLR(); for (let i = 0; i < L.length; i++) { const c = L[i]; if (hyp(x - c.x, z - c.z) < c.r + 4) return true; } return false; }
 function enemiesTick(dt) {
   if (XX.state === 'title' || !(dt > 0)) return;
+  NIGHT = isNight();
   try { spawnerTick(dt); } catch (err) { XX.logErr('enemies.spawner', err); T.spawner = false; }
   let nc = 0; const play = XX.state === 'play' || XX.state === 'dead';
   for (let i = E.length - 1; i >= 0; i--) {
@@ -555,7 +631,7 @@ function enemiesTick(dt) {
 // E. BOSS 殘劍靈尊
 // ===============================================================================================================
 function banner(a, b) { try { XX.ui.banner(a, b); } catch (err) { } }
-function bossEngage(e) { if (e.engaged) return; e.engaged = true; banner('劍冢之主', '殘劍靈尊'); XX.emit('bossStart', e); }
+function bossEngage(e) { if (e.engaged) return; e.engaged = true; boss = e; const b = e.T.banner || ['劍冢之主', '殘劍靈尊']; banner(b[0], b[1]); XX.emit('bossStart', e); }
 function bossReset(e) {
   e.phase = 1; e.invuln = 0; e.engaged = false; e.chain = 0;
   for (let i = LIVE.length - 1; i >= 0; i--) { const o = LIVE[i]; if (o.owner === e && o.alive) { o.hp = 0; o.alive = false; onDeath.call(o, { noReward: true }); } }
@@ -563,23 +639,24 @@ function bossReset(e) {
 }
 function bossDied(e) {
   bossDeadT = now(); if (boss === e) boss = null;
+  if (e.bossZone) { BOSS_DEAD[e.bossZone] = now(); if (BOSSES[e.bossZone] === e) delete BOSSES[e.bossZone]; }
   for (let i = LIVE.length - 1; i >= 0; i--) { const o = LIVE[i]; if (o.owner === e && o.alive) { o.hp = 0; o.alive = false; onDeath.call(o, { noReward: true }); } }
-  banner('殘劍靈尊', '劍魄歸寂');
+  const be = e.T.bannerEnd || ['殘劍靈尊', '劍魄歸寂']; banner(be[0], be[1]);
   XX.emit('bossEnd', e, true);
 }
 function bossCheckPhase(e) {
   if (!e.alive || e.hp <= 0) return;
-  const r = e.hp / e.hpMax, ph = r <= .33 ? 3 : r <= .66 ? 2 : 1;
+  const r = e.hp / e.hpMax, PH = e.T.phases, ph = PH ? (r <= PH[0] ? 2 : 1) : r <= .33 ? 3 : r <= .66 ? 2 : 1;
   if (ph <= e.phase) return;
   e.phase = ph; cancelAttack(e); e.state = 'phase'; e.stT = 0; e.invuln = 1;
   const A = e.T.attacks; for (let i = 0; i < A.length; i++) if (A[i].ph && A[i].ph <= ph) e.cds[i] = 0;
   const F = XX.fx;
   try {
     if (F && F.burst) F.burst(e.x, e.y + 1, e.z, 7, ph === 3 ? 'fire' : 'metal', 1.4);
-    if (F && F.pillar) F.pillar({ x: e.x, z: e.z, r: 2.4, h: 14, style: 1, element: 'lilac', dur: 1.5, a: .8 });
+    if (F && F.pillar) F.pillar({ x: e.x, z: e.z, r: 2.4, h: 14, style: 1, element: e.T.phases ? 'earth' : 'lilac', dur: 1.5, a: .8 });
     if (typeof HIT !== 'undefined') HIT.shake = max(HIT.shake || 0, .45);
   } catch (err) { }
-  banner(ph === 2 ? '劍意甦醒' : '萬劍歸宗', '殘劍靈尊');
+  if (e.T.phaseBanner) banner(e.T.phaseBanner[0], e.T.phaseBanner[1]); else banner(ph === 2 ? '劍意甦醒' : '萬劍歸宗', '殘劍靈尊');
   XX.emit('bossPhase', e, ph);
 }
 function inArena(e, x, z, m) { const d = hyp(x - e.cx, z - e.cz), lim = (e.arenaR || 24) - (m || 1); return d <= lim ? null : lim / d; }
@@ -613,8 +690,9 @@ function bossSummon(e, a) {
   const n = min((a.n[e.phase] || 2), 3 - countSummons(e)), F = XX.fx, off = rnd() * TAU;
   for (let i = 0; i < n; i++) {
     const ang = off + i * TAU / max(n, 1); let x = e.x + sin(ang) * 6, z = e.z + cos(ang) * 6;
-    if (!canStand(TYPES.jiankui, x, z, null)) { x = e.x + sin(ang) * 3; z = e.z + cos(ang) * 3; }
-    const m = spawn('jiankui', x, z, { lv: max(1, e.lv - 4), summon: true, owner: e, yaw: ang });
+    if (!canStand(TYPES[a.summonType || 'jiankui'], x, z, null)) { x = e.x + sin(ang) * 3; z = e.z + cos(ang) * 3; }
+    const st = a.summonType || 'jiankui';
+    const m = spawn(st, x, z, { lv: max(1, e.lv - (st === 'jiankui' ? 4 : 2)), summon: true, owner: e, yaw: ang });
     if (m) { m.hx = e.hx; m.hz = e.hz; setAggro(m, false); if (F && F.pillar) F.pillar({ x, z, r: .9, h: 7, style: 0, element: 'metal', dur: .7, a: .9 }); }
   }
 }
@@ -625,7 +703,7 @@ function bossSummon(e, a) {
 let spT = 1;
 function pickType(pop, zid) {
   let tot = 0; const mix = pop.mix;
-  const okT = m => { if (!TYPES[m[0]]) return false; if (pop.maxOf && pop.maxOf[m[0]] != null) { let c = 0; for (let i = 0; i < LIVE.length; i++) if (LIVE[i].zone === zid && LIVE[i].type === m[0]) c++; if (c >= pop.maxOf[m[0]]) return false; } return true; };
+  const okT = m => { if (!TYPES[m[0]]) return false; if (m[2] && m[2].night && !NIGHT) return false; if (pop.maxOf && pop.maxOf[m[0]] != null) { let c = 0; for (let i = 0; i < LIVE.length; i++) if (LIVE[i].zone === zid && LIVE[i].type === m[0]) c++; if (c >= pop.maxOf[m[0]]) return false; } return true; };
   for (const m of mix) if (okT(m)) tot += m[1];
   if (!(tot > 0)) return null;
   let r = rnd() * tot; for (const m of mix) if (okT(m)) { r -= m[1]; if (r <= 0) return m[0]; }
@@ -648,24 +726,30 @@ function spawnGroup(z, pop, minD) {
   const type = pickType(pop, z.id); if (!type) return 0;
   const p = zonePoint(z, minD); if (!p) return 0;
   const t = TYPES[type], zs = ZST[z.id], lv0 = z.lv ? z.lv[0] : 1, lv1 = z.lv ? z.lv[1] : lv0;
-  const cnt = t.pack > 1 ? min(t.pack - (rnd() < .3 ? 1 : 0), pop.cap - zs.pending.length - zs.n, T.maxActive - LIVE.length) : 1;
-  const baseLv = XX.randInt ? XX.randInt(lv0, lv1) : lv0; let made = 0;
+  const cnt = t.pack > 1 ? min(t.pack - (rnd() < .3 ? 1 : 0), pop.packMax || 9, pop.cap - zs.pending.length - zs.n, T.maxActive - LIVE.length) : 1;
+  const mo = (pop.mix.find(m => m[0] === type) || [])[2] || null, nl = NIGHT && pop.nightLv ? pop.nightLv : 0;
+  const baseLv = max(mo && mo.minLv || 1, (XX.randInt ? XX.randInt(lv0, lv1) : lv0) + nl); let made = 0;
   for (let i = 0; i < max(1, cnt); i++) {
     let x = p.x, zz = p.z;
     if (i > 0) { const a = rnd() * TAU, d = 2 + rnd() * 2.5; x += cos(a) * d; zz += sin(a) * d; if (!canStand(t, x, zz, hAt(p.x, p.z), 5)) continue; }
-    const lv = clamp(baseLv + (i > 0 ? (rnd() < .5 ? 0 : -1) : 0) + (t.elite ? 1 : 0), 1, lv1 + (t.elite ? 1 : 0));
-    if (spawn(type, x, zz, { lv, zone: z.id, elite: !t.elite && rnd() < T.eliteChance })) made++;
+    const lv = clamp(baseLv + (i > 0 ? (rnd() < .5 ? 0 : -1) : 0) + (t.elite ? 1 : 0), max(1, mo && mo.minLv || 1), lv1 + nl + (t.elite ? 1 : 0));
+    if (spawn(type, x, zz, { lv, zone: z.id, elite: !t.elite && rnd() < (pop.tune && NIGHT ? T.eliteNight : T.eliteChance) })) made++;
   }
   return made;
 }
 function spawnBoss(z, pop) {
   const a = z.arena || { x: z.x, z: z.z, r: 22 };
+  if (pop.bossAt === 'centre') {     // [XX route] 虎嘯岩: the tiger lies in the middle of its den, facing the entrance (east)
+    const e = spawn(pop.boss, a.x + 1.5, a.z, { lv: z.lv ? z.lv[1] : 8, yaw: PI / 2, zone: z.id });
+    if (e) { e.arenaR = a.r || 13; e.cx = a.x; e.cz = a.z; e.bossZone = z.id; e.hx = e.x; e.hz = e.z; }
+    return e;
+  }
   // the arena centre holds the altar dais + stone sword: the boss waits in front of it, on the side of the approach road
   let dx = P.x - a.x, dz = P.z - a.z; const road = (W.zones || []).find(q => q.id === 'swordRoad');
   if (road) { dx = road.x - a.x; dz = road.z - a.z; }
   const l = hyp(dx, dz) || 1, off = min(11, (a.r || 22) * .45), x = a.x + dx / l * off, zz = a.z + dz / l * off;
   const e = spawn(pop.boss, x, zz, { lv: z.lv ? z.lv[1] : 20, yaw: Math.atan2(dx, dz) });
-  if (e) { e.arenaR = a.r || 22; e.cx = a.x; e.cz = a.z; e.bossZone = z.id; }
+  if (e) { e.arenaR = a.r || 22; e.cx = a.x; e.cz = a.z; if (BOSSES[e.bossZone] === e) delete BOSSES[e.bossZone]; e.bossZone = z.id; BOSSES[z.id] = e; }
   return e;
 }
 function spawnerTick(dt) {
@@ -678,11 +762,12 @@ function spawnerTick(dt) {
     const zs = ZST[z.id] || (ZST[z.id] = { n: 0, pending: [], filled: false, t: 0 });
     const d = hyp(P.x - z.x, P.z - z.z) - z.r;
     if (d > T.activeRange) { if (zs.n === 0 && d > T.activeRange + 30) zs.filled = false; continue; }
-    if (pop.boss && !boss && tm - bossDeadT > T.respawnBoss) spawnBoss(z, pop);
+    if (pop.boss && !(BOSSES[z.id] && BOSSES[z.id].alive) && tm - (BOSS_DEAD[z.id] != null ? BOSS_DEAD[z.id] : -1e9) > (pop.bossRespawn ? T[pop.bossRespawn] : T.respawnBoss)) spawnBoss(z, pop);
     for (let i = zs.pending.length - 1; i >= 0; i--) if (zs.pending[i] <= tm) zs.pending.splice(i, 1);
     const want = pop.cap - zs.pending.length;
+    if (!pop.cap) continue;
     if (!zs.filled) { let guard = 0; while (zs.n < want && LIVE.length < T.maxActive && guard++ < pop.cap * 2) spawnGroup(z, pop, 18); zs.filled = true; }
-    else if (zs.n < want && LIVE.length < T.maxActive && tm >= zs.t) { zs.t = tm + (spawnGroup(z, pop, T.minSpawnDist) ? T.spawnEvery : .6); }
+    else if (zs.n < want && LIVE.length < T.maxActive && tm >= zs.t) { zs.t = tm + (spawnGroup(z, pop, (pop.tune && pop.tune.minSpawnDist) || T.minSpawnDist) ? T.spawnEvery : .6); }
   }
 }
 
@@ -691,7 +776,7 @@ function spawnerTick(dt) {
 //    hit flash, dissolve, elite rim; spirit parts in the late FX pass (fresnel translucency); blob shadows.
 // ===============================================================================================================
 const SPH = 0, BOX = 1, CONE = 2, CYL = 3, BLADE = 4, CRY = 5, DROP = 6, NPR = 7, STRIDE = 20;
-const CAP = [900, 520, 420, 420, 420, 320, 620], SHCAP = 64;
+const CAP = [1100, 620, 460, 520, 420, 320, 620], SHCAP = 64;
 const IO = [], IG = [], NO = new Int32Array(NPR), NG = new Int32Array(NPR), NOL = new Int32Array(NPR);
 for (let i = 0; i < NPR; i++) { IO.push(new Float32Array(CAP[i] * STRIDE)); IG.push(new Float32Array((CAP[i] >> 1) * STRIDE)); }
 const SHD = new Float32Array(SHCAP * 8); let nSh = 0;
@@ -862,13 +947,23 @@ function animOf(e) {
   A.die = e.dieT > 0 ? min(1, e.dieT / T.dieT) : 0;
 }
 
+// [XX route] external figures drawn with these primitives (rivals / plaza people when the route build lane's figure batch is
+// absent): objects {T:{model}, x,y,z,yaw, look, pose, state, cur, …}; see XX.enemySys.figure()
+const EXT = [], DL = [];
+function figure(o) {
+  return Object.assign({ T: { model: 'human', hover: 0 }, x: 0, y: 0, z: 0, yaw: 0, r: .4, h: 1.75, sc: 1, seed: rnd(), bornT: -99, dieT: -1, hitT: -9, frozen: false, air: 0, fl: 0, ph: 0, mv: 0,
+    state: 'idle', stT: 0, cur: null, enrage: 0, boss: false, elite: false, phase: 1, vis: false, pose: '', look: '' }, o || null);
+}
 function buildInstances() {
   NO.fill(0); NG.fill(0); nSh = 0; R.nearWater = false; R.drawn = 0;
   const cx = S.cam.pos[0], cz = S.cam.pos[2], tm = XX.time;
   const q = typeof qName === 'string' ? qName : 'med', hiD = q === 'low' ? 26 : q === 'med' ? 40 : 58;
+  DL.length = 0;
+  for (let i = 0; i < E.length; i++) { const e = E[i]; if (e && e.onDeath === onDeath) DL.push(e); }
+  for (let i = 0; i < EXT.length; i++) { const e = EXT[i]; if (e && !e.hide && !e.dead) DL.push(e); }
   for (let pass = 0; pass < 2; pass++) {
-    for (let i = 0; i < E.length; i++) {
-      const e = E[i]; if (!e || e.onDeath !== onDeath) continue;
+    for (let i = 0; i < DL.length; i++) {
+      const e = DL[i];
       const d = hyp(e.x - cx, e.z - cz), near = d < hiD;
       if (pass === 0) { e.vis = d < T.drawDist && (!XX.sphereVisible || XX.sphereVisible(e.x, e.y + e.h * .5, e.z, e.h * .8 + e.r + (e.boss ? 5 : 1.2))); }
       if (!e.vis || near !== (pass === 0)) continue;
@@ -877,7 +972,7 @@ function buildInstances() {
       const age = tm - e.bornT;
       gFlash = clamp(1 - (tm - (e.hitT || -9)) / .16, 0, 1) * .75;
       gDis = e.dieT > 0 ? .06 + A.die * .94 : age < T.spawnT ? 1 - age / T.spawnT : 0;
-      gRim = e.boss ? (e.phase >= 3 ? .9 : -.5) : e.elite ? .85 : now() < e.enrage ? .5 : 0;
+      gRim = e.boss ? (e.phase >= 3 || e.glow ? .9 : -.5) : e.elite || e.glow ? .85 : now() < e.enrage ? .5 : 0;
       gSeed = e.seed; gFrz = e.frozen ? .6 : 0; gA = e.dieT > 0 ? 1 - A.die * .5 : 1;
       mId(); mT(e.x, e.y + e.air + A.die * .5, e.z); mRY(e.yaw); if (A.fl > 0) mRX(-A.fl * .22); mS(e.sc * (1 + A.die * .12));
       fn(e, A);
@@ -1308,7 +1403,199 @@ function mBoss(e, A) {
   if (A.hi) for (let i = 0; i < 4; i++) { const a = t * .9 + i * PI / 2; atR(CRY, sin(a) * 2.3, 2.6 + sin(t * 1.3 + i) * .4, cos(a) * 2.3, 0, a * 2, 0, .11, .22, .11, C1, 2.2); }
 }
 
-const MODELS = { bamboo: mBamboo, fox: mFox, wolf: mWolf, toad: mToad, leafwisp: mLeafWisp, serpent: mSerpent, icewisp: mIceWisp, puppet: mPuppet, golem: mGolem, boss: mBoss };
+// ---- [XX route] 青冥林 models: 灰狼 / 山豬 / 墨蛛 / 古木精 / 白額山君, and the human figure (rivals, plaza people; fallback
+//      renderer when the route build lane's figure batch is absent) ----
+const GWOLF = Object.assign({}, WOLF, { fur: [.5, .52, .54], back: [.3, .31, .34], belly: [.82, .8, .76], chest: [.86, .84, .8], sock: [.2, .2, .22], earIn: [.3, .28, .3], tail: [.46, .48, .5], tip: [.86, .86, .84], mane: null, k: 1.3 });
+function mGreyWolf(e, A) { mCanine(e, A, GWOLF); }
+const BOAR = [.36, .26, .2], BOAR_D = [.2, .14, .11], BOAR_S = [.52, .4, .3], TUSK = [.95, .92, .82];
+function mBoar(e, A) {
+  const run = min(1.2, A.mv), ph = A.ph, dash = A.ak === 'dash', lunge = A.hit, crouch = A.pull * (dash ? .14 : .06);
+  mT(0, .52 - crouch + sin(ph * 2) * .03 * run, lunge * (dash ? .1 : .3)); mRX(A.pull * .18 - lunge * .15 + (dash ? .12 : 0));
+  at(SPH, 0, .08, -.05, .36, .34, .58, BOAR); at(SPH, 0, .2, .18, .34, .32, .36, BOAR_D);
+  at(SPH, 0, -.06, -.04, .28, .2, .48, BOAR_S);
+  for (let i = 0; i < 6; i++) { const u = i / 5; atR(DROP, 0, .38 - u * .1, .3 - u * .7, -.4 - u * .3, 0, 0, .06, .22 - u * .06, .04, BOAR_D, 0); }
+  const sw = .8 * min(1, run) + (dash ? .4 : 0);
+  limb(.17, -.12, .3, sin(ph) * sw, .3 + max(0, cos(ph)) * .6 * run, .04, .2, .18, .07, BOAR_D, BOAR_D, DARK);
+  limb(-.17, -.12, .3, -sin(ph) * sw, .3 + max(0, -cos(ph)) * .6 * run, -.04, .2, .18, .07, BOAR_D, BOAR_D, DARK);
+  limb(.17, -.12, -.36, -sin(ph) * sw, -.4 + max(0, -cos(ph)) * .5 * run, .04, .2, .18, .075, BOAR, BOAR_D, DARK);
+  limb(-.17, -.12, -.36, sin(ph) * sw, -.4 + max(0, cos(ph)) * .5 * run, -.04, .2, .18, .075, BOAR, BOAR_D, DARK);
+  mPush(); mT(0, .12, .55); mRX(-.25 + A.pull * .3 - lunge * .45 + sin(A.t * .9) * .05);
+  put(SPH, .24, .22, .26, BOAR_D);
+  atR(CYL, 0, -.04, .16, PI / 2, 0, 0, .12, .2, .11, BOAR_S); at(SPH, 0, -.04, .37, .11, .09, .03, [.5, .32, .3]);
+  for (let s = -1; s <= 1; s += 2) {
+    atR(CONE, s * .12, -.06, .27, -.6, 0, s * .5, .03, .2, .03, TUSK);
+    at(SPH, s * .12, .08, .15, .03, .03, .02, [1, .45, .2], 1.6);
+    mPush(); mT(s * .14, .18, -.05); mRZ(-s * .5); put(CONE, .06, .14, .04, BOAR_D); mp--;
+  }
+  mp--;
+  mPush(); mT(0, .2, -.6); mRX(-1.2 + sin(A.t * 4) * .3); put(CYL, .02, .18, .02, BOAR_D); mp--;
+}
+const SPD = [.1, .08, .14], SPD2 = [.2, .14, .26], SPR = [.85, .16, .3], SPEYE = [1, .25, .35];
+function mSpider(e, A) {
+  const run = min(1.2, A.mv), ph = A.ph, cast = A.ak === 'cast', lunge = A.hit, rear = cast ? A.pull * .5 : 0;
+  mT(0, .38 + sin(A.t * 2.4) * .015, lunge * .2);
+  // abdomen + marking
+  mPush(); mT(0, .12, -.36); mRX(-.35 - rear); put(SPH, .36, .3, .44, SPD); at(CRY, 0, .26, 0, .1, .02, .16, SPR, 1.6); at(SPH, 0, .05, -.4, .08, .08, .06, SPD2); mp--;
+  put(SPH, .22, .16, .24, SPD2);
+  mPush(); mT(0, .02, .22); mRX(lunge * .3 - A.pull * .2); put(SPH, .14, .12, .14, SPD);
+  for (let i = 0; i < 4; i++) at(SPH, (i - 1.5) * .045, .07 + (i & 1) * .03, .11, .025, .025, .02, SPEYE, 2.2);
+  for (let s = -1; s <= 1; s += 2) atR(CONE, s * .05, -.08, .12, PI * .9, 0, s * .2, .03, .14 + A.pull * .05, .03, SPD2);
+  mp--;
+  for (let s = -1; s <= 1; s += 2) for (let k = 0; k < 4; k++) {
+    const g = ph * 1.4 + k * 1.6 + (s > 0 ? 0 : PI), lift = max(0, sin(g)) * .35 * min(1, run), sw = cos(g) * .25 * min(1, run);
+    mPush(); mT(s * .16, .02, .14 - k * .12); mRY(s * (.55 - k * .38) + sw); mRZ(s * (1.05 + lift));
+    at(CYL, 0, 0, 0, .025, .42, .025, SPD2); mT(0, .42, 0); mRZ(-s * 2.2 - (cast && k === 0 ? -s * A.pull * .8 : 0)); at(CYL, 0, 0, 0, .018, .5, .018, SPD); mp--;
+  }
+}
+const BARK = [.36, .27, .18], BARK2 = [.27, .2, .14], MOSS2 = [.32, .5, .22], TLEAF = [.24, .44, .2], TEYE = [.6, 1, .5];
+function mTreant(e, A) {
+  const mvk = min(1, A.mv), walk = sin(A.ph), sweep = A.ak === 'sweep', cast = A.ak === 'cast', act = max(A.pull, A.hit);
+  mT(0, abs(walk) * .04 * mvk, 0); mRY(sweep ? A.pull * .8 - A.hit * 1.4 : 0); mRX(mvk * .06 + (cast ? -A.pull * .15 : 0));
+  // roots / feet
+  for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + .4; atR(CONE, sin(a) * .35, 0, cos(a) * .35, 0, a, -1.2, .14, .55, .1, BARK2); }
+  mPush(); mT(.2, 0, 0); mRX(walk * .4 * mvk); at(CYL, 0, 0, 0, .17, .7, .17, BARK2); mp--;
+  mPush(); mT(-.2, 0, 0); mRX(-walk * .4 * mvk); at(CYL, 0, 0, 0, .17, .7, .17, BARK2); mp--;
+  at(CYL, 0, .6, 0, .38, 1.5, .34, BARK); at(SPH, 0, 2.1, 0, .42, .38, .38, BARK);
+  at(SPH, .15, 1.3, .26, .14, .22, .08, MOSS2); at(SPH, -.2, 1.7, .22, .12, .16, .08, MOSS2);
+  // face
+  for (let s = -1; s <= 1; s += 2) { at(SPH, s * .13, 2.08, .33, .07, .05, .04, DARK); at(SPH, s * .13, 2.08, .36, .035, .03, .02, TEYE, 2.6 + act * 2); }
+  at(BOX, 0, 1.86, .34, .1, .02 + A.pull * .04, .02, DARK);
+  // crown
+  for (let k = 0; k < 7; k++) { const a = k * TAU / 7; atR(DROP, sin(a) * .22, 2.35, cos(a) * .22, -1.4 + sin(A.t * 1.2 + k) * .06, a, 0, .38, .7, .3, k & 1 ? TLEAF : MOSS2, 0); }
+  // branch arms
+  for (let s = -1; s <= 1; s += 2) {
+    const ra = sweep ? -.4 - A.pull * 1.8 * (s < 0 ? 1 : .4) + A.hit * 1.7 : cast ? -.6 - A.pull * 2.2 : -.25 + walk * .3 * mvk * s;
+    mPush(); mT(s * .4, 1.75, 0); mRZ(s * (.5 + (cast ? A.pull * .5 : 0))); mRX(ra);
+    at(CYL, 0, -.9, 0, .1, .9, .1, BARK); mT(0, -.9, 0); mRX(-.5 - act * .3);
+    at(CYL, 0, -.7, 0, .07, .7, .07, BARK2); mT(0, -.7, 0);
+    for (let k = 0; k < 3; k++) atR(CONE, 0, 0, 0, PI + (k - 1) * .45, 0, (k - 1) * .3, .04, .35, .04, BARK2);
+    at(DROP, s * .05, .1, 0, .16, .3, .1, TLEAF);
+    mp--;
+  }
+}
+const TG = [.92, .58, .22], TG_D = [.08, .07, .08], TG_W = [.97, .95, .9], TG_EYE = [1, .86, .3];
+function mTiger(e, A) {
+  const run = min(1.2, A.mv), ph = A.ph, dash = A.ak === 'dash', roar = A.ak === 'cast' || A.ak === 'roar', lunge = A.hit, crouch = A.pull * (dash ? .22 : .1);
+  const sweep = A.ak === 'sweep';
+  mT(0, .95 - crouch + sin(ph * 2) * .04 * run, lunge * (dash ? .2 : .45)); mRX(A.pull * .14 - lunge * .16 - (roar ? A.pull * .2 : 0)); mRY(sweep ? A.pull * 1.2 - A.hit * 2.4 : 0);
+  put(SPH, .42, .4, .95, TG); at(SPH, 0, -.14, .05, .36, .25, .82, TG_W);
+  for (let i = 0; i < 7; i++) { const z = .55 - i * .17; for (let s = -1; s <= 1; s += 2) atR(BOX, s * .3, .12, z, 0, 0, s * .9, .03, .2, .035, TG_D); atR(BOX, 0, .39, z, 0, 0, 0, .2, .025, .03, TG_D); }
+  const sw = .8 * min(1, run) + (dash ? .5 * lunge : 0);
+  limb(.24, -.18, .55, sin(ph) * sw - A.pull * .4 - (dash ? lunge * 1.2 : 0), .25 + max(0, cos(ph)) * .7 * run, .05, .42, .4, .12, TG, TG, TG_W);
+  limb(-.24, -.18, .55, -sin(ph) * sw - A.pull * .4 - (dash ? lunge * 1.2 : 0), .25 + max(0, -cos(ph)) * .7 * run, -.05, .42, .4, .12, TG, TG, TG_W);
+  limb(.25, -.15, -.62, -sin(ph) * sw + A.pull * .35, -.55 + max(0, -cos(ph)) * .5 * run, .05, .45, .42, .13, TG, TG, TG_W);
+  limb(-.25, -.15, -.62, sin(ph) * sw + A.pull * .35, -.55 + max(0, cos(ph)) * .5 * run, -.05, .45, .42, .13, TG, TG, TG_W);
+  // head
+  mPush(); mT(0, .3, .98); mRX(-.1 - A.pull * .2 + lunge * .25 - (roar ? A.pull * .6 : 0) + sin(A.t * .6) * .04); mRY(sin(A.t * .4) * .15 * (1 - min(1, run)));
+  put(SPH, .34, .3, .32, TG); at(SPH, 0, -.1, .2, .26, .17, .2, TG_W);
+  at(SPH, 0, .14, .2, .2, .08, .14, TG_W);                                    // the white brow (白額)
+  at(BOX, 0, .2, .3, .06, .01, .012, TG_D); at(BOX, 0, .15, .32, .08, .01, .012, TG_D); at(BOX, 0, .1, .33, .06, .01, .012, TG_D); at(BOX, 0, .15, .32, .01, .06, .012, TG_D);   // 王
+  at(SPH, 0, -.02, .42, .07, .05, .04, [.3, .18, .16]);
+  const jaw = (roar ? A.pull : 0) * .5 + (A.ak === 'bite' ? A.pull * .3 : 0);
+  atR(SPH, 0, -.2, .2, jaw, 0, 0, .2, .07, .18, TG_W);
+  for (let s = -1; s <= 1; s += 2) {
+    at(SPH, s * .13, .06, .28, .05, .04, .03, TG_EYE, 2.2); at(SPH, s * .14, .06, .31, .015, .035, .012, DARK);
+    mPush(); mT(s * .22, .25, 0); mRZ(-s * .4); put(CONE, .09, .16, .05, TG); at(CONE, 0, .02, .02, .05, .1, .02, TG_W); mp--;
+    atR(CONE, s * .06, -.13, .34, PI, 0, 0, .02, .09 + jaw * .1, .02, TG_W);
+  }
+  mp--;
+  // tail
+  mPush(); mT(0, .2, -.95); mRY(sin(A.t * 1.4) * .3 + (sweep ? (A.pull - A.hit) * 1.6 : 0)); mRX(-1.2 + sin(A.t * 1.1) * .15 + run * .4);
+  for (let i = 0; i < 4; i++) { at(CYL, 0, 0, 0, .07 - i * .008, .32, .07 - i * .008, i & 1 ? TG_D : TG); mT(0, .3, 0); mRX(.25); }
+  at(SPH, 0, .05, 0, .07, .12, .07, TG_D); mp--;
+}
+// human figure: look tokens 'man|woman|boy, colours…, headwear, weapon'; poses: guard bow kneel sit cheer (e.pose) + attacks (A.ak)
+const HSKIN = [.97, .82, .7], HHAIR = [.09, .07, .08];
+const LOOKC = { patched: [.56, .5, .4], ochre: [.74, .54, .28], grey: [.6, .61, .64], blue: [.3, .43, .68], black: [.14, .14, .17], teal: [.3, .62, .6], lilac: [.74, .62, .9], white: [.93, .93, .91],
+  indigo: [.26, .28, .52], silver: [.82, .84, .88], gold: [.92, .74, .34], brown: [.46, .33, .22], red: [.72, .2, .18], green: [.38, .58, .38], cyan: [.42, .72, .82], pink: [.92, .64, .74], sect: [.92, .94, .98], jade: [.55, .82, .72] };
+function parseLook(s) {
+  const o = { robe: null, robe2: null, head: '', wpn: '', female: false, k: 1, w: 1, skin: HSKIN, hair: HHAIR };
+  for (const k of String(s || '').split(',')) {
+    if (k === 'woman') o.female = true; else if (k === 'boy') o.k = .84; else if (k === 'big') { o.k = 1.08; o.w = 1.25; } else if (k === 'stocky') o.w = 1.18;
+    else if (k === 'old') o.hair = [.82, .82, .8]; else if (LOOKC[k]) { if (!o.robe) o.robe = LOOKC[k]; else if (!o.robe2) o.robe2 = LOOKC[k]; }
+    else if (/^(headband|strawhat|veil|topknot|mask|monkCap|bun)$/.test(k)) o.head = k; else if (/^(staff|sabre|spear|sword|daggers2|fan|fists|flyingSword)$/.test(k)) o.wpn = k;
+  }
+  o.robe = o.robe || LOOKC.grey; o.robe2 = o.robe2 || [o.robe[0] * .55, o.robe[1] * .55, o.robe[2] * .55]; o.dark = [o.robe[0] * .42, o.robe[1] * .42, o.robe[2] * .45];
+  return o;
+}
+function hWeapon(L, act, glow, left) {
+  const w = L.wpn, G = glow ? .3 + act * .6 : .12 + act * .5;
+  if (w === 'sword' || w === 'flyingSword') { at(BOX, 0, .02, 0, .08, .014, .025, GOLD); at(CYL, 0, -.12, 0, .016, .13, .016, PDK); at(BLADE, 0, .03, 0, .035, .86, .01, STEEL, G); if (act > .1) gat(BLADE, 0, 0, 0, .07, .95, .03, glow ? [1, .9, .55] : CYAN, .7, .4 * act); }
+  else if (w === 'sabre') { at(BOX, 0, .02, 0, .07, .014, .03, GOLD); at(CYL, 0, -.12, 0, .018, .13, .018, PDK); atR(BLADE, 0, .03, 0, 0, 0, .08, .06, .74, .012, STEEL, G); }
+  else if (w === 'daggers2') { at(CYL, 0, -.06, 0, .014, .08, .014, PDK); at(BLADE, 0, .02, 0, .028, .3, .01, STEEL, G); }
+  else if (w === 'fan' && !left) { atR(DROP, 0, .02, .02, 0, 0, 0, .2, .3, .02, [.6, .5, .9], .2 + act * .4); }
+}
+function mHuman(e, A) {
+  const L = e.lk || (e.lk = parseLook(e.look)), mvk = min(1, A.mv), walk = sin(A.ph), pose = e.pose || '', ak = A.ak, act = max(A.pull, A.hit), F = L.female;
+  const kneel = pose === 'kneel', sit = pose === 'sit', bow = pose === 'bow', cheer = pose === 'cheer', guard = pose === 'guard' || e.state === 'chase' || e.state === 'windup' || e.state === 'strike' || e.state === 'recover';
+  const slash = ak === 'slash' || ak === 'sweep', thrust = ak === 'thrust' || ak === 'bite', cast = ak === 'cast', spin = ak === 'spin', dash = ak === 'dash';
+  const hipY = sit ? .3 : kneel ? .5 : .9 - (guard ? .05 : 0) - (dash ? A.pull * .15 : 0), bob = sit || kneel ? 0 : abs(cos(A.ph)) * .03 * mvk + sin(A.t * 1.6) * .008;
+  mS(L.k);
+  mT(0, 0, dash ? A.hit * .25 : thrust ? A.hit * .15 : 0);
+  if (spin) mRY(-A.pull * .8 + A.hit * TAU);
+  // legs
+  if (sit) { limb(.1, hipY, .02, -1.45, .05, .02, .42, .42, .06, L.dark, L.dark, PDK); limb(-.1, hipY, .02, -1.4, .2, -.02, .42, .42, .06, L.dark, L.dark, PDK); }
+  else if (kneel) { limb(.11, hipY, 0, -1.45, 1.5, .03, .42, .42, .06, L.dark, L.dark, PDK); limb(-.11, hipY, 0, .05, 1.55, -.03, .42, .42, .06, L.dark, L.dark, PDK); }
+  else {
+    const st = guard && !mvk ? .25 : 0;
+    limb(.1, hipY + bob, 0, walk * .6 * mvk - st - (dash ? A.hit * .7 : 0), .15 + max(0, -cos(A.ph)) * .7 * mvk + st * .8, .03 + st * .2, .42, .42, .06, L.dark, L.dark, PDK);
+    limb(-.1, hipY + bob, 0, -walk * .6 * mvk + st * .6 + (dash ? A.hit * .5 : 0), .15 + max(0, cos(A.ph)) * .7 * mvk + st * .4, -.03 - st * .2, .42, .42, .06, L.dark, L.dark, PDK);
+  }
+  mT(0, hipY + bob, 0);
+  mRX((sit ? .25 : kneel ? .15 : 0) + (bow ? .35 : 0) + mvk * .08 + (guard ? .08 : 0) + (dash ? A.hit * .3 : 0) - (cast ? A.pull * .08 : 0) + (e.slump || 0));
+  if (slash) mRY(A.pull * .7 - A.hit * 1.3);
+  // robe skirt, torso, sash
+  if (!sit) at(CONE, 0, -(F ? .82 : .62), 0, (F ? .3 : .25) * L.w, (F ? 1.08 : .86), (F ? .27 : .21) * L.w, L.robe);
+  at(SPH, 0, .02, 0, .17 * L.w, .14, .13 * L.w, L.robe);
+  at(BOX, 0, .28, 0, (F ? .16 : .19) * L.w, .2, .11 * L.w, L.robe);
+  at(CYL, 0, .04, 0, .18 * L.w, .07, .135 * L.w, L.robe2);
+  atR(BOX, 0, .32, .1, 0, 0, .5, .015, .16, .01, L.robe2); atR(BOX, 0, .32, .1, 0, 0, -.5, .015, .16, .01, L.robe2);
+  // head
+  mPush(); mT(0, .63, 0); mRX((bow ? .35 : 0) + (e.state === 'yield' || pose === 'sit' ? .35 : 0) - (cheer ? .2 : 0)); mRY(sin(A.t * .7 + e.seed * 9) * .18 * (1 - mvk) * (guard ? .3 : 1));
+  at(CYL, 0, -.12, 0, .045, .1, .045, L.skin);
+  put(SPH, .11, .125, .115, L.skin);
+  at(SPH, 0, .035, -.015, .118, .108, .115, L.hair);
+  for (let s = -1; s <= 1; s += 2) at(SPH, s * .042, .01, .1, .014, .017, .01, DARK);
+  const h = L.head;
+  if (h === 'topknot') { at(SPH, 0, .14, -.02, .05, .05, .05, L.hair); at(CYL, 0, .17, -.02, .008, .04, .07, GOLD); }
+  else if (h === 'headband') at(CYL, 0, .02, -.01, .12, .03, .12, L.robe2);
+  else if (h === 'strawhat') { at(CONE, 0, .07, 0, .34, .16, .34, STRAW); at(CYL, 0, .065, 0, .345, .012, .345, STRAW_D); }
+  else if (h === 'veil') { at(CYL, 0, .1, 0, .2, .015, .2, STRAW_D); gat(CYL, 0, -.32, 0, .195, .42, .195, [.95, .95, .95], 0, .35); }
+  else if (h === 'mask') at(BOX, 0, -.05, .09, .09, .045, .035, PDK);
+  else if (h === 'monkCap') at(SPH, 0, .06, -.01, .118, .075, .118, L.robe2);
+  if (F && h !== 'veil') { at(SPH, 0, .1, -.08, .06, .06, .06, L.hair); at(DROP, 0, -.32, -.1, .08, .38, .05, L.hair); }
+  mp--;
+  // arms (right = −X holds the weapon)
+  const ws = L.wpn, two = ws === 'staff' || ws === 'spear';
+  let ra = -.25 + walk * .4 * mvk, rb = -.3, la = -.15 - walk * .4 * mvk, lb = -.3, rz = -.12, lz = .12;
+  if (guard) { ra = -.75; rb = -.9; la = -.55; lb = -1.1; }
+  if (bow) { ra = -.85; rb = -1.5; la = -.85; lb = -1.5; rz = .25; lz = -.25; }
+  if (cheer) { ra = -2.8; rb = -.2; la = -2.8; lb = -.2; }
+  if (kneel) { ra = -.3; rb = -.6; la = .1; lb = -.2; }
+  if (sit) { ra = -.5; rb = -.8; la = -.5; lb = -.8; }
+  if (slash) { ra = -.4 - A.pull * 2.2 + A.hit * 1.9; rb = -.3 - A.pull * .5; }
+  if (thrust) { ra = -.6 - A.pull * .3 - A.hit * .9; rb = -.2 + A.pull * -1.2 + A.hit * 1.1; }
+  if (cast) { ra = -.6 - A.pull * 1.0 - A.hit * .5; rb = -.4 + A.hit * .3; la = ra; lb = rb; }
+  if (spin || dash) { ra = -1.4; rb = -.2; }
+  if (two && !cast) { la = ra; lb = rb; }
+  mPush(); mT(-(F ? .18 : .22) * L.w, .43, 0); put(SPH, .055, .055, .055, L.robe); mRZ(rz); mRX(ra);
+  at(SPH, 0, -.13, 0, .05, .15, .05, L.robe); mT(0, -.27, 0); mRX(rb);
+  at(SPH, 0, -.12, 0, .042, .14, .042, L.robe); mT(0, -.26, 0); put(SPH, .035, .035, .035, L.skin);
+  mRX(1.35 + (slash ? act * 1.2 : 0));
+  if (ws === 'staff') { at(CYL, 0, -.85, 0, .022, 1.7, .022, [.42, .3, .18]); at(CYL, 0, .82, 0, .03, .06, .03, GOLD); at(CYL, 0, -.88, 0, .03, .06, .03, GOLD); }
+  else if (ws === 'spear') { at(CYL, 0, -.75, 0, .02, 1.85, .02, [.38, .26, .16]); at(CONE, 0, 1.1, 0, .04, .26, .015, STEEL, .2 + act * .4); at(SPH, 0, 1.08, 0, .04, .03, .04, PRED); }
+  else if (!kneel && !sit) hWeapon(L, act, e.glow, false);
+  mp--;
+  mPush(); mT((F ? .18 : .22) * L.w, .43, 0); put(SPH, .055, .055, .055, L.robe); mRZ(lz); mRX(la);
+  at(SPH, 0, -.13, 0, .05, .15, .05, L.robe); mT(0, -.27, 0); mRX(lb);
+  at(SPH, 0, -.12, 0, .042, .14, .042, L.robe); mT(0, -.26, 0); put(SPH, .035, .035, .035, L.skin);
+  if (ws === 'daggers2' && !kneel && !sit) { mRX(1.35); hWeapon(L, act, e.glow, true); }
+  mp--;
+  // the named rival's flying sword: a gold blade orbiting behind the shoulders
+  if (ws === 'flyingSword' && !kneel && !sit) { const a = A.t * 1.6; gatR(BLADE, sin(a) * .5, .7 + sin(a * 2) * .08, -.45 + cos(a) * .25, PI / 2, a, 0, .05, .9, .015, [1, .86, .45], 1.4, .75); }
+}
+
+const MODELS = { bamboo: mBamboo, fox: mFox, wolf: mWolf, toad: mToad, leafwisp: mLeafWisp, serpent: mSerpent, icewisp: mIceWisp, puppet: mPuppet, golem: mGolem, boss: mBoss, greywolf: mGreyWolf, boar: mBoar, spider: mSpider, treant: mTreant, tiger: mTiger, human: mHuman };
 
 // ===============================================================================================================
 // I. PUBLIC API + DEBUG + REGISTRATION
@@ -1316,8 +1603,9 @@ const MODELS = { bamboo: mBamboo, fox: mFox, wolf: mWolf, toad: mToad, leafwisp:
 const API = XX.enemySys = {
   tune: T, types: TYPES, zonePop: ZPOP,
   spawn, remove, clear: clearAll, stats: statsOf, refPlayer,
-  get list() { return LIVE; }, get count() { return LIVE.length; }, get boss() { return boss; }, get inCombat() { return inCombat; },
+  get list() { return LIVE; }, get count() { return LIVE.length; }, get boss() { return boss && boss.alive ? boss : null; }, bosses: BOSSES, get inCombat() { return inCombat; },
   aggro(e) { if (e && e.alive) { e.dist = hyp(P.x - e.x, P.z - e.z); setAggro(e, true); } },
+  figures: EXT, figure,
   headPos(e, out) { out = out || [0, 0, 0]; out[0] = e.x; out[1] = e.y + e.h + (e.air || 0); out[2] = e.z; return out; },
   render: R,
   benchBuild(n) { if (!R.ok) return -1; const t0 = performance.now(); for (let i = 0; i < (n || 20); i++) buildInstances(); return { ms: (performance.now() - t0) / (n || 20), inst: R.inst, drawn: R.drawn, shadows: nSh }; }

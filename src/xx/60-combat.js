@@ -509,6 +509,8 @@ function damageEnemy(e, amount, o) {
   if (typeof e.onHit === 'function') { try { e.onHit(dealt, { element: el, crit, dot: !!o.dot, kb, skill: sk }); } catch (err) { XX.logErr('enemy.onHit', err); } }
   e.hitSlot = o.slot || ''; e.hitSk = sk ? sk.id : '';   // [XX town] XX.emit forwards 3 args: the slot / skill of this hit ride on the enemy
   XX.emit('enemyHit', e, dealt, crit);
+  // [XX route] non-lethal opponents (千級天梯 rivals, the 比武 duel): a killing blow makes them yield instead (route.md §6.4)
+  if (e.hp <= 0 && e.noKill) { e.hp = 1; e.invuln = 1.5; if (!e.yielded) { e.yielded = true; if (typeof e.onYield === 'function') { try { e.onYield({ by: o.slot || '', skill: sk ? sk.id : '' }); } catch (err) { XX.logErr('enemy.onYield', err); } } } return dealt; }
   if (e.hp <= 0) killEnemy(e, o);
   return dealt;
 }
@@ -568,6 +570,9 @@ function damagePlayer(amount, o) {
   XX.emit('playerHit', left, o);
   if (PL.hp <= 0) {
     PL.hp = 0;
+    // [XX route] a lethal hit inside a rival duel / the 比武 is caught: no death, the guard's owner sends the player back (route.md §6.4)
+    let guarded = false; if (typeof C.deathGuard === 'function') { try { guarded = !!C.deathGuard(o, left); } catch (err) { XX.logErr('combat.deathGuard', err); guarded = false; } }
+    if (guarded) { PL.hp = Math.max(1, PL.hp); return left; }
     if (!tryCheatDeath()) die();
   }
   return left;

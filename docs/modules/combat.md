@@ -68,6 +68,10 @@ Enemy object contract (fields read / written): `x,y,z,r,h,hp,hpMax,alive,lv,elem
 invuln,immune,statuses[]`; written flags the AI must respect: `cc ('stun'|'freeze'|…|null), stunned, frozen, rooted,
 silenced, slowMul, atkMul, vuln, defMul, blind`, knockback velocity `kvx,kvz` (integrated by combat), `hitT,hitEl,hitCrit`;
 callbacks `onHit(dealt, info)`, `onDeath()`.
+[XX route] Non-lethal opponents: `noKill:true` makes a killing blow leave the enemy at 1 hp, `invuln 1.5` (combat does not
+count it down — the owner does), set `e.yielded = true` and call `e.onYield({by, skill})` once; no `enemyKilled`.
+`C.deathGuard(o, left)` (optional function): when it returns true for a lethal hit, the player is left at ≥ 1 hp, no
+`playerDead`; the guard owner runs the knock-back (87-route-life: rival duels and the 比武).
 
 Events (`XX.on`): `levelup(lv)`, `realm(tier, realmName)`, `playerDead`, `respawn`, `playerHit(hpLeft, opts)`,
 `dodged(from)`, `enemyHit(e, dealt, crit)`, `enemyKilled(e)`, `skillCast(sk, slot)`, `castFail(slot, why)`,

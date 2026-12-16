@@ -123,3 +123,16 @@ Procedural models from 7 instanced primitives (sphere, box, cone, cylinder, blad
 - hud: health bars from `XX.enemies` (`XX.enemySys.headPos(e)`, `hp, hpMax, name, lv, elite, boss, statuses`); boss bar driven by `bossStart` / `bossPhase` / `bossEnd`; implement `XX.ui.floatText` and `XX.ui.banner`.
 - arch: expose a ground/height function for the altar dais (or mark the centre obstacle) so the boss can avoid it.
 - combat: nothing blocking. A line-of-sight helper for projectiles would be welcome.
+
+## [XX route] 青冥林 (lane L) — see docs/modules/route.md §8 / §13.5
+- Types `huilang` 灰狼 (pack 3, bleed pounce, howl), `yezhu` 山豬 (charge line 9 m), `mozhu` 墨蛛 (web root, poison, keep
+  range), `gumu` 古木精 (sa 1, vines ×3, regen in sunlit clearings), boss `shanjun` 白額山君 (den, phases [.5], pack summon
+  of 2 灰狼, respawn 300 s). New shape `vines`. Models greywolf / boar / spider / treant / tiger / human.
+- Per-zone bosses: `BOSSES[zoneId]` (`XX.enemySys.bosses`), `zonePop.boss / bossAt:'centre' / bossRespawn`.
+- Forest tuning `pop.tune` (leash 26, giveUp 30, respawn 45, minSpawnDist 22); night (tod < 5.5 or > 19.5): +1 lv,
+  aggro × 1.3, elite .1, `{night:true}` mix entries; aggro cap 8 (`tune.aggroCap`); spawns never on the stair face.
+- External figures: `XX.enemySys.figures` (array) + `XX.enemySys.figure(o)` — any object `{T:{model}, x,y,z,yaw, look,
+  pose, state, cur, stT…}` pushed there is drawn with the enemy primitives (rivals, plaza people). `look` tokens parsed by
+  `parseLook` (man/woman/boy, big/stocky/old, colours, headwear, weapon); `pose` guard/bow/kneel/sit/cheer; `glow`.
+- `T.inArena` (白額山君): proximity aggro only once the player is inside `arenaR − 1.5` of the arena centre (the den is
+  seen and its zone banner shown before the boss engages). Damage still engages it from anywhere.

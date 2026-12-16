@@ -38,6 +38,7 @@ XX.ui.isOpen()                                    // name or null
 XX.ui.confirm(msg, yesLabel, cb)
 XX.ui.skillIcon(skillOrId, px = 112)              // -> dataURL (cached)
 XX.ui.showTip(html, x, y) / XX.ui.hideTip()
+XX.ui.cards(list, done)                           // [route] letterbox + calligraphy cards (2.4 s each); Esc skips the cards, done() always runs
 
 XX.hud.tune       // knobs below
 XX.hud.settings   // {quality, sfx, hints, tut} persisted in save key 'settings'
@@ -52,7 +53,10 @@ The engine global `toast()` is rebound to `XX.ui.toast` (engine noise such as gl
 `body[data-xs]` mirrors `XX.state`; `body.xh-modal` is set while a panel is open.
 
 Events consumed: `state, escape, enterZone, levelup, realm, playerDead, respawn, statsChanged, skillCast,
-castFail, dodge, jump, doubleJump, flyStart, bossStart, bossPhase, bossEnd`.
+castFail, dodge, jump, doubleJump, flyStart, bossStart, bossPhase, bossEnd`, rivalBoss, rivalBossEnd`.
+[route] `#xhStep`: the 千級天梯 step counter (top centre, from `XX.route.life.hud()` at ≤ 10 Hz: Chinese numerals, landing
+name, 0–1000 bar with 10 landing ticks, gold when cleared; hidden while the boss bar shows). Rival plates read
+`title・name  N級`. Zone kind `trial` → 「登仙試煉・競者攔路」.
 Actions bound: `skillBook`, `sheet`, `map` (states play + paused). `XX.autoPause` is set to `false`
 (HUD owns Esc).
 
@@ -102,3 +106,6 @@ Actions bound: `skillBook`, `sheet`, `map` (states play + paused). `XX.autoPause
 - **player**: the touch 坐 button calls `XX.press('meditate')`; confirm the action name.
 - **core**: a camera-sensitivity / invert-Y setting hook would let the pause menu expose it.
 - **enemies**: `enemy.elite` / `enemy.boss` flags and `def.element` are read when present for bar styling.
+- **enemies / route** (route review fixes): the target frame's chip shows `entity.chip` when set (rivals 「競者」 / 「天驕」,
+  林岫 「比武」), else 「精英」 for `elite`. While the boss bar is up, a non-boss target frame is hidden and `#xhMid` carries
+  `.boss`, which drops banners 12 vh so they do not overlap the boss bar.

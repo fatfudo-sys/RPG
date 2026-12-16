@@ -40,7 +40,7 @@ function resolveY(x, z, from) {
 if (TD) {
   for (const s of TD.sites || []) { const r = { id: s.id, name: s.name, npc: s.npc, x: s.x, y: TY, z: s.z, door: [s.door[0], TY, s.door[1]], r: 2.4, icon: s.icon }; TN.sites.push(r); bySite[s.id] = r; }
   for (const n of TD.npcs || []) {
-    const r = { id: n.id, name: n.name, title: n.title || '', role: n.role, site: n.site || null, x: n.x, y: n.id === 'yunshang' ? 6 : TY, z: n.z, yaw: n.yaw || 0, r: 2.4, scale: n.scale || 1,
+    const r = { id: n.id, name: n.name, title: n.title || '', role: n.role, site: n.site || null, x: n.x, y: n.id === 'yunshang' ? 8 : TY,   /* [XX route] 雲裳 waits at the 問道坪 (y 8) */ z: n.z, yaw: n.yaw || 0, r: 2.4, scale: n.scale || 1,
       look: n.look || '', anim: n.anim || 'idle', ambient: !!n.ambient, walker: !!n.walker, hidden: false };
     if (n.route) r.route = n.route.map(p => p.slice());
     if (n.day) r.day = true; if (n.night) r.night = true; if (n.boat) r.boat = n.boat;
@@ -1022,6 +1022,22 @@ function buildTerrace() {
   for (const x of sc.notch) { st(P.granite, M.STONE, .03, 1); K.face([x, H(x, -203) - .5, zF], [x, H(x, -203) - .5, zBk], [x, top + .02, zBk], [x, top + .02, zF], zF, 0, zBk, 2); }
   contact(0, -205.6, 34, 1.4, .3);
   detail(() => { K.noPool(false); for (const sx of [-1, 1]) { K.stoneLantern(sx * 4.1, top + .02, -199.4, 0, 1.05); LIT++; POOLS++; } });
+  // [XX route] the old 下山道 / gate plaza is the 雲隙 now: a stone parapet along the deck's back edge, over the rift
+  // (docs/modules/route.md §2.3: the deck's back wall is at z -198.6; the rift's south rim stays north of z -195)
+  if (XX.route && XX.route.world) {
+    const zP = zBk + .75, pts = [];
+    for (let x = sc.x0 + .4; x <= sc.x1 - .4 + 1e-6; x += (sc.x1 - sc.x0 - .8) / 24) pts.push([x, top + .02, zP]);
+    st(P.granite, M.STONE, .03, 1);
+    for (let i = 0; i < pts.length - 1; i++) {   // coping beam under the rail: hides the rim where the ground falls away into the rift
+      const a = pts[i], b = pts[i + 1], f = Math.min(H(a[0], zP + .5), H(b[0], zP + .5), top) - 1.4;
+      K.face([a[0], f, zP + .32], [b[0], f, zP + .32], [b[0], top + .12, zP + .32], [a[0], top + .12, zP + .32], a[0], f, b[0], top, .6, 1);
+      K.face([b[0], f, zP - .32], [a[0], f, zP - .32], [a[0], top + .12, zP - .32], [b[0], top + .12, zP - .32], a[0], f, b[0], top, .6, 1);
+    }
+    st(P.graniteLt, M.STONE, .02, 0); bx(0, top + .02, zP, sc.x1 - sc.x0, .12, .7);
+    K.balustrade(pts.map(q => [q[0], q[1] + .12, q[2]]), { h: .85, sp: 2.2, col: P.granite, panel: P.graniteLt, sink: .1 });
+    railCol(pts, 1, 3);
+    gB(0, zP, (sc.x1 - sc.x0) / 2, .36, top + .14);
+  }
 }
 
 // ---- willows (WILLOW material: hanging lacy strands sway in the VS) ------------------------------------
@@ -1604,7 +1620,7 @@ function initFolk() {
       if (r.anim === 'wash') { const fl = nearestFlight(r.x, r.z); if (fl) { const p = flightPoint(fl, .62); r.x = p[0]; r.z = p[1]; r.yaw = Math.atan2(fl.nx, fl.nz); s.yaw = r.yaw; r.y = p[2]; s.pinnedY = true; } }
       if (r.anim === 'fish') { r.y = .3; s.pinnedY = true; }
       if (r.boat) { s.pinnedY = true; }
-      if (!s.pinnedY) r.y = resolveY(r.x, r.z, r.id === 'yunshang' ? 7 : undefined);
+      if (!s.pinnedY) r.y = resolveY(r.x, r.z, r.id === 'yunshang' ? 11 : undefined);
       if (r.walker && r.route && r.route.length > 1) { s.routeI = 0; s.routeT = 0; }
     }
     // [AD-13] every non-moored boat with a route is a mover (poled by the ambient NPC whose `boat` names it)
@@ -1623,6 +1639,9 @@ function initFolk() {
   } catch (e) { XX.logErr('town:folk', e); fProg = null; }
 }
 let BOATK = null;
+// [XX route] the folk figure kit, shared with the route figure batch (47-route-build.js; docs/modules/route.md §4.1).
+// Read-only: the town keeps its own program and instances; the route lane builds its own extended copy.
+TN.folkKit = { mesh: folkMesh, VS: FVS, FS: FFS, parseLook, ANIM, bits: B_, COLS, HATS };
 // sampans first (one instanced draw), the ferry last (a second draw)
 const FOLK_BOATS = (TD && TD.boats ? TD.boats.filter(b => !b.moored && b.kind !== 'ferry').map(b => b.id) : ['mover']).concat(['b3']);
 const MOVERS = [];

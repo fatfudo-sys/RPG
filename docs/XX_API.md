@@ -232,6 +232,7 @@ XX.player = { hp, hpMax, mp, mpMax, lv, exp,
 // position / motion is NOT here: it is the engine's S.player (§5.1)
 
 XX.enemies = []   // each {id,type,name,lv,x,y,z,yaw,r,h,hp,hpMax,alive,elite,boss,statuses:[],…}  (enemies owns)
+                 // optional `chip` (target-frame chip text, e.g. rivals 「競者」); `rival`, `noKill` + `onYield` (route rivals)
                   // an enemy object is a valid lock-on candidate as is (§4.7)
 
 XX.combat = { cast(slot)            // 'melee'|'ranged'|'buff' → bool

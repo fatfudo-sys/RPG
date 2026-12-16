@@ -750,8 +750,12 @@ function buildPavilion(s, o) {
 
 // ---- 牌樓 山門 ---------------------------------------------------------------------------------------
 function buildGate(s) {
+  if (s.id === 'gate' && XX.route && XX.route.world) return buildGrandGate(s);   // [XX route] 雲夢山門 at the top of the 千級天梯
   const gy = baseY(s); beginChunk('gate:' + s.id, { far: 2000 });
-  place(s, gy, () => {
+  place(s, gy, () => { gateBody(s); blob(0, 0, 9.5, 3.2, .4); noteBuilding(s, gy, 9 * T.k, 10.5 * T.k); }, { scale: (s.scale || 1) * 1.2 });
+}
+function gateBody(s) {
+  {
     const xi = 2.9, xo = 6.6, hi = 7.6, ho = 6.0;
     for (const x of [-xo, -xi, xi, xo]) {
       const h = Math.abs(x) < 4 ? hi : ho;
@@ -780,9 +784,59 @@ function buildGate(s) {
     }
     for (const t of t0) hangLantern(t[0] * .97, t[1] - .15, t[2] * .94, .95);
     hangLantern(-1.5, 5.2, 0, 1.25); hangLantern(1.5, 5.2, 0, 1.25);
-    blob(0, 0, 9.5, 3.2, .4);
-    noteBuilding(s, gy, 9 * T.k, 10.5 * T.k);
-  }, { scale: (s.scale || 1) * 1.2 });
+  }
+}
+// [XX route] 雲夢山門 (docs/modules/route.md §5.1): the 三間四柱三樓 牌樓 at ×1.5 on a 須彌座 threshold, splayed 八字牆
+// into the rock bastions, a pair of stone lions and the two guardian disciples' plinths; plaque 「雲夢宗」 both sides.
+// Faces down the stairway (site yaw π: local +Z = south). The opening (|x| ≤ 10.6) is barrier L10 (47-route-build.js).
+function lion(x, y, z, yaw, s, mirror) {
+  sub(x, y, z, yaw, () => {
+    style(C.stoneDk, M.STONE, .03, 3); box(0, -.6, 0, 1.5, 1.05, 2.1, { ao0: .7 });                       // plinth (須彌座)
+    style(C.stone, M.PLAIN, .03); box(0, .45, 0, 1.7, .14, 2.3); box(0, .59, 0, 1.4, .5, 1.95); box(0, 1.09, 0, 1.65, .14, 2.2);
+    style([.66, .65, .62], M.PLAIN, .04);
+    lathe(0, 1.23, -.25, [[.5, 0], [.56, .3], [.48, .75], [.3, 1.0], [0, 1.06]], 8);                      // haunches
+    lathe(0, 1.23, .25, [[.34, 0], [.42, .5], [.48, 1.0], [.4, 1.35], [0, 1.45]], 8);                     // chest
+    for (const sx of [-1, 1]) { box(sx * .2, 1.23, .62, .2, .95, .22); box(sx * .2, 1.2, .72, .26, .12, .34); }   // forelegs + paws
+    lathe(0, 2.45, .48, [[.05, -.25], [.52, -.1], [.56, .2], [.42, .5], [0, .62]], 9);                     // mane
+    style([.70, .69, .66], M.PLAIN, .03); lathe(0, 2.5, .78, [[.0, -.2], [.27, -.12], [.3, .1], [.2, .3], [0, .34]], 8);   // face
+    style(C.dark, M.PLAIN); for (const sx of [-1, 1]) box(sx * .11, 2.62, 1.06, .07, .06, .03);
+    style([.66, .65, .62], M.PLAIN, .04);
+    sub(mirror ? -.42 : .42, 1.42, .78, 0, () => lathe(0, 0, 0, [[.0, -.2], [.3, -.15], [.32, .08], [0, .2]], 8));   // ball / cub under one paw
+    sweep([[0, 1.5, -.7], [0, 1.95, -.95], [0, 2.3, -.8]], .16, .16, {});                                 // tail
+  }, { scale: s || 1 });
+  colBox(x, z, .8 * (s || 1), 1.15 * (s || 1), yaw, y - 1, y + 2.4 * (s || 1));
+}
+function buildGrandGate(s) {
+  const gy = baseY(s), k = 1.5; beginChunk('gate:' + s.id, { far: 2400 });
+  place(s, gy, () => {
+    // threshold platform (0.32 m: one step, walkable from both sides)
+    style(C.stoneDk, M.STONE, .03, 3); box(0, -1.2, 0, 22.4, 1.2, 4.6, { ao0: .7 });
+    style(C.white, M.PLAIN, .02); box(0, 0, 0, 22.0, .32, 4.2, { ao0: .85 });
+    style(C.step, M.STONE, .02, 3); face([-11, .32, 2.1], [11, .32, 2.1], [11, .32, -2.1], [-11, .32, -2.1], 0, 0, 22, 4.2);
+    gBox(0, 0, 11, 2.1, .32);
+    // splayed walls (八字牆) from the outer piers into the rock bastions, both faces
+    for (const sx of [-1, 1]) {
+      const a = [sx * 10.6, 0], b = [sx * 14.2, 3.4], dx = b[0] - a[0], dz = b[1] - a[1], l = hyp(dx, dz), yaw = Math.atan2(dx, dz);
+      sub((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, yaw, () => {
+        style(C.stoneDk, M.STONE, .03, 1); box(0, -1, 0, 1.3, 2.0, l + .4, { ao0: .7 });
+        style(C.verm, M.PLAIN, .03); box(0, 1, 0, .9, 3.6, l, { ao0: .75, noTop: 1 });
+        style(C.white, M.PLAIN, .02); for (const sxx of [-1, 1]) box(sxx * .46, 1.7, 0, .03, 1.9, l - 1.4);   // carved panel frame
+        style(C.beam, M.BEAM, .02); box(0, 4.3, 0, 1.0, .32, l + .2, { bot: 1 });
+        hipRoof(0, 0, .95, l / 2 + .45, 4.62, .6, { up: .35, upLen: .8, swp: .2, tipLen: .25, hipW: .12 });
+      });
+      colBox((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .6, l / 2 + .2, yaw, -1, 5.2);
+    }
+    // stone lions flanking the opening (world (±8.4, -54.2): clear of the stairway's arrival on the forecourt)
+    lion(8.4, .0, 3.2, 0, 1, false); lion(-8.4, .0, 3.2, 0, 1, true);
+    // the two guardian disciples' plinths (figures by the route build lane at world (±6, -53))
+    for (const sx of [-1, 1]) { style(C.stoneDk, M.STONE, .03, 3); box(sx * 6, -.4, 2, 1.1, .62, 1.1, { ao0: .7 }); style(C.white, M.PLAIN, .02); box(sx * 6, .22, 2, 1.2, .1, 1.2); gBox(sx * 6, 2, .6, .6, .32); }
+    for (const sx of [-1, 1]) stoneLantern(sx * 11.6, .32, 1.6, 0, 1.25);
+    blob(0, 0, 12, 3.2, .45);
+  }, { scale: 1 });
+  // the 牌樓 itself: the 三間四柱三樓 builder at ×1.5 with the 「雲夢宗」 plaque
+  const s2 = Object.assign({}, s, { name: '雲夢宗' });
+  place(s2, gy + .32, () => gateBody(s2), { scale: k });
+  noteBuilding(s, gy, 12, 16);
 }
 // 結界門 (torii-like barrier gate)
 function barrierGate(x, z, yaw, name, o) {
@@ -1473,9 +1527,9 @@ function initBlobs() {
 // box of half-size R around the light, drawn with FRONT faces culled so a camera inside it still covers the sphere's
 // footprint exactly once). The box replaces the old full-screen fallback quad for near lights; PFS is unchanged.
 const PVS = `layout(location=0) in vec4 aV; layout(location=1) in vec4 aI; layout(location=2) in vec4 aC;
-uniform vec4 xaH; out vec3 vCol; out vec4 vL;
+uniform vec4 xaH; out vec3 vCol; out vec4 vL; flat out float vUp;
 void main(){
-  vec3 c=aI.xyz; float R=aI.w*xaH.z; float k=mix(xaH.x,1.,aC.a*.6); float dc=distance(uCam,c);
+  vec3 c=aI.xyz; float R=aI.w*xaH.z; float al=mod(aC.a,2.); vUp=step(1.5,aC.a); float k=mix(xaH.x,1.,al*.6); float dc=distance(uCam,c);
   k*=1.-smoothstep(xaH.w*.7,xaH.w,dc);
   vec4 cp=uVP*vec4(c,1.);
   bool nr=dc<R*1.6; vec4 gp;
@@ -1484,12 +1538,13 @@ void main(){
   vCol=aC.rgb*k*(.9+.1*sin(uTime*5.+aI.x*3.1+aI.z*1.7)); vL=vec4(c,R);
   gl_Position=(k>.01&&(cp.w>-R))?gp:vec4(2.,2.,2.,1.);
 }`;
-const PFS = `in vec3 vCol; in vec4 vL; out vec4 o; uniform highp sampler2D uSceneD; uniform highp sampler2D uSceneC; uniform mat4 xaIVP; uniform vec4 xaS;
+const PFS = `in vec3 vCol; in vec4 vL; flat in float vUp; out vec4 o; uniform highp sampler2D uSceneD; uniform highp sampler2D uSceneC; uniform mat4 xaIVP; uniform vec4 xaS;
 void main(){
   ivec2 px=ivec2(gl_FragCoord.xy); float sd=texelFetch(uSceneD,px,0).r; if(sd>=1.)discard;
   vec4 w=xaIVP*vec4(gl_FragCoord.xy*xaS.xy*2.-1.,sd*2.-1.,1.); vec3 p=w.xyz/w.w;
   float d=distance(p,vL.xyz)/vL.w; if(d>=1.)discard;
   float a=(1.-d)*(1.-d); a*=a*.6+.4*(1.-d); a*=smoothstep(.05,.24,d);      // [visual] the lamp's own body is not lit by its pool (whole lanterns used to glow)
+  if(vUp>.5){ vec3 Nn=cross(dFdx(p),dFdy(p)); float nl=length(Nn); a*=nl>1e-6?smoothstep(.55,.85,abs(Nn.y)/nl):0.; }   // [XX route] (AD8) stair lanterns light treads / pads only, not the rock walls
   vec3 sc=texelFetch(uSceneC,px,0).rgb;
   o=vec4((min(sc,vec3(.45))*1.9+.035)*vCol*a*xaS.z,1.);
 }`;
@@ -1512,8 +1567,8 @@ function archPools() {
 let poolIB = null, nPool = 0;   // [XX town] pool instances: lights without pool:false
 function initPoolVAO() {
   const L = A.lights.filter(l => l.pool !== false), n = L.length, d = new Float32Array(Math.max(n, 1) * 8);
-  for (let i = 0; i < n; i++) { const l = L[i], o = i * 8; d[o] = l.x; d[o + 1] = l.y; d[o + 2] = l.z; d[o + 3] = l.r; d[o + 4] = l.color[0] * l.k; d[o + 5] = l.color[1] * l.k; d[o + 6] = l.color[2] * l.k; d[o + 7] = l.always ? 1 : 0; }
-  poolIB = n === A.lights.length ? haloIB : buf(d); nPool = n;
+  for (let i = 0; i < n; i++) { const l = L[i], o = i * 8; d[o] = l.x; d[o + 1] = l.y; d[o + 2] = l.z; d[o + 3] = l.r; d[o + 4] = l.color[0] * l.k; d[o + 5] = l.color[1] * l.k; d[o + 6] = l.color[2] * l.k; d[o + 7] = (l.always ? 1 : 0) + (l.upOnly ? 2 : 0); }
+  poolIB = n === A.lights.length && !L.some(l => l.upOnly) ? haloIB : buf(d); nPool = n;
   const v = [-1, -1, 0, 0, 1, 1, 0, 0, 1, -1, 0, 0, -1, -1, 0, 0, -1, 1, 0, 0, 1, 1, 0, 0];
   for (let ax = 0; ax < 3; ax++) for (const sg of [1, -1]) {
     const n = [0, 0, 0], u = [0, 0, 0], w = [0, 0, 0];
@@ -1553,6 +1608,7 @@ function archDraw(refl) {
     if (c.hidden) continue;   // [XX town] e.g. the quest crate once taken
     const d = hyp(c.x - cam[0], c.z - cam[2]) - c.r;
     if (d > (c.farLow && lowQ ? c.farLow : c.far) * dd) continue;
+    if (c.farOf) { const q = c.farOf; if (hyp(q.x - cam[0], q.z - cam[2]) - q.r <= (q.farLow && lowQ ? q.farLow : q.far) * dd) continue; }   // [XX route] far LOD of a detail chunk: only while that one is not drawn
     if (!XX.sphereVisible(c.x, c.y, c.z, c.r)) continue;
     if (!drawn) {
       gl.useProgram(prog); setCommon(prog);

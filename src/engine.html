@@ -865,6 +865,11 @@ ${XW?`  {// [XX world] stone paving: irregular flagstones (F2-F1 Voronoi joints)
     st=mix(st,ts,tR);}
    float xst=smoothstep(.13,.26,length(vec2(Hx,Hz)));          // stairways: tread / riser banding along the contours (0.3 m steps)
    xst*=1.-tR*(1.-smoothstep(2.6,3.4,vPos.y));                                                  // [XX town] no contour banding on the smeared town grid (it drew a web of lines)
+   float trK=clamp((roadFG(p).y-1.)*1000.,0.,1.);xst*=1.-trK;   /*[XX route] forest trail: packed earth, moss at the verges, root streaks*/
+   if(trK>.001){vec3 er=mix(vec3(.30,.24,.17),vec3(.43,.35,.25),smoothstep(.2,.8,mot))*(.9+.16*gr);
+    float rt=smoothstep(.86,.97,vnoise(vec2(p.x*.35+p.y*.9,p.y*.35-p.x*.9)*vec2(1.,7.)))*(1.-smoothstep(14.,40.,d));er=mix(er,vec3(.20,.15,.10),rt*.7);
+    vec3 ms=mix(vec3(.21,.29,.15),vec3(.30,.38,.20),vnoise(p*2.3));er=mix(er,ms,clamp(smoothstep(RHW*.25,RHW+.2,ae)*.8+smoothstep(.55,.8,vnoise(p*.9+3.))*.35,0.,1.));
+    st=mix(st,er,trK);}
    if(xst>.01){float sb=fract(vPos.y/.3),sw=clamp(fwidth(vPos.y)/.3,.02,.5);float riser=1.-smoothstep(.16,.16+sw*2.,sb);float nose=smoothstep(1.-.10-sw,1.-.04,sb);
     float fd=1.-smoothstep(.25,.5,sw);xst*=1.-smoothstep(RHW-.5,RHW+.1,ae);st=mix(st,st/mix(.70,1.,joint),xst*.75);st=mix(st,st*mix(1.,.66,riser)*(1.+.10*nose),xst*fd);st=mix(st,st*.90,xst*(1.-fd));}
    float vg=smoothstep(RHW*.45,RHW+.3,ae);st=mix(st,mix(st,gm*.9,.55),vg*smoothstep(.35,.7,macro+mot*.3));
@@ -2067,8 +2072,8 @@ uniform float uCardK;uniform float uTreeH;
 out vec3 vPos;out vec3 vN;out vec2 vUV;out vec4 vD;out float vHue;out vec3 vLN;out vec3 vTreeLocal;out float vScale;
 void main(){vec3 p=aP;if(aD.x>.5&&aD.x<1.5)p=aC+(aP-aC)*uCardK;
  float c=cos(iD.x),s=sin(iD.x);mat2 Rm=mat2(c,-s,s,c);
- if(iD.y>3.5){p.xz*=.44;p.y*=1.62;p.xz+=vec2(cos(iD.x*7.),sin(iD.x*7.))*aP.y*aP.y*.012;}/*[XX world] bamboo tint: slender and tall, slight lean*/
- p*=iP.w;p.xz=Rm*p.xz;vec3 n=aN;n.xz=Rm*n.xz;
+ if(iD.y>3.5&&iD.y<4.99){p.xz*=.44;p.y*=1.62;p.xz+=vec2(cos(iD.x*7.),sin(iD.x*7.))*aP.y*aP.y*.012;}/*[XX world] bamboo tint: slender and tall, slight lean*/
+ p*=iP.w;p.xz=Rm*p.xz;vec3 n=aN;n.xz=Rm*n.xz;p.xz+=iD.zw*p.y;/*[XX route] lean (trail canopy, hanging pines)*/
  float h=aD.w;vec2 wd=uWind.xy;float g=gust(iP.xz);
  float sway=(uWind.z*(.12+.55*g)+.05*sin(uTime*1.1+iD.y*20.))*h*h*iP.w*.55;
  p.xz+=wd*sway;
@@ -2094,7 +2099,11 @@ float leafSD(vec2 uv,float seed,out float lid,out float vein){
  }
  float core=r0*.9-length(q);if(core>best){best=core;lid=99.;vein=0.;}
  return best;}
+${XW?`uniform vec4 uOccP;`:''}
 void main(){if(vPos.y<uClipY)discard;
+ ${XW?`if(uOccP.w>.5){vec3 dc=vPos-uCam;float occ=smoothstep(2.4,5.2,length(dc));vec3 sg=uOccP.xyz-uCam;float L2=dot(sg,sg);
+  if(L2>1.){float tt=clamp(dot(dc,sg)/L2,0.,1.);float dl=length(dc-sg*tt);occ=min(occ,max(smoothstep(.8,2.3,dl),smoothstep(.72,.9,tt)));}
+  if(occ<.999&&hash12(floor(gl_FragCoord.xy)+vec2(vD.z*13.,vHue*7.))>occ)discard;}/*[XX route] foliage / trunks between the camera and the player dither out*/`:''}
  vec3 V=normalize(uCam-vPos);
  if(vD.x<.5){
   vec3 N=normalize(vN);float ndl=dot(N,uL);float toon=smoothstep(-.08,.28,ndl);
@@ -2106,7 +2115,8 @@ void main(){if(vPos.y<uClipY)discard;
   else {b0=vec3(.34,.25,.18);b1=vec3(.50,.38,.27);}
   vec3 alb=mix(b0,b1,smoothstep(.3,.75,bark));
   float xTint=floor(vHue+.001);
-  if(uType==1&&xTint>3.5){float nd=smoothstep(.42,.5,abs(fract(vTreeLocal.y*1.15)-.5));alb=mix(vec3(.36,.52,.27),vec3(.52,.66,.34),smoothstep(.3,.75,bark));alb=mix(alb,vec3(.20,.30,.17),nd*.8);}
+  if(xTint>4.5)alb*=vec3(.62,.6,.6);/*[XX route] forestDark: darker, wetter bark*/
+  if(uType==1&&xTint>3.5&&xTint<4.5){float nd=smoothstep(.42,.5,abs(fract(vTreeLocal.y*1.15)-.5));alb=mix(vec3(.36,.52,.27),vec3(.52,.66,.34),smoothstep(.3,.75,bark));alb=mix(alb,vec3(.20,.30,.17),nd*.8);}
   else if(uType==1){float dash=step(.78,vnoise(vec2(vUV.x*9.,vUV.y*14.)))*smoothstep(.2,.8,vnoise(vec2(vUV.x*3.,vUV.y*40.)));alb=mix(alb,vec3(.18,.16,.15),dash*.85);}
   float moss=smoothstep(.55,.85,N.y*.6+vnoise(bu*1.3+3.)*.6)*(1.-vD.w)*float(uType==0);
   alb=mix(alb,vec3(.30,.46,.18),moss*.7);
@@ -2144,7 +2154,9 @@ void main(){if(vPos.y<uClipY)discard;
  else if(xTint<1.5){dk=vec3(.52,.30,.07);md=vec3(.86,.62,.14);lt=vec3(1.,.87,.36);}
  else if(xTint<2.5){dk=vec3(.40,.07,.06);md=vec3(.78,.20,.10);lt=vec3(.98,.50,.20);}
  else if(xTint<3.5){dk=vec3(.62,.34,.46);md=vec3(.93,.66,.76);lt=vec3(1.,.90,.93);}
- else {dk=vec3(.17,.36,.20);md=vec3(.40,.62,.30);lt=vec3(.70,.84,.46);}`:''}
+ else if(xTint<4.5){dk=vec3(.17,.36,.20);md=vec3(.40,.62,.30);lt=vec3(.70,.84,.46);}
+ else if(uType==2){dk=vec3(.035,.11,.12);md=vec3(.09,.24,.23);lt=vec3(.24,.42,.36);}/*[XX route] tint 5 forestDark: deep blue-green fir*/
+ else {dk=vec3(.05,.15,.12);md=vec3(.15,.32,.22);lt=vec3(.40,.56,.34);}`:''}
  vec3 hueS=vec3(1.+(xHue-.5)*.10,1.,1.-(xHue-.5)*.18);dk*=hueS;md*=hueS;lt*=hueS;
  vec3 alb=lit<.5?mix(dk,md,lit*2.):mix(md,lt,(lit-.5)*2.);
  float lh=hash12(vec2(lid,vD.z*31.));alb*=.9+.2*lh;alb*=1.-vein*.12;
@@ -2206,7 +2218,7 @@ function icosphere(sub){const t=(1+Math.sqrt(5))/2;let v=[[-1,t,0],[1,t,0],[-1,-
 
 
 // ---------- procedural tree meshes ----------
-const TREE_CAP=1400; /*[XX world] was 400 (unchecked in drawTrees)*/
+const TREE_CAP=2600; /*[XX world] was 400 (unchecked in drawTrees); [XX route] 1400 → 2600 for 青冥林*/
 function treeRng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 function buildTreeMesh(type){
   const rnd=treeRng(type===0?911:type===1?4242:7777);
@@ -2400,7 +2412,7 @@ function buildCliffRocks(){cliffRocks.length=0;let sd=24680;const rnd=()=>{sd=(M
     /*[XX world] hook 15: XX_rockOk(x,z,r) === false vetoes an auto-placed cliff boulder (paths, pads)*/if(XW&&xxCall('XX_rockOk',px,pz,r)===false)continue;
     const cx=px+gx*r*.42,cz=pz+gz*r*.42;
     if(hB(px+gx*r*1.7,pz+gz*r*1.7)<h+sy*.55)continue;           // cliff must continue above the rock
-    occ.add(k);nAcc++;const rk={x:cx,z:cz,y:h-sy*.12,r,sy,seed:rnd(),rot:rnd()*6.283,cliff:true};if(!XW||xxCall('XX_rockKeep',cx,cz,r)!==false)cliffRocks.push(rk)}}
+    occ.add(k);nAcc++;const rk={x:cx,z:cz,y:(XW?h+(+xxCall('XX_liftAt',px,pz)||0):h)-sy*.12/*[XX route] decided on the pre-route terrain, placed on the lifted one*/,r,sy,seed:rnd(),rot:rnd()*6.283,cliff:true};if(!XW||xxCall('XX_rockKeep',cx,cz,r)!==false)cliffRocks.push(rk)}}
 // Cap blades: area-sample the transformed rock meshes and keep points inside the painted G4 cap.
 function capPointsForRock(rk,m,kind,out,rnd){
   const sh=ROCK_SHAPE[kind],sx=rk.r*sh[0],sy=rk.sy*sh[1],sz=rk.r*.9*sh[2],c=Math.cos(rk.rot),s=Math.sin(rk.rot);
@@ -5166,12 +5178,13 @@ function drawRocks(p,cull,sm,maxD){if(!S.facet||!ROCK.vars.length)return;gl.useP
 // then per bin the instance data is written with indexed stores (no per-tree array literals). Same order, caps, LOD and draws as before.
 // refl = reflection pass: every ring uses at least the 42 % card LOD (the mirror image is half resolution and wave-distorted).
 const TB={idx:new Int32Array(9*TREE_CAP),cnt:new Int32Array(9)};
-function treeFill(b){const n=TB.cnt[b],I=TB.idx,o0=b*TREE_CAP;for(let j=0;j<n;j++){const t=trees[I[o0+j]],o=j*8;treeBuf[o]=t.x;treeBuf[o+1]=t.y;treeBuf[o+2]=t.z;treeBuf[o+3]=t.s;treeBuf[o+4]=t.rot;treeBuf[o+5]=t.seed;treeBuf[o+6]=0;treeBuf[o+7]=0}return n}
-function drawTrees(refl){const p=progs.tree;gl.useProgram(p);setCommon(p);
+function treeFill(b){const n=TB.cnt[b],I=TB.idx,o0=b*TREE_CAP;for(let j=0;j<n;j++){const t=trees[I[o0+j]],o=j*8;treeBuf[o]=t.x;treeBuf[o+1]=t.y;treeBuf[o+2]=t.z;treeBuf[o+3]=t.s;treeBuf[o+4]=t.rot;treeBuf[o+5]=t.seed;treeBuf[o+6]=t.lx||0;treeBuf[o+7]=t.lz||0}return n}
+function drawTrees(refl){const p=progs.tree;gl.useProgram(p);setCommon(p);if(XW){const P=S.player;if(!refl&&P&&S.cam.dist>0)gl.uniform4f(p.u('uOccP'),P.x,P.y+1.1,P.z,1);else gl.uniform4f(p.u('uOccP'),0,0,0,0)}/*[XX route] camera-side foliage fade (AD1)*/
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);treeStats.near=treeStats.far=treeStats.cards=0;
   const cx=S.cam.pos[0],cz=S.cam.pos[2],nearR=qName==='low'?40:90,cnt=TB.cnt,I=TB.idx;cnt.fill(0);
   for(let i=0;i<trees.length;i++){const t=trees[i],ty=t.type;if(ty!==0&&ty!==1&&ty!==2)continue;const dx=t.x-cx,dz=t.z-cz,d=Math.sqrt(dx*dx+dz*dz);   /*[XX world] game mode: third LOD ring (>240 m) with fewer, larger cards*/
-    const far=XW?(d>240?2:d>nearR?1:0):(d>110?1:0),b=ty*3+far;if(cnt[b]>=TREE_CAP)continue;
+    const fo=XW&&t.seed>=4.99&&!t.hero;if(fo&&(refl?d>120:d>150&&(t.seed*7.31)%1<.42))continue;   /*[XX route] distant dark wood: 58 % of the trees carry the mass*/
+    const far=XW?(d>(fo?110:240)?2:d>(fo?nearR*.62:nearR)?1:0):(d>110?1:0),b=ty*3+far;   /*[XX route] forestDark (tint 5) masses: cards from .62·nearR, third ring from 150 m*/if(cnt[b]>=TREE_CAP)continue;
     const R=5*t.s,Hh=treeMeshes[ty].H*t.s;if(!boxVisible(t.x-R,t.y-1,t.z-R,t.x+R,t.y+Hh+1,t.z+R))continue;I[b*TREE_CAP+cnt[b]++]=i}
   for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];let bound=false;
     for(let far=0;far<(XW?3:2);far++){const b=ty*3+far;if(!cnt[b])continue;const n=treeFill(b);
@@ -6020,7 +6033,7 @@ function eyeH(){const P=S.player;return S.horse&&!P.onRaft?2.6:P.fly?1.0:1.45}
 // ===================== Locomotion: walk/run, jump, dodge, flight =====================
 const GRAV=22,JUMP_V=7.4,DODGE_T=.34;
 // [XX] hook 8: movement tunables (mutable; the defaults are the demo's hard-coded numbers)
-const MOVE={walk:3.2,run:7,fly:11,flyRun:19,swim:2.2,swimRun:3.4,flyTop:220,flyUp:5.5,flyDown:-7,flySink:-1.1,edge:10,slope:1.6,step:.5,jumpK:1,djK:.92,flyHold:.4,dodgeCd:.6,dodgeV0:3,dodgeV1:11};
+const MOVE={walk:3.2,run:7,fly:11,flyRun:19,swim:2.2,swimRun:3.4,flyTop:380/*[XX route] was 220: the sect stands 110 m higher*/,flyUp:5.5,flyDown:-7,flySink:-1.1,edge:10,slope:1.6,step:.5,jumpK:1,djK:.92,flyHold:.4,dodgeCd:.6,dodgeV0:3,dodgeV1:11};
 // ground height including rock tops (only rocks whose top is at or below the feet + step height)
 function groundAt(x,z,curY){let h=Math.max(hAt(x,z),mdTopAt(x,z,curY));for(const rk of rockList()){const dx=x-rk.x,dz=z-rk.z,lim=rk.r*2.4;if(Math.abs(dx)>lim||Math.abs(dz)>lim)continue;
   const g=rockGeom(rk);if(g.top<=h||g.top>curY+.4)continue;const c=Math.cos(rk.rot),s=Math.sin(rk.rot),lx=c*dx-s*dz,lz=s*dx+c*dz;

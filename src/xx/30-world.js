@@ -15,19 +15,27 @@ const T = W.tune = {
   grassH: .27,         // engine grass height S.gH (demo .75) — applied once at ready
   rockCool: .36,       // engine cliff shadow coolness S.rkCool (demo .55) — applied once at ready
   rescueDepth: 5,      // metres below the cloud top before a grounded player is carried back (live)
-  paveTerrace: 31, paveGate: 16, pavePagoda: 11   // paved radii inside the flat pads
+  paveTerrace: 31, paveGate: 16, pavePagoda: 11,  // paved radii inside the flat pads
+  forest: 1, forestMax: 900                       // [XX route] 青冥林 density multiplier (1 = 1 tree / 38 m² of canopy) and cap
 };
-const PAVE = { terrace: T.paveTerrace, gatePlaza: T.paveGate, landing: 10, pagodaE: T.pavePagoda, pagodaW: 9, lakePav: 6, maplePav: 6.5, arena: 24, bridgeW: 5, bridgeE: 5, tower: 8, shrine: 4.5, fork: 5,
+const SHENDAO = { hw: 4, z0: -46, z1: -24 };   // [XX route] (AD4) paved 神道 from the 山門 apron to the plaza paving (carved in 05 too)
+const PAVE = { terrace: T.paveTerrace, forecourt: 10, camp: 5, foot: 7, pagodaE: T.pavePagoda, pagodaW: 9, lakePav: 6, maplePav: 6.5, arena: 24, bridgeW: 5, bridgeE: 5, tower: 8, shrine: 4.5, fork: 5,
   townSquare: 9, dojoYard: 5.5, hallYard: 4, ferryQuay: 4 };   // [XX town] 鎮口 square, 武館 yard, 祠堂 yard, 南渡口 quay
 // [XX town] 煙雨鎮 (docs/modules/town.md §1.7): no random scatter inside the shelf (+4 m); hand-placed hero trees only
 const TW = W.town || null;
 const townNear = (x, z, m) => !!TW && x > TW.bbox[0] - m && x < TW.bbox[1] + m && z > TW.bbox[2] - m && z < TW.bbox[3] + m && z < -199 + m && I.townE(x, z) < 1 + m / 64;
 const vegPlot = TW && TW.props.find(p => p.id === 'vegPlot');
-// [XX town] pre-town decision world (see XX_scatter): OLD inside I.PRE.win, NEW elsewhere; keepNew = the result fits the new world
+// [XX town] pre-town decision world (see XX_scatter). [XX route] now everywhere (the uplift changes every height): OLD =
+// the pre-town, pre-route world; a result is kept when it fits the new world (old height + lift = new height, not on a new
+// path / pad / water); placement y is always the new terrain
+const RT = W.route || null, liftAt = RT ? RT.liftAt : () => 0;
 const PR = I.PRE || null, NEW = { hAt: (x, z) => hAt(x, z), inIsland: W.inIsland, isWater: W.isWater, padAt: W.padAt, pathDist: W.pathDist };
 const OLD = PR ? { hAt: PR.hAt, inIsland: (x, z) => PR.blobSD(x, z) < -6, isWater: (x, z) => PR.waterDist(x, z) < 0, padAt: PR.padAt, pathDist: PR.pathDist } : NEW;
+const PT = I.PRT || null, PRTW = PT ? { hAt: PT.hAt, inIsland: PT.inIsland, isWater: PT.isWater, padAt: PT.padAt, pathDist: PT.pathDist } : NEW;
 const WD = (x, z) => PR && PR.inWin(x, z) ? OLD : NEW;
-const keepNew = (x, z, m) => !(PR && PR.inWin(x, z)) || (Math.abs(PR.hAt(x, z) - hAt(x, z)) < .05 && !townNear(x, z, 4) && W.pathDist(x, z) >= (m || 1.5) && !W.padAt(x, z, 1) && !(hAt(x, z) < .9 && W.isWater(x, z)));
+const fitsNew = (x, z) => Math.abs(PR.hAt(x, z) + liftAt(x, z) - hAt(x, z)) < .05;
+const keepNew = (x, z, m) => !(PR && PR.inWin(x, z)) || (fitsNew(x, z) && !townNear(x, z, 4) && W.pathDist(x, z) >= (m || 1.5) && !W.padAt(x, z, 1) && !(hAt(x, z) < .9 && W.isWater(x, z)));
+const FACE = RT ? RT.face : null, inFace = (x, z, m) => !!FACE && x > FACE.x0 - (m || 0) && x < FACE.x1 + (m || 0) && z > FACE.z0 - (m || 0) && z < FACE.z1 + (m || 0);
 // hero trees: [x, z, type, tint, scale] — tint 0 jade, 1 ginkgo gold, 3 blossom pink, 4 bamboo (type 1)
 // [XX town] Jiangnan palette: camphor domes (jade, type 0) instead of the sect's golden ginkgo, small plum / peach in two courtyards
 const TOWN_TREES = [
@@ -54,17 +62,28 @@ window.XX_roadField = function worldRoadField(RF, RN, RHW) {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = fn(i - HALF, j - HALF), k = (j * RN + i) * 2; if (d < RF[k]) RF[k] = d; }
   };
   const M = 26;
-  for (const p of I.PATHS) {
-    const P = p.pts, hw = p.w * .5;
+  // [XX route] trails (packed earth / moss look): .g = 1 + 0.001 where the nearest road is a trail (engine terrain shader)
+  const putT = (x0, x1, z0, z1, fn, trail) => {
+    const i0 = Math.max(0, Math.floor(x0 + HALF)), i1 = Math.min(RN - 1, Math.ceil(x1 + HALF)), j0 = Math.max(0, Math.floor(z0 + HALF)), j1 = Math.min(RN - 1, Math.ceil(z1 + HALF));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = fn(i - HALF, j - HALF), k = (j * RN + i) * 2; if (d < RF[k]) { RF[k] = d; RF[k + 1] = trail ? 1.001 : 1; } }
+  };
+  for (const p of I.LIVE_PATHS || I.PATHS) {
+    const P = p.pts, hw = p.w * .5, tr = !!p.trail;
     for (let s = 0; s < P.length - 1; s++) {
       const ax = P[s][0], az = P[s][2], bx = P[s + 1][0], bz = P[s + 1][2];
-      put(Math.min(ax, bx) - M, Math.max(ax, bx) + M, Math.min(az, bz) - M, Math.max(az, bz) + M, (x, z) => Math.max(0, I.segDist(x, z, ax, az, bx, bz) - (hw - R)));
+      putT(Math.min(ax, bx) - M, Math.max(ax, bx) + M, Math.min(az, bz) - M, Math.max(az, bz) + M, (x, z) => Math.max(0, I.segDist(x, z, ax, az, bx, bz) - (hw - R)), tr);
     }
   }
-  for (const p of I.PADS) {
+  for (const p of I.LIVE_PADS || I.PADS) {
     const r = PAVE[p.id]; if (!r) continue;
-    put(p.x - r - M, p.x + r + M, p.z - r - M, p.z + r + M, (x, z) => Math.max(0, hyp(x - p.x, z - p.z) - (r - R)));
+    putT(p.x - r - M, p.x + r + M, p.z - r - M, p.z + r + M, (x, z) => Math.max(0, hyp(x - p.x, z - p.z) - (r - R)), false);
   }
+  // [XX route] the stair landings / turning pads are paved like the treads
+  if (I.RPADS) for (const r of I.RPADS) {
+    putT(r.bb[0] - M, r.bb[1] + M, r.bb[2] - M, r.bb[3] + M, (x, z) => Math.max(0, I.rectDist(r, x, z) + R), false);
+  }
+  // [XX route] (AD4) the 神道: an 8 m paved processional way from the 山門 apron to the plaza paving
+  if (RT) putT(-SHENDAO.hw - M, SHENDAO.hw + M, SHENDAO.z0 - M, SHENDAO.z1 + M, (x, z) => Math.max(0, Math.max(Math.abs(x) - SHENDAO.hw, SHENDAO.z0 - z, z - SHENDAO.z1) + R), false);
   // [XX town] paved round every town building (frontage + 1.4 m, the compound yards inside): no lawn strips between the
   // quay streets and the plinths. Farms and the 沈家小院 keep packed earth (bare, see the mask).
   if (TW) for (const L of I.TOWN_LOTS) {
@@ -76,13 +95,19 @@ window.XX_roadField = function worldRoadField(RF, RN, RHW) {
 };
 
 // ------------------------------------------------------------------ hook 14: grass / flower / dry mask
+const PADS_L = I.LIVE_PADS || I.PADS;
+// [XX route] the 靈竹林 zone shrank (r 68 → 52, off the new cliff) — the grove and the ground mask keep the old geometry, so
+// the scatter RNG stream and the grove stay as they were (dropped only where the ground moved)
+const BAMBOO_SC = { id: 'bamboo', x: -122, z: -128, r: 68 };
+const forestK = (x, z) => RT ? RT.forestMask(x, z) : 0;
 window.XX_mask = function worldMask(m) {
   const { data, N, CELL, HALF, H, gn, fn } = m;
-  const maple = zoneById('maple'), bamboo = zoneById('bamboo'), sword = zoneById('swordTomb'), cold = zoneById('coldPool');
+  const fmK = new Float32Array(N * N);
+  const maple = zoneById('maple'), bamboo = BAMBOO_SC, sword = zoneById('swordTomb'), cold = zoneById('coldPool');
   for (let j = 0; j < N; j++) {
     const z = -HALF + j * CELL;
     for (let i = 0; i < N; i++) {
-      const x = -HALF + i * CELL, k = j * N + i, h = H[k], o = k * 4;
+      const x = -HALF + i * CELL, k = j * N + i, h = H[k], o = k * 4; let faceK = 0;
       if (h < CY + 3) { data[o] = data[o + 1] = 0; data[o + 2] = 90; continue; }
       const hl = H[j * N + Math.max(i - 1, 0)], hr = H[j * N + Math.min(i + 1, N - 1)], hd = H[Math.max(j - 1, 0) * N + i], hu = H[Math.min(j + 1, N - 1) * N + i];
       const gx = (hr - hl) / (2 * CELL), gz = (hu - hd) / (2 * CELL), ny = 1 / Math.sqrt(1 + gx * gx + gz * gz);
@@ -99,18 +124,34 @@ window.XX_mask = function worldMask(m) {
         if (vegPlot && Math.abs(x - vegPlot.x) < 5.5 && Math.abs(z - vegPlot.z) < 4) { g = 0; tn = 2; }
       }
       // paved pads stay bare
-      for (const p of I.PADS) { const r = PAVE[p.id]; if (!r) continue; const d = hyp(x - p.x, z - p.z); if (d < r + 2) g *= ss(r - 1.5, r + 1.5, d); }
+      for (const p of PADS_L) { const r = PAVE[p.id]; if (!r) continue; const d = hyp(x - p.x, z - p.z); if (d < r + 2) g *= ss(r - 1.5, r + 1.5, d); }
+      // [XX route] (AD10 / AD15) no grass on the stair treads, landings, turning pads, the 山門 apron and the 神道; the camp is a
+      // trodden lawn (short, sparse), the foot pad bare
+      if (RT && x > -70 && x < 70 && z > -178 && z < -36) {
+        const sd0 = RT.stair.stepAt(x, z).d;
+        if (sd0 < 5.2) g = 0;
+        else if (inFace(x, z) && z < -60) faceK = 1;   // (AD7) the rock shelves of the face: sparse tufts, mossy / dry tones, not lawn ribbons
+        else for (const r of I.RPADS) { if (x < r.bb[0] || x > r.bb[1] || z < r.bb[2] || z > r.bb[3]) continue; const e = I.rectDist(r, x, z); if (e < 2) g *= ss(.5, 2, e); }
+        if (Math.abs(x) < SHENDAO.hw + 2.5 && z > SHENDAO.z0 - 2 && z < SHENDAO.z1) g *= ss(SHENDAO.hw, SHENDAO.hw + 2.5, Math.abs(x));
+      }
+      if (RT && x > -106 && x < -28 && z > -190 && z < -126) { const dc = hyp(x + 70, z + 158), df = hyp(x + 42, z + 166); g *= lerp(.22, 1, ss(9, 15, dc)) * lerp(.45, 1, ss(14, 30, dc)) * ss(7, 10.5, df); }
+      // [XX route] forest floor: darker, mossy, short sparse grass under the canopy, no flowers, not dry
+      if (faceK) g *= .38;
+      const fm = forestK(x, z); if (fm > 0) { g *= 1 - .55 * fm; fmK[k] = fm; }
       let fnv = ss(.1, .45, fbm(x * .018 + 30, z * .018, 2)) * .75; if (tn) fnv *= .2; let fl = fnv;
       for (const q of MEADOWS) { const d = hyp(x - q.x, z - q.z); if (d < q.r1 + 6) { const w = ss(q.r0 - 3, q.r0 + 2, d) * (1 - ss(q.r1 - 2, q.r1 + 6, d)); fl = Math.max(fl, q.k * w); if (q.g) g *= lerp(1, q.g, w); } }
       if (inZone(sword, x, z, 10)) { fl *= .15; g *= .7; }
       if (inZone(cold, x, z)) fl *= .5;
+      if (fmK[k] > 0) fl *= 1 - fmK[k];
       fn[k] = fl; fl *= g;
       let dry = clamp(fbm(x * .009 + 90, z * .009 - 40, 2) * .42 + .14, 0, 1);   // [visual] softer, smaller dry blotches
       if (maple) dry = Math.max(dry, .85 * (1 - ss(maple.r * .7, maple.r + 25, hyp(x - maple.x, z - maple.z))));
       if (sword) dry = Math.max(dry, .9 * (1 - ss(sword.r * .8, sword.r + 30, hyp(x - sword.x, z - sword.z))));
       if (bamboo) dry *= ss(bamboo.r * .6, bamboo.r + 20, hyp(x - bamboo.x, z - bamboo.z));
       if (tn === 2) dry = 0;
-      data[o] = g * 255; data[o + 1] = fl * 255; data[o + 2] = dry * 255; data[o + 3] = 0;
+      if (fmK[k] > 0) dry *= 1 - .8 * fmK[k];
+      if (faceK) { dry = Math.max(dry, .5 + .3 * ss(-.3, .4, fbm(x * .05 + 11, z * .05 - 3, 2))); fl *= .2; }
+      data[o] = g * 255; data[o + 1] = fl * 255; data[o + 2] = dry * 255; data[o + 3] = fmK[k] * 70;   // [XX route] canopy shade (AO; the engine stamps tree / rock AO on top)
     }
   }
   return true;
@@ -125,22 +166,26 @@ window.XX_scatter = function worldScatter(ctx) {
   // sequences — and with them every tree and rock outside the town — stay exactly as before; a result that does not fit the
   // new terrain is kept as a ghost (still blocks `near` / `rockOk`, like before) but not placed. New land gets its own pass.
   const slopeAt = (x, z, e, w) => { const H = (w || WD(x, z)).hAt; return hyp(H(x + e, z) - H(x - e, z), H(x, z + e) - H(x, z - e)) / (2 * e); };
-  const maple = zoneById('maple'), bamboo = zoneById('bamboo'), sword = zoneById('swordTomb'), cold = zoneById('coldPool');
+  const maple = zoneById('maple'), bamboo = BAMBOO_SC, sword = zoneById('swordTomb'), cold = zoneById('coldPool');
   const grid = new Map(), key = (x, z) => (Math.floor(x / 6) + 200) * 1000 + Math.floor(z / 6) + 200;
   const near = (x, z, d) => { const cx = Math.floor(x / 6), cz = Math.floor(z / 6); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = grid.get((cx + a + 200) * 1000 + cz + b + 200); if (L) for (const t of L) if (hyp(t.x - x, t.z - z) < d) return true; } return false; };
   // [integration] keep trees off the structures the arch module adds outside W.sites pads and open the view of 摘星樓
   // (tower pad r 11: canopies of bamboo / pines within ~24 m hid the whole building)
-  const CLEAR = [[-224, -24, 24], [-40.9, -11.9, 8], [0, -3, 6]];
+  const CLEAR = [[-224, -24, 24], [-40.9, -11.9, 8], [0, -3, 6],
+    [-46, -169, 10], [-57, -164, 7], [-33, -163, 7]];   // [XX route] (AD10) the view from the camp to the 天梯 牌坊 and the first flight
   const add = (t) => {
     if (!t.hero) for (const c of CLEAR) if (hyp(t.x - c[0], t.z - c[1]) < c[2]) return;
-    if (t.hero || t.nl || keepNew(t.x, t.z)) { if (!t.hero && !t.nl && PR && PR.inWin(t.x, t.z)) t.y = hAt(t.x, t.z) - .15 - .1 * t.s; trees.push(t); } else ghosts++;
+    const keep = t.hero ? true : t.nl ? !nlGhost : t.sp ? spireKeep(t.x, t.z) : keepNew(t.x, t.z);
+    if (keep) { if (!t.hero && !t.nl && PR && PR.inWin(t.x, t.z)) t.y = hAt(t.x, t.z) - .15 - .1 * t.s; trees.push(t); } else ghosts++;
     const k = key(t.x, t.z); let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(t);
   };
-  let ghosts = 0;
+  let ghosts = 0, nlGhost = false;
+  // [XX route] pines on spire crowns: the crowns were lifted / raised with the massif, keep the pine where the crown still is
+  const spireKeep = (x, z) => { const h = hAt(x, z); return h > CY + 26 && !inFace(x, z, 4) && slopeAt(x, z, 2, NEW) < 1.25 && !W.padAt(x, z, 4) && W.pathDist(x, z) > 3; };
   // keep the vista from the terrace towards the great waterfall open
   const vista = (x, z) => x < -28 && x > -72 && Math.abs(z + 2) < 20 + (-28 - x) * .25;
   function groundOk(x, z, maxSlope, pathM, padM, w) {
-    if (Math.abs(x) > 330 || Math.abs(z) > 330) return -1e9;
+    if (Math.abs(x) > 330 || Math.abs(z) > (w === NEW ? 362 : 330)) return -1e9;     // (NEW: [XX route] the forest lobe reaches z -352)
     w = w || WD(x, z);
     const h = w.hAt(x, z);
     if (h < CY + 7 || !w.inIsland(x, z)) return -1e9;
@@ -149,10 +194,11 @@ window.XX_scatter = function worldScatter(ctx) {
     if (w.padAt(x, z, padM)) return -1e9;
     if (w.pathDist(x, z) < pathM) return -1e9;
     if (W.chasmDist(x, z) < 15) return -1e9;
-    if (w === NEW && townNear(x, z, 4)) return -1e9;           // [XX town] no random scatter on the town shelf (new-land pass)
+    if ((w === NEW || w === PRTW) && townNear(x, z, 4)) return -1e9;           // [XX town] no random scatter on the town shelf (new-land pass)
     return h;
   }
-  const tree = (x, z, h, type, tint, s, hero, rg) => { const t = { x, z, y: h - .15 - .1 * s, s, seed: tint + (rg || rnd)() * .98, rot: (rg || rnd)() * 6.283, type, hero: !!hero }; if (rg) { t.nl = true; } add(t); if (t.nl) delete t.nl; };
+  let spT = false;
+  const tree = (x, z, h, type, tint, s, hero, rg) => { const t = { x, z, y: h - .15 - .1 * s, s, seed: tint + (rg || rnd)() * .98, rot: (rg || rnd)() * 6.283, type, hero: !!hero }; if (rg) { t.nl = true; } if (spT) t.sp = true; add(t); if (t.nl) delete t.nl; if (t.sp) delete t.sp; return t; };
   const NT = n => Math.round(n * T.trees);
 
   // 1. hand-placed: the great ginkgo on the terrace, blossom ring, gate pines
@@ -163,7 +209,8 @@ window.XX_scatter = function worldScatter(ctx) {
     [100, 26, 0, 1, 1.2], [124, 2, 2, 0, 1.2], [122, 28, 0, 2, 1.0], [-58, 80, 0, 1, 1.1], [-80, 97, 2, 0, 1.1], [170, -60, 0, 2, 1.3], [186, -78, 0, 1, 1.1],
     [-218, -12, 2, 0, 1.1], [-232, -34, 2, 0, .95]
   ];
-  for (const f of fixed) { const h = hAt(f[0], f[1]); if (h > CY + 6) tree(f[0], f[1], h, f[2], f[3], f[4], f[5]); }
+  // [XX route] decided on the pre-route ground (WD) so the shared RNG stream stays as it was; keepNew drops the ones whose ground moved
+  for (const f of fixed) { const h = WD(f[0], f[1]).hAt(f[0], f[1]); if (h > CY + 6) tree(f[0], f[1], h, f[2], f[3], f[4], f[5]); }
   // 2. 靈竹林: dense bamboo clumps (type 1 + bamboo tint)
   if (bamboo) {
     let clumps = 0, tries = 0;
@@ -230,14 +277,14 @@ window.XX_scatter = function worldScatter(ctx) {
       const a = rnd() * 6.283, d = Math.sqrt(rnd()) * sp.r * .95, x = sp.x + Math.cos(a) * d, z = sp.z + Math.sin(a) * d;
       if (Math.abs(x) > 490 || Math.abs(z) > 490) continue;
       const w = WD(x, z), h = w.hAt(x, z); if (h < CY + 26 || slopeAt(x, z, 2, w) > 1.25 || near(x, z, 4) || w.padAt(x, z, 4)) continue;
-      tree(x, z, h, 2, 0, R(.9, 1.7) * (sp.outer ? 1.25 : 1)); m++;
+      spT = true; tree(x, z, h, 2, 0, R(.9, 1.7) * (sp.outer ? 1.25 : 1)); spT = false; m++;
     }
   }
 
   // ---- rocks
   const rgrid = [];
   const rockOk = (x, z, r) => { for (const q of rgrid) if (hyp(q.x - x, q.z - z) < (q.r + r) * 1.1) return false; return true; };
-  const rock = (x, z, r, syK, vi, sink, rg) => { rg = rg || rnd; const h = hAt(x, z); const o = { x, z, y: h - r * (sink == null ? .25 : sink), r, sy: r * syK, seed: rg(), rot: rg() * 6.283 }; if (vi != null) o.vi = vi; if (rg || keepNew(x, z, r + 1)) rocks.push(o); else ghosts++; rgrid.push(o); return o; };
+  const rock = (x, z, r, syK, vi, sink, rg, ghost) => { const own = !!rg; rg = rg || rnd; const h = hAt(x, z); const o = { x, z, y: h - r * (sink == null ? .25 : sink), r, sy: r * syK, seed: rg(), rot: rg() * 6.283 }; if (vi != null) o.vi = vi; if (own ? !ghost : keepNew(x, z, r + 1)) rocks.push(o); else ghosts++; rgrid.push(o); return o; };
   const NR = n => Math.round(n * T.rocks);
   // sword tomb: a ring of standing stone blades around the arena + scattered shards
   if (sword) {
@@ -278,27 +325,123 @@ window.XX_scatter = function worldScatter(ctx) {
   // 7. [XX town] new land (the shelf's margins, the farm belts, the scarp ends, the south rim) — own RNG, after everything else
   if (PR) {
     const rg = XX.rng ? XX.rng(20261216) : Math.random, Rg = (a, b) => a + rg() * (b - a), nl = W.newLand = { trees: 0, rocks: 0, ghosts };
+    // [XX route] decided on the post-town, pre-route world (PRTW): the same trees as before; one that no longer fits is a ghost
+    const fitsT = (x, z, m) => Math.abs(PRTW.hAt(x, z) - hAt(x, z)) < .05 && W.pathDist(x, z) >= (m || 1.5) && !W.padAt(x, z, 1);
     let n = 0, tries = 0;
     while (n < 26 && tries++ < 4000) {
       const x = Rg(PR.win[0], PR.win[1]), z = Rg(PR.win[2], PR.win[3]);
-      if (Math.abs(PR.hAt(x, z) - hAt(x, z)) < .05) continue;                 // only where the terrain is new
-      const h = groundOk(x, z, .48, 3.5, 3.5, NEW); if (h < -1e8 || near(x, z, 7)) continue;
+      if (Math.abs(PR.hAt(x, z) - PRTW.hAt(x, z)) < .05) continue;                 // only where the terrain is new
+      const h = groundOk(x, z, .48, 3.5, 3.5, PRTW); if (h < -1e8 || near(x, z, 7)) continue;
+      nlGhost = !fitsT(x, z);
       const u = rg(), type = u < .3 ? 2 : 0, t1 = rg(), sc = Rg(.8, 1.25);
       if (TW && townNear(x, z, 40)) {   // [XX town] round the town: camphor domes and bamboo, never the sect's poplars / ginkgo
-        if (type === 2) { for (let b = 0; b < 4; b++) { const a = b * 1.7 + t1 * 6, bx = x + Math.cos(a) * 1.1, bz = z + Math.sin(a) * 1.1; tree(bx, bz, hAt(bx, bz), 1, 4, .75 + .1 * b, false, rg); } }
+        if (type === 2) { for (let b = 0; b < 4; b++) { const a = b * 1.7 + t1 * 6, bx = x + Math.cos(a) * 1.1, bz = z + Math.sin(a) * 1.1; nlGhost = !fitsT(bx, bz); tree(bx, bz, hAt(bx, bz), 1, 4, .75 + .1 * b, false, rg); } }
         else tree(x, z, h, 0, 0, sc * 1.1, false, rg);
       } else tree(x, z, h, type, type === 0 && t1 < .25 ? 1 : 0, sc, false, rg);
       n++;
     }
+    nlGhost = false;
     nl.trees = n; n = 0; tries = 0;
     while (n < 10 && tries++ < 3000) {
       const x = Rg(PR.win[0], PR.win[1]), z = Rg(PR.win[2], PR.win[3]);
-      if (Math.abs(PR.hAt(x, z) - hAt(x, z)) < .05) continue;
-      const h = groundOk(x, z, .7, 2.6, 2.5, NEW); if (h < -1e8) continue;
+      if (Math.abs(PR.hAt(x, z) - PRTW.hAt(x, z)) < .05) continue;
+      const h = groundOk(x, z, .7, 2.6, 2.5, PRTW); if (h < -1e8) continue;
       const r = rg() < .3 ? Rg(1.6, 3.2) : Rg(.5, 1.3); if (!rockOk(x, z, r) || near(x, z, r + 1.2)) continue;
-      rock(x, z, r, Rg(.55, .9), null, null, rg); n++;
+      rock(x, z, r, Rg(.55, .9), null, null, rg, !fitsT(x, z, r + 1)); n++;
     }
     nl.rocks = n;
+  }
+  // 8. [XX route] the route's new land: 青冥林 (dense dark forest), the rift lips, the camp belt, the face, the new cliffs —
+  // own RNG, after everything else (docs/modules/route.md §2.7)
+  function routePass() {
+    const rg = XX.rng ? XX.rng(20261217) : Math.random, Rg = (a, b) => a + rg() * (b - a), rs = W.routeScatter = { trees: 0, rocks: 0, forest: 0, face: 0 };
+    const changed = (x, z) => !fitsNew(x, z);
+    const fz = RT.forest.zones.map(zoneById).filter(Boolean);
+    // 8a. hero trees of the deep wood: 千年古樟 and three gate giants along the trail
+    const HERO = [[-168, -300, 0, 3.4], [-132, -266, 0, 2.6], [-200, -273, 0, 2.6], [-247, -224, 2, 2.6]];
+    for (const f of HERO) { nlGhost = false; const h = hAt(f[0], f[1]); const t = tree(f[0], f[1], h, f[2], 5, f[3], true, rg); t.big = true; }
+    // 8b. forest: target 1 tree / 38 m², min spacing 4.2 m (tune.forest), species mix 55 % dark pine / fir, 30 % broadleaf,
+    // 10 % gnarled old trees, 5 % young pines; never on trails (±3 m), clearings, pads, water or steep ground
+    const BB = [-320, -60, -360, -60], area = (BB[1] - BB[0]) * (BB[3] - BB[2]);
+    const target = Math.round(area / 38 * T.forest), cap = NT(T.forestMax);
+    let n = 0, tries = 0;
+    while (n < cap && tries++ < target * 3) {
+      const x = Rg(BB[0], BB[1]), z = Rg(BB[2], BB[3]), fm = forestK(x, z);
+      if (fm < .2 || rg() > fm) continue;
+      if (inZone(bamboo, x, z, -6)) continue;                                // 靈竹林 keeps its bamboo
+      const h = groundOk(x, z, .62, 3, 1.5, NEW); if (h < -1e8 || h > 40) continue;
+      if (RT.trailDist(x, z) < 3 || near(x, z, 4.2)) continue;
+      const u = rg(), sc = Rg(.85, 1.3);
+      let type = 2, s = sc * 1.1;
+      if (u < .55) { type = 2; s = sc * Rg(1, 1.35); } else if (u < .85) { type = 0; s = sc; } else if (u < .95) { type = 0; s = Rg(1.6, 2.2); if (near(x, z, 7)) continue; } else { type = 2; s = sc * .75; }
+      nlGhost = false; const t = tree(x, z, h, type, 5, s, false, rg); n++;
+      // trail canopy: trees 3-7 m off a trail lean 4-8° toward it (arching tunnel)
+      const td = RT.trailDist(x, z);
+      if (td < 7) { const e = .8, gx = RT.trailDist(x + e, z) - RT.trailDist(x - e, z), gz = RT.trailDist(x, z + e) - RT.trailDist(x, z - e), gl = hyp(gx, gz) || 1, a = Rg(.05, .10); t.lx = -gx / gl * a; t.lz = -gz / gl * a; }
+    }
+    rs.forest = n;
+    // 8c. the rest of the changed land (rift lips, camp belt, the foot apron, new massif edges): sparse pines / broadleaf
+    n = 0; tries = 0;
+    while (n < NT(70) && tries++ < 9000) {
+      const x = Rg(-320, 200), z = Rg(-360, 60);
+      if (forestK(x, z) > .05 || inFace(x, z, 2) || !changed(x, z)) continue;
+      const h = groundOk(x, z, .48, 3.5, 3.5, NEW); if (h < -1e8 || near(x, z, 6.5) || townNear(x, z, 6)) continue;
+      const u = rg(); nlGhost = false; tree(x, z, h, u < .6 ? 2 : 0, 0, Rg(.85, 1.35), false, rg); n++;
+    }
+    rs.trees = n;
+    // 8d. the stair face: two pines at the corners of each turning pad, ≤ 30 hanging pines in cracks of the cliff bands
+    const ST = RT.stair; let nf = 0;
+    for (const t of ST.turns.concat(ST.landings.filter(q => q.id === 'L2' || q.id === 'L9'))) {
+      for (const sx of [-1, 1]) { const x = t.x + sx * 3.6, z = t.z + 7.6; const h = hAt(x, z); if (ST.stepAt(x, z).d < 4.6) continue; nlGhost = false; tree(x, z, h, 2, 0, Rg(.8, 1.05), true, rg); nf++; }
+    }
+    for (let k = 0, m = 0; k < 900 && m < 30; k++) {
+      const x = Rg(FACE.x0, FACE.x1), z = Rg(FACE.z0, FACE.z1), h = hAt(x, z), sl = slopeAt(x, z, 1.2, NEW);
+      if (sl < 2.2 || ST.stepAt(x, z).d < 6 || near(x, z, 7)) continue;
+      // a crack: just below a lip (the ground 1.5 m uphill is much higher), leaning outward
+      const e = 1.2, gx = hAt(x + e, z) - hAt(x - e, z), gz = hAt(x, z + e) - hAt(x, z - e), gl = hyp(gx, gz) || 1;
+      nlGhost = false; const t = tree(x, z, h + .4, 2, 0, Rg(.6, .9), true, rg); t.lx = -gx / gl * .32; t.lz = -gz / gl * .32; m++; nf++;
+    }
+    // (AD7) more clinging pines on the face (own stream: the rest of the route pass keeps its RNG) and boulders along the
+    // shelf lips so the ledges read as rock terraces rather than flat green ribbons
+    { const r2 = XX.rng ? XX.rng(20261219) : Math.random, R2 = (a, b) => a + r2() * (b - a); let m2 = 0, mr = 0;
+      for (let k = 0; k < 2400 && (m2 < 34 || mr < 46); k++) {
+        const x = R2(FACE.x0 + 2, FACE.x1 - 2), z = R2(FACE.z0 + 10, FACE.z1 - 4), h = hAt(x, z), q = ST.stepAt(x, z);
+        if (q.d < 7 || W.padAt(x, z, 3)) continue;
+        const e = 1.6, gx = hAt(x + e, z) - hAt(x - e, z), gz = hAt(x, z + e) - hAt(x, z - e), gl = hyp(gx, gz) || 1, sl = gl / (2 * e);
+        if (m2 < 34 && sl > 1.15 && !near(x, z, 6)) { nlGhost = false; const t = tree(x, z, h + .3, k % 3 ? 2 : 0, 0, R2(.55, .85), true, r2); t.lx = -gx / gl * .3; t.lz = -gz / gl * .3; m2++; nf++; continue; }
+        // a lip: flat here, a drop 2.5 m outward (downhill)
+        if (mr < 46 && sl < .5) {
+          const drop = h - hAt(x, z - 2.6);
+          if (drop > 2.5 && rockOk(x, z, 1.2)) { rock(x, z, R2(.7, 1.4), R2(.55, .9), null, .35, r2); mr++; }
+        }
+      }
+      rs.faceRocks = mr; }
+    rs.face = nf;
+    // 8e. mossy boulders in the forest (6-10 large) and stones round the den and pond
+    n = 0; tries = 0;
+    while (n < 9 && tries++ < 2000) {
+      const x = Rg(-310, -90), z = Rg(-350, -90); if (forestK(x, z) < .35) continue;
+      const h = groundOk(x, z, .5, 3, 3, NEW); if (h < -1e8) continue;
+      const r = Rg(2.2, 4.2); if (!rockOk(x, z, r) || near(x, z, r + 1.5) || RT.trailDist(x, z) < r + 2) continue;
+      rock(x, z, r, Rg(.6, .95), null, .3, rg); n++;
+    }
+    // (AD17) 墨潭 enclosed: a ring of dark firs and old trees on the far (sea) side of the pond, so it reads as a forest tarn
+    { const P0 = RT.forest.pond, r3 = XX.rng ? XX.rng(20261220) : Math.random; let m3 = 0;
+      for (let k = 0; k < 160 && m3 < 14; k++) {
+        const a = -2.9 + r3() * 2.6, d = P0.r + 4 + r3() * 7, x = P0.x + Math.cos(a) * d, z = P0.z + Math.sin(a) * d;
+        const h = hAt(x, z); if (!(h > 2) || !W.inIsland(x, z) || near(x, z, 3.6) || RT.trailDist(x, z) < 3) continue;
+        nlGhost = false; tree(x, z, h, k % 4 ? 2 : 0, 5, .95 + r3() * (k % 5 ? .45 : 1.1), true, r3); m3++;
+      } }
+    for (const c of [[-284, -246, 17, 12], [-199, -309, 14.5, 9]]) {
+      let m = 0; for (let k = 0; k < 200 && m < c[3]; k++) {
+        const a = rg() * 6.283, d = c[2] + Rg(-1.5, 2.5), x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d;
+        if (Math.abs(Math.atan2(z - c[1], x - c[0])) < .55 && c[3] > 10) continue;      // the den entrance (east)
+        if (RT.trailDist(x, z) < 2.5) continue;
+        const r = Rg(1.0, 2.4); if (!rockOk(x, z, r)) continue; rock(x, z, r, Rg(.7, 1.1), null, .3, rg); m++; n++;
+      }
+    }
+    rs.rocks = n;
+    nlGhost = false;
   }
   // 1b. [XX town] hero trees and bamboo clumps of 煙雨鎮 (willows are meshed by the town module, not engine trees)
   if (TW) {
@@ -323,13 +466,14 @@ window.XX_scatter = function worldScatter(ctx) {
     }
   }
 
+  if (PR && RT) routePass();      // [XX route] after the town's hero trees (their RNG / near grid stay as before)
   return true;       // skip the demo scatter
 };
 
 // hook 15: keep the engine's auto-placed cliff boulders off paths, stairs and pads
 // (inside the town window the decision is the pre-town one; XX_rockKeep then vetoes boulders that no longer fit — the engine's RNG sequence is kept)
 window.XX_rockOk = function worldRockOk(x, z, r) { const w = WD(x, z); return !(w.pathDist(x, z) < r + 1.6 || w.padAt(x, z, r + 1)); };
-window.XX_rockKeep = function worldRockKeep(x, z, r) { return keepNew(x, z, r + 1.6) && !townNear(x, z, r + 4) && !(PR && PR.inWin(x, z) && Math.abs(PR.hAt(x + r, z) - hAt(x + r, z)) + Math.abs(PR.hAt(x - r, z) - hAt(x - r, z)) > .1); };
+window.XX_rockKeep = function worldRockKeep(x, z, r) { return keepNew(x, z, r + 1.6) && !townNear(x, z, r + 4) && !inFace(x, z, r + 2) && !(PR && PR.inWin(x, z) && Math.abs(PR.hAt(x + r, z) + liftAt(x + r, z) - hAt(x + r, z)) + Math.abs(PR.hAt(x - r, z) + liftAt(x - r, z) - hAt(x - r, z)) > .1); };
 
 // ------------------------------------------------------------------ runtime
 XX.onReady(function worldInit() {
@@ -430,6 +574,26 @@ void main(){xwMain();o.a*=smoothstep(xwFade.x,xwFade.y,vPos.y);}`;
       }
     } else fallT = 0;
   });
+
+  // ---- [XX route] the stair face: the rock between the legs cannot be scaled (jump-spamming up the bilinear cliff); a player
+  // who scrambles onto rock above the nearest tread slips back to the last tread / landing they stood on
+  if (RT && RT.stair) {
+    const ST = RT.stair, lastStep = { x: 0, z: 0, ok: false };
+    XX.tick.push(function worldFaceGuard() {
+      const P = S.player; if (!P || P.fly) return;
+      if (!inFace(P.x, P.z)) { lastStep.ok = false; return; }
+      const q = ST.stepAt(P.x, P.z), ty = ST.posAt(q.step).y;
+      // (W-1) beside the treads only counts as the stair when the player is at tread height (the bilinear bank next to a
+      // landing exit rises 3-8 m within 4.3 m of the centreline)
+      if (W.padAt(P.x, P.z, .2) || (q.d < 4.3 && P.y < ty + 1.3)) { if (!P.air) { lastStep.x = P.x; lastStep.z = P.z; lastStep.ok = true; } return; }
+      if (P.air || !lastStep.ok) return;
+      if (hAt(P.x, P.z) > ty + 2.5 || (q.d < 4.3 && P.y > ty + 1.3)) {
+        XX.teleport(lastStep.x, lastStep.z, P.yaw);
+        XX.emit('faceSlip', { x: lastStep.x, z: lastStep.z });
+        if (XX.ui && XX.ui.toast) XX.ui.toast('山壁陡峭，無處攀援');
+      }
+    });
+  }
 
   // ---- helpers for other modules (need the baked terrain)
   const slope = (x, z) => hyp(hAt(x + 1.5, z) - hAt(x - 1.5, z), hAt(x, z + 1.5) - hAt(x, z - 1.5)) / 3;

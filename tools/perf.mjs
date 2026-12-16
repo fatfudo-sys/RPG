@@ -53,7 +53,7 @@ const PACK = (types, lv) => `V.pack=[];for(const t of ${JSON.stringify(types)}){
 const VIEWS = [
   { id: 'spawn', name: '出生點觀瀑台 (spawn vista)', x: -37, z: -3, yaw: -1.42, cam: [-1.42, -.12, 7] },
   { id: 'hall', name: '宗門廣場‧主殿 (hall plaza)', x: 0, z: -14, yaw: 0, cam: [0, -.06, 9] },
-  { id: 'gate', name: '山門+登仙階 (gate + stairs)', x: 0, z: -193, yaw: 0, cam: [0, .06, 9] },
+  { id: 'tianti', name: '問道坪望千級天梯 (camp below the 1000-step stairway; was gate)', x: -66, z: -158, yaw: .9, cam: [.9, .12, 9] },   // [XX route]
   { id: 'rim', name: '廣場東南緣望雲海 (rim over cloud sea)', x: 31, z: -31, yaw: 2.2, cam: [2.2, -.16, 8] },
   { id: 'lake', name: '碧玉湖+雲夢飛瀑 (lake + waterfall)', x: -82, z: 24, yaw: -1.75, cam: [-1.75, -.04, 8] },
   { id: 'bamboo', name: '靈竹林遇敵 (bamboo grove, 6 enemies)', x: -100, z: -140, yaw: -1.07, cam: [-1.07, -.14, 8],
@@ -73,10 +73,22 @@ const VIEWS = [
     sustain: 'P.fly=true;P.air=true;if(P.y<V.flyY)P.y=V.flyY;P.vy=0;' },
   // [XX town] 煙雨鎮 views (extra: run with --views town,gateVista …)
   { id: 'town', name: '煙雨鎮鎮口望玉帶河 (town square looking down the canal)', extra: true, x: 0, z: -226, yaw: Math.PI, cam: [Math.PI, -.1, 9] },
-  { id: 'gateVista', name: '望鎮台俯瞰煙雨鎮 (gate plaza rim over the town)', extra: true, x: 0, z: -195, yaw: Math.PI, cam: [Math.PI, -.2, 9] },
+  // [XX route] (AD11) moved from (0,-195) — that spot is now inside the 雲隙 rift — onto the 望鎮台 balcony; NOT comparable with
+  // pre-route / route-W numbers of the same id. townUp: from the town's north edge looking up at the 千級天梯 across the rift.
+  { id: 'gateVista', name: '望鎮台俯瞰煙雨鎮 (望鎮台 balcony over the town; moved 2026-12, re-baselined)', extra: true, x: 8, z: -207, yaw: Math.PI, cam: [Math.PI, -.2, 9] },
+  { id: 'townUp', name: '鎮北仰望千級天梯 (town north edge looking up at the stairway)', extra: true, x: -4, z: -214, yaw: -.15, cam: [-.15, .14, 9] },
   { id: 'townBridge', name: '玉帶巷望玉帶橋黃昏 (lane onto the arch bridge at dusk)', extra: true, x: 22, z: -262, yaw: -Math.PI / 2, cam: [-Math.PI / 2, -.08, 8], tod: 18.5 },
   { id: 'townNight', name: '東岸回春堂夜燈 (east quay lanterns at night)', extra: true, x: 13, z: -256, yaw: Math.PI, cam: [Math.PI, -.06, 8], tod: 21.5 },
-  { id: 'townVista', name: '半山亭遠眺煙雨鎮 (mountain path over the town)', extra: true, x: 4, z: -101, yaw: Math.PI, cam: [Math.PI, -.12, 8] }
+  { id: 'huiwang', name: '回望台(第二百級)遠眺煙雨鎮 (stair landing L2 over the town; was townVista)', extra: true, x: 43, z: -150, yaw: Math.PI, cam: [Math.PI, -.12, 8] },
+  // [XX route] 登仙之路 views (extra)
+  { id: 'forest', name: '青冥林古道 (forest trail near the old camphor)', extra: true, x: -185, z: -276, yaw: -1.9, cam: [-1.9, -.04, 7] },
+  { id: 'stairsMid', name: '千級天梯第五百級「雲中」 (stairway landing L5)', extra: true, x: -19, z: -113, yaw: 1.5, cam: [1.5, .05, 8] },
+  { id: 'gateTop', name: '山門前回望千級天梯 (forecourt looking down the stairway)', extra: true, x: 0, z: -58, yaw: Math.PI, cam: [Math.PI, -.28, 9] },
+  // [XX route] lane B views (extra): forest at night (fireflies, mushroom glow), mid-stairway looking up, 選拔 plaza, 虎嘯岩
+  { id: 'forestNight', name: '青冥林古道夜 (forest trail at night: fireflies)', extra: true, x: -185, z: -276, yaw: -1.9, cam: [-1.9, -.04, 7], tod: 22 },
+  { id: 'tiantiMid', name: '千級天梯中段仰望 (mid-stairway looking up toward the gate)', extra: true, x: -19, z: -113, yaw: 0, cam: [0, .05, 8] },
+  { id: 'plaza', name: '選拔廣場‧測靈碑+比武台 (selection plaza: stele + duel ring)', extra: true, x: 0, z: -30, yaw: 0, cam: [0, -.1, 11] },
+  { id: 'den', name: '虎嘯岩 (tiger den clearing)', extra: true, x: -268, z: -246, yaw: -Math.PI / 2, cam: [-Math.PI / 2, -.04, 8] }
 ];
 if (A.list) { for (const v of VIEWS) console.log(v.id.padEnd(8), v.name); process.exit(0); }
 const QUALITIES = ['low', 'med', 'high', 'ultra'], DEFAULT_Q = 'med';

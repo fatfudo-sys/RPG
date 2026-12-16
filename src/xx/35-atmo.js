@@ -83,7 +83,22 @@ function gradeLight(L) {
   L.fogK = (L.fogK == null ? 1 : L.fogK) * cfg.fog * p.fogK;
   XA4[0] = CS.y + 3; XA4[1] = .011 * cfg.mist * p.mistK; XA4[2] = 1 / Math.max(4, cfg.mistFalloff); XA4[3] = clamp(cfg.sky, 0, 1);
   L.xa = XA4;
-  A.lamp = p.lamp; A.night = night;
+  // [XX route] 青冥林 mood (docs/modules/route.md §6.3): under the canopy the air thickens, the sun dims, the shade turns blue-green
+  const fm = FOREST.k;
+  if (fm > .002) {
+    L.fogK *= 1 + .8 * fm; XA4[1] *= 1 + .6 * fm;
+    SUNV[0] *= 1 - .22 * fm; SUNV[1] *= 1 - .18 * fm; SUNV[2] *= 1 - .2 * fm;
+    AMBV[0] = p.amb[0] * (1 - .16 * fm); AMBV[1] = p.amb[1] * (1 + .04 * fm); AMBV[2] = p.amb[2] * (1 - .04 * fm); L.amb = AMBV;
+  }
+  A.lamp = p.lamp; A.night = night; A.forest = fm;
+}
+const AMBV = [0, 0, 0];
+const FOREST = { k: 0, t: 0, acc: 1 };
+function forestTick(dt) {
+  const RWd = XX.route && XX.route.world; if (!RWd || !RWd.forestMask || typeof S === 'undefined' || !S.cam) return;
+  FOREST.acc += dt;
+  if (FOREST.acc >= .2) { FOREST.acc = 0; const c = S.cam.pos; let m = 0; try { m = RWd.forestMask(c[0], c[2]) * .6 + RWd.forestMask(c[0] + 6, c[2]) * .1 + RWd.forestMask(c[0] - 6, c[2]) * .1 + RWd.forestMask(c[0], c[2] + 6) * .1 + RWd.forestMask(c[0], c[2] - 6) * .1; } catch (e) { m = 0; } FOREST.t = m > 0 ? Math.min(1, m * 1.25) : 0; }
+  FOREST.k += (FOREST.t - FOREST.k) * (1 - Math.exp(-dt * .9));
 }
 {
   const prev = window.XX_light;
@@ -424,6 +439,7 @@ function leafTick(dt) {
 
 XX.tick.push(function atmoTick(dt, rawDt) {
   tintTick(rawDt || dt || 0);
+  forestTick(rawDt || dt || 0);
   if (XX.state === 'play' || XX.state === 'title') leafTick(dt || 0);
 });
 
@@ -452,7 +468,7 @@ XX.drawFxLate.push(function atmoSky(dt) {
     }
     gl.uniformMatrix4fv(p.u('uInvVP'), false, invVP);
     gl.uniform4f(p.u('xaC'), CS.y, (CS.thickness || 14) * 1.5, clamp(cfg.cloudSea, 0, 1), q);
-    gl.uniform4f(p.u('xaD'), CS.y + cfg.wispY, cfg.wisps * (q ? 1 : .8), time, 34);
+    gl.uniform4f(p.u('xaD'), CS.y + cfg.wispY, cfg.wisps * (q ? 1 : .8), time, 66);   // [XX route] wisp layers 66 m apart (the lower layer no longer cuts through the stairway)
     gl.uniform3fv(p.u('xaFwd'), FWD);
     if (p === G.seaT) XX.bindTex(G.nz);
     gl.bindVertexArray(fsVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);

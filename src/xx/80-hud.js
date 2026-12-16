@@ -638,6 +638,7 @@ body.touch #xhToasts{bottom:calc(400px + env(safe-area-inset-bottom))}
 body.touch #xhHint{top:auto;bottom:calc(252px + env(safe-area-inset-bottom));max-width:min(250px,60vw);font-size:12.5px}
 @media (max-height:520px){body.touch #xhHint{bottom:auto;top:92px;max-width:226px;font-size:12px}#xhTg{top:6px!important}#xhBoss{top:4px!important;width:min(420px,calc(100vw - 420px))}#xhBoss.on~#xhTg{top:64px!important}}
 #xhMid:has(#xhRealm.on) #xhBanner{opacity:0!important}
+#xhMid.boss #xhBanner{margin-top:12vh}   /* [XX route AD13] the boss bar owns the top: banners drop below it */
 @media (max-height:520px){body:has(#xhBanner.on) #xhHint,body:has(#xhRealm.on) #xhHint{opacity:0!important}}
 body.touch:has(#xhPrompt.on) #xhHint{opacity:0!important}
 
@@ -865,7 +866,7 @@ function drawBars(dt) {
   return n;
 }
 const lvCache = new WeakMap();
-function lvLabel(e) { let c = lvCache.get(e); if (!c || c.lv !== e.lv) { c = { lv: e.lv, s: (e.name || '') + '  ' + (e.lv | 0) + '級' }; lvCache.set(e, c); } return c.s; }
+function lvLabel(e) { let c = lvCache.get(e); if (!c || c.lv !== e.lv) { c = { lv: e.lv, s: (e.rival && e.title ? e.title + '・' : '') + (e.name || '') + '  ' + (e.lv | 0) + '級' }; lvCache.set(e, c); } return c.s; }   // [XX route] rivals: title line
 function drawFloats(dt) {
   if (!ftLive) return 0;
   let n = 0;
@@ -1056,6 +1057,8 @@ function updStatuses(o, e) {
 let bossRef = null;
 XX.on('bossStart', e => { bossRef = e; });
 XX.on('bossEnd', () => { bossRef = null; });
+XX.on('rivalBoss', e => { bossRef = e; });          // [XX route] the named rival (route.md §6.2)
+XX.on('rivalBossEnd', () => { bossRef = null; });
 XX.on('bossPhase', (e, ph) => { if (e) bossRef = e; pulse(bsEl, 'on'); bs.cur = undefined; void ph; });   // bs.cur reset: updTarget re-syncs the 'on' class (it could stick when start/phase/end all happen between two HUD updates)
 function updTarget() {
   let b = bossRef; if (b && !b.alive) b = bossRef = null;
@@ -1063,7 +1066,7 @@ function updTarget() {
   if (b !== bs.cur) {
     bs.cur = b; bs.hp = -1; bs.ph = -1;
     if (b) { bs.ti.textContent = b.title || '首領'; bs.nm.innerHTML = esc(b.name || '') + '<small>' + (b.lv | 0) + ' 級</small><span class="ph"><i></i><i></i><i></i></span>'; }
-    bsEl.classList.toggle('on', !!b); tgEl.classList.toggle('low', !!b);
+    bsEl.classList.toggle('on', !!b); tgEl.classList.toggle('low', !!b); mid.classList.toggle('boss', !!b);
   }
   if (b) {
     const hp = Math.ceil(b.hp); if (hp !== bs.hp) { bs.hp = hp; const k = clamp(b.hp / b.hpMax, 0, 1); setScale(bs.i, k); setScale(bs.u, k); bs.tx.textContent = fmt(hp) + ' / ' + fmt(b.hpMax); }
@@ -1072,10 +1075,11 @@ function updTarget() {
   }
   let t = XX.target ? XX.target() : null;
   if (t && (t === b || !(t.hpMax > 0) || t.alive === false)) t = null;
+  if (t && b && !t.rival) t = null;        // [XX route AD13] one top-centre frame at a time: the boss bar hides an add's target frame
   if (t !== tg.cur) {
     tg.cur = t; tg.hp = -1; tg.hard = null;
     if (t) {
-      tg.nm.textContent = t.name || '？'; tg.lv.textContent = (t.lv | 0) + ' 級'; tg.eli.style.display = t.elite ? '' : 'none';
+      tg.nm.textContent = t.name || '？'; tg.lv.textContent = (t.lv | 0) + ' 級'; tg.eli.style.display = t.chip || t.elite ? '' : 'none'; tg.eli.textContent = t.chip || '精英';    // [XX route AD14] rivals carry their own chip (競者)
       const el = t.element && ELM[t.element]; tg.el.style.display = el ? '' : 'none'; if (el) { tg.el.textContent = el.n; tg.el.style.background = el.c; }
       tg.lv.style.background = t.lv >= (PL.lv | 0) + 3 ? '' : '#5d5448';
     }
@@ -1123,6 +1127,52 @@ function updTown() {
   if (q.target && isFinite(q.target.x)) { const m = Math.hypot(q.target.x - P.x, q.target.z - P.z), zh = m / 3.3; if (zh > 8) d = '約 ' + Math.round(zh) + ' 丈'; }
   if (d !== qt.d) { qt.d = d; qt.i.textContent = d; }
 }
+// [XX route] 千級天梯 step counter (route.md §6.2): top-centre scroll, Chinese numerals, 0-1000 bar with 10 landing ticks
+const zhNum = n => {
+  n = n | 0; if (n <= 0) return '零'; const dg = '零一二三四五六七八九', th = (n / 1000) | 0, hu = ((n % 1000) / 100) | 0, te = ((n % 100) / 10) | 0, on = n % 10;
+  let s = ''; if (th) s += dg[th] + '千'; if (hu) s += dg[hu] + '百'; else if (th && (te || on)) s += '零';
+  if (te) s += (te === 1 && !th && !hu ? '' : dg[te]) + '十'; else if ((th || hu) && on) s += s.endsWith('零') ? '' : '零';
+  if (on) s += dg[on]; return s;
+};
+h('style', null, `#xhStep{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translate(-50%,-10px);min-width:236px;padding:7px 22px 9px;text-align:center;opacity:0;transition:opacity .45s,transform .45s;pointer-events:none;background:linear-gradient(180deg,rgba(26,18,10,.78),rgba(26,18,10,.6));border:1px solid rgba(201,163,82,.55);border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.35);color:#fff6e2;text-shadow:0 1px 2px #000}
+#xhStep.on{opacity:1;transform:translate(-50%,0)}
+#xhStep b{display:block;font:700 15px/1.3 'Kaiti TC','STKaiti','KaiTi',serif;letter-spacing:.22em;text-indent:.22em;color:#ecd391}
+#xhStep small{display:block;font:500 10.5px/1.2 serif;letter-spacing:.12em;color:rgba(255,246,226,.7);margin-top:1px}
+#xhStep .bar{position:relative;height:4px;margin-top:5px;background:rgba(255,246,226,.16);border-radius:2px}
+#xhStep .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#9fc8b0,#ecd391);border-radius:2px;transform-origin:0 50%}
+#xhStep .bar em{position:absolute;top:-2px;width:2px;height:8px;margin-left:-1px;background:rgba(255,246,226,.45)}
+#xhStep .bar em.ok{background:#f0c75a;box-shadow:0 0 4px #f0c75a}
+#xhBoss.on~#xhStep,#xhTg.on~#xhStep,#xhStep.hide{opacity:0!important}
+#xhCards{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;z-index:40}
+#xhCards.on{opacity:1}
+#xhCards::before,#xhCards::after{content:'';position:absolute;left:0;right:0;height:11vh;background:#050403}
+#xhCards::before{top:0}#xhCards::after{bottom:0}
+#xhCards div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 clamp(26px,4.6vw,54px)/1.3 'Kaiti TC','STKaiti','KaiTi',serif;letter-spacing:.32em;text-indent:.32em;color:#fff6e2;text-shadow:0 0 18px rgba(240,199,90,.65),0 2px 6px #000;white-space:nowrap;opacity:0;transition:opacity .7s}
+#xhCards div.on{opacity:1}`, D.head);
+const stpEl = h('div', null, '<b></b><small></small><div class="bar"><i></i></div>', root); stpEl.id = 'xhStep';
+const stb = { b: $('b', stpEl), sm: $('small', stpEl), i: $('.bar i', stpEl), ticks: [], on: false, key: '', ck: '', n: 0 };
+for (let k = 1; k <= 10; k++) { const e = h('em', null, null, $('.bar', stpEl)); e.style.left = (k * 10) + '%'; stb.ticks.push(e); }
+function updStep() {
+  if (++stb.n < 6) return; stb.n = 0;                          // ≤ 10 Hz
+  const RL = XX.route && XX.route.life; let i = null; try { i = RL && RL.hud ? RL.hud() : null; } catch (e) { i = null; }
+  const on = !!(i && i.on);
+  if (on !== stb.on) { stb.on = on; stpEl.classList.toggle('on', on); }
+  if (!on) return;
+  const key = i.step + '|' + i.landing;
+  if (key !== stb.key) { stb.key = key; stb.b.textContent = '千級天梯　' + (i.landing && i.step < 1000 ? i.landing : i.step >= 1000 ? '山門前' : '第' + zhNum(i.step) + '級'); stb.sm.textContent = i.step + ' / 1000'; stb.i.style.transform = 'scaleX(' + Math.min(1, i.step / 1000) + ')'; stb.i.style.width = '100%'; }
+  const ck = i.cleared.map(b => b ? 1 : 0).join(''); if (ck !== stb.ck) { stb.ck = ck; for (let k = 0; k < 10; k++) stb.ticks[k].classList.toggle('ok', !!i.cleared[k]); }
+}
+// [XX route] ceremony cards (route.md §5.3 step 5): letterbox + calligraphy cards, 2.4 s each; Esc skips the cards (never the rewards)
+const cdEl = h('div', null, '<div></div>', D.body); cdEl.id = 'xhCards';
+const CD = { list: null, i: 0, done: null, tm: 0 };
+function cardsEnd() { if (!CD.list) return; clearTimeout(CD.tm); CD.list = null; cdEl.classList.remove('on'); $('div', cdEl).classList.remove('on'); const f = CD.done; CD.done = null; if (f) { try { f(); } catch (e) { XX.logErr('hud.cards', e); } } }
+function cardsStep() {
+  const d = $('div', cdEl); if (!CD.list) return;
+  if (CD.i >= CD.list.length) { cardsEnd(); return; }
+  d.classList.remove('on'); setTimeout(guard(() => { if (!CD.list) return; d.textContent = CD.list[CD.i++]; d.classList.add('on'); CD.tm = setTimeout(guard(cardsStep, 'cards'), 2400); }, 'cards'), 380);
+}
+function cards(list, done) { if (CD.list) cardsEnd(); CD.list = (list || []).slice(); CD.i = 0; CD.done = done || null; cdEl.classList.add('on'); cardsStep(); return true; }
+XX.on('escape', () => { if (CD.list) cardsEnd(); });
 let learnCache = { key: '', v: false };
 function bookHasLearnable() {
   const key = (PL.lv | 0) + ':' + (PL.skillPts | 0) + ':' + Object.keys(PL.learned || {}).length;
@@ -1498,7 +1548,7 @@ function doStart(isNew, opt) {
 }
 // [XX town] new-game choice: the prologue in 煙雨鎮 (as a mortal) or 跳過序章 (straight into the sect, the pre-town start)
 const ngEl = panel('xhNewG', '<div class="xh-ph" style="padding:0 0 6px"><div class="ttl"><span class="xh-seal">始</span>新的修行</div></div><div class="xh-hr"></div>' +
-  '<button type="button" class="xh-btn pri opt" data-a="prologue"><b>自凡塵起</b><span>序章・煙雨鎮：以凡人之身自沈家小院出發，習武、走鏢、求得薦書，登階拜入雲夢宗。</span></button>' +
+  '<button type="button" class="xh-btn pri opt" data-a="prologue"><b>自凡塵起</b><span>序章・煙雨鎮：以凡人之身自沈家小院出發，穿越青冥林、登千級天梯、通過選拔，拜入雲夢宗。</span></button>' +
   '<button type="button" class="xh-btn opt" data-a="skip"><b>跳過序章</b><span>直入雲夢宗：以外門弟子之身自宗門廣場開始修行。</span></button>' +
   '<div class="bt"><button type="button" class="xh-btn" data-a="back">再想想</button></div>', oEl);
 M.panels.newg = { el: ngEl };
@@ -1841,6 +1891,7 @@ XX.on('dodge', () => { hintFlag.dodge = true; }); XX.on('skillCast', () => { hin
 // ---------------------------------------------------------------------------------------------------------------
 function zoneSub(z) {
   const lv = z.lv && !z.safe ? '　' + z.lv[0] + '–' + z.lv[1] + ' 級' : '';
+  if (z.kind === 'trial') return '登仙試煉・競者攔路';   // [XX route] 千級天梯
   return z.kind === 'boss' ? '凶地・首領盤踞' + lv : z.safe ? (z.kind === 'scenic' ? '山水勝境・妖邪不侵' : z.kind === 'town' ? '凡塵水鄉・妖邪不侵' : '宗門淨地・妖邪不侵') : z.kind === 'scenic' ? '山水勝境' + lv : '妖獸出沒' + lv;
 }
 let lastZone = '';
@@ -1884,7 +1935,7 @@ XX.drawUI.push(function hudFrame() {
   const raw = Math.min(XX.rawDt || 0, .1), st = XX.state;
   if (st === 'title' || M.cur) { drawOverlay(0, false); if (M.cur === 'sheet' && SH.dirty) renderSheet(); return; }
   const pr = PROF, t0 = performance.now();
-  updPF(); updSlots(); updBuffs(); updTarget();
+  updPF(); updSlots(); updBuffs(); updTarget(); updStep();
   if (++slowN >= 12) { slowN = 0; updSlow(); }
   const t1 = performance.now();
   drawOverlay(st === 'paused' ? 0 : raw, true);
@@ -1990,7 +2041,8 @@ Object.assign(XX.ui, {
   toast: uiToast, floatText, banner, prompt, realmBanner, zoneBanner,
   open: openModal, close: () => { closeOver(); closeModal(); }, isOpen: () => M.over || M.cur || null, confirm: confirmBox,
   skillIcon, showTip: showTipHTML, hideTip,
-  talk: talkShow, talkOpen: () => M.cur === 'talk', talkClose: () => { if (M.cur === 'talk') closeModal(); }, fade, deathText   // [XX town]
+  talk: talkShow, talkOpen: () => M.cur === 'talk', talkClose: () => { if (M.cur === 'talk') closeModal(); }, fade, deathText,   // [XX town]
+  cards   // [XX route]
 });
 XX.hud = { prof: PROF, tune: TUNE, settings: SET, hints: HINTS, start: doStart, refresh() { pc.lv = -1; pc.hp = -1; pc.mp = -1; pc.exp = -1; for (const s of SL) s.id = undefined; if (M.cur === 'book') bookRefresh(); if (M.cur === 'sheet') renderSheet(); }, rebuildMap: buildMapLayer, float: { get live() { return ftLive; } } };
 D.body.dataset.xs = 'title';
