@@ -23,6 +23,7 @@ css.textContent = `
 body.xc-open :is(#xh,#xhCv,#vpad,#tgRet,#xpPrompt,#xhMid,#xhTitle){opacity:0!important;pointer-events:none!important}
 body.xc-open #vpad *{pointer-events:none!important}
 #xhPF .nm{font:900 17px/1.15 ${KAI};letter-spacing:.3em;color:#fff6e2;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8)}
+#xhM .sh-md{font:500 12px/1.55 ${SERIF};color:var(--ink2);letter-spacing:.04em;margin:-4px 0 8px}#xhM .sh-md b{color:var(--cin);font-weight:800}
 #xhM .sh-nm{font:700 15px/1.4 ${KAI};letter-spacing:.18em;color:var(--ink);padding:0 0 6px;border-bottom:1px solid rgba(60,45,25,.25);margin-bottom:8px}
 #xcDrag{position:fixed;inset:0;z-index:30;display:none;cursor:grab;touch-action:none;background:transparent}
 #xcDrag.dn{cursor:grabbing}
@@ -104,8 +105,8 @@ body.xc-open #xcRoot,body.xc-open #xcDrag{display:flex}
 .xc-sl.w i{width:34px}
 .xc-col{display:flex;align-items:center;gap:6px;margin:3px 0;font:700 13px/1 ${SERIF}}
 .xc-col>span{flex:none;width:44px;letter-spacing:.1em;color:var(--ink2)}
-.xc-col .sw{flex:1;display:flex;flex-wrap:wrap;gap:4px}
-.xc-col .sw button{width:24px;height:24px;padding:0;border:1px solid rgba(60,45,25,.5);border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.xc-col .sw{flex:1;display:flex;flex-wrap:nowrap;gap:4px;min-width:0}
+.xc-col .sw button{flex:none;width:22px;height:22px;padding:0;border:1px solid rgba(60,45,25,.5);border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .xc-col .sw button.on{outline:2px solid var(--cin);outline-offset:1px}
 .xc-col input[type=color]{flex:none;width:34px;height:28px;padding:0 2px;background:rgba(255,255,255,.4);border:1px solid rgba(60,45,25,.45);border-radius:2px;cursor:pointer}
 #xcCtl{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right));top:14px;display:none;flex-direction:column;align-items:flex-end;gap:8px}
@@ -124,8 +125,21 @@ body.xc-open #xcHelp{display:block}
 #xcDlg textarea{width:min(560px,86vw);height:180px;font:12px/1.4 ui-monospace,monospace;-webkit-user-select:text;user-select:text}
 #xcDlg .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #xcDlg .cr{font:500 10px/1.4 ${SERIF};color:var(--ink3);text-align:center}
+#xcDlg canvas.zoom{max-width:none;max-height:none;width:min(1080px,240vw)}
+#xcDlg .cvw{max-width:96vw;max-height:72vh;overflow:auto;-webkit-overflow-scrolling:touch}
+/* review F19: the Claris credit reads on any background (bright grass on the title) */
+#gcCredit{text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)}
 @media (max-width:600px){
-  #xcRoot{left:0;right:0;top:auto;bottom:0;width:auto;height:46vh;height:46dvh;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  #xcRoot{left:0;right:0;top:auto;bottom:0;width:auto;height:46vh;height:46dvh;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);overflow:hidden}
+  #xcMain{min-height:0}
+  /* review F2: the panel covers #gcCredit's corner in portrait: lift the credit above the sheet */
+  body.xc-open #gcCredit{z-index:32!important;bottom:calc(46vh + 4px)!important;bottom:calc(46dvh + 4px)!important}
+  #xcHead .sb{display:none}
+  #xcCtl .xh-seg button{min-height:40px;min-width:44px}
+  .xc-chip{min-width:44px}
+  .xc-col .sw{flex-wrap:wrap}
+  #xcDlg canvas{max-height:none;width:90vw;max-width:none}#xcDlg canvas.zoom{width:180vw}
+  #xcDlg .bx{padding:12px 10px 10px}
   #xcRail{flex-direction:row;width:auto;padding:6px 8px 0;gap:6px;justify-content:center}
   #xcRail button{flex:1;min-height:40px;flex-direction:row;justify-content:center;gap:4px;font-size:12px}
   #xcHead{padding:6px 12px 2px}#xcHead .ttl{font-size:17px}#xcHead .sb{font-size:11px}
@@ -205,7 +219,7 @@ const CR = {
 const lookOk = () => { try { return typeof CH !== 'undefined' && CH.ok && CH.md && /claris/i.test(CH.md.name || '') && !!CH.md.gc && !!CH.md.hf && !!D.getElementById('clarisGLB'); } catch (e) { return false; } };
 const glbBuilt = () => !!D.getElementById('clarisGLB');
 function freshRpg(skip) {
-  const r = { sur: skip ? XX.pick(T.SURNAMES) : '沈', given: XX.pick(T.GIVEN), addr: 'f', origin: 'genglu', rootMode: 'fate', fates: [null, null, null], rolls: 0, aspire: 'qinglian', blade: 'ling', alloc0: {} };
+  const r = { sur: skip ? XX.pick(T.SURNAMES) : '沈', given: XX.pick(T.GIVEN_F || T.GIVEN), addr: 'f', origin: 'genglu', rootMode: 'fate', fates: [null, null, null], rolls: 0, aspire: 'qinglian', blade: 'ling', alloc0: {} };
   const rr = HE.rollRoot(); r.roots = rr.roots; r.mut = rr.mut;
   r.fates = HE.rollFates(r.fates, [false, false, false]);
   return r;
@@ -231,6 +245,7 @@ function open(o, onDone, onBack) {
   o = o || {};
   if (CR.open) return false;
   const mode = o.mode === 'mirror' ? 'mirror' : 'new';
+  if (mode === 'mirror' && HE.future && HE.future()) { try { XX.ui.toast('此角色由較新版本建立，此版本無法易容'); } catch (e) { /* hud */ } return false; }
   if (mode === 'mirror' && !canMirror()) { try { XX.ui.toast('此刻不宜易容'); } catch (e) { /* hud */ } return false; }
   try {
     const hh = curHero(), a = atmo();
@@ -249,7 +264,8 @@ function open(o, onDone, onBack) {
     D.body.classList.add('xc-open');
     buildChrome();
     setTab(lookOk() ? (mode === 'mirror' ? 'face' : 'fate') : 'fate', true);
-    stageCam(true);
+    CR.peek = CR.swPeek = 0; CR.cardShot = false;
+    stageCam(true); stagePose(); stageGrass(true);
     XX.emit('creatorOpen', mode);
     return true;
   } catch (e) { logE('open', e); CR.open = false; D.body.classList.remove('xc-open'); return false; }
@@ -268,7 +284,8 @@ function restore() {
 }
 function close(how) {      // how: 'back' | 'done' | 'cancel'
   if (!CR.open) return;
-  CR.open = false; dlgClose();
+  CR.open = false; dlgClose(); CR.cardShot = false;
+  unstage();
   D.body.classList.remove('xc-open');
   if (how !== 'done') restore(); else { try { XX.cam.stage(null); XX.cam.snap(); } catch (e) { /* cam */ } restoreLight(); }
   if (D.activeElement && D.activeElement.blur && root.contains(D.activeElement)) D.activeElement.blur();
@@ -308,15 +325,93 @@ function mirrorCommit() {
 // =====================================================================================================
 function stageCam(snap) {
   if (!CR.open || !XX.cam || !XX.cam.stage) return;
-  const hgt = (CR.dna && CR.dna.height) || 1.62, f = CR.frame;
-    // framings tuned on the in-game Claris (eyes at ≈ 0.83 × height, large head): see §2.2 'as built'
-  const F = f === 'full' ? { d: 4.3, fov: 34, k: .5, p: -.05 } : f === 'face' ? { d: 1.3, fov: 24, k: .83, p: -.02 } : { d: 2.5, fov: 30, k: .72, p: -.06 };
+  const hgt = (CR.dna && CR.dna.height) || 1.62, f = CR.frame, t = performance.now();
   const W = innerWidth, Hh = innerHeight, port = W <= 600, land = !port && Hh <= 500;
-  let sx = 0, sy = 0, dist = F.d * CR.zoom;
-  if (port) { sy = .46; dist *= 1.9; } else if (land) sx = .46; else sx = Math.min(.5, (root.getBoundingClientRect().right + 8) / W);
-  XX.cam.stage({ focus: [P.x, P.y + hgt * F.k, P.z], yaw: P.yaw + Math.PI + .32 + CR.yawOff, pitch: F.p + CR.pitchOff, dist, fov: F.fov, sx, sy, snap: !!snap });
+    // framings tuned on the in-game Claris (eyes at ≈ 0.83 × height, large head): see §2.2 'as built'
+  let F = f === 'full' ? { d: 4.3, fov: 34, k: .5, p: -.05 } : f === 'face' ? { d: 1.3, fov: 24, k: .83, p: -.02 } : { d: 2.5, fov: 30, k: .72, p: -.06 };
+  let yaw = P.yaw + Math.PI + .32 + CR.yawOff, sx = 0, sy = 0, dist;
+  if (CR.cardShot) { F = CARD_F; yaw = P.yaw + Math.PI + .32; }             // 仙籍卡: one fixed 半身 framing, whatever the tab (review F3)
+  else if (t < CR.swPeek) { F = SW_F; yaw += SW_F.yaw; }                   // 隨身劍 / 劍長: a rear-left look at the sheathed blade for 3 s (F14)
+  else if (t < CR.peek) yaw += 2.3;                                       // 髮型: a three-quarter rear look for 1.6 s (F9)
+  dist = F.d * (CR.cardShot ? 1 : CR.zoom);
+  if (CR.cardShot && W < Hh) dist = Math.max(dist, 1.8 * Hh / W);     // tall screens: back off until ≈ 0.95 m fits across
+  if (CR.cardShot) { /* centred */ }
+  else if (port) { sy = .46; if (f === 'full' && F !== SW_F) { F = Object.assign({}, F, { fov: 44, d: 5.2, p: -.28 }); dist = F.d * CR.zoom; sy = .44; } else dist *= F === SW_F ? 1.35 : 1.9; }   // F3: no 8 m pull-back; p −.30 keeps the eye ≈ 1.3 m up (sy pushes the look point below the ground)
+  else if (land) sx = .46; else sx = Math.min(.5, (root.getBoundingClientRect().right + 8) / W);
+  XX.cam.stage({ focus: [P.x, P.y + hgt * F.k, P.z], yaw, pitch: F.p + (CR.cardShot ? 0 : CR.pitchOff), dist, fov: F.fov, sx, sy, snap: !!snap });
 }
-XX.reg('lateTick', function creatorCam() { if (CR.open) stageCam(false); }, 'creatorCam');
+const CARD_F = { d: 2.3, fov: 30, k: .70, p: -.06 }, SW_F = { d: 2.6, fov: 30, k: .50, p: -.12, yaw: -2.0 };
+// ---- stage dressing while the creator is open (review F3 / F4 / F5 / F8 / F10). Everything is restored on close. ----
+// (a) grass and flowers within the stage are cut short through the engine's own cut map (cutData / cutTex, the same map the
+//     sword-slash uses): inner disc held short, a soft ring around it; the saved cells come back exactly on close.
+const GRS = { on: false, saved: null, x0: 0, z0: 0, w: 0, h: 0, t: 0, cx: 0, cz: 0 }, GR_IN = 3.6, GR_OUT = 5.8;
+const grassOk = () => { try { return typeof cutData !== 'undefined' && !!cutData && typeof cutTex !== 'undefined' && !!cutTex && typeof time === 'number' && typeof HALF === 'number' && cutData.length === 1024 * 1024; } catch (e) { return false; } };
+function grassUp() {
+  const g = gl; g.activeTexture(g.TEXTURE7); g.bindTexture(g.TEXTURE_2D, cutTex); g.pixelStorei(g.UNPACK_ROW_LENGTH, 1024);
+  g.texSubImage2D(g.TEXTURE_2D, 0, GRS.x0, GRS.z0, GRS.w, GRS.h, g.RED, g.FLOAT, cutData, GRS.z0 * 1024 + GRS.x0);
+  g.pixelStorei(g.UNPACK_ROW_LENGTH, 0); g.bindTexture(g.TEXTURE_2D, null); g.activeTexture(g.TEXTURE0);
+}
+function stageGrass(on) {
+  try {
+    if (!grassOk()) return;
+    if (!on) { if (!GRS.on) return; GRS.on = false; for (let j = 0; j < GRS.h; j++) cutData.set(GRS.saved.subarray(j * GRS.w, (j + 1) * GRS.w), (GRS.z0 + j) * 1024 + GRS.x0); grassUp(); GRS.saved = null; return; }
+    if (!GRS.on) {
+      GRS.cx = P.x; GRS.cz = P.z;
+      GRS.x0 = clamp(Math.floor(P.x + HALF - GR_OUT), 0, 1023); GRS.z0 = clamp(Math.floor(P.z + HALF - GR_OUT), 0, 1023);
+      GRS.w = clamp(Math.ceil(P.x + HALF + GR_OUT), 0, 1023) - GRS.x0 + 1; GRS.h = clamp(Math.ceil(P.z + HALF + GR_OUT), 0, 1023) - GRS.z0 + 1;
+      GRS.saved = new Float32Array(GRS.w * GRS.h);
+      for (let j = 0; j < GRS.h; j++) GRS.saved.set(cutData.subarray((GRS.z0 + j) * 1024 + GRS.x0, (GRS.z0 + j) * 1024 + GRS.x0 + GRS.w), j * GRS.w);
+      GRS.on = true;
+    }
+    const t0 = time;
+    for (let j = 0; j < GRS.h; j++) for (let i = 0; i < GRS.w; i++) {
+      const wx = GRS.x0 + i - HALF + .5, wz = GRS.z0 + j - HALF + .5, d = Math.hypot(wx - GRS.cx, wz - GRS.cz), o = GRS.saved[j * GRS.w + i];
+      const sm = d >= GR_OUT ? -1 : d <= GR_IN ? 0 : (d - GR_IN) / (GR_OUT - GR_IN);
+      cutData[(GRS.z0 + j) * 1024 + GRS.x0 + i] = sm < 0 ? o : Math.max(o, sm === 0 ? t0 + 1e5 : t0 - 22 * sm * sm);
+    }
+    grassUp(); GRS.t = performance.now();
+  } catch (e) { logE('grass', e); }
+}
+// (b) key light from the camera side for the heroine only: the title vista's sun is behind her at every 天光, so the
+//     creator saw a grey silhouette. drawChar is wrapped by bare re-assignment (like 50's gcMats): L.dir points from the
+//     camera side for the character draw (her own self-shadow off), restored right after. The scene keeps its sun.
+const LIT = { dir: [0, 1, 0], want: false };
+const engL = () => { try { return typeof L !== 'undefined' ? L : null; } catch (e) { return null; } };
+if (typeof drawChar === 'function') {
+  const _dc = drawChar;
+  drawChar = function (refl) {
+    const EL0 = LIT.want && CR.open ? engL() : null;
+    if (!EL0 || !EL0.dir) return _dc.apply(this, arguments);
+    const d0 = EL0.dir, smo = typeof SM !== 'undefined' && SM ? SM.on : null;
+    try { EL0.dir = LIT.dir; if (smo != null) SM.on = false; return _dc.apply(this, arguments); }
+    finally { EL0.dir = d0; if (smo != null) SM.on = smo; }
+  };
+}
+function stageLight() {
+  const st = XX.cam && XX.cam.stageState; if (!st || !st.c) { LIT.want = false; return; }
+  const a = st.c.yaw + .55, x = -Math.sin(a), z = -Math.cos(a), y = .8, l = Math.hypot(x, y, z);
+  LIT.dir[0] = x / l; LIT.dir[1] = y / l; LIT.dir[2] = z / l; LIT.want = true;
+}
+// (c) pose: the idle clip is held at one calm frame and the relaxed arms are forced (the clip's guard gesture raised the
+//     sleeve across her face in about half the shots); (d) ribbons settle: stronger gravity, less flutter, re-seeded hanging.
+const HOLD_T = .5;
+function stagePose() {
+  try {
+    const g = typeof CH !== 'undefined' && CH.ok && CH.md && CH.md.gc;
+    if (g && g.C && g.C.idle && g.cur && g.cur.clip === g.C.idle) { g.cur.t = g.C.idle.dur * HOLD_T; g.prev = null; }
+    const R = XX.playerFx && XX.playerFx.poses && XX.playerFx.poses.RELAX; if (R && R.ok !== false) R.w = 1;
+    if (typeof RIB !== 'undefined' && RIB.chains) for (const c of RIB.chains) if (c && c._xg == null) { c._xg = c.gr; c._xf = c.fl; c.gr = c.gr * 2.6; c.fl = c.fl * .28; c.init = false; }
+  } catch (e) { logE('pose', e); }
+}
+function unstage() {
+  LIT.want = false; stageGrass(false);
+  try { if (typeof RIB !== 'undefined' && RIB.chains) for (const c of RIB.chains) if (c && c._xg != null) { c.gr = c._xg; c.fl = c._xf; delete c._xg; delete c._xf; } } catch (e) { logE('unstage', e); }
+}
+XX.reg('lateTick', function creatorCam() {
+  if (!CR.open) return;
+  stageCam(false); stagePose(); stageLight();
+  if (GRS.on && performance.now() - GRS.t > 500) stageGrass(true);
+}, 'creatorCam');
 // drag / wheel / pinch on the stage (the engine never sees them: S.cam stays as it was)
 {
   const pts = new Map(); let last = null, pd = 0, tap = 0;
@@ -416,7 +511,7 @@ const TAB_KEYS = {
 function live(hold) { try { if (HE.look && HE.look.want && lookOk()) HE.look.want(CR.dna, { hold: !!hold }); } catch (e) { logE('live', e); } }
 let ksync = [];
 const syncK = () => { for (const f of ksync) { try { f(); } catch (e) { /* dom */ } } };
-const fmtN = (k, v) => k === 'height' ? Math.round(v * 100) + '' : (DK[k].hi - DK[k].lo > 2 ? String(Math.round(v)) : String(Math.round(v * 100)));
+const fmtN = (k, v) => k === 'height' ? Math.round(v * 100) + '' : k === 'swScale' ? Math.round(v / DK.swScale.d * 100) + '%' : (DK[k].hi - DK[k].lo > 2 ? String(Math.round(v)) : String(Math.round(v * 100)));
 function slider(parent, label, key, on) {
   const S = DK[key], r = h('div', 'xc-sl w', parent); h('span', null, r, label);
   const e = h('input', null, r); e.type = 'range'; e.min = S.lo; e.max = S.hi; e.step = (S.hi - S.lo) / 200; e.value = CR.dna[key]; e.setAttribute('aria-label', label);
@@ -487,7 +582,7 @@ function renderFace() {
   sec('妝容', '一鍵');
   kchips(body, L.MAKEUP.map(m => [m.id, m.n]), () => { const m = L.MAKEUP.find(m => Object.keys(m.v).every(k => CR.dna[k] === m.v[k])); return m ? m.id : null; }, v => { const m = L.MAKEUP.find(q => q.id === v); if (m) setMany(m.v); });
   sec('眼', '形・瞳・靈光');
-  keyChips(body, 'eyeShape', [['orig', '原貌'], ['almond', '杏仁仙眸'], ['phoenix', '丹鳳狹長'], ['droopy', '溫婉垂眼'], ['round', '靈動杏圓'], ['sharp', '劍意英眸']], v => { if (v !== 'orig' && CR.dna.irisStyle === 'orig') CR.dna.irisStyle = 'crystal'; if (v === 'orig') CR.dna.irisStyle = 'orig'; });
+  keyChips(body, 'eyeShape', [['orig', '原貌'], ['almond', '杏仁仙眸'], ['phoenix', '丹鳳狹長'], ['droopy', '溫婉垂眼'], ['round', '靈動杏圓'], ['sharp', '英氣劍眸']], v => { if (v !== 'orig' && CR.dna.irisStyle === 'orig') CR.dna.irisStyle = 'crystal'; if (v === 'orig') CR.dna.irisStyle = 'orig'; });
   keyChips(body, 'irisStyle', [['orig', '原瞳'], ['crystal', '琉璃澄澈'], ['starry', '星河碎鑽'], ['ring', '雙環靈瞳'], ['cat', '靈狐豎瞳'], ['lotus', '蓮華仙瞳']], v => { if (v !== 'orig' && CR.dna.eyeShape === 'orig') CR.dna.eyeShape = 'almond'; if (v === 'orig') CR.dna.eyeShape = 'orig'; });
   color(body, '瞳色', 'eyeL', SW.eye, wantEyes);
   toggleChip(body, [['eyeHetero', '異色雙瞳']]);
@@ -510,12 +605,12 @@ const HAIR_STYLES = [['long', '長髮'], ['buns', '雙髻'], ['pony', '馬尾'],
 function renderHair() {
   const SW = LT().SWATCH;
   sec('髮型', '髻・尾・短');
-  keyChips(body, 'hairStyle', HAIR_STYLES);
+  keyChips(body, 'hairStyle', HAIR_STYLES, () => { CR.peek = performance.now() + 1600; });     // F9: show the back for a moment
   toggleChip(body, [['hairPhys', '髮絲飄動']]);
   sec('髮色', '原色或染色');
   kchips(body, [[true, '原色墨髮'], [false, '染色']], () => CR.dna.hairOrig, v => { CR.dna.hairOrig = v; });
   color(body, '髮色', 'hairCol', SW.hair, wantHair);
-  color(body, '髮梢', 'hairTip', SW.tip, wantHair);
+  color(body, '髮梢', 'hairTip', SW.tip, () => { wantHair(); if (CR.dna.hairGrad < .15) CR.dna.hairGrad = .45; });     // F13: a tip colour is visible at once
   slider(body, '漸層', 'hairGrad', wantHair);
   sec('髮形', '大小・長度・位置');
   for (const [k, n] of [['hairSize', '大小'], ['hairLen', '長度'], ['hairPosY', '上下'], ['hairPosZ', '前後']]) slider(body, n, k);
@@ -532,10 +627,10 @@ function renderWear() {
   const g = h('div', 'xc-grid', body), cards = [];
   for (const b of T.BLADES) {
     const c = h('button', 'xc-card', g); c.type = 'button'; h('b', null, c, b.n); h('span', null, c, b.d); cards.push([c, b.id]);
-    c.addEventListener('click', guard(e => { e.stopPropagation(); c.blur(); CR.dna.blade = b.id; if (CR.rpg && CR.mode === 'new') CR.rpg.blade = b.id; syncK(); live(false); }, 'blade'));
+    c.addEventListener('click', guard(e => { e.stopPropagation(); c.blur(); CR.dna.blade = b.id; if (CR.rpg && CR.mode === 'new') CR.rpg.blade = b.id; CR.swPeek = performance.now() + 3000; syncK(); live(false); }, 'blade'));
   }
   ksync.push(() => { for (const [c, id] of cards) c.classList.toggle('on', id === CR.dna.blade); });
-  slider(body, '劍長', 'swScale');
+  slider(body, '劍長', 'swScale', () => { CR.swPeek = performance.now() + 3000; });
 }
 const LOOK_R = { body: renderBody, face: renderFace, hair: renderHair, wear: renderWear };
 function renderLook(id) { ksync = []; (LOOK_R[id] || renderBody)(); syncK(); }
@@ -552,7 +647,12 @@ function randLook(id) {
     d.eyeL = pick(SW.eye)[1]; d.eyeHetero = Math.random() < .12; d.eyeR = d.eyeHetero ? pick(SW.eye)[1] : d.eyeL; d.lipCol = pick(SW.lip)[1]; d.blushCol = pick(SW.blush)[1]; d.blushStr = rr(.1, .45);
     d.mark = pick(['none', 'none', 'dot', 'lotus', 'sword', 'frost', 'demon']); d.markCol = pick(SW.mark)[1];
   } else if (id === 'hair') { d.hairStyle = pick(HAIR_STYLES)[0]; d.hairOrig = Math.random() < .2; d.hairCol = pick(SW.hair)[1]; d.hairTip = pick(SW.tip)[1]; d.hairGrad = rr(0, .8); d.hairLen = clamp(rr(.85, 1.15), DK.hairLen.lo, DK.hairLen.hi); }
-  else if (id === 'wear') { const s = pick(L.SECTS); setMany(s.v); d.sect = s.id; d.blade = pick(T.BLADES).id; if (CR.rpg && CR.mode === 'new') CR.rpg.blade = d.blade; }
+  else if (id === 'wear') {      // F16: never the current sect again, and one or two colours nudged so a roll always reads as new
+    const s = pick(L.SECTS.filter(q => q.id !== d.sect)); setMany(s.v); d.sect = s.id;
+    const jit = (hx, k) => { const n = parseInt(hx.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(z => clamp(Math.round(z + (Math.random() - .5) * 2 * k), 0, 255)); return '#' + c.map(z => z.toString(16).padStart(2, '0')).join(''); };
+    for (const k of ['cGauze', 'cRib', 'cLine', 'cBelt'].sort(() => Math.random() - .5).slice(0, 1 + (Math.random() < .5 ? 1 : 0))) d[k] = jit(d[k], 46);
+    d.blade = pick(T.BLADES.filter(b => b.id !== d.blade)).id; if (CR.rpg && CR.mode === 'new') CR.rpg.blade = d.blade;
+  }
   CR.dna = HE.fixDna(d) || d;
   render(); live(false);
 }
@@ -578,10 +678,10 @@ function renderFate() {
   const row2 = h('div', 'xc-row', body); h('label', null, row2, '道號');
   const dz = input(row2, 'dao', r.dao, 6, '可留空（二至四字）', (v, fin) => { const s = HE.cjk(v, 4); r.dao = s.length >= 2 ? s : ''; if (fin) dz.value = r.dao; });
   const rb2 = h('button', 'xh-btn xc-mini', row2, '隨機'); rb2.type = 'button';
-  rb2.addEventListener('click', guard(e => { e.stopPropagation(); rb2.blur(); r.dao = XX.pick(T.TITLES); render(); }, 'rdao'));
+  rb2.addEventListener('click', guard(e => { e.stopPropagation(); rb2.blur(); r.dao = XX.pick(titleList(r)); render(); }, 'rdao'));
   // 稱謂
   const row3 = h('div', 'xc-row', body); h('label', null, row3, '稱謂');
-  chips(row3, [['f', '師妹・姑娘'], ['m', '師弟・小兄弟']], r.addr, v => { r.addr = v; render(); });
+  chips(row3, [['f', '師妹・小姑娘'], ['m', '師弟・小兄弟']], r.addr, v => { r.addr = v; render(); });
   // 出身
   sec('出身', '煙雨鎮的童年・入世時贈');
   const g = h('div', 'xc-grid', body);
@@ -601,8 +701,8 @@ function renderFate() {
   } else {
     radar(cv, r.roots);
     const L = HE.rootLabel(r); h('b', null, inf, L ? L.name : '');
-    h('div', null, inf, L ? L.tier + '・選拔測靈碑將依此顯示' : '');
-    const ml = HE.preview(r).rootLines; if (ml.length) h('div', null, inf, '測靈後：' + ml.join('，'));
+    h('div', null, inf, L ? L.tier + (CR.skip ? '・入宗即顯' : '・測靈碑將依此顯示') : '');
+    const ml = HE.preview(r).rootLines; if (ml.length) h('div', null, inf, (CR.skip ? '入宗即得：' : '測靈後：') + ml.join('，'));     // review B-F5 / B-F10
   }
   if (r.rootMode === 'chosen') {
     chips(body, T.ROOT_TPL.map(t => [t.id, t.n]), CR.rootPick, v => { const t = T.ROOT_TPL.find(q => q.id === v); if (t) { r.roots = Object.assign({}, t.v); CR.rootPick = v; } render(); });
@@ -681,7 +781,8 @@ function radar(cv, rt) {
   c.beginPath(); T.ELS.forEach((k, i) => { const a = ang(i), v = clamp((rt[k] | 0) / 100, 0, 1); c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v); }); c.closePath();
   c.fillStyle = 'rgba(63,141,120,.32)'; c.fill(); c.strokeStyle = '#3f8d78'; c.lineWidth = 3; c.stroke();
 }
-function randName() { const r = CR.rpg; if (CR.skip) r.sur = XX.pick(T.SURNAMES); r.given = XX.pick(T.GIVEN); }
+const givenList = r => r && r.addr === 'm' ? T.GIVEN : (T.GIVEN_F || T.GIVEN), titleList = r => r && r.addr === 'm' ? T.TITLES : (T.TITLES_F || T.TITLES);   // F17
+function randName() { const r = CR.rpg; if (CR.skip) r.sur = XX.pick(T.SURNAMES); r.given = XX.pick(givenList(r)); }
 function clampRolls() { const r = CR.rpg; r.rolls = Math.min(r.rolls | 0, HE.rerollsMax(r)); }
 function reroll() {
   const r = CR.rpg; if ((r.rolls | 0) >= HE.rerollsMax(r) || CR.locked.every(Boolean)) return false;
@@ -690,7 +791,7 @@ function reroll() {
 function randTab() {
   const r = CR.rpg;
   if (CR.tab === 'fate' && CR.mode === 'new') {
-    randName(); r.dao = Math.random() < .5 ? XX.pick(T.TITLES) : ''; r.origin = XX.pick(T.ORIGINS).id; r.aspire = XX.pick(T.ASPIRE).id; clampRolls();
+    randName(); r.dao = Math.random() < .5 ? XX.pick(titleList(r)) : ''; r.origin = XX.pick(T.ORIGINS).id; r.aspire = XX.pick(T.ASPIRE).id; clampRolls();
     r.alloc0 = {}; let n = HE.preview(r).pts; while (n-- > 0) { const k = XX.pick(T.STAT_IDS); r.alloc0[k] = (r.alloc0[k] | 0) + 1; }
     if (r.rootMode === 'chosen') { const t = XX.pick(T.ROOT_TPL); r.roots = Object.assign({}, t.v); CR.rootPick = t.id; }
     render();
@@ -784,6 +885,7 @@ function importText(txt) {
 function importFates(ids) {     // re-validated: ≤ 1 紅, no duplicates; missing slots are drawn
   const f = HE.fixFates(ids); if (!f.length) return;
   const locked = [0, 1, 2].map(i => !!f[i]); CR.rpg.fates = HE.rollFates([f[0] || null, f[1] || null, f[2] || null], locked);
+  CR.rpg.rolls = HE.rerollsMax(CR.rpg);      // review B-F6: imported fates use up the 推演 budget (an import is not a free re-roll)
 }
 
 // ---- 仙籍卡 ----
@@ -799,7 +901,11 @@ function grab() {      // one readPixels of the finished frame, inside an XX.pos
         const c = D.createElement('canvas'); c.width = W; c.height = Hh; const cx = c.getContext('2d'), id = cx.createImageData(W, Hh);
         for (let y = 0; y < Hh; y++) id.data.set(px.subarray((Hh - 1 - y) * W * 4, (Hh - y) * W * 4), y * W * 4);
         for (let i = 3; i < id.data.length; i += 4) id.data[i] = 255;
-        cx.putImageData(id, 0, 0); finish(c);
+        cx.putImageData(id, 0, 0);
+        // the crop centre is projected here, with the view matrix of the frame just read (the stage camera eases back to
+        // the tab's framing right after, so a projection at draw time pointed at the wrong place: review F3 / F11)
+        try { const pr = XX.project(P.x, P.y + ((CR.dna && CR.dna.height) || 1.62) * (W < Hh ? .76 : .66), P.z); if (pr && pr.on) c._f = [pr.x * W / Math.max(1, innerWidth), pr.y * W / Math.max(1, innerWidth)]; } catch (e) { /* centre */ }
+        finish(c);
       } catch (e) { logE('grab', e); finish(null); }
     };
     let unreg = () => {}; let armed = false;
@@ -810,76 +916,108 @@ function grab() {      // one readPixels of the finished frame, inside an XX.pos
 }
 async function openCard(confirmMode) {
   const bx = dlgBox('card'); h('h3', null, bx, '仙籍卡');
-  const cv = h('canvas', null, bx); cv.width = 1080; cv.height = 680; cv.id = 'xcCard';
+  const vert = innerWidth < 600;                       // review F11: a vertical card on phones, tap to zoom
+  const wrap = h('div', 'cvw', bx);
+  const cv = h('canvas', null, wrap); cv.width = vert ? 680 : 1080; cv.height = vert ? 1400 : 720; cv.id = 'xcCard';
+  cv.addEventListener('click', guard(() => cv.classList.toggle('zoom'), 'cardZoom'));
   const bt = h('div', 'bt', bx);
   if (confirmMode) btn(bt, '入　世', true, enter, 'enter');
   btn(bt, '下載', false, () => { try { const a = D.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'yunmeng-card.png'; D.body.appendChild(a); a.click(); a.remove(); } catch (e) { logE('png', e); toast('下載失敗'); } }, 'png');
   btn(bt, confirmMode ? '再改改' : '關閉', false, dlgClose, 'close');
+  if (vert) h('div', 'cr', bx, '輕觸卡面可放大');
   drawCard(cv, null);
-  // portrait: hide the panel for the grab frame so nothing covers the stage (DOM is not in the GL frame anyway)
-  let shot = null; try { shot = await grab(); } catch (e) { shot = null; }
+  // portrait: one fixed 半身 card framing (snap), two frames to settle, one grab, then the tab's framing eases back (F3)
+  let shot = null;
+  try { CR.cardShot = true; stageCam(true); await nextFr(); await nextFr(); shot = await grab(); } catch (e) { shot = null; }
+  finally { CR.cardShot = false; }
   if (CR.dlg === 'card' && D.body.contains(cv)) drawCard(cv, shot);
 }
+const nextFr = () => new Promise(r => { let done = false; const un = XX.reg('post', function creatorCardFr() { if (done) return; done = true; try { un(); } catch (e) { /* ok */ } r(); }, 'creatorCardFr'); setTimeout(() => { if (!done) { done = true; try { un(); } catch (e) { /* ok */ } r(); } }, 4000); });
 function wrapText(c, s, x, y, w, lh) { let line = ''; for (const ch of s) { if (c.measureText(line + ch).width > w && line) { c.fillText(line, x, y); y += lh; line = ch; } else line += ch; } if (line) c.fillText(line, x, y); return y + lh; }
 function drawCard(cv, shot) {
-  const c = cv.getContext('2d'), W = cv.width, Hh = cv.height, mir = CR.mode === 'mirror', hh = curHero();
+  const c = cv.getContext('2d'), W = cv.width, Hh = cv.height, mir = CR.mode === 'mirror', hh = curHero(), V = Hh > W, K = V ? 1.3 : 1;
   const r = mir ? (hh && hh.made === 'creator' ? hh.rpg : null) : CR.rpg;
+  const INK = '#26221e', INK2 = '#3c342a', CIN = '#b23a2c', F = (w, px, fam) => w + ' ' + Math.round(px * K) + 'px ' + (fam || SERIF);
   // paper
   const bg = c.createLinearGradient(0, 0, W, Hh); bg.addColorStop(0, '#f6efde'); bg.addColorStop(.7, '#e9dfc8'); bg.addColorStop(1, '#e2d5b8');
   c.fillStyle = bg; c.fillRect(0, 0, W, Hh);
   c.globalAlpha = .06; for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? '#6e5428' : '#fff'; c.fillRect((i * 97.31) % W, (i * 53.17) % Hh, 2, 1); } c.globalAlpha = 1;
-  c.strokeStyle = '#26221e'; c.lineWidth = 3; c.strokeRect(16, 16, W - 32, Hh - 32); c.strokeStyle = 'rgba(176,133,50,.8)'; c.lineWidth = 1.2; c.strokeRect(25, 25, W - 50, Hh - 50);
+  c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(16, 16, W - 32, Hh - 32); c.strokeStyle = 'rgba(176,133,50,.8)'; c.lineWidth = 1.2; c.strokeRect(25, 25, W - 50, Hh - 50);
   // portrait
-  const px = 44, py = 44, pw = 360, ph = 556;
+  const px = 44, py = 44, pw = V ? W - 88 : 372, ph = V ? 470 : 600;
   c.save(); c.beginPath(); c.rect(px, py, pw, ph); c.clip();
   const pg = c.createLinearGradient(0, py, 0, py + ph); pg.addColorStop(0, '#2b2a33'); pg.addColorStop(1, '#151319'); c.fillStyle = pg; c.fillRect(px, py, pw, ph);
   if (shot) {
     try {
-      const sw = shot.width, sh = shot.height, k = sw / Math.max(1, innerWidth);
+      const sw = shot.width, sh = shot.height;
       let fx = sw / 2, fy = sh * .5;
-      const pr = XX.project(P.x, P.y + ((CR.dna && CR.dna.height) || 1.62) * .62, P.z); if (pr && pr.on) { fx = pr.x * k; fy = pr.y * k; }
-      const ch = Math.min(sh, sh * .96), cw = ch * pw / ph; let sx = fx - cw / 2, sy = fy - ch / 2; sx = clamp(sx, 0, Math.max(0, sw - cw)); sy = clamp(sy, 0, Math.max(0, sh - ch));
+      if (shot._f) { fx = shot._f[0]; fy = shot._f[1]; }
+      let ch = Math.min(sh, sh * .96), cw = ch * pw / ph; if (cw > sw) { cw = sw; ch = cw * ph / pw; }
+      let sx = fx - cw / 2, sy = fy - ch / 2; sx = clamp(sx, 0, Math.max(0, sw - cw)); sy = clamp(sy, 0, Math.max(0, sh - ch));
       c.drawImage(shot, sx, sy, cw, ch, px, py, pw, ph);
     } catch (e) { logE('cardImg', e); }
   }
   const vg = c.createLinearGradient(0, py + ph - 150, 0, py + ph); vg.addColorStop(0, 'rgba(20,14,10,0)'); vg.addColorStop(1, 'rgba(20,14,10,.85)'); c.fillStyle = vg; c.fillRect(px, py + ph - 150, pw, 150);
-  c.restore(); c.strokeStyle = '#26221e'; c.lineWidth = 2; c.strokeRect(px, py, pw, ph);
+  c.restore(); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(px, py, pw, ph);
   c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   const nm = r ? HE.nameOf(r) : '';
-  c.fillStyle = '#fff3da'; c.font = '900 34px ' + KAI; c.fillText(nm || (mir ? '無名' : '未具名'), px + 18, py + ph - 50);
-  c.font = '600 15px ' + SERIF; c.fillStyle = '#ecd391'; c.fillText(r && r.dao ? '道號　' + r.dao : '道號　（未取）', px + 18, py + ph - 22);
+  c.fillStyle = '#fff3da'; c.font = F('900', 34, KAI); c.fillText(nm || (mir ? '無名' : '未具名'), px + 18, py + ph - 50 * K);
+  c.font = F('600', 15); c.fillStyle = '#ecd391'; c.fillText(r && r.dao ? '道號　' + r.dao : '道號　（未取）', px + 18, py + ph - 20 * K);
   // seal
-  c.save(); c.translate(px + pw - 46, py + 46); c.fillStyle = '#b23a2c'; c.fillRect(-28, -28, 56, 56); c.strokeStyle = '#fff1d8'; c.lineWidth = 2; c.strokeRect(-23, -23, 46, 46);
+  c.save(); c.translate(px + pw - 46, py + 46); c.fillStyle = CIN; c.fillRect(-28, -28, 56, 56); c.strokeStyle = '#fff1d8'; c.lineWidth = 2; c.strokeRect(-23, -23, 46, 46);
   c.fillStyle = '#fff1d8'; c.font = '900 22px ' + KAI; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('仙', 0, -9); c.fillText('籍', 0, 13); c.restore();
-  // right column
-  const rx = 440; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  c.fillStyle = '#26221e'; c.font = '900 30px ' + KAI; c.fillText('雲夢仙途・仙籍', rx, 82);
-  c.font = '600 14px ' + SERIF; c.fillStyle = '#5d5448'; c.fillText(mir ? '易容・容貌' : (CR.skip ? '雲夢宗外門弟子' : '煙雨鎮・凡塵'), rx + 300, 82);
-  c.fillStyle = 'rgba(38,34,30,.75)'; c.fillRect(rx, 96, W - rx - 46, 2);
-  const kv = (y, k, v, col) => { c.font = '800 17px ' + KAI; c.fillStyle = '#b23a2c'; c.fillText(k, rx, y); c.font = '600 17px ' + SERIF; c.fillStyle = col || '#26221e'; c.fillText(v, rx + 82, y); };
-  if (!r) { c.font = '600 18px ' + SERIF; c.fillStyle = '#26221e'; c.fillText('前塵已定。', rx, 140); }
+  // text column (landscape: right of the portrait; vertical: below it)
+  const rx = V ? 52 : 452, rw = V ? W - 104 : W - 452 - 46; let y = V ? py + ph + 52 : 82;
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = INK; c.font = F('900', 30, KAI); c.fillText('雲夢仙途・仙籍', rx, y);
+  c.font = F('600', 14); c.fillStyle = INK2; c.textAlign = 'right'; c.fillText(mir ? '易容・容貌' : (CR.skip ? '雲夢宗外門弟子' : '煙雨鎮・凡塵'), rx + rw, y); c.textAlign = 'left';
+  c.fillStyle = 'rgba(38,34,30,.75)'; c.fillRect(rx, y + 14, rw, 2); y += 50 * K;
+  const LH = 30 * K, kv = (k, v, col) => { c.font = F('800', 17, KAI); c.fillStyle = CIN; c.fillText(k, rx, y); c.font = F('600', 17); c.fillStyle = col || INK; c.fillText(v, rx + 84 * K, y); y += LH; };
+  if (!r) { c.font = F('600', 18); c.fillStyle = INK; c.fillText('前塵已定。此卡只記容貌。', rx, y); }
   else {
     const o = r.origin && T.ORIGIN[r.origin];
-    kv(136, '出身', o ? o.n + '　' + o.d : '—');
-    let rl = '—'; if (r.roots) { const hidden = mir ? (HE.sheetTag().indexOf('未測') >= 0) : r.rootMode !== 'chosen'; const L = HE.rootLabel(r); rl = hidden || !L ? '天定・未測' : L.name + '（' + L.tier + '）'; }
-    kv(170, '靈根', rl);
-    const asp = r.aspire && T.ASPIRE.find(a => a.id === r.aspire); kv(204, '志向', asp ? asp.n + '　（' + facName(asp.fac) + '）' : '—');
-    const bl = T.BLADES.find(b => b.id === ((CR.dna && CR.dna.blade) || r.blade || 'ling')); kv(238, '隨身劍', (bl ? bl.n : '雲夢靈劍'));
-    c.font = '800 17px ' + KAI; c.fillStyle = '#b23a2c'; c.fillText('命格', rx, 284);
-    (r.fates || []).filter(id => T.FATE[id]).forEach((id, i) => {
-      const f = T.FATE[id], rr = T.RAR[f.r], x = rx + i * 196, y = 298;
-      c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x, y, 186, 92); c.fillStyle = rr.col; c.fillRect(x, y, 6, 92); c.strokeStyle = 'rgba(60,45,25,.4)'; c.lineWidth = 1; c.strokeRect(x, y, 186, 92);
-      c.font = '900 19px ' + KAI; c.fillStyle = '#26221e'; c.fillText(f.n, x + 16, y + 28); c.font = '700 12px ' + SERIF; c.fillStyle = rr.col; c.fillText(rr.n + '品', x + 140, y + 26);
-      c.font = '500 12px ' + SERIF; c.fillStyle = '#5d5448'; wrapText(c, fateText(f), x + 16, y + 52, 160, 17);
+    kv('出身', o ? o.n + '　' + o.d : '—');
+    kv('稱謂', r.addr === 'm' ? '師弟・小兄弟' : '師妹・小姑娘');
+    let rl = '—', hidden = true, L0 = null;
+    if (r.roots) { hidden = mir ? (HE.sheetTag().indexOf('未測') >= 0) : r.rootMode !== 'chosen'; L0 = HE.rootLabel(r); rl = hidden || !L0 ? '天定・未測' : L0.name + '（' + L0.tier + '）'; }
+    kv('靈根', rl);
+    const asp = r.aspire && T.ASPIRE.find(a => a.id === r.aspire); kv('志向', asp ? asp.n + '　（' + facName(asp.fac) + '）' : '—');
+    const bl = T.BLADES.find(b => b.id === ((CR.dna && CR.dna.blade) || r.blade || 'ling')); kv('隨身劍', (bl ? bl.n + '　' + bl.d : '雲夢靈劍'));
+    // 命格 cards
+    y += 8 * K; c.font = F('800', 17, KAI); c.fillStyle = CIN; c.fillText('命格', rx, y); y += 12 * K;
+    const fates = (r.fates || []).filter(id => T.FATE[id]), cwid = (rw - 2 * 10) / 3, chgt = 108 * K;
+    fates.forEach((id, i) => {
+      const f = T.FATE[id], rr = T.RAR[f.r], x = rx + i * (cwid + 10);
+      c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x, y, cwid, chgt); c.fillStyle = rr.col; c.fillRect(x, y, 6, chgt); c.strokeStyle = 'rgba(60,45,25,.4)'; c.lineWidth = 1; c.strokeRect(x, y, cwid, chgt);
+      c.font = F('900', 19, KAI); c.fillStyle = INK; c.fillText(f.n, x + 16, y + 28 * K); c.font = F('700', 13); c.fillStyle = rr.col; c.textAlign = 'right'; c.fillText(rr.n + '品', x + cwid - 10, y + 26 * K); c.textAlign = 'left';
+      c.font = F('600', 15); c.fillStyle = INK2; wrapText(c, fateText(f), x + 16, y + 54 * K, cwid - 26, 19 * K);
     });
-    const pv = HE.preview(r);
-    c.font = '800 17px ' + KAI; c.fillStyle = '#b23a2c'; c.fillText('六維', rx, 428);
-    T.STAT_IDS.forEach((k, i) => { const x = rx + (i % 3) * 196, y = 456 + Math.floor(i / 3) * 30; c.font = '700 15px ' + SERIF; c.fillStyle = '#26221e'; c.fillText(T.STAT_N[k], x, y); c.font = '700 15px ' + SERIF; c.fillText(String(pv.stats[k]), x + 60, y); });
-    c.font = '500 13px ' + SERIF; c.fillStyle = '#5d5448'; c.fillText('起始境界　後天境・初窺門徑', rx, 528);
+    if (!fates.length) { c.font = F('600', 15); c.fillStyle = INK2; c.fillText('（未定）', rx, y + 30 * K); }
+    y += chgt + 30 * K;
+    // 六維 (left) + 五行 pentagon (right)
+    const pv = HE.preview(r), y6 = y;
+    c.font = F('800', 17, KAI); c.fillStyle = CIN; c.fillText('六維', rx, y); y += 30 * K;
+    const colW = 118 * K;
+    T.STAT_IDS.forEach((k, i) => { const x = rx + (i % 3) * colW, yy = y + Math.floor(i / 3) * 28 * K; c.font = F('700', 15); c.fillStyle = INK; c.fillText(T.STAT_N[k], x, yy); c.fillText(String(pv.stats[k]), x + 52 * K, yy); if (r.alloc0 && r.alloc0[k]) { c.fillStyle = CIN; c.fillText('+' + r.alloc0[k], x + 76 * K, yy); } });
+    const R5 = 54 * K, pcx = rx + rw - R5 - 26, pcy = y6 + R5 + 8;
+    c.strokeStyle = 'rgba(60,45,25,.35)'; c.lineWidth = 1.5; const ang = i => -Math.PI / 2 + i * Math.PI * 2 / 5;
+    for (const kk of [.5, 1]) { c.beginPath(); for (let i = 0; i <= 5; i++) { const a = ang(i % 5); c[i ? 'lineTo' : 'moveTo'](pcx + Math.cos(a) * R5 * kk, pcy + Math.sin(a) * R5 * kk); } c.stroke(); }
+    c.font = F('700', 14, KAI); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK;
+    T.ELS.forEach((k, i) => { const a = ang(i); c.fillText(T.EL_N[k], pcx + Math.cos(a) * (R5 + 14 * K), pcy + Math.sin(a) * (R5 + 14 * K)); });
+    if (hidden || !r.roots) { c.fillStyle = 'rgba(178,58,44,.85)'; c.font = F('900', 34, KAI); c.fillText('？', pcx, pcy + 2); }
+    else { c.beginPath(); T.ELS.forEach((k, i) => { const a = ang(i), v = clamp((r.roots[k] | 0) / 100, 0, 1); c[i ? 'lineTo' : 'moveTo'](pcx + Math.cos(a) * R5 * v, pcy + Math.sin(a) * R5 * v); }); c.closePath(); c.fillStyle = 'rgba(63,141,120,.32)'; c.fill(); c.strokeStyle = '#3f8d78'; c.lineWidth = 2.5; c.stroke(); }
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    y += 2 * 28 * K + 14 * K;
+    // gifts, fate bonuses, realm
+    const gl0 = HE.grantValue(r), gtx = []; if (gl0.origin && gl0.origin.g) gtx.push(gl0.origin.g); if (gl0.coins) gtx.push('銅錢 +' + gl0.coins + ' 文');
+    const line = (k, v) => { c.font = F('800', 15, KAI); c.fillStyle = CIN; c.fillText(k, rx, y); c.font = F('600', 15); c.fillStyle = INK2; const pb = pcy + R5 + 26 * K, wl = rw - 84 * K - (y < pb ? 2 * R5 + 52 * K : 0); y = wrapText(c, v, rx + 84 * K, y, wl, 21 * K) + 4 * K; };
+    if (!mir) line('入世所得', gtx.length ? gtx.join('、') : '無');
+    line('命格加成', pv.fateLines.length ? pv.fateLines.join('，') : '無');
+    line('起始境界', '後天境・初窺門徑（一級）');
   }
   // credit (CC BY-NC 4.0: the portrait is a render of the modified model)
-  c.font = '500 11px ' + SERIF; c.fillStyle = '#5d5448'; c.textAlign = 'left';
-  wrapText(c, (credit() || 'Claris © gacogames, CC BY-NC 4.0') + '　非商業用途', 44, Hh - 52, W - 90, 15);
+  c.font = F('500', 13); c.fillStyle = INK2; c.textAlign = 'left';
+  wrapText(c, (credit() || 'Claris © gacogames, CC BY-NC 4.0') + '　非商業用途', 44, Hh - (V ? 64 : 54), W - 90, 17 * K);
 }
 
 // =====================================================================================================
@@ -891,7 +1029,12 @@ addEventListener('keydown', e => {
     const t = e.target, tag = t && t.tagName;
     const typing = (tag === 'INPUT' && t.type !== 'range' && t.type !== 'button') || tag === 'TEXTAREA' || (t && t.isContentEditable);
     if (e.isComposing || e.keyCode === 229) { e.stopPropagation(); return; }
-    if (typing) { if (e.code === 'Escape') { e.stopPropagation(); t.blur(); } else e.stopPropagation(); return; }
+    if (typing) {
+      if (e.code === 'Escape') { e.stopPropagation(); t.blur(); }
+      else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && tag === 'INPUT') { e.stopPropagation(); e.preventDefault(); t.blur(); }   // review B-F4
+      else e.stopPropagation();
+      return;
+    }
     let used = true; const c = e.code;
     if (c === 'Escape') { if (CR.dlg) dlgClose(); else askBack(); }
     else if (CR.dlg) { used = c !== 'Tab' && c !== 'Enter' && c !== 'Space'; }
@@ -920,7 +1063,9 @@ XX.onReady(function creatorMirror() {
     // open court instead of inside the court wall (the gate is on the lot's edge, the lot centre is inside)
     const ox = x - site.x, oz = z - site.z, ol = Math.hypot(ox, oz) || 1, ux = ox / ol, uz = oz / ol;
     const toYard = () => { try { if (canMirror()) XX.teleport(x - ux * 1.6, z - uz * 1.6, Math.atan2(-ux, -uz)); } catch (e) { logE('mirrorPos', e); } };
-    CR.mirror = { id: 'xc_mirror', x, z, r: 2.2, prio: 0, label: '對鏡梳妝', onInteract: guard(() => { toYard(); open({ mode: 'mirror' }); }, 'mirror') };
+    CR.mirror = { id: 'xc_mirror', x, z, r: 2.2, prio: 0, label: '對鏡梳妝', onInteract: guard(() => { toYard(); open({ mode: 'mirror' }); }, 'mirror'),
+      // review F18: not the first F prompt of a new game (the quest says 沈嬸): only once the first prologue step is done
+      get off() { try { const s = XX.townLife && XX.townLife.state; return !!(s && !s.sect && (s.main | 0) < 1); } catch (e) { return false; } } };
     pf.addInteractable(CR.mirror);
   } catch (e) { logE('mirrorReg', e); }
 }, 'creatorMirror');

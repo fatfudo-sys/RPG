@@ -53,7 +53,7 @@ const MAKEUP = [
 const SECTS = [
   { id: 'yunmeng0', n: '雲夢（預設）', v: { cMain: '#f7f4fa', cHem: '#e2c682', cGauze: '#cbb6f0', cBelt: '#5d3c63', cRib: '#f2b3dc', cLine: '#d46b9a' } },
   { id: 'danxia', n: '丹霞', v: { cMain: '#eef2f6', cHem: '#d5b66a', cGauze: '#88a4be', cBelt: '#2b2524', cRib: '#92acc4', cLine: '#b2431d' } },
-  { id: 'yunmeng', n: '雲夢藥谷', v: { cMain: '#f7f4fa', cHem: '#e2c682', cGauze: '#cbb6f0', cBelt: '#5d3c63', cRib: '#f2b3dc', cLine: '#d46b9a' } },
+  { id: 'yunmeng', n: '雲夢藥谷', v: { cMain: '#f3f6ee', cHem: '#d8c27a', cGauze: '#9cc9a4', cBelt: '#2f4a38', cRib: '#b9e0b0', cLine: '#4f8a5c' } },   // herb-garden greens (review F16: was identical to 雲夢)
   { id: 'qingyun', n: '青雲', v: { cMain: '#f4f8fc', cHem: '#d9c896', cGauze: '#7fb6e6', cBelt: '#2a3d59', cRib: '#9cd0ff', cLine: '#2f6ca8' } },
   { id: 'taixu', n: '太虛', v: { cMain: '#f0efe9', cHem: '#c8ae68', cGauze: '#6e7885', cBelt: '#1f2228', cRib: '#b5bac2', cLine: '#8a3022' } },
   { id: 'fentian', n: '焚天', v: { cMain: '#fbf0eb', cHem: '#e6be62', cGauze: '#d95c48', cBelt: '#331b18', cRib: '#ff9475', cLine: '#992218' } },
@@ -555,7 +555,9 @@ function sculpt(dna) {     // port of applyFaceSculpt (C:2433) incl. the STEP 3 
     const put = (e, x, y, z) => { const m = e.m, o = e.vi * 3; P[o] = (m[0] * x + m[4] * y + m[8] * z + m[12]) * F; P[o + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; P[o + 2] = (m[2] * x + m[6] * y + m[10] * z + m[14]) * F; };
     for (const e of SC.head) {
       let x = e.rx, y = e.ry, z = e.rz; const ax = Math.abs(x), sx = Math.sign(x);
-      x *= 1 + dna.fWidth * smooth(2.48, 2.86, y) * (1 - smooth(0.22, 0.27, ax));
+      // face width (review F6): the face band only (no cranium widening above the brows, where the bangs end), and a
+      // constant shift beyond ax .22 so the ear moves with the face edge instead of being crossed by it
+      const wW = smooth(2.48, 2.80, y) * (1 - smooth(2.86, 2.98, y)); x += sx * dna.fWidth * wW * Math.min(ax, 0.22);
       const jawW = (1 - smooth(2.50, 2.71, y)) * smooth(0.015, 0.14, ax); x *= 1 - dna.fJaw * 0.42 * jawW;
       const chinW = (1 - smooth(2.49, 2.63, y)) * smooth(0.06, 0.21, z); y -= dna.fChin * 0.065 * chinW; z += dna.fChin * 0.025 * chinW;
       const ckW = Math.exp(-Math.pow((y - 2.66) / .075, 2)) * smooth(0.04, 0.14, ax) * smooth(0.08, 0.21, z); x += sx * dna.fCheek * 0.032 * ckW; z += dna.fCheek * 0.026 * ckW;
@@ -564,7 +566,7 @@ function sculpt(dna) {     // port of applyFaceSculpt (C:2433) incl. the STEP 3 
       x = x * dna.faceSize; y = hCy + (y - hCy) * dna.faceSize + dna.facePosY; z = hCz + (z - hCz) * dna.faceSize + dna.facePosZ;
       put(e, x, y, z);
     }
-    const hSc = dna.hairSize * lerp1(1, dna.faceSize, .55), pivY = 2.82, pivZ = -0.02, earY = 2.68;
+    const hSc = dna.hairSize * (dna.faceSize > 1 ? dna.faceSize : lerp1(1, dna.faceSize, .55)), pivY = 2.82, pivZ = -0.02, earY = 2.68;   // a bigger face never outgrows the hair shell
     const tuck = hs !== 'long', bob = hs === 'bob';
     for (const e of SC.hair) {
       let x = e.rx, y = e.ry, z = e.rz;
@@ -572,9 +574,13 @@ function sculpt(dna) {     // port of applyFaceSculpt (C:2433) incl. the STEP 3 
         const t = smooth(2.58, 1.80, y);
         if (bob) { y = lerp1(y, 2.46, t * .90); x *= 1 - .22 * t; z = lerp1(z, -0.22, t * .65); }
         else { y = lerp1(y, 2.74, t * .96); x *= 1 - .52 * t; z = lerp1(z, -0.18, t * .85); }
+      } else if ((bob || hs === 'updo') && y < 2.56) {     // review F9: the front side locks too (短髮: jaw length; 盤髻: tucked up)
+        const t = smooth(2.56, 1.95, y);
+        if (bob) { y = lerp1(y, 2.47, t * .92); x *= 1 - .10 * t; z -= .015 * t; }
+        else { y = lerp1(y, 2.55, t * .90); x *= 1 - .18 * t; z = lerp1(z, z - .05, t); }
       }
       if (y < earY && Math.abs(dna.hairLen - 1) > 0.004) y = earY - (earY - y) * dna.hairLen;
-      if (Math.abs(dna.fWidth) > 0.005 && y > 2.45 && y < 2.95) x *= 1 + dna.fWidth * 0.55 * smooth(0.06, 0.22, Math.abs(x));
+      if (Math.abs(dna.fWidth) > 0.005) x += Math.sign(x) * dna.fWidth * smooth(2.48, 2.80, y) * (1 - smooth(2.86, 2.98, y)) * Math.min(Math.abs(x), 0.24) * 1.05;   // the face's own shift (F6)
       x = x * hSc; y = pivY + (y - pivY) * hSc + (dna.hairPosY + dna.facePosY); z = pivZ + (z - pivZ) * hSc + (dna.hairPosZ + dna.facePosZ);
       put(e, x, y, z);
     }
@@ -606,7 +612,7 @@ function sculpt(dna) {     // port of applyFaceSculpt (C:2433) incl. the STEP 3 
 //     g.sh and 50's sit / relax overlay are never touched), only in state title / menu. hairPhys → HAIRP.on.
 // =====================================================================================================
 const STY = { md: null, built: false, cur: 'long', defer: false, hp0: null, ex: null, err: false, ms: 0, rebuilds: 0 };
-const EXN = { buns: 'HairExtra_Buns', pony: 'HairExtra_Ponytail', bob: 'HairExtra_Bob', updo: 'HairExtra_Updo' };
+const EXN = { buns: 'HairExtra_Buns', pony: 'HairExtra_Ponytail', bob: 'HairExtra_Bob', updo: 'HairExtra_Updo' }, PIN = 'Hanfu_HairPin';
 function extrasGeom(md) {
   const g = md.gc; if (!g) throw new Error('no gc');
   const hairM = md.materials.find(m => /hair/i.test(m.name || '') && !/^HairExtra_/i.test(m.name || '')); if (!hairM) throw new Error('no hair material');
@@ -699,13 +705,20 @@ function extrasGeom(md) {
     addGrid(rows, tris);
     push(EXN.bob, tris, st);
   }
-  { // 4. 盤髻 (C:2222): double-loop chignon
+  { // 4. 盤髻 (C:2222): double-loop chignon — taller and fuller than v21's (review F9: it read like 短髮 from behind)
     const st = ex.idx.length, tris = [];
-    addLobe([0, .62, -.06], .145, .110, .120, 0, [[iHead, 1]], tris);
-    addLobe([-.11, .59, -.09], .095, .130, .085, -.38, [[iHead, 1]], tris);
-    addLobe([.11, .59, -.09], .095, .130, .085, .38, [[iHead, 1]], tris);
-    addLobe([0, .42, -.24], .140, .105, .100, 0, [[iHead, 1]], tris);
+    addLobe([0, .68, -.08], .175, .140, .150, 0, [[iHead, 1]], tris);
+    addLobe([-.14, .64, -.11], .110, .155, .100, -.45, [[iHead, 1]], tris);
+    addLobe([.14, .64, -.11], .110, .155, .100, .45, [[iHead, 1]], tris);
+    addLobe([0, .82, -.10], .105, .085, .095, 0, [[iHead, 1]], tris);
+    addLobe([0, .46, -.25], .155, .115, .110, 0, [[iHead, 1]], tris);
     push(EXN.updo, tris, st);
+    // gold hairpin (簪) through the chignon: its own untextured silk material (Hanfu_ → 50's scene-lit silk), drawn with 盤髻 only
+    const st2 = ex.idx.length, t2 = [], pp = [], rr2 = [], ww = [];
+    for (let k = 0; k <= 6; k++) { const f = k / 6; pp.push(ptH(-.26 + f * .52, .74 - f * .10, -.02 - f * .14)); rr2.push(.011 + (k === 6 ? .006 : 0)); ww.push([[iHead, 1]]); }
+    addTube(pp, rr2, ww, t2, .5, .5, .5, .5, 8);
+    addLobe([.27, .635, -.165], .030, .030, .030, 0, [[iHead, 1]], t2, .5, .5, .5, .5, 8, 6);
+    push(PIN, t2, st2); ex.mats[ex.mats.length - 1].pin = true;
   }
   ex.hairM = hairM;
   return ex;
@@ -729,7 +742,8 @@ function buildExtras(md) {
   const idx = new Uint32Array(md.idx.length + ex.idx.length); idx.set(md.idx); const base = md.idx.length;
   for (let i = 0; i < ex.idx.length; i++) idx[base + i] = ex.idx[i] + nv0;
   const hm = ex.hairM;
-  for (const m of ex.mats) md.materials.push({ name: m.name, nameE: '', unlit: hm.unlit, diffuse: (hm.diffuse || [1, 1, 1, 1]).slice(), tex: hm.tex, count: m.count, start: base + m.start, flag: 1 | 0x10, edgeSize: 1, edgeColor: [.22, .16, .28, 1] });
+  for (const m of ex.mats) md.materials.push(m.pin ? { name: m.name, nameE: '', unlit: false, diffuse: [1, .80, .40, 1], tex: -1, count: m.count, start: base + m.start, flag: 1 | 0x10, edgeSize: .6, edgeColor: [.35, .24, .10, 1] }
+    : { name: m.name, nameE: '', unlit: hm.unlit, diffuse: (hm.diffuse || [1, 1, 1, 1]).slice(), tex: hm.tex, count: m.count, start: base + m.start, flag: 1 | 0x10, edgeSize: 1, edgeColor: [.22, .16, .28, 1] });
   const y0 = md.y0, y1 = md.y1, nm = md.name;
   Object.assign(md, { nv, pos, nrm, uv, bi: biA, bw: bwA, idx, edgeV: ev });
   md.y0 = y0; md.y1 = y1;        // the scale keeps the cached H0 (§3.2): the extras never change the measured height
@@ -773,6 +787,7 @@ const MASK = { on: false, rib: true, t0: 0 };
 function partOff(m) {
   const d = PARTS.dna, n = m.name || '';
   if (/^HairExtra_/i.test(n)) return EXN[STY.cur] !== n;      // only the chosen hair style is drawn
+  if (n === PIN) return STY.cur !== 'updo';
   if (!d) return false;
   return (!d.pGauze && /^Hanfu_OuterGauze/i.test(n)) || (!d.pBelt && /^Hanfu_Belt/i.test(n)) || (!d.pSleeve && /^Hanfu_Sleeve/i.test(n));
 }

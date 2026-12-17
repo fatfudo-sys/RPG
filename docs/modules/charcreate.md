@@ -861,7 +861,7 @@ in `src/xx/50-player.js`. Where the spec and the code disagreed, the smallest wo
 | D5 | §5.2 name display | in addition: the player frame `#xhPF` shows the name (`.nm` line, empty for legacy) and the 人物 sheet starts with `XX.hero.sheetTag()` (name · 道號 · 出身 · 命格 in one line) | the spec asks for the name to be visible after 繼續; these are the two places the HUD already had room. |
 | D6 | §5.2 line numbers 87:617 / 87:226 | the strings are at 87:620 (師弟) and 87:229 (小哥哥) after the figures merge (11f8453) | line drift only; 87 is not edited in STEP 1 (the 87 `bark()` line lands in STEP 3). The talk/toast wrappers already cover 85:566 (小兄弟) and the 87 dialogs that go through `XX.ui.talk`. |
 | D7 | §3.6 `apply(dna)` | STEP 1 `apply()` only computes the changed groups and emits `heroApplied`; nothing is drawn differently | the look integration is STEP 2 (53). The creator stores and exports DNA, but the 身段/容顏/髮/衣飾 tabs are stubs. |
-| D8 | §5.4 root mods | the root's mods are active only once the root is revealed (`route.trials.root` set, joined, `rootMode:'chosen'`, or 跳過序章's reveal) | an unrevealed 天定 root would otherwise change stats before the stele reading. |
+| D8 | §5.4 root mods | the root's mods are active only once the root is revealed (`route.trials.root` set, joined, or 跳過序章's reveal). **Narrowed in STEP 5 (review B-F10):** `rootMode:'chosen'` no longer counts as revealed, so 自擇 waits for the stele too, as §5.4 says. | an unrevealed 天定 root would otherwise change stats before the stele reading. |
 | D9 | §8 test-only `debugAccept()` | commits `GAME_DNA` + an empty rpg (`made:'creator'`, no name, no grants, no fates); legacy-equivalent stats and look | used by the adapted playthrough scripts `q01c.js` / `hpc.js` (§12 R1). |
 | D10 | §2.3 仙籍卡 portrait | read back from the WebGL canvas in an `XX.post` callback one frame after the card is requested (the stage camera is on 半身) | the canvas is not `preserveDrawingBuffer`; reading after the frame gives a blank image. |
 | D11 | §8 STEP 1 #4: old-save screenshots **pixel-identical** to the pre-change build | `derived()` / `mods()` are compared exactly (identical for all 4 fixtures); the screenshots are compared against a **second run of the pre-change build** as the noise floor, plus a side-by-side look | two runs of the *same* pre-change build already differ in 20k–290k pixels (water, clouds, cloth and NPC animation follow wall-clock time; SwiftShader runs at ≈ 1 fps under load), so byte/pixel identity cannot be a pass criterion on this machine. The new build's differences are in the same range and no difference is visible side by side. |
@@ -910,3 +910,192 @@ the 志向 seal on the 技能書 faction tab (`src/xx/80-hud.js`, `XX.hero.aspir
 | D35 | §8 STEP 3 #3 「跳過序章 + 天定 → root revealed at start」 | 52's existing 4.2 s reveal banner (tier only, no 技能點) and `sheetTag` show the graded root from the start; `RS.root` stays `null` until the stele is used (skip mode never visits the 測靈碑) | 87's own state is not touched without a stele visit. |
 | D36 | §8 STEP 3 #4 test of 雲裳's line | the fixture sets `XX.route.life.state.stage = 'done'` before `rt_ys` is used; the 藍鳳兒 test clears L1–L6 and teleports to L7 | 雲裳's 恭喜…入門 line only plays after the route; 藍鳳兒 waits at L7. Test set-up only. |
 | D37 | §8 STEP 3 #2 legacy save on 低 "pixel-identical" | same method as D11: compared against a second run of the pre-change build (noise floor) and side by side | see D11. |
+| D38 | §8 STEP 3 #6 created-character run / §8 common rules (regression flows) | test set-up only: `q01h.js` fills the creator through the real UI (修長 / 鵝蛋 / 馬尾 silver / 青雲 / 寒淵, 回春堂學徒, seeded fates) and `q03h.js` expects one more 止血金創散 in the woodshed check when the 出身 is 回春堂學徒 (its grant); the sx / f73 / sb / so / sdth flows get one adapter step after their boot step that wraps `XX.creator.open` with `debugAccept()` (spec R1 applied to every flow that clicks 自凡塵起 / 跳過序章) | the flows' own checks are unchanged; only the creator is skipped (legacy-equivalent hero) or, for `q03h`, the 出身 grant is counted. |
+| D39 | §2.2 / §5.3 (STEP 1, recorded late) | `close('done')` also restores the 天光 preview (`restoreLight()`); the 跳過序章 root banner shows the tier only (no 「技能點 +1」, which only 87's stele grants) | fixes made by the STEP 1 verifier; listed here so §13 is complete. |
+
+### STEP 4 (2026-12-17)
+Built: poses and element combat affinity.
+- **Sitting hands** in `src/xx/50-player.js`: a new step 5 inside `sitPose` (`sitHands`). It ports v21 「坐姿手部」
+  (C:2295 `orientSitHand` + C:1480 `ikArm`) onto 50's helpers. Each side does two-bone arm IK, putting the palm centre
+  (midpoint of wrist and knuckles) on a rest point over the knee, then locks the full model-space hand orientation,
+  roll included. As a result the right hand no longer keeps the sword-grip twist and the fingers drape palm-down over
+  the knee.
+- **Relax idle:** v21's `RELAX` numbers (`uarm [.21,-.97,.05]`, `farm [.13,-.96,.21]`; was `[.20,-.97,.05]` / `[.15,-.94,.30]`),
+  numbers only, as §4 says.
+- **Affinity:** `+3` on the `dmg_<el>` keys in 52's mods source.
+
+Screenshots in `.shots/cc/step4/`: meditation and idle (before / after), three body presets, the creator in the relax idle,
+the creator's 自擇 preview with the affinity line, and `#dev`.
+
+| # | spec | as built | why |
+|-|-|-|-|
+| D40 | §4 / §8 STEP 4 "palms on the knees", "IK hand-to-knee error ≤ 2 cm" | the palm target starts on the top of the knee (shin origin + `SIT.palm[1]` = .30 shin lengths up, about the skirt surface). It then slides up the thigh towards the hip, at most `SIT.slide` = .6 of the thigh, just until the wrist target is within `SIT.reach` = .97 of the arm length (closed form, per side, per frame). The error measured is palm centre vs. that rest point: ≤ 1.35 cm over the 4 presets and 3 slider extremes. The rest point sits 9–21 cm from the knee joint (before: 14–25 cm, palms floating in front of the belly / hips). Ground clamp: the target never goes below the feet (`P.y`, through `T.medHover − SIT.seat`) + 3.5 cm, not world y = 0 (creator bug 3). | Claris's arms (≈ 22 + 21 cm) cannot reach a lotus knee: the wrist reach ends at about hip height, so the shoulder-to-knee distance exceeds the arm length by 4–13 cm depending on the preset. A forward lean does not help (the deficit is sideways and downward). Sliding the rest point up the thigh is the smallest change that keeps the hands visibly on the legs and makes the IK exact. |
+| D41 | §4 "adopt tuning numbers only" for the idle hands | numbers only (see Built). v21's `orientRelaxHand`, the breathing on UpperBody/head and the sword-forward variant are **not** ported. | In the game's idle the right hand holds the sword, and v21's hand orientation for that case needs its `swFwd` / `orientSwordHandR` (a 劍 tab state the game does not have). Before/after idle shots are visually equivalent, with the hands a little closer to the robe as in v21's 「雲夢靜立（垂手）」. |
+| D42 | §8 STEP 4 "no per-frame allocation (heap flat over 600 frames)" | 50's pose helpers (`qOfMat`, `qFromTo`, `qNlerp`, `aimNode`, `sitPose`, the new IK) use `hyp3/hyp4` (`Math.sqrt`) instead of `Math.hypot`, `mInv` → `mInvTo` (scratch matrix), and `relaxApply`'s two temp arrays → `RELAX.ua/fa`. Measured (V8 `--expose-gc`, precise memory): the gc'd heap stays flat over 5 × 600 frames in meditation and idle, as it did before STEP 4. The `clHairSim` pose path dropped from ≈ 10 KB to ≈ 1.4 KB allocated per frame (of which ≈ 0.36 KB is the new hands). Cost: +0.03 ms per frame while meditating (SwiftShader). | `Math.hypot` boxes its result (≈ 48 B per call), and the pose code calls it ~200 times per frame. Same math; the results differ only in the last float bits. |
+| D43 | §8 STEP 4 "`dmg_<root el>` +3 % for skills of the root element" | "Skills of the root element" = 87's `SK_EL` grouping, the same one the stele reads: metal → `dmg_metal`; wood → `dmg_wood` + `dmg_poison_yin`; water → `dmg_water` + `dmg_ice`; fire → `dmg_fire` + `dmg_lightning`; earth → `dmg_earth` + `dmg_holy_zen`. Each key gets +3. | A water root earned by casting ice skills would otherwise not boost those skills. |
+| D43b | (same) | Active only once `route.trials.root` is set or `XX.townLife.joined()` (跳過序章). That holds for 自擇 too (since STEP 5 its stat mods also wait for the stele, D8). The root element is the stele's reading (`RS.root`, which for 天定 is the play-style element and for 自擇 the chosen one), or else the roll's main element (冰魄 → water, 紫雷 → fire). | The spec says "only after the stele (or at start for 跳過序章)". |
+| D43c | (same) | Legacy saves and the empty `debugAccept` rpg get nothing. 52 adds `MOD_N` labels for the `dmg_*` keys, and the creator's 自擇 preview line 「測靈後：…」 gains 「水系功法傷害 +3%」. | |
+| D44 | §11 public API | `XX.playerFx.poses` → `{SIT, RELAX}` (live tables, for tuning and tests). `SIT.ik = false` switches the STEP 4 hands off (kill switch; it falls back to the pre-STEP-4 aim). **Since STEP 5 the default is `false`** (D47). `SIT.tgt` / `SIT.slideF` hold the last rest points and slide fractions. `XX.hero.affMods(rpg, el)` and `XX.hero.rootEl(rpg, el)` are exported for tests. | needed for the 2 cm measurement; read-only by convention. |
+| D45 | §8 common rules (legacy pixel identity) | STEP 4 changes 50's poses for **every** player, legacy saves included: the meditation hands and the relax arms. Old-save idle/meditation screenshots therefore differ from pre-STEP-4 references by design. Stats and mods of old saves are unchanged (no hero → no affinity). | §4 makes STEP 4 an edit inside 50's existing `sitPose` / `RELAX`, which all players share. |
+| D46 | §4 "compare … on screenshots" (test set-up) | The pose shots use `XX.cam.stage` with a **negative** pitch (camera above). The test advances frames with `XX.debug.step(1); chUpdate(1/60)`, because `XX.debug.step` alone does not run the character update. | positive stage pitch puts the camera under the focus (ground-clamped into the skirt). |
+
+### STEP 5 — review fixes and final integration (2026-12-17)
+Two reviews of the integrated creator (A: art / UX, F1–F19; B: QA / perf, B-F1–B-F12) were fixed in `src/xx/50-player.js`,
+`52-hero.js`, `53-hero-look.js`, `80-hud.js` and `82-creator.js`. `src/engine.html` is untouched.
+
+**What changed (by finding):**
+- **Touch portrait, A-F1 / F2 / F15.** The 390×844 bottom sheet now scrolls (`#xcRoot` overflow hidden, `#xcMain` min-height 0).
+  The bar (隨機…返回) stays on screen; measured bar bottom 815 ≤ 844 px, and `#xcBody` scrolls (1270 / 173 px). While the
+  creator is open, `#gcCredit` sits above the sheet (`z-index 32`, `bottom: calc(46dvh + 4px)`), so the credit is visible
+  in portrait. The panel's own credit footer is visible as well. In touch layouts the 鏡頭 / 天光 segments are at least
+  40×44 px and the chips at least 44 px wide. The swatch rows wrap in portrait; on desktop they stay on one line (22 px, nowrap,
+  A-F12).
+- **Portrait 全身 framing, A-F3.** The portrait 全身 now uses FOV 44°, 5.2 m, sy .44 and pitch −.28. The camera eye
+  stays about 1.3 m up, because sy pushes the look point below the ground.
+  - 50's `stageTick` starts its collision ray at the focus, not at the shifted look point. Before, the look point sat
+    under the terrain, so the ray hit the ground at once and the camera ended in the grass or under the terrain.
+  - On desktop the framing is unchanged: the shift only matters when the look point is underground.
+- **Card portrait, A-F3 / A-F11.** The card uses one fixed card framing, `CARD_F`, whatever the current tab.
+  - On tall screens the camera backs off until about 0.95 m fits across.
+  - The crop centre is projected inside the grab callback, with the view matrix of the frame just read. The old code
+    projected it at draw time, after the camera had eased back, so it pointed at the wrong place.
+- **Stage lighting, A-F4.** A key light comes from the camera side (camera yaw + .55, elevation .8). The engine's
+  `drawChar` is wrapped by bare re-assignment: for the heroine's draw it swaps `L.dir` and sets `SM.on = false`, then
+  restores both. The scene keeps its own sun.
+  - Why: at the spawn yaw the sun azimuth (−1.2 + (tod − 6)/12 · 2.6) is behind her at every 天光 preset.
+- **Pose, A-F5.** While the creator is open, the idle clip is held at half its duration (`g.cur.t`, `g.prev = null`) and
+  50's `RELAX.w` is 1.
+  - Why: the free-running `Combat_Idle` raised the arm across the face even with `RELAX.w = 1`. Probe: 4 of 4 shots
+    showed it before, 0 of 8 sampled clip times with the hold.
+- **Face and hair extremes, A-F6 / F7.** DNA ranges were narrowed:
+
+  | key | before | after |
+  |-|-|-|
+  | `fWidth` | ±.25 | ±.2 |
+  | `fJaw` | ±.3 | ±.25 |
+  | `fChin` | ±.25 | ±.2 |
+  | `faceSize` | .85–1.18 | .92–1.12 |
+  | `hairSize` | .8–1.25 | .96–1.25 |
+  | `hairPosY/Z` | ±.08 | ±.03 |
+  | `eyeSize` lower bound | .72 | .84 |
+  | `irisSize` lower bound | .65 | .78 |
+
+  The face-width band is weighted, `smooth(2.48, 2.80, y) · (1 − smooth(2.86, 2.98, y))`, and limited to |x| ≤ .22. The
+  hair shell gets the matching shift (×1.05, |x| ≤ .24), and the hair scale follows `faceSize` when it is above 1.
+  `fixDna` clamps old values into the new ranges.
+- **Ribbon and dither, A-F8.** While the creator is open, the ribbon chains get gravity ×2.6 and flutter ×.28, and are
+  re-seeded hanging (`init = false`). Everything is restored on close.
+- **Hair styles, A-F9.**
+  - 短髮 also tucks the front side locks (to y 2.47) and 盤髻 does the same (to y 2.55).
+  - 盤髻 is larger (5 lobes) and has a gold pin, the new material `Hanfu_HairPin` (it is drawn only for 盤髻).
+  - Picking a style turns the camera to a three-quarter rear view for 1.6 s.
+- **全身 clutter, A-F10.** Grass and flowers within 3.6 m of the stage are cut short through the engine's cut map
+  (`cutData` / `cutTex`), with a soft ring out to 5.8 m. The map is refreshed every 500 ms and the saved cells are
+  restored exactly on close.
+- **Card layout, A-F11.**
+  - Desktop card is 1080×720; on phones (< 600 px wide) a vertical 680×1400 card that zooms on tap.
+  - Added: 稱謂, the blade description, 六維, a 五行 pentagon (？ while the root is hidden), 入世所得, 命格加成 and 起始境界.
+  - Text sizes: fate detail 15 px, credit 13 px in `#3c342a`.
+  - Lines next to the pentagon wrap before it.
+- **Smaller UX fixes:**
+  - A-F13: a 髮梢 colour sets 漸層 to .45 if it was below .15.
+  - A-F14: picking a blade or dragging 劍長 shows a 3 s rear-left view of the sheathed blade (`SW_F`); 劍長 is shown in %
+    of the default.
+  - A-F16: 雲夢藥谷 got its own green palette. 隨機 on 衣飾 avoids the current sect, jitters 1–2 colours and picks a
+    different blade.
+  - A-F17: new labels 師妹・小姑娘 and 英氣劍眸, plus female-leaning name and 道號 lists for 師妹.
+  - A-F18: the 〔F〕對鏡梳妝 interactable is off until the player has a sect or main ≥ 1.
+  - A-F19: `#gcCredit` has a text shadow.
+- **Roots, B-F1 / F3 / F8.**
+  - B-F1: a 天定 mutant roll (冰魄 / 紫雷) counts only if the stele reads its element (冰魄 → water, 紫雷 → fire), or
+    before any reading. Otherwise the roll is permuted to the stele's element and graded normally. Label, banner, mods
+    and affinity therefore always agree.
+  - B-F3: ties are broken in favour of the stele's element.
+  - B-F8: an earth 天 root is called 厚土靈根.
+- **B-F2.** The meditation IK ships off (`SIT.ik = false`, D47).
+- **B-F4.** `Enter` in the name / 道號 field blurs it.
+- **B-F5 / B-F10.** 自擇 root mods wait for the stele, or for joining in 跳過序章 (D8 narrowed). The text now reads
+  「測靈碑將依此顯示 / 測靈後：」, or 「入宗即顯 / 入宗即得：」 in skip mode.
+- **B-F6.** An import uses up the 推演 budget (`rolls = rerollsMax`).
+- **B-F11.** The 人物 sheet lists the active 命格・靈根 mods (`XX.hero.modsText()`).
+- **B-F12.** A hero saved by a newer version (`v > 1`) loads as legacy but is never written back: `store()` skips it
+  unless forced, and only a new game replaces it. 易容 is refused with 「此角色由較新版本建立，此版本無法易容」.
+
+| # | spec | as built | why |
+|-|-|-|-|
+| D47 | §4 / STEP 4: the v21 sitting-hand IK | `XX.playerFx.poses.SIT.ik` defaults to **false**: meditation uses the pre-STEP-4 hands. The IK code and the kill switch remain. | Review B-F2: with the IK both hands vanish inside the wide sleeves from every angle. §4 allows the IK only "if it is visibly better", and it is not. |
+| D48 | §2.2 the creator scene is "exactly what you play" | the creator stage adds a camera-side key light for the heroine only, a held idle frame with `RELAX.w = 1`, heavier / calmer ribbons and short grass in a 3.6–5.8 m disc. All are undone in `close()`. The scene's sun, fog and shadows are unchanged. | A-F4 / F5 / F8 / F10: the title vista's sun is behind her at every preset, the idle clip covers her face half the time, and the grass hides the hem. |
+| D49 | §3.1 DNA ranges (ported from v21) | narrowed, see the table above; `fixDna` clamps old values and imports | A-F6 / F7: at the v21 extremes the skin pokes through the hair shell, or the hair shell sinks into the skull. |
+| D50 | §2.2 stage camera, 50's normal camera collision | the stage camera's collision ray starts at the focus, not at the shifted look point | A-F3: in portrait the look point is below the ground. |
+| D51 | §5.4 / §12 Q2 天定 mutant roots | a mutant counts only when the stele reads its element, or before any reading; ties go to the stele's element | B-F1 / B-F3: label, banner, mods and affinity disagreed for about 6 % of rolls. |
+| D52 | §6 save: `fixHero` | a `hero` with `v > 1` is kept untouched in the save (never re-stored) until an explicit new game; 易容 is refused | B-F12: a downgrade would otherwise destroy the newer hero. |
+| D53 | §8 STEP 2 #2 meditation seat ±2 cm (B-F9) | **accepted deviation, not fixed**: 修長 +2.45 cm, 嬌小 −1.9, 豐盈 +0.7 (hip bone vs 原身, see D16) | the rest is the pelvis-above-seat distance scaling with the body. Fixing it needs a per-preset seat table tuned on screenshots, which costs more than the 0.45 cm it gains. |
+| D54 | §7 per-group paint budgets (B-F7) | **documented, not optimised**: on SwiftShader head 48–88 ms (budget 25), atlas 88–130 (70), skinBody 83–100 (95); the total boot 265–305 ms stays within 350 ms | the groups run in idle-time slices behind the boot mask (D15 / D21), so no frame shows the cost. The GPU-side budgets (draws, tris) are met. |
+
+---
+
+## 14. Final state and verification (2026-12-17)
+
+**State.** Creator (5 tabs, card, import / export), 易容 (pause menu, 〔F〕對鏡梳妝), hair styles, poses (IK off), root /
+fate / origin integration, the 人物 sheet line and the stele banner are all shipped. Default decisions (§12) are in force:
+new characters use female forms (師妹・小姑娘) while legacy saves keep the male forms; 天定 keeps the stele's element and
+rolls the grade only; 自擇 picks the element; there is no skirt toggle.
+The Claris credit is visible in game, in the creator (both layouts), on the title screen (text shadow) and on the card.
+
+**Verification** (headless Chromium + SwiftShader, `node tools/shot.mjs`; rigs in the scratchpad `ccb/fin/`):
+
+| check | result |
+|-|-|
+| `node build.mjs` | BUILD OK; 14.67 MB, of which glb 12.25 MB |
+| `node build.mjs --no-glb` + the 跳過序章 creator flow (`ng.js`) | 7 PASS, no errors |
+| `node tools/shot.mjs` (title) | OK, loop alive, no errors |
+| `#dev` | the pristine demo, credit visible, no `XX.hero` and no creator (modules ≥ 10 skipped). By construction (D12): STEP 5 changes only modules 50–82, which `#dev` skips, and `src/engine.html` is untouched. The screenshot matches the STEP 4 `#dev` shot apart from water / time animation. |
+| fp.json full playthrough (prologue → town → 青冥林 → 天梯 → 選拔 → 入宗 → boss → reload) | 92 PASS / 0 FAIL. The first run was 91 / 1: 「resumes in 落霞楓谷」 failed because the player had drifted to (161, −184.7) during the boss fight, which is outside the maple zone (checked: `XX.zone` is null there, 'maple' at the other recorded spots). The re-run passed. |
+| regression sx / sb / sdth / so | 69 / 47 / 12 / 11 PASS, 0 FAIL |
+| regression f73 | 74 PASS, 1 FAIL 「left click = basic attack」. This is the same known timing failure as in the STEP 4 baseline (`ccb/v4/reg`). |
+| old-save migrations (4 fixtures: pretown, townmid, climb, done) | 28 PASS, 4 FAIL 「name」. These are the same 4 as the STEP 4 baseline: the check expects a name, and legacy saves have none by design. |
+| creator evidence, desktop 1280×720 | `.shots/cc/fix/d00–d18` (each tab, extremes, all 5 styles front + peek, sect palettes, 晨/午/暮/夜, back, card) |
+| touch portrait 390×844 (`?pad=1`) | bar bottom 815 ≤ 844; `#xcBody` scrolls; credit visible above the sheet; 全身 / 面容 / sword peek / vertical card shots `t01–t06` |
+| touch landscape 844×390 | bar bottom 330 ≤ 390, `l01–l02` |
+| root logic in page | 天定 ice roll + stele metal → 金水地靈根; + stele water → 異・冰魄靈根; tie metal 70 / wood 70 + stele wood → 木金地靈根; earth 92 → 厚土靈根; Enter blurs the name field; import → rolls 3 / 3 |
+
+**Perf** (`.perf/cc.json` vs `.perf/fig.json`, quality med, 1280×720, default hero): see the table below.
+`.perf/cc_heavy.json` is the extreme custom hero (`ccb/qa/heavy.js`: 馬尾, 玄陰 palette, all paint groups) on 5 views.
+
+| view | draws (fig → cc) | tris | updMs | rndMs | swMs | heapKB/frame |
+|-|-|-|-|-|-|-|
+| tianti | 189 (+0 %) | 1.60M (+0 %) | 0.28 (−41 %) | 1.69 (−38 %) | 974 (−37 %) | 1087 (+18 %) |
+| tiantiMid | 193 (+4 %) | 1.83M (+1 %) | 0.22 (−52 %) | 1.69 (−46 %) | 1112 (−38 %) | 865 (+3 %) |
+| stairsMid | 182 (+0 %) | 1.42M (+0 %) | 0.22 (−40 %) | 1.26 (−42 %) | 1064 (−42 %) | 666 (0 %) |
+| gateTop | 250 (+0 %) | 2.13M (0 %) | 0.23 (−58 %) | 1.54 (−52 %) | 1096 (−38 %) | 537 (+319 %) |
+| plaza | 209 (+0 %) | 1.76M (+0 %) | 0.18 (−56 %) | 1.37 (−49 %) | 1094 (−37 %) | 489 (+414 %) |
+| town | 175 (+0 %) | 1.75M (0 %) | 0.22 (−61 %) | 1.42 (−48 %) | 1195 (−47 %) | 472 (+502 %) |
+| townNight | 156 (+0 %) | 1.59M (+0 %) | 0.20 (−44 %) | 1.20 (−48 %) | 1189 (−40 %) | 449 (+584 %) |
+| forest | 195 (+4 %) | 2.02M (−1 %) | 0.26 (−47 %) | 1.54 (−44 %) | 2061 (−35 %) | 135 (+29 %) |
+| spawn | 158 (+0 %) | 1.26M (0 %) | 0.18 (−45 %) | 1.08 (−39 %) | 731 (−39 %) | 183 (+96 %) |
+| hall | 182 (+2 %) | 1.29M (+0 %) | 0.22 (−45 %) | 1.38 (−39 %) | 817 (−39 %) | 58 (+6 %) |
+
+- **Draws and tris are flat.** The +4 % draws on tiantiMid and forest are the wildlife / figure counts, which differ between
+  runs (D29).
+- **The ms columns are lower than `fig.json`.** That is session drift on SwiftShader: `fig.json` was taken on a busier
+  machine. They are not a speed-up.
+- **heapKB/frame is higher than `fig.json` on most views.** It is not caused by STEP 5: a same-session run of the STEP 4
+  build (`ccb/v4/cur.html`) against this build on gateTop, town, townNight and spawn gives heapKB within ±3 %, draws −2..0 %
+  and swMs within ±1 %. The metric is also noisy between runs of the same build: town measured 472 and later 786 KB/frame.
+  The higher allocation rate dates from STEP 1–4. It is listed as a weak point and was not chased in this pass.
+- **Heavy custom hero** (`.perf/cc_heavy.json` vs `cc.json`, 5 views):
+  - draws −2..+3 %, tris ≤ +1 %, swMs −1..+1 %;
+  - rndMs +5..+40 %, i.e. ≤ +0.4 ms on SwiftShader. This cost was not broken down further.
+  - heavy.js `L.idle()` wall time: 9.5 s on SwiftShader with texture decodes, which is behind the boot mask in normal play.
+
+
+**Remaining weak points.**
+- The creator still shows hair / skin intersections at some angles with combined extreme sliders. The ranges were
+  narrowed rather than adding a hull check.
+- The procedural hair styles are simple shapes on top of the original shell.
+- The held idle frame makes the creator pose static.
+- The meditation hands use the old pose (IK off).
+- The seat-height spread (D53) and the per-group paint budgets (D54) are unchanged.
+- The card portrait resolution follows the screen; on a 390 px phone it is soft.
+- Touch layouts were checked only in headless Chromium, not on devices.
+- The per-frame JS allocation rate (perf `heapKB`) is higher than in `fig.json`, already since STEP 1–4; the source was not identified.

@@ -915,3 +915,75 @@ user-visible text in Traditional Chinese; run `node tools/shot.mjs --out … --e
 - **87 hooks** (3 lines): `chanTick` — `el = XX.hero.stele(computeRoot())`, banner from `XX.hero.steleBanner(el)`
   (fallback the old text); `bark()` — `line = XX.hero.fmt(line)` (float bubble + toast). `XX.hero.stele/steleBanner`
   never throw. 52 recomputes its mods on `trial('root')`.
+
+## Addendum — character creation STEP 4: poses and element affinity (spec `docs/modules/charcreate.md` §4, §8 STEP 4)
+
+- **Sitting hands** (50, `sitPose` step 5, `sitHands`): two-bone arm IK places each palm centre on a rest point over the
+  knee, then the hand's full model-space orientation is locked (v21 「坐姿手部」).
+  - The rest point is knee + `SIT.palm` × shin length. It slides up the thigh (≤ `SIT.slide`) only as far as the arm
+    needs to reach it (`SIT.reach`).
+  - The rest point is clamped above the feet.
+  - Allocation-free.
+- **`XX.playerFx.poses`** → `{SIT, RELAX}`, the live pose tables:
+  - `SIT.ik` (default **`false`** since STEP 5, see the STEP 5 addendum; `true` = the STEP 4 IK hands);
+  - `SIT.tgt[0|1]` = last palm targets (gc model space, L / R);
+  - `SIT.slideF` = slide fractions;
+  - `RELAX.uarm/farm` = the v21 relax numbers.
+- **Element affinity** (52 mods source):
+  - Applies to a creator hero with roots, once the stele has read the root (`route.trials.root`) or the hero has joined
+    (跳過序章).
+  - Effect: `dmg_<k> +3` for every skill element `k` of the root element, using 87's `SK_EL` grouping (`water` →
+    `dmg_water`, `dmg_ice`; `fire` → `dmg_fire`, `dmg_lightning`; `wood` → `dmg_wood`, `dmg_poison_yin`; `earth` →
+    `dmg_earth`, `dmg_holy_zen`; `metal` → `dmg_metal`).
+  - 60 applies it per skill through its existing `mod('dmg_' + el)` (no combat hook).
+  - `XX.hero.rootEl(rpg, el)` → the element used: `RS.root`, else the roll's main element.
+  - `XX.hero.affMods(rpg, el)` → the mods object.
+
+## Addendum — character creation STEP 5: review fixes (spec `docs/modules/charcreate.md` §13 STEP 5, §14)
+
+- **`XX.hero`** additions and changes:
+  - `future()` → `true` when the saved `hero` has `v > 1` (written by a newer version). Such a hero loads as legacy and is
+    **never written back**: `store()` skips it unless forced, and only `onStart` of a new game replaces it.
+    `XX.creator.open({mode:'mirror'})` refuses with the toast 「此角色由較新版本建立，此版本無法易容」.
+  - `modsText()` → the active hero mods (命格 + revealed 靈根 + affinity) as one 「・」-joined line, or `''`. The 人物
+    sheet shows it under the name as 「命格・靈根」 (`.sh-md`).
+  - `grade(roots, mut, pref)`: `pref` is the element that wins a tie.
+  - 天定 grading with a stele element: a mutant roll (`ice` / `thunder`) counts only if the stele reads its element
+    (`water` / `fire`) or before any reading; otherwise the roll is permuted to the stele element and graded normally.
+    `rootLabel`, `steleBanner`, `rootMods`, `rootEl` and `affMods` all use the same grading.
+  - An earth 天 root is named 厚土靈根.
+  - Root mods for `rootMode:'chosen'` (自擇) also wait for the stele reading or joining (spec D8 narrowed).
+  - DNA ranges narrowed:
+    - `fWidth` ±.2, `fJaw` ±.25, `fChin` ±.2;
+    - `faceSize` .92–1.12;
+    - `hairSize` .96–1.25, `hairPosY/Z` ±.03;
+    - `eyeSize` ≥ .84, `irisSize` ≥ .78.
+
+    `fixDna` clamps old values.
+  - `tables` gains `GIVEN_F` / `TITLES_F` (name and 道號 lists for 師妹).
+- **`XX.playerFx.poses.SIT.ik`** defaults to `false`: meditation uses the pre-STEP-4 hands; the IK stays available.
+- **`XX.cam.stage`** (50): the collision ray now runs from the focus to the camera spot, not from the `sx/sy`-shifted look
+  point. A large `sy` used to put that point below the ground.
+- **Creator stage dressing** (82, only while `XX.creator.isOpen()`; everything is restored on close):
+  - heroine light: the engine's `drawChar` is wrapped by bare re-assignment. During her draw `L.dir` comes from the
+    camera side and `SM.on = false`; both are restored right after.
+  - held idle: the idle clip time is fixed at ½ of its duration, `g.prev = null`, and `RELAX.w = 1`.
+  - ribbons: `RIB.chains[*].gr` ×2.6 and `.fl` ×.28, re-seeded with `init = false`.
+  - grass: short within 3.6 m of the stage, with a soft ring to 5.8 m. This writes the engine cut map
+    (`cutData` / `cutTex`, scratch texture unit 7, restored), refreshed every 500 ms, and the saved cells are put back.
+- **Creator camera**:
+  - card framing `CARD_F` (fixed, whatever the tab; tall screens back off so about 0.95 m fits across). The crop
+    centre is projected inside the grab callback.
+  - sword peek `SW_F` (3 s, rear-left) on a blade pick or 劍長 drag.
+  - hair-style peek: three-quarter rear view for 1.6 s.
+  - portrait 全身: FOV 44°, 5.2 m, sy .44, pitch −.28.
+- **仙籍卡**: 1080×720 on desktop; 680×1400 vertical when `innerWidth < 600` (tap toggles `.zoom`).
+- **`XX.creator`**:
+  - `Enter` in the name / 道號 input blurs it.
+  - `importText` sets `rolls` to `rerollsMax` (imports use up the 推演 budget).
+  - The `xc_mirror` interactable has `off` = true while the player has no sect and `main < 1`.
+- **CSS**:
+  - `#gcCredit` gains a text shadow everywhere.
+  - While `body.xc-open` in portrait it sits above the sheet (`z-index 32`).
+  - Touch segments are ≥ 40×44 px and chips ≥ 44 px wide.
+

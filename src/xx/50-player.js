@@ -518,7 +518,10 @@ function stageTick(cdt) {
   let lx = c.fx + rx * ox, ly = c.fy + oy, lz = c.fz + rz * ox;
   gatherNear(c.fx, c.fy, c.fz, c.dist + 2);
   let free = c.dist; const n = clamp(Math.ceil(c.dist / .2), 4, 28);
-  for (let i = 1; i <= n; i++) { const d = c.dist * i / n; if (d < .45) continue; if (camBlocked(lx - dx * d, ly - dy * d, lz - dz * d)) { free = Math.max(.4, c.dist * (i - 1) / n - .1); break; } }
+  // the collision ray starts at the focus (not the shifted look point, which a large sy can push below the ground:
+  // review F3, the portrait 全身 camera ended in the grass / under the terrain) and ends at the unblocked camera spot
+  const ex = lx - dx * c.dist - c.fx, ey = ly - dy * c.dist - c.fy, ez = lz - dz * c.dist - c.fz;
+  for (let i = 1; i <= n; i++) { const u = i / n; if (c.dist * u < .45) continue; if (camBlocked(c.fx + ex * u, c.fy + ey * u, c.fz + ez * u)) { free = Math.max(.4, c.dist * (i - 1) / n - .1); break; } }
   const pos = cam.pos;
   pos[0] = lx - dx * free; pos[1] = ly - dy * free; pos[2] = lz - dz * free;
   const minY = Math.max(hAt(pos[0], pos[2]) + .2, waterH(pos[0], pos[2]) + .2); if (pos[1] < minY) pos[1] = minY;
@@ -666,9 +669,17 @@ XX.on('charReady', () => { safeCall('applyLook', applyLook); });
 const SIT = {
   md: null, I: null, seat: .5,                       // seat: height (m) of the folded legs' underside in the standing model
   thigh: [.80, -.20, .56], shinL: [-.93, -.10, .10], shinR: [.93, -.24, -.04],
-  uarm: [.30, -.93, .10], farm: [.42, -.60, .68], hand: [.35, -.72, .6], bow: .09
+  uarm: [.30, -.93, .10], farm: [.42, -.60, .68], hand: [.35, -.72, .6], bow: .09,
+  // [XX hero STEP 4] palms on the knees (v21 「坐姿手部」): palm-centre target = knee + palm × shin length (x mirrored per
+  // side, +x = outwards), elbow pole (x mirrored), ik: off → the pre-STEP-4 forearm / hand aim only
+  // slide: max fraction knee → hip the rest point may move up the thigh; reach: usable fraction of the arm length
+  // ik ships OFF (QA review B-F2: with the IK both hands vanish inside the wide sleeves from every angle; the pre-STEP-4
+  // pose shows them). The IK code stays for a later tuning pass: XX.playerFx.poses.SIT.ik = true switches it on.
+  ik: false, palm: [0, .30, 0], pole: [.85, -.35, -.40], slide: .6, reach: .97, tgt: [[0, 0, 0], [0, 0, 0]], slideF: [0, 0]
 };
 const qT1 = [0, 0, 0, 1], qT2 = [0, 0, 0, 1], qT3 = [0, 0, 0, 1], qT4 = [0, 0, 0, 1], qT5 = [0, 0, 0, 1], vT1 = [0, 0, 0], vT2 = [0, 0, 0], vT3 = [0, 0, 0];
+// [XX hero STEP 4] Math.hypot boxes its result (≈ 48 B per call in V8); the pose code runs every frame, so plain sqrt
+const hyp3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z), hyp4 = (x, y, z, w) => Math.sqrt(x * x + y * y + z * z + w * w);
 function qMul(a, b, o) {
   const x = a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], y = a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0];
   const z = a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], w = a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
@@ -680,25 +691,25 @@ function qRot(q, v, o) {   // rotate v by unit quaternion q
   o[0] = x + qw * tx + qy * tz - qz * ty; o[1] = y + qw * ty + qz * tx - qx * tz; o[2] = z + qw * tz + qx * ty - qy * tx; return o;
 }
 function qOfMat(m, o) {    // rotation of a (scaled) column-major 4x4
-  const sx = Math.hypot(m[0], m[1], m[2]) || 1, sy = Math.hypot(m[4], m[5], m[6]) || 1, sz = Math.hypot(m[8], m[9], m[10]) || 1;
+  const sx = hyp3(m[0], m[1], m[2]) || 1, sy = hyp3(m[4], m[5], m[6]) || 1, sz = hyp3(m[8], m[9], m[10]) || 1;
   const a = m[0] / sx, b = m[1] / sx, c = m[2] / sx, d = m[4] / sy, e = m[5] / sy, f = m[6] / sy, g = m[8] / sz, h = m[9] / sz, i = m[10] / sz, tr = a + e + i;
   let x, y, z, w;
   if (tr > 0) { const S2 = Math.sqrt(tr + 1) * 2; w = .25 * S2; x = (f - h) / S2; y = (g - c) / S2; z = (b - d) / S2; }
   else if (a > e && a > i) { const S2 = Math.sqrt(1 + a - e - i) * 2; w = (f - h) / S2; x = .25 * S2; y = (d + b) / S2; z = (g + c) / S2; }
   else if (e > i) { const S2 = Math.sqrt(1 + e - a - i) * 2; w = (g - c) / S2; x = (d + b) / S2; y = .25 * S2; z = (h + f) / S2; }
   else { const S2 = Math.sqrt(1 + i - a - e) * 2; w = (b - d) / S2; x = (g + c) / S2; y = (h + f) / S2; z = .25 * S2; }
-  const l = Math.hypot(x, y, z, w) || 1; o[0] = x / l; o[1] = y / l; o[2] = z / l; o[3] = w / l; return o;
+  const l = hyp4(x, y, z, w) || 1; o[0] = x / l; o[1] = y / l; o[2] = z / l; o[3] = w / l; return o;
 }
 function qFromTo(ax, ay, az, bx, by, bz, o) {   // shortest rotation a -> b (any lengths)
-  const la = Math.hypot(ax, ay, az) || 1, lb = Math.hypot(bx, by, bz) || 1; ax /= la; ay /= la; az /= la; bx /= lb; by /= lb; bz /= lb;
+  const la = hyp3(ax, ay, az) || 1, lb = hyp3(bx, by, bz) || 1; ax /= la; ay /= la; az /= la; bx /= lb; by /= lb; bz /= lb;
   const d = ax * bx + ay * by + az * bz;
   if (d < -.9999) { o[0] = 1; o[1] = 0; o[2] = 0; o[3] = 0; if (Math.abs(ax) > .9) { o[0] = 0; o[1] = 1; } return o; }
-  const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, w = 1 + d, l = Math.hypot(x, y, z, w) || 1;
+  const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, w = 1 + d, l = hyp4(x, y, z, w) || 1;
   o[0] = x / l; o[1] = y / l; o[2] = z / l; o[3] = w / l; return o;
 }
 function qNlerp(R, q, w) {
   const sgn = (R[0] * q[0] + R[1] * q[1] + R[2] * q[2] + R[3] * q[3]) < 0 ? -1 : 1;
-  const a = R[0] + (q[0] * sgn - R[0]) * w, b = R[1] + (q[1] * sgn - R[1]) * w, c = R[2] + (q[2] * sgn - R[2]) * w, e = R[3] + (q[3] * sgn - R[3]) * w, l = Math.hypot(a, b, c, e) || 1;
+  const a = R[0] + (q[0] * sgn - R[0]) * w, b = R[1] + (q[1] * sgn - R[1]) * w, c = R[2] + (q[2] * sgn - R[2]) * w, e = R[3] + (q[3] * sgn - R[3]) * w, l = hyp4(a, b, c, e) || 1;
   R[0] = a / l; R[1] = b / l; R[2] = c / l; R[3] = e / l;
 }
 // apply the model-space rotation D to node i (local R' = Pw^-1 · D · Pw · R), blended by w
@@ -712,14 +723,14 @@ function worldRot(g, W, i, D, w) {
 // hang: optional bone-local "drape" direction (what pointed down in the bind pose, e.g. the wide sleeve): after the aim the
 // bone is twisted about its own axis so that this side hangs down again.
 function aimNode(g, W, i, cx, cy, cz, want, sx, w, hang) {
-  if (i < 0 || !(Math.hypot(cx, cy, cz) > 1e-5)) return;
+  if (i < 0 || !(hyp3(cx, cy, cz) > 1e-5)) return;
   const D = qFromTo(cx, cy, cz, want[0] * sx, want[1], want[2], qT1);
   if (hang) {
-    let ax = want[0] * sx, ay = want[1], az = want[2]; const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
+    let ax = want[0] * sx, ay = want[1], az = want[2]; const al = hyp3(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
     qRot(D, qRot(qOfMat(W[i], qT5), hang, vT3), vT3);                       // where the drape side points after the aim
     let d = vT3[0] * ax + vT3[1] * ay + vT3[2] * az; const hx = vT3[0] - ax * d, hy = vT3[1] - ay * d, hz = vT3[2] - az * d;
     d = -ay; const gx = -ax * d, gy = -1 - ay * d, gz = -az * d;             // straight down, projected off the bone axis
-    if (Math.hypot(hx, hy, hz) > .05 && Math.hypot(gx, gy, gz) > .15) { qFromTo(hx, hy, hz, gx, gy, gz, qT5); qMul(qT5, D, D); }
+    if (hyp3(hx, hy, hz) > .05 && hyp3(gx, gy, gz) > .15) { qFromTo(hx, hy, hz, gx, gy, gz, qT5); qMul(qT5, D, D); }
   }
   worldRot(g, W, i, D, w);
 }
@@ -740,7 +751,7 @@ function sitIdx(md) {
   // shin axis / length from the bind pose (the ankle is the foot bone there)
   const W = gcWorld(g, true);
   for (const s of [I.L, I.R]) {
-    const k = W[s.sh], a = W[s.ft], dx = a[12] - k[12], dy = a[13] - k[13], dz = a[14] - k[14], l = Math.hypot(dx, dy, dz);
+    const k = W[s.sh], a = W[s.ft], dx = a[12] - k[12], dy = a[13] - k[13], dz = a[14] - k[14], l = hyp3(dx, dy, dz);
     if (!(l > .05)) return null;
     s.len = l; qOfMat(k, qT1); qT1[0] = -qT1[0]; qT1[1] = -qT1[1]; qT1[2] = -qT1[2]; vT1[0] = dx / l; vT1[1] = dy / l; vT1[2] = dz / l; qRot(qT1, vT1, s.ax);
     if (s.fa >= 0) { qOfMat(W[s.fa], qT1); qT1[0] = -qT1[0]; qT1[1] = -qT1[1]; qT1[2] = -qT1[2]; vT1[0] = 0; vT1[1] = -1; vT1[2] = 0; qRot(qT1, vT1, s.hang); }
@@ -777,25 +788,110 @@ function sitPose(g, w) {
     const s = k ? I.R : I.L, sx = k ? -1 : 1, kn = W[s.sh];
     qRot(qOfMat(kn, qT4), s.ax, vT2);
     const fx = kn[12] + vT2[0] * s.len, fy = kn[13] + vT2[1] * s.len, fz = kn[14] + vT2[2] * s.len;
-    const inv = mInv(W[g.par[s.ik]]), Tn = g.T[s.ik];
+    const inv = mInvTo(W[g.par[s.ik]], SH.inv), Tn = g.T[s.ik];
     Tn[0] = inv[0] * fx + inv[4] * fy + inv[8] * fz + inv[12]; Tn[1] = inv[1] * fx + inv[5] * fy + inv[9] * fz + inv[13]; Tn[2] = inv[2] * fx + inv[6] * fy + inv[10] * fz + inv[14];
     if (s.toe >= 0) { const a = W[s.ft], b = W[s.toe]; vT1[0] = vT2[0] * .7; vT1[1] = vT2[1] * .7 - .45; vT1[2] = vT2[2] * .7 + .35; aimNode(g, W, s.ft, b[12] - a[12], b[13] - a[13], b[14] - a[14], vT1, 1, w); }
     if (s.hd >= 0 && s.fg >= 0) { const a = W[s.hd], b = W[s.fg]; aimNode(g, W, s.hd, b[12] - a[12], b[13] - a[13], b[14] - a[14], SIT.hand, sx, w); }
   }
+  // 5. [XX hero STEP 4] v21 sitting hands: two-bone arm IK puts each palm on its knee, then the full hand orientation
+  //    (incl. roll) is locked, so the right hand no longer keeps the sword-grip twist
+  if (SIT.ik) sitHands(g, I, w);
   if (g.sh) g.sh.w = Math.max(g.sh.w || 0, w);      // sword rests on her back
+}
+// ---- [XX hero STEP 4] sitting hands (docs/modules/charcreate.md §4; ports C:2295 orientSitHand + C:1480 ikArm onto 50's
+// helpers). Allocation-free (module scratch); the ground clamp is relative to the feet (P.y), not to world y = 0.
+const SH = { inv: new Float32Array(16), m: new Float32Array(16), q: [0, 0, 0, 1], qa: [0, 0, 0, 1], qb: [0, 0, 0, 1], x: [0, 0, 0], y: [0, 0, 0], z: [0, 0, 0], v: [0, 0, 0], a: [0, 0, 0], b: [0, 0, 0], p: [0, 0, 0], pole: [0, 0, 0] };
+function mInvTo(m, o) {      // mInv into a scratch matrix (same arithmetic)
+  const a = m, b00 = a[0] * a[5] - a[1] * a[4], b01 = a[0] * a[6] - a[2] * a[4], b02 = a[0] * a[7] - a[3] * a[4], b03 = a[1] * a[6] - a[2] * a[5], b04 = a[1] * a[7] - a[3] * a[5], b05 = a[2] * a[7] - a[3] * a[6];
+  const b06 = a[8] * a[13] - a[9] * a[12], b07 = a[8] * a[14] - a[10] * a[12], b08 = a[8] * a[15] - a[11] * a[12], b09 = a[9] * a[14] - a[10] * a[13], b10 = a[9] * a[15] - a[11] * a[13], b11 = a[10] * a[15] - a[11] * a[14];
+  let d = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  if (!d) { o.fill(0); o[0] = o[5] = o[10] = o[15] = 1; return o; }
+  d = 1 / d;
+  o[0] = (a[5] * b11 - a[6] * b10 + a[7] * b09) * d; o[1] = (a[2] * b10 - a[1] * b11 - a[3] * b09) * d; o[2] = (a[13] * b05 - a[14] * b04 + a[15] * b03) * d; o[3] = (a[10] * b04 - a[9] * b05 - a[11] * b03) * d;
+  o[4] = (a[6] * b08 - a[4] * b11 - a[7] * b07) * d; o[5] = (a[0] * b11 - a[2] * b08 + a[3] * b07) * d; o[6] = (a[14] * b02 - a[12] * b05 - a[15] * b01) * d; o[7] = (a[8] * b05 - a[10] * b02 + a[11] * b01) * d;
+  o[8] = (a[4] * b10 - a[5] * b08 + a[7] * b06) * d; o[9] = (a[1] * b08 - a[0] * b10 - a[3] * b06) * d; o[10] = (a[12] * b04 - a[13] * b02 + a[15] * b00) * d; o[11] = (a[9] * b02 - a[8] * b04 - a[11] * b00) * d;
+  o[12] = (a[5] * b07 - a[4] * b09 - a[6] * b06) * d; o[13] = (a[0] * b09 - a[1] * b07 + a[2] * b06) * d; o[14] = (a[13] * b01 - a[12] * b03 - a[14] * b00) * d; o[15] = (a[8] * b03 - a[9] * b01 + a[10] * b00) * d;
+  return o;
+}
+function nrm3(v) { const l = hyp3(v[0], v[1], v[2]) || 1; v[0] /= l; v[1] /= l; v[2] /= l; return v; }
+function crs3(a, b, o) { const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0]; o[0] = x; o[1] = y; o[2] = z; return o; }
+// v21 orientSitHand: palm on the knee — fingers drape forward-down-outward (+Y), back of the hand faces up (+Z)
+function sitHandQ(isRight, F, o) {
+  const sx = isRight ? -1 : 1, X = SH.x, Y = SH.y, Z = SH.z, M = SH.m;
+  Y[0] = sx * .30; Y[1] = -.72; Y[2] = F * .62; nrm3(Y);
+  Z[0] = sx * .22; Z[1] = .96; Z[2] = F * .12;
+  nrm3(crs3(Y, Z, X)); nrm3(crs3(X, Y, Z));
+  M[0] = X[0]; M[1] = X[1]; M[2] = X[2]; M[4] = Y[0]; M[5] = Y[1]; M[6] = Y[2]; M[8] = Z[0]; M[9] = Z[1]; M[10] = Z[2];
+  return qOfMat(M, o);
+}
+// set node i's model-space rotation to Q (local = Pw⁻¹ · Q), blended by w
+function setWorldQ(g, W, i, Q, w) {
+  const R = g.R[i]; if (i < 0 || !R) return;
+  const p = g.par[i], L = SH.qb;
+  if (p >= 0 && W[p]) { qOfMat(W[p], SH.qa); SH.qa[0] = -SH.qa[0]; SH.qa[1] = -SH.qa[1]; SH.qa[2] = -SH.qa[2]; qMul(SH.qa, Q, L); }
+  else { L[0] = Q[0]; L[1] = Q[1]; L[2] = Q[2]; L[3] = Q[3]; }
+  qNlerp(R, L, w);
+}
+// analytic two-bone IK (shoulder → elbow → wrist) onto t, elbow towards pole (v21 ikArm, allocation-free)
+function ikArm(g, s, tx, ty, tz, pole, w) {
+  let W = gcWorld(g, false);
+  const S0 = W[s.ua], E0 = W[s.fa], H0 = W[s.hd], sx = S0[12], sy = S0[13], sz = S0[14];
+  const l1 = hyp3(E0[12] - sx, E0[13] - sy, E0[14] - sz), l2 = hyp3(H0[12] - E0[12], H0[13] - E0[13], H0[14] - E0[14]);
+  let dx = tx - sx, dy = ty - sy, dz = tz - sz; const dl = hyp3(dx, dy, dz) || 1e-4; dx /= dl; dy /= dl; dz /= dl;
+  const d = clamp(dl, Math.abs(l1 - l2) + 1e-3, (l1 + l2) * .995), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(l1 * l1 - a * a, 0));
+  const pd = pole[0] * dx + pole[1] * dy + pole[2] * dz, P2 = SH.p;
+  P2[0] = pole[0] - dx * pd; P2[1] = pole[1] - dy * pd; P2[2] = pole[2] - dz * pd;
+  if (hyp3(P2[0], P2[1], P2[2]) > 1e-4) nrm3(P2); else { P2[0] = 0; P2[1] = -1; P2[2] = 0; }
+  const A = SH.a; A[0] = dx * a + P2[0] * h; A[1] = dy * a + P2[1] * h; A[2] = dz * a + P2[2] * h;          // elbow - shoulder
+  aimNode(g, W, s.ua, E0[12] - sx, E0[13] - sy, E0[14] - sz, A, 1, w);
+  W = gcWorld(g, false);
+  const E1 = W[s.fa], H1 = W[s.hd], B = SH.b;
+  B[0] = sx + dx * d - E1[12]; B[1] = sy + dy * d - E1[13]; B[2] = sz + dz * d - E1[14];
+  aimNode(g, W, s.fa, H1[12] - E1[12], H1[13] - E1[13], H1[14] - E1[14], B, 1, w, s.hang);
+}
+function sitHands(g, I, w) {
+  const F = g.flip ? -1 : 1, k0 = CH.scale || 1;
+  const floor = -(g.yOff || 0) - MED.w * (T.medHover - SIT.seat) / k0 + .035 / k0;     // feet level (P.y) + palm thickness
+  for (let k = 0; k < 2; k++) {
+    const s = k ? I.R : I.L, sx = k ? -1 : 1;
+    if (s.ua < 0 || s.fa < 0 || s.hd < 0 || s.fg < 0) continue;
+    let W = gcWorld(g, false);
+    // wrist → palm-centre offset in the hand's own frame, re-expressed in the wanted orientation
+    const Hd = W[s.hd], Fg = W[s.fg], V = SH.v;
+    V[0] = (Fg[12] - Hd[12]) * .5; V[1] = (Fg[13] - Hd[13]) * .5; V[2] = (Fg[14] - Hd[14]) * .5;
+    qOfMat(Hd, SH.qa); SH.qa[0] = -SH.qa[0]; SH.qa[1] = -SH.qa[1]; SH.qa[2] = -SH.qa[2]; qRot(SH.qa, V, V);
+    sitHandQ(k === 1, F, SH.q); qRot(SH.q, V, V);
+    // palm target: the top of the knee (shin origin), clamped above the ground
+    // palm target: the top of the knee (shin origin); Claris's short arms cannot reach a lotus knee (wrist reach ≈ hip
+    // height), so the rest point slides up the thigh towards the hip (≤ SIT.slide) just until the wrist is within reach
+    const Kn = W[s.sh], Hp = W[s.th], Sh = W[s.ua], E0 = W[s.fa], t = SIT.tgt[k], L = s.len, pm = SIT.palm, pl = SH.pole;
+    const reach = (hyp3(E0[12] - Sh[12], E0[13] - Sh[13], E0[14] - Sh[14]) + hyp3(Hd[12] - E0[12], Hd[13] - E0[13], Hd[14] - E0[14])) * SIT.reach;
+    const ox = Kn[12] + sx * pm[0] * L - V[0] - Sh[12], oy = Kn[13] + pm[1] * L - V[1] - Sh[13], oz = Kn[14] + pm[2] * L - V[2] - Sh[14];
+    const Dx = Hp[12] - Kn[12], Dy = Hp[13] - Kn[13], Dz = Hp[14] - Kn[14];
+    const qa = Dx * Dx + Dy * Dy + Dz * Dz, qb = 2 * (Dx * ox + Dy * oy + Dz * oz), qc = ox * ox + oy * oy + oz * oz - reach * reach;
+    let f = 0;
+    if (qc > 0 && qa > 1e-8) { const disc = qb * qb - 4 * qa * qc; f = disc >= 0 ? (-qb - Math.sqrt(disc)) / (2 * qa) : SIT.slide; if (!(f >= 0) || f > SIT.slide) f = SIT.slide; }
+    SIT.slideF[k] = f;
+    t[0] = Kn[12] + Dx * f + sx * pm[0] * L; t[1] = Math.max(Kn[13] + Dy * f + pm[1] * L, floor); t[2] = Kn[14] + Dz * f + pm[2] * L;
+    pl[0] = SIT.pole[0] * sx; pl[1] = SIT.pole[1]; pl[2] = SIT.pole[2];
+    ikArm(g, s, t[0] - V[0], t[1] - V[1], t[2] - V[2], pl, w);
+    W = gcWorld(g, false);
+    setWorldQ(g, W, s.hd, SH.q, w);
+  }
 }
 // The pose must be in place before the engine's hair physics runs (it solves the strands against the head's final
 // orientation), so hook clHairSim (called by gcUpdate right after the clip is sampled); gcMats is the fallback when the
 // hair physics is switched off.
 // [visual] calm idle / flight stance: the clip's guard pose (forearm across the face) is blended to lowered arms with the
 // wide sleeves hanging; purely a pose overlay on the upper / lower arm rotations.
-const RELAX = { w: 0, fly: 0, ok: true, uarm: [.20, -.97, .05], farm: [.15, -.94, .30], uarmF: [.36, -.88, -.30], farmF: [.30, -.86, -.40] };
+// [XX hero STEP 4] uarm / farm: v21's relaxApply numbers (C:1185 RELAX; was [.20, -.97, .05] / [.15, -.94, .30]); ua / fa: scratch
+const RELAX = { w: 0, fly: 0, ok: true, uarm: [.21, -.97, .05], farm: [.13, -.96, .21], uarmF: [.36, -.88, -.30], farmF: [.30, -.86, -.40], ua: [0, 0, 0], fa: [0, 0, 0] };
 function relaxApply(g) {
   if (!(RELAX.w > .01) || RELAX.ok === false || !g || !g.R || !g.T || MED.w > .6) return;
   try {
     const I = sitIdx(CH.md); if (!I) return;
     const w = RELAX.w * RELAX.w * (3 - 2 * RELAX.w) * (1 - MED.w), f = RELAX.fly;
-    const ua = [0, 0, 0], fa = [0, 0, 0];
+    const ua = RELAX.ua, fa = RELAX.fa;
     for (let i = 0; i < 3; i++) { ua[i] = RELAX.uarm[i] + (RELAX.uarmF[i] - RELAX.uarm[i]) * f; fa[i] = RELAX.farm[i] + (RELAX.farmF[i] - RELAX.farm[i]) * f; }
     let W = gcWorld(g, false);
     for (let k = 0; k < 2; k++) { const s = k ? I.R : I.L, sx = k ? -1 : 1; if (s.ua >= 0 && s.fa >= 0) { const a = W[s.ua], b = W[s.fa]; aimNode(g, W, s.ua, b[12] - a[12], b[13] - a[13], b[14] - a[14], ua, sx, w); } }
@@ -1100,6 +1196,6 @@ XX.playerFx = {
   lunge(yaw, speed, dur) { LOCO.lunge = { t: 0, dur: +dur || .15, dx: Math.sin(yaw) * Math.sign(speed || 1), dz: Math.cos(yaw) * Math.sign(speed || 1), speed: Math.abs(+speed || 4) }; },
   addInteractable, interactables: INTER.list, currentInteractable: () => INTER.cur,
   setLook(on) { LOOK.on = !!on; if (on) applyLook(); else { EL.c = { e: -1, t: 0 }; EL.w = { e: -1, t: 0 }; } },
-  lookParams, medW: () => MED.w,     // [XX hero]
+  lookParams, medW: () => MED.w, poses: { SIT, RELAX },     // [XX hero] (poses: STEP 4 tuning / tests)
   _dbg: { FX, MED, LOCO, FLY, SIT, POSE, G, LOOK }
 };

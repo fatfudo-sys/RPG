@@ -16,10 +16,10 @@ const DNA_KEYS = {
   // body
   height: N(1.50, 1.76, 1.62), headScale: N(.85, 1.15, 1), bust: N(.7, 1.45, 1), waist: N(.8, 1.15, 1), hip: N(.85, 1.3, 1), shoulder: N(.85, 1.12, 1), legs: N(.88, 1.18, 1),
   // face sculpt
-  faceShape: EN(['orig', 'melon', 'oval', 'vshape', 'round', 'noble'], 'orig'), faceSize: N(.85, 1.18, 1), facePosY: N(-.06, .06, 0), facePosZ: N(-.06, .06, 0),
-  fWidth: N(-.25, .25, 0), fJaw: N(-.3, .3, 0), fChin: N(-.25, .25, 0), fCheek: N(-.25, .25, 0), fNose: N(-.35, .45, 0), fEar: N(0, 1, 0),
+  faceShape: EN(['orig', 'melon', 'oval', 'vshape', 'round', 'noble'], 'orig'), faceSize: N(.92, 1.12, 1), facePosY: N(-.06, .06, 0), facePosZ: N(-.06, .06, 0),
+  fWidth: N(-.2, .2, 0), fJaw: N(-.25, .25, 0), fChin: N(-.2, .2, 0), fCheek: N(-.25, .25, 0), fNose: N(-.35, .45, 0), fEar: N(0, 1, 0),
   // hair shape / style / paint
-  hairSize: N(.8, 1.25, 1), hairLen: N(.55, 1.35, 1), hairPosY: N(-.08, .08, 0), hairPosZ: N(-.08, .08, 0),
+  hairSize: N(.96, 1.25, 1), hairLen: N(.55, 1.35, 1), hairPosY: N(-.03, .03, 0), hairPosZ: N(-.03, .03, 0),
   hairStyle: EN(['long', 'buns', 'pony', 'bob', 'updo'], 'long'), hairPhys: BO(true),
   hairOrig: BO(true), hairCol: CO('#151520'), hairTip: CO('#6b4da8'), hairGrad: N(0, 1, 0),
   // skin (head + body)
@@ -27,9 +27,9 @@ const DNA_KEYS = {
   // head paint ('orig' = keep the texture's own part)
   blushStr: N(0, 1, 0), blushCol: CO('#f28c9c'),
   mark: EN(['none', 'dot', 'lotus', 'sword', 'frost', 'demon'], 'none'), markCol: CO('#d93848'), markSize: N(.5, 1.6, 1),
-  eyeShape: EN(['orig', 'almond', 'droopy', 'phoenix', 'round', 'sharp'], 'orig'), lashCol: CO('#1e1724'), eyeSize: N(.72, 1.32, 1), eyePosX: N(-14, 14, 0), eyePosY: N(-14, 14, 0),
+  eyeShape: EN(['orig', 'almond', 'droopy', 'phoenix', 'round', 'sharp'], 'orig'), lashCol: CO('#1e1724'), eyeSize: N(.84, 1.32, 1), eyePosX: N(-14, 14, 0), eyePosY: N(-14, 14, 0),
   irisStyle: EN(['orig', 'crystal', 'cat', 'lotus', 'ring', 'starry'], 'orig'), eyeL: CO('#3d7be6'), eyeR: CO('#3d7be6'), eyeHetero: BO(false),
-  irisSize: N(.65, 1.35, 1), irisPosX: N(-10, 10, 0), irisPosY: N(-10, 10, 0), eyeMix: N(0, 1, .88), eyeGlow: N(0, 1, .65),
+  irisSize: N(.78, 1.35, 1), irisPosX: N(-10, 10, 0), irisPosY: N(-10, 10, 0), eyeMix: N(0, 1, .88), eyeGlow: N(0, 1, .65),
   browStyle: EN(['orig', 'willow', 'crescent', 'phoenix', 'soft', 'sword'], 'orig'), browCol: CO('#241c24'), browStr: N(0, 1, .85), browSize: N(.65, 1.4, 1), browPosX: N(-14, 14, 0), browPosY: N(-14, 14, 0),
   mouthStyle: EN(['orig', 'smile', 'cat', 'full', 'parted', 'serene'], 'orig'), lipCol: CO('#de5b73'), lipStr: N(0, 1, .65), mouthSize: N(.65, 1.45, 1), mouthPosX: N(-12, 12, 0), mouthPosY: N(-14, 14, 0),
   // costume (sect 'yunmeng0' = today's 雲夢 look; colours are only read for other sects — STEP 2 maps them to the atlas)
@@ -87,6 +87,9 @@ const EL_N = { metal: '金', wood: '木', water: '水', fire: '火', earth: '土
 const SURNAMES = ['蘇', '林', '洛', '沈', '楚', '顧', '葉', '蕭', '秦', '白', '沐', '雲', '謝', '陸', '江', '南宮', '慕容', '上官', '歐陽', '司徒'];
 const GIVEN = ['清瑤', '墨塵', '青鸞', '寒霜', '雲舒', '婉清', '無雙', '靈韻', '知秋', '星河', '明月', '琉璃', '映雪', '長風', '語嫣', '若初', '千尋', '歸鴻', '淺淺', '玄音'];
 const TITLES = ['青蓮劍子', '九天玄女', '太虛散人', '寒宮聖女', '丹霞真君', '紫霄劍仙', '雲夢仙子', '焚天炎尊', '玄陰魔姬', '問道天驕', '星河道君', '月華真人'];
+// female-leaning subsets (new characters default to addr 'f', review F17)
+const GIVEN_F = ['清瑤', '青鸞', '寒霜', '雲舒', '婉清', '無雙', '靈韻', '知秋', '明月', '琉璃', '映雪', '語嫣', '若初', '千尋', '淺淺', '玄音', '紫鳶', '凝霜', '沐雪', '蘅芷'];
+const TITLES_F = ['青蓮劍子', '九天玄女', '寒宮聖女', '紫霄劍仙', '雲夢仙子', '玄陰魔姬', '月華真人', '素心仙子', '凌波仙子', '問道天驕', '瑤光真人', '飛霜劍姬'];
 // 出身: childhoods inside 煙雨鎮; grant once after begin() (value in 文, ≤ 24 each)
 const ORIGINS = [
   { id: 'genglu', n: '耕讀之家', d: '沈家小院長大，晴耕雨讀', item: 'ration', cnt: 2, val: 8, g: '乾糧 ×2', sect: 'yunmeng0' },
@@ -137,7 +140,9 @@ const EXP_CAP = 6;
 // mod key → label (percent unless *Flat)
 const MOD_N = { exp: '修為獲取', hp: '氣血上限', hpFlat: '氣血上限', mp: '內力上限', crit: '暴擊率', critDmg: '暴擊傷害', cdr: '冷卻縮減', dodge: '閃避', allStat: '六維', def: '防禦',
   pdefFlat: '外功防禦', dmgSword: '劍法傷害', dmgSpell: '法術傷害', pill: '丹藥藥效', zoneDur: '陣法持續', move: '移動速度', atkSpd: '出招速度', rangeRanged: '遠程射程',
-  hpRegen: '氣血回復', mpRegen: '內力回復', statusChance: '異常機率' };
+  hpRegen: '氣血回復', mpRegen: '內力回復', statusChance: '異常機率',
+  dmg_metal: '金系傷害', dmg_wood: '木系傷害', dmg_poison_yin: '毒系傷害', dmg_water: '水系傷害', dmg_ice: '冰系傷害', dmg_fire: '火系傷害',
+  dmg_lightning: '雷系傷害', dmg_earth: '土系傷害', dmg_holy_zen: '禪系傷害' };
 function modText(k, v) { const f = /Flat$/.test(k), s = v > 0 ? '+' : '−', a = Math.abs(v); return (MOD_N[k] || k) + ' ' + s + (Math.round(a * 10) / 10) + (f ? '' : '%'); }
 // 靈根
 const EL_UNIT = { metal: { crit: 1.5 }, wood: { hpRegen: 3 }, water: { mpRegen: 3 }, fire: { dmgSpell: 2.5 }, earth: { def: 2.5 } };
@@ -256,13 +261,13 @@ function rollRoot() {
   return { roots: v, mut };
 }
 // port of the creator's evalRootGrade: chaos → 雜, mutant branches gated on `mut`
-function grade(rt, mut) {
+function grade(rt, mut, pref) {     // pref: the element that wins a tie (the stele's reading for 天定, review B-F3)
   if (!rt) return null;
-  const arr = ELS.map(k => ({ k, v: rt[k] | 0 })).sort((a, b) => b.v - a.v || ELS.indexOf(a.k) - ELS.indexOf(b.k));
+  const arr = ELS.map(k => ({ k, v: rt[k] | 0 })).sort((a, b) => b.v - a.v || (a.k === pref ? -1 : b.k === pref ? 1 : 0) || ELS.indexOf(a.k) - ELS.indexOf(b.k));
   const hi80 = arr.filter(x => x.v >= 80).length, hi60 = arr.filter(x => x.v >= 60).length;
   if (mut === 'ice') return { kind: 'yi', mut, name: '異・冰魄靈根', short: '冰魄', top: arr, main: 'water' };
   if (mut === 'thunder') return { kind: 'yi', mut, name: '異・紫雷靈根', short: '紫雷', top: arr, main: 'fire' };
-  if (hi80 === 1 && arr[1].v < 45) return { kind: 'tian', name: '天' + EL_N[arr[0].k] + '靈根', top: arr, main: arr[0].k };
+  if (hi80 === 1 && arr[1].v < 45) return { kind: 'tian', name: (arr[0].k === 'earth' ? '厚土' : '天' + EL_N[arr[0].k]) + '靈根', top: arr, main: arr[0].k };   // 厚土 like the creator chip / v21
   if (hi60 === 2) return { kind: 'di', name: EL_N[arr[0].k] + EL_N[arr[1].k] + '地靈根', top: arr, main: arr[0].k };
   if (hi60 === 3) return { kind: 'zhen', name: EL_N[arr[0].k] + EL_N[arr[1].k] + EL_N[arr[2].k] + '真靈根', top: arr, main: arr[0].k };
   return { kind: 'za', name: '雜靈根', top: arr, main: arr[0].k };
@@ -272,33 +277,52 @@ function grade(rt, mut) {
 // 5. state, save
 // =====================================================================================================
 let HERO = null;     // null = no `hero` key (legacy: identical look and stats)
-function load() { try { const o = XX.save.get('hero', null); HERO = o == null ? null : fixHero(o); } catch (e) { logE('load', e); HERO = null; } }
+// a hero saved by a FUTURE version (v > 1) loads as legacy but is never written back (a downgrade must not destroy it,
+// review B-F12): only an explicit new game (onStart with a created hero, or a plain new game) replaces it
+let FUTURE = false;
+function load() {
+  try {
+    const o = XX.save.get('hero', null); HERO = o == null ? null : fixHero(o);
+    FUTURE = !!(o && typeof o === 'object' && typeof o.v === 'number' && o.v > 1);
+  } catch (e) { logE('load', e); HERO = null; }
+}
 load();
-function store() { try { if (HERO) { XX.save.set('hero', HERO); XX.save.flush(); } } catch (e) { logE('save', e); } }
+function store(force) { try { if (FUTURE && !force) return; if (HERO) { FUTURE = false; XX.save.set('hero', HERO); XX.save.flush(); } } catch (e) { logE('save', e); } }
 const rpgOn = () => !!(HERO && HERO.made === 'creator' && HERO.rpg);
 const routeRoot = () => { try { const r = XX.route && XX.route.life && XX.route.life.state; return r && r.trials && r.trials.root ? r.root : null; } catch (e) { return null; } };
 const joined = () => { try { return !!(XX.townLife && XX.townLife.joined && XX.townLife.joined()); } catch (e) { return false; } };
 // 天定: permute the hidden roll so its strongest element is `el` (the stele's reading); the shape stays the roll's
 function permute(rt, el) {
   if (!rt || !el || ELS.indexOf(el) < 0) return rt;
-  const top = ELS.slice().sort((a, b) => (rt[b] | 0) - (rt[a] | 0) || ELS.indexOf(a) - ELS.indexOf(b))[0];
-  if (top === el) return rt;
+  const top = ELS.slice().sort((a, b) => (rt[b] | 0) - (rt[a] | 0) || (a === el ? -1 : b === el ? 1 : 0) || ELS.indexOf(a) - ELS.indexOf(b))[0];
+  if (top === el || (rt[top] | 0) === (rt[el] | 0)) return rt;      // a tie already reads as `el` (grade's pref)
   const o = Object.assign({}, rt); o[el] = rt[top]; o[top] = rt[el]; return o;
 }
 // effective roots now: 自擇 = chosen; 天定 = the roll permuted to the stele's element (跳過序章: the roll itself)
+// 天定 keeps the stele's element and only rolls the grade (default decision §12 Q2): a mutant roll (冰魄 / 紫雷) counts only
+// when the stele read its element (冰魄 → water, 紫雷 → fire); otherwise the permuted roll is graded normally (review B-F1)
+const MUT_EL = { ice: 'water', thunder: 'fire' };
+function steleEl(el) { return el || routeRoot(); }
+function mutFor(rpg, el) {
+  if (!rpg || !rpg.mut) return null;
+  if (rpg.rootMode === 'chosen') return null;
+  const e = steleEl(el); return !e || MUT_EL[rpg.mut] === e ? rpg.mut : null;
+}
 function effRoots(rpg, el) {
   if (!rpg || !rpg.roots) return null;
-  if (rpg.rootMode === 'chosen' || rpg.mut) return rpg.roots;
-  const e = el || routeRoot(); return e ? permute(rpg.roots, e) : rpg.roots;
+  if (rpg.rootMode === 'chosen' || mutFor(rpg, el)) return rpg.roots;
+  const e = steleEl(el); return e ? permute(rpg.roots, e) : rpg.roots;
 }
-function rootRevealed() { return rpgOn() && !!HERO.rpg.roots && (!!routeRoot() || joined() || HERO.rpg.rootMode === 'chosen'); }
+const gradeOf = (rpg, el) => grade(effRoots(rpg, el), mutFor(rpg, el), rpg.rootMode === 'chosen' ? null : steleEl(el));
+// §5.4: root mods turn on only after the stele reading or once joined (跳過序章) — 自擇 included (review B-F10; D8 narrowed)
+function rootRevealed() { return rpgOn() && !!HERO.rpg.roots && (!!routeRoot() || joined()); }
 
 // =====================================================================================================
 // 6. mods (XX.combat.modSources)
 // =====================================================================================================
 function rootMods(rpg, el) {
   const out = {}; if (!rpg || !rpg.roots) return out;
-  const rt = effRoots(rpg, el), g = grade(rt, rpg.mut); if (!g) return out;
+  const g = gradeOf(rpg, el); if (!g) return out;
   const add = (m, k) => { for (const key in m) out[key] = (out[key] || 0) + m[key] * k; };
   if (g.kind === 'yi') { if (g.mut === 'ice') { add(EL_UNIT.water, 1.2); out.statusChance = (out.statusChance || 0) + 3; } else { add(EL_UNIT.metal, 1.2); out.atkSpd = (out.atkSpd || 0) + 2; } return out; }
   const [n, u] = GRADE_UNITS[g.kind]; for (let i = 0; i < n; i++) add(EL_UNIT[g.top[i].k], u);
@@ -310,11 +334,29 @@ function fateMods(rpg) {
   if (out.exp > EXP_CAP) out.exp = EXP_CAP;
   return out;
 }
+// STEP 4 element affinity (§8 STEP 4, §5.4): +3 % damage for skills of the root element through 60's existing
+// mod('dmg_' + skill element) (60:458; no combat hook). "Skills of the root element" = 87's SK_EL grouping (冰→水, 雷→火,
+// 毒→木, 禪→土), the same grouping the stele reads. Only after the stele (route.trials.root) or joined (跳過序章); the root
+// element is the stele's reading (RS.root), else the roll's main element (冰魄 → water, 紫雷 → fire).
+const AFF = 3, AFF_EL = { metal: ['metal'], wood: ['wood', 'poison_yin'], water: ['water', 'ice'], fire: ['fire', 'lightning'], earth: ['earth', 'holy_zen'] };
+function rootEl(rpg, el) {
+  if (el && AFF_EL[el]) return el;
+  const r = routeRoot(); if (r && AFF_EL[r]) return r;
+  if (!rpg || !rpg.roots) return null;
+  const g = gradeOf(rpg); return g && AFF_EL[g.main] ? g.main : null;
+}
+function affMods(rpg, el) {
+  const out = {}; if (!rpg || !rpg.roots) return out;
+  const e = rootEl(rpg, el); if (e) for (const k of AFF_EL[e]) out['dmg_' + k] = AFF;
+  return out;
+}
+const affOn = () => !!routeRoot() || joined();
 function mods(rpg, opt) {      // rpg given → pure preview; none → the committed hero (with activation rules)
   opt = opt || {};
   const live = !rpg; if (live) { if (!rpgOn()) return {}; rpg = HERO.rpg; }
   const out = fateMods(rpg);
   if ((live ? rootRevealed() : opt.roots) && rpg.roots) { const r = rootMods(rpg); for (const k in r) out[k] = (out[k] || 0) + r[k]; }
+  if ((live ? affOn() : opt.roots) && rpg.roots) { const r = affMods(rpg); for (const k in r) out[k] = (out[k] || 0) + r[k]; }
   for (const k in out) out[k] = Math.round(out[k] * 100) / 100;
   return out;
 }
@@ -400,7 +442,7 @@ function onStart(isNew, opt) {
         setName(); recalc(); apply(HERO.dna);
         let got = [];
         try { got = grant(); } catch (e) { logE('grant', e); }
-        HERO.granted = 1; store();
+        HERO.granted = 1; store(true);
         recalc(); try { const PL = XX.player; if (PL.hpMax > 0) { PL.hp = PL.hpMax; PL.mp = PL.mpMax; } } catch (e) { /* combat */ }
         try { XX.combat.save && XX.combat.save(); } catch (e) { logE('csave', e); }
         try { XX.save.flush(); } catch (e) { /* storage */ }
@@ -408,7 +450,7 @@ function onStart(isNew, opt) {
         XX.emit('heroCommit', HERO, got);
       } else {
         const had = !!HERO || XX.save.get('hero', null) != null;
-        if (had) { HERO = fixHero(null); store(); apply(null); }
+        if (had) { HERO = fixHero(null); store(true); apply(null); }
         MODC = null; setName(); recalc();
       }
     } else {
@@ -420,7 +462,7 @@ function onStart(isNew, opt) {
 function commit(h) {     // 易容 confirm / tools: store a hero object (validated); never grants
   HERO = fixHero(Object.assign({}, h, { v: 1, t: Date.now() })); MODC = null; store(); setName(); recalc(); apply(HERO.dna); XX.emit('heroCommit', HERO, []); return HERO;
 }
-function reset() { HERO = null; MODC = null; try { const d = XX.save.data; if (d && d.hero !== undefined) { delete d.hero; XX.save.flush(); } } catch (e) { logE('reset', e); } setName(); recalc(); apply(null); }
+function reset() { HERO = null; MODC = null; FUTURE = false; try { const d = XX.save.data; if (d && d.hero !== undefined) { delete d.hero; XX.save.flush(); } } catch (e) { logE('reset', e); } setName(); recalc(); apply(null); }
 // appearance: the jobs live in 53-hero-look.js (H.look); without it nothing is applied for any DNA
 const STATS = { applyMs: 0, jobs: 0, groups: [] };
 function apply(dna, o) {
@@ -436,14 +478,13 @@ function apply(dna, o) {
 function stele(el) {
   try {
     if (!rpgOn() || !HERO.rpg.roots) return el;
-    const r = HERO.rpg; if (r.rootMode !== 'chosen') return el;
-    if (r.mut === 'ice') return 'water'; if (r.mut === 'thunder') return 'fire';
+    const r = HERO.rpg; if (r.rootMode !== 'chosen') return el;     // 自擇 never carries a mutant (fixRpg), so no mut branch here
     const g = grade(r.roots, null); return g && ELS.indexOf(g.main) >= 0 ? g.main : el;
   } catch (e) { logE('stele', e); return el; }
 }
 function rootLabel(rpg, el) {
   if (!rpg || !rpg.roots) return null;
-  const g = grade(effRoots(rpg, el), rpg.mut); return g ? { name: g.name, tier: GRADE_TIER[g.kind], kind: g.kind, main: g.main } : null;
+  const g = gradeOf(rpg, el); return g ? { name: g.name, tier: GRADE_TIER[g.kind], kind: g.kind, main: g.main } : null;
 }
 function steleBanner(el) {
   try {
@@ -469,17 +510,20 @@ function preview(rpg) {
   const fm = fateMods(rpg), rm = rpg && rpg.roots && (rpg.rootMode === 'chosen') ? rootMods(rpg) : null;
   const lines = []; for (const k in fm) if (fm[k]) lines.push(modText(k, fm[k]));
   const rl = []; if (rm) for (const k in rm) if (rm[k]) rl.push(modText(k, Math.round(rm[k] * 100) / 100));
+  if (rm) { const g = grade(rpg.roots, rpg.mut); if (g && AFF_EL[g.main]) rl.push(EL_N[g.main] + '系功法傷害 +' + AFF + '%'); }   // STEP 4 affinity (pure: the chosen root's element)
   return { base, stats, pts, left: pts - Object.values(a).reduce((s, n) => s + (n | 0), 0), fateLines: lines, rootLines: rl, grant: grantValue(rpg) };
 }
 
 Object.assign(H, {
-  GAME_DNA, tables: { DNA_KEYS, GROUPS, ORIGINS, ORIGIN, FATES, FATE, RAR, RAR_ORDER, ROOT_TPL, ASPIRE, BLADES, SURNAMES, GIVEN, TITLES, EL_N, ELS, STAT_IDS, STAT_N, MOD_N, GRANT_CAP, EXP_CAP, GRADE_TIER },
+  GAME_DNA, tables: { DNA_KEYS, GROUPS, ORIGINS, ORIGIN, FATES, FATE, RAR, RAR_ORDER, ROOT_TPL, ASPIRE, BLADES, SURNAMES, GIVEN, TITLES, GIVEN_F, TITLES_F, EL_N, ELS, STAT_IDS, STAT_N, MOD_N, GRANT_CAP, EXP_CAP, GRADE_TIER },
   get: () => HERO, get data() { return HERO; }, commit, reset, onStart,
   ready: Promise.resolve(true), apply, stats: () => STATS,
-  stele, steleBanner, rootLabel, sheetTag, term, fmt, fmtDialog, mods, fateMods, rootMods, preview, grantValue,
+  stele, steleBanner, rootLabel, sheetTag, term, fmt, fmtDialog, mods, fateMods, rootMods, affMods, rootEl, preview, grantValue,
   fix: fixHero, fixDna, fixRpg, fixFates, dnaDiff, cjk, nameOf,
   rollFates, rollRoot, grade, rerollsMax, modText,
   seed(n) { rnd = n == null ? Math.random : XX.rng(n); },
   aspire() { try { const a = rpgOn() && HERO.rpg.aspire ? ASP[HERO.rpg.aspire] : null; return a ? { id: a.id, n: a.n, fac: a.fac } : null; } catch (e) { return null; } },   // 志向 seal on the 技能書 tab (§5.7)
-  hint: HINT
+  hint: HINT, future: () => FUTURE,
+  // the 人物 sheet's 「命格・靈根」 line (review B-F11): the committed hero's active mods (fates + revealed root + affinity)
+  modsText() { try { if (!rpgOn()) return ''; const m = mods(); return Object.keys(m).filter(k => m[k]).map(k => modText(k, m[k])).join('・'); } catch (e) { return ''; } }
 });
