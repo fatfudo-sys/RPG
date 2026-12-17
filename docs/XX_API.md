@@ -831,3 +831,87 @@ user-visible text in Traditional Chinese; run `node tools/shot.mjs --out … --e
   (`XfPal`, per-look palettes); other modules must not use binding points 0–1. The face atlas is bound on **unit 7**
   (scratch) right before the figure draw; the active unit is restored to 0. `WEBGL_multi_draw` when present (2 draws
   per batch of ≤ 24 figures), else one `drawElements` per figure per pass.
+
+## Addendum — character creation STEP 1 (`52-hero.js`, `82-creator.js`; spec `docs/modules/charcreate.md`)
+
+- **`XX.hero`** (52; game mode only): the player's custom character, save key **`hero`** in `yunmeng.save.v1`
+  (`{v:1, made:'creator'|'legacy', t, dna|null, rpg|null, granted:0|1}`; absent = legacy save, identical look and stats).
+  - `get()` / `data` (the fixed hero or `null`), `commit(hero)` (validate, store + `XX.save.flush()`, set the name,
+    `recalc`; emits **`heroCommit`**), `reset()`, `onStart(isNew, opt)` (80 calls it once after `townLife.begin()`;
+    `opt.hero` from the creator → grants once, `alloc0`, name, full HP/MP; a plain new game after a custom hero →
+    `made:'legacy'`), `ready` (resolved Promise in STEP 1), `apply(dna)` (STEP 1: computes the changed DNA groups and
+    emits **`heroApplied`**; the look lands in STEP 2), `stats()`.
+  - RPG: `mods()` (the hero mod source registered in `XX.combat.modSources`: 命格 + revealed 靈根 + 出身 values),
+    `fateMods(rpg)`, `rootMods(rpg, el)`, `preview(rpg)` (pure Lv 1 numbers; never touches `PL`), `grantValue(rpg)`,
+    `stele(el)` / `steleBanner(el)` / `rootLabel()` (靈根 text for the stele), `sheetTag()` (one-line 仙籍 for the HUD).
+  - Text: `term(m, f)`, `fmt(s)`, `fmtDialog(d)` (師弟→師妹, 小兄弟→小姑娘, 小哥哥→小妹妹 when `rpg.addr==='f'`); 52 wraps
+    `XX.ui.talk` / `XX.ui.toast` so every dialog goes through `fmt`.
+  - Validation: `fix(o)` (= `fixHero`, 32 KB cap, never throws), `fixDna`, `fixRpg`, `fixFates`, `dnaDiff`, `cjk`.
+  - Rolls: `rollFates(fates, locked)`, `rollRoot()`, `grade(roots)`, `rerollsMax(rpg)`; `seed(n)` swaps the random
+    source for tests (`seed()` restores `Math.random`). `tables` (DNA keys, origins, 30 fates, rarities, root
+    templates, 志向, names …), `GAME_DNA` (frozen: today's look).
+  - A one-time 「易容」 hint is added at the front of `XX.hud.hints` (id `heroHint`) for saves without a creator hero.
+- **`XX.creator`** (82): `open({mode:'new'|'mirror', skip}, onDone(hero), onBack)` → `false` if refused,
+  `close()` (= 返回 / 取消), `isOpen()`, `canMirror()` (only in `play`/`paused`; false while dead, in the ring duel,
+  casting, airborne / swimming / flying, or with an aggro enemy within 25 m), `importText(json)` (own `yunmeng.hero` format or creator v7 export; hostile-safe). Test-only:
+  `debugAccept()` (new mode: accept a legacy-equivalent hero and enter), `_st`, `_act`, `_reroll`, `_render`,
+  `_setTab`, `_drawCard`. Events **`creatorOpen`** (mode) / **`creatorClose`** ('back'|'done'). While it is open the
+  state is `menu`, `body.xc-open` hides the HUD, and in **new** mode `XX.save.set` writes are dropped (60 keeps
+  autosaving in `menu`).
+- **`XX.cam.stage(o|null)`** (50): a posed camera for the creator. `o = {focus:[x,y,z], lift, yaw, pitch, dist, fov,
+  sx, sy, snap}`; eased (k = 1 − e^(−9·dt)), with the normal camera collision; `sx/sy` shift the subject in NDC (the
+  creator panel covers the left). `stage(null)` hands back to the normal camera (`S.cam` is never changed); call
+  `XX.cam.snap()` afterwards. `XX.cam.staged` (bool), `XX.cam.stageState` (tools).
+- 80: 「易容」 is always in the pause menu (toasts 「此刻不宜易容」 when `canMirror()` is false); the player frame shows
+  the name; the 人物 sheet starts with `XX.hero.sheetTag()`; `hasSave` also counts a creator hero.
+
+## Addendum — character creation STEP 2: appearance (`53-hero-look.js`; spec `docs/modules/charcreate.md` §3)
+
+- **`XX.hero.look`** (53; Claris build only, gate `look.gate()` = `CH.ok` + Claris + `md.gc`/`md.hf`/`md.gcx` + `#clarisGLB`):
+  - `want(dna, {hold})` — live preview (creator): diffs the DNA per look group (`parts blade pal body sculpt headPaint
+    hairPaint atlas skinBody`) against what is applied and runs only the changed groups as a sliced job queue
+    (8 ms per frame, up to 15 % of a slow frame). Texture groups: ≥ 120 ms between repaints of one texture, one per
+    frame; with `hold:true` (slider `input`) the heavy `atlas` / `skinBody` wait for the release (`change`).
+  - `apply(dna)` (= `want(dna, {hold:false})`; `XX.hero.apply` delegates here; `commit`, `onStart` and `reset` call it),
+    `idle()` → Promise (queue empty), `stats()` (= `XX.hero.stats()`: `applyMs` = CPU ms of the boot apply,
+    `wallMs`, `jobs`, `groups`, `last` per group, `extractMs`, `masked`, `err`), `ready` (= `XX.hero.ready`: resolves
+    after the boot apply of a saved custom hero; `doStart` never awaits it).
+  - Boot: at `charReady` a saved hero with non-default groups is applied while every `CH.mats[i].skip` is forced true and
+    `RIB.on` false (hard reveal after 1.5 s).
+  - The default look (`GAME_DNA`, or any group equal to it) does no work: textures come back from the engine's own
+    upload blobs (`md.texFiles`), `md.pos` from a saved copy, `CH.height`/`CH.scale` from the values at first use.
+  - Pure helpers for tools/tests: `atlasDNA(N, pal)`, `GAME_PAL`, `palOf(dna)`, `paintHead(bmp, dna)` → canvas,
+    `paintHair` / `skinBody` (generators), `rawImages()` (raw head / hair / body bitmaps decoded from `#clarisGLB`),
+    `sculptInit(md)`, `tables` (`BODY_PRESETS FACE_PRESETS MAKEUP SECTS SWATCH BLADE_PAL`), `_st`.
+  - 53 wraps `gcSample` (flag only), `clHairSim` and `gcMats` outside 50's wrappers (body scale after the cross-fade,
+    before 50's sit / relax pose); the wrappers cost one flag test when the body is default.
+- **`XX.playerFx.lookParams(o)`** (50): `{pal:{A,B,C,G,P,L}|null, swPal|null, edge:[r,g,b]|null, hairTint|null,
+  swIdle|null, silkG|null, seatK}` — overwrites the `ling` / `lingjian` `EL_LIST` entries in place (null = the
+  original numbers), the outline colour of the `_ek` 1/3 materials, the hair diffuse, `LOOK.swIdle`, `XX_silk.G`;
+  `seatK` (= height / 1.62) scales `SIT.seat` and the camera eye height. Returns the state; `lookParams()` reads it.
+  **`XX.playerFx.medW()`** → `MED.w` (meditation blend, read-only).
+- **`tools/perf.mjs --eval-file f.js`**: page-side script run after the game reaches `play` and before measuring (its
+  value, awaited, is logged), e.g. `await XX.hero.look.apply(Object.assign({}, XX.hero.GAME_DNA, {...}))`. perf.mjs
+  also accepts the creator (跳過序章 opens it) with `XX.creator.debugAccept()`.
+- 82: the 身段 / 容顏 / 髮 / 衣飾 tabs edit `XX.creator._st.dna` and preview live (`XX.creator._live(hold)`); 隨機 / 復原 act on the
+  current tab's keys only; 「沿用舊容／重新捏臉」 in the 身段 tab when a hero exists (new game).
+
+## Addendum — character creation STEP 3: hair styles, 易容, 稱謂, 87 hooks (spec `docs/modules/charcreate.md` §8 STEP 3)
+
+- **Hair styles** (53, DNA group `hairStyle` = `hairStyle` long/buns/pony/bob/updo + `hairPhys`; look group `style`, run
+  before `sculpt`): the first time a style ≠ `long` is wanted, the creator's four hair extras (`HairExtra_Buns /
+  _Ponytail / _Bob / _Updo`, 2118 verts, skinned to `headBone` and the simulated `BoneHair1–4` chain) are appended to
+  `CH.md` and the model is rebuilt **once** with `chBuild(md)` (never `chTextures`; `CH.glTex` unchanged, `md.y0/y1`
+  kept so `CH.scale` keeps the cached H0). The build samples the T-pose into scratch locals (live `g.T/R/S`, `g.mat`,
+  `g.sh` untouched) and runs only in state `title` / `menu`; requested in `play` it is deferred to the next
+  `title` / `menu` (the look stays 長髮 meanwhile). Afterwards a style change is `m.skip` on the extras + the tuck sculpt
+  (no rebuild). `hairPhys` → `HAIRP.on` (original value restored for `true`). `XX.hero.look.styles()` →
+  `{built, cur, defer, ms, rebuilds, verts, tris}`.
+- **易容**: pause menu 「易容」 and a 〔F〕**對鏡梳妝** interactable at the 沈家小院 door (`XX.world.town.sites` id `home`,
+  registered by 82 through `XX.playerFx.addInteractable`, id `xc_mirror`, `prio` 0) → the player steps 1.6 m inside the
+  gate facing the yard (so the stage camera sees her), then `XX.creator.open({mode:'mirror'})`.
+- **志向 seal**: `XX.hero.aspire()` → `{id, n, fac}` or `null` (legacy / no hero); 80's 技能書 marks that faction's tab
+  with a 「志」 seal (class `asp`, tooltip 「志向：…」).
+- **87 hooks** (3 lines): `chanTick` — `el = XX.hero.stele(computeRoot())`, banner from `XX.hero.steleBanner(el)`
+  (fallback the old text); `bark()` — `line = XX.hero.fmt(line)` (float bubble + toast). `XX.hero.stele/steleBanner`
+  never throw. 52 recomputes its mods on `trial('root')`.

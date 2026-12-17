@@ -402,6 +402,7 @@ function camTick(dt, raw) {
   if (!CAMS.on) return;
   const cdt = XX.paused ? 0 : Math.min(raw > 0 ? raw : dt || 0, .1);
   const C = CAMS;
+  if (STAGE.on) { stageTick(raw > 0 ? Math.min(raw, .1) : cdt); return; }   // [XX hero] creator stage camera (S.cam untouched)
   // game-mode zoom range (the engine wheel handler allows 2..90 for the demo)
   {
     const zFly = T.zoomMaxFly || 18, zMax = P.fly ? zFly : T.zoomMax || 14, zMin = T.zoomMin || 2.5;
@@ -438,7 +439,7 @@ function camTick(dt, raw) {
   C.lockX = damp(C.lockX, lockX, 4, cdt); C.lockY = damp(C.lockY, lockY, 4, cdt); C.lockD = damp(C.lockD, lockD, 3, cdt);
   C.lastYaw = cam.yaw; C.lastPitch = cam.pitch; C.lastDist = cam.dist;
   // ---- focus point with lag ----
-  const eye = P.fly ? 1.12 : 1.42, la = Math.min(1, sp * T.lookAhead / (Math.hypot(P.vx, P.vz) * T.lookAhead + 1e-3)) * T.lookAhead;
+  const eye = (P.fly ? 1.12 : 1.42) * LP.seatK, la = Math.min(1, sp * T.lookAhead / (Math.hypot(P.vx, P.vz) * T.lookAhead + 1e-3)) * T.lookAhead;
   const tx = P.x + P.vx * la, ty0 = P.y + eye + FX.hover + MED.w * (T.medHover - SIT.seat) * .8, tz = P.z + P.vz * la;
   if (!C.init || Math.hypot(P.x - C.px, P.z - C.pz) > 9) { C.init = true; C.fx = tx; C.fy = ty0; C.fz = tz; C.dist = cam.dist; C.sx = 0; }
   else {
@@ -491,6 +492,37 @@ function camTick(dt, raw) {
   // ---- FOV ----
   C.fovKick = Math.max(0, C.fovKick - cdt * 14);
   C.fov = damp(C.fov, T.fov + T.fovFly * flyK + T.fovSprint * LOCO.sprint + C.fovKick, T.fovK, cdt);
+}
+// [XX hero] stage camera for the character creator (docs/modules/charcreate.md §2.2): own focus / yaw / pitch / dist / FOV,
+// no 2.5 m min clamp, the normal camera collision; eased (~0.35 s). sx / sy: where the focus sits on screen (NDC offset).
+// It never writes S.cam.yaw / pitch / dist, so the orbit state is unchanged when the stage hands back.
+const STAGE = { on: false, init: false, t: { fx: 0, fy: 0, fz: 0, yaw: 0, pitch: 0, dist: 3, fov: 34, sx: 0, sy: 0 }, c: { fx: 0, fy: 0, fz: 0, yaw: 0, pitch: 0, dist: 3, fov: 34, sx: 0, sy: 0 } };
+function stageSet(o) {
+  if (!o) { if (STAGE.on) { STAGE.on = false; STAGE.init = false; CAMS.init = false; CAMS.fov = T.fov; } return false; }
+  const t = STAGE.t, f = o.focus;
+  if (f && isFinite(f[0]) && isFinite(f[1]) && isFinite(f[2])) { t.fx = f[0]; t.fy = f[1] + (+o.lift || 0); t.fz = f[2]; }
+  for (const k of ['yaw', 'pitch', 'dist', 'fov', 'sx', 'sy']) if (o[k] != null && isFinite(o[k])) t[k] = +o[k];
+  t.dist = clamp(t.dist, .3, 30); t.fov = clamp(t.fov, 10, 80); t.pitch = clamp(t.pitch, -1.2, 1.2);
+  if (!STAGE.on || o.snap) { Object.assign(STAGE.c, t); }
+  STAGE.on = true; return true;
+}
+function stageTick(cdt) {
+  const t = STAGE.t, c = STAGE.c, C = CAMS, k = 1 - Math.exp(-cdt * 9);
+  for (const key of ['fx', 'fy', 'fz', 'pitch', 'dist', 'fov', 'sx', 'sy']) c[key] += (t[key] - c[key]) * k;
+  c.yaw += angDiff(t.yaw, c.yaw) * k;
+  const cp = Math.cos(c.pitch), dx = Math.sin(c.yaw) * cp, dy = Math.sin(c.pitch), dz = Math.cos(c.yaw) * cp;
+  const rx = -Math.cos(c.yaw), rz = Math.sin(c.yaw);
+  const asp = (canvas.clientWidth || canvas.width || 16) / Math.max(1, canvas.clientHeight || canvas.height || 9), th = Math.tan(c.fov * PI / 360);
+  // shift the look point so that the focus appears at NDC (sx, sy): look = focus - right*sx*th*asp*d - up*sy*th*d
+  const ox = -c.sx * th * asp * c.dist, oy = -c.sy * th * c.dist;
+  let lx = c.fx + rx * ox, ly = c.fy + oy, lz = c.fz + rz * ox;
+  gatherNear(c.fx, c.fy, c.fz, c.dist + 2);
+  let free = c.dist; const n = clamp(Math.ceil(c.dist / .2), 4, 28);
+  for (let i = 1; i <= n; i++) { const d = c.dist * i / n; if (d < .45) continue; if (camBlocked(lx - dx * d, ly - dy * d, lz - dz * d)) { free = Math.max(.4, c.dist * (i - 1) / n - .1); break; } }
+  const pos = cam.pos;
+  pos[0] = lx - dx * free; pos[1] = ly - dy * free; pos[2] = lz - dz * free;
+  const minY = Math.max(hAt(pos[0], pos[2]) + .2, waterH(pos[0], pos[2]) + .2); if (pos[1] < minY) pos[1] = minY;
+  C.look[0] = lx; C.look[1] = ly; C.look[2] = lz; C.fov = c.fov; C.init = true; C.blocked = free < c.dist - .01;
 }
 // The engine builds its view with M4.lookAt(S.cam.pos, playerEye) and M4.persp(58°): substitute our look point / FOV there
 // (the same two calls are used by the target-reticle projection, so everything stays consistent).
@@ -553,7 +585,44 @@ function applyLook() {
     else { m._ek = 1; if (m.edgeColor && !m._xp) { m._xp = 1; m.edgeColor = new Float32Array([.36, .24, .46, 1]); } }
   }
   LOOK.mats = CH.mats;
+  if (LP.touched) lpApply();
   return true;
+}
+// [XX hero] appearance overrides from 53 (DNA costume / blade palettes, outline tint, hair tint, body-height seat scale).
+// Every field null = the values above (captured on first use), so the default look is untouched.
+const LP = { touched: false, pal: null, swPal: null, edge: null, hairTint: null, swIdle: null, silkG: null, seatK: 1, orig: null };
+const LP_KEYS = ['A', 'B', 'C', 'G', 'P', 'L'];
+function lpOrig() {
+  if (LP.orig) return LP.orig;
+  ensurePalette();
+  const cp = e => { const o = {}; for (const k of LP_KEYS) o[k] = EL_LIST[e][k].slice(); return o; };
+  LP.orig = { pal: cp(LOOK.e), swPal: cp(LOOK.ew), swIdle: LOOK.swIdle, silkG: SILK.G.slice(), seat: SIT.seat, hover: T.medHover };
+  return LP.orig;
+}
+function lpApply() {
+  const O = lpOrig();
+  const setPal = (e, p, d) => { const E = EL_LIST[e]; for (const k of LP_KEYS) { const v = (p && p[k]) || d[k]; E[k][0] = v[0]; E[k][1] = v[1]; E[k][2] = v[2]; } };
+  setPal(LOOK.e, LP.pal, O.pal); setPal(LOOK.ew, LP.swPal, O.swPal);
+  LOOK.swIdle = LP.swIdle != null ? LP.swIdle : O.swIdle;
+  const sg = LP.silkG || O.silkG; SILK.G[0] = sg[0]; SILK.G[1] = sg[1]; SILK.G[2] = sg[2];
+  SIT.seat = O.seat * LP.seatK;     // the folded legs scale with the body; T.medHover (float height) stays: seat height unchanged
+  if (typeof CH === 'undefined' || !CH.mats) return;
+  for (const m of CH.mats) {
+    const n = m.name || '';
+    if (m._xp && /hair/i.test(n) && m.diffuse) { const h = LP.hairTint || [.9, .84, 1]; m.diffuse[0] = h[0]; m.diffuse[1] = h[1]; m.diffuse[2] = h[2]; }
+    else if (m._xp && m.edgeColor && (m._ek === 1 || m._ek === 3)) {
+      if (!m._xe) m._xe = Array.from(m.edgeColor.slice(0, 3));
+      const c = LP.edge || m._xe; m.edgeColor[0] = c[0]; m.edgeColor[1] = c[1]; m.edgeColor[2] = c[2];
+    }
+  }
+}
+function lookParams(o) {
+  if (!o || typeof o !== 'object') return LP;
+  lpOrig();
+  for (const k of ['pal', 'swPal', 'edge', 'hairTint', 'swIdle', 'silkG']) if (k in o) LP[k] = o[k] == null ? null : o[k];
+  if ('seatK' in o) LP.seatK = o.seatK > 0 ? +o.seatK : 1;
+  LP.touched = true; lpApply();
+  return LP;
 }
 function lookTick() {
   if (typeof CH === 'undefined' || !CH.ok) return;
@@ -1017,6 +1086,7 @@ XX.cam = {
   shake(a) { CAMS.trauma = Math.min(1, CAMS.trauma + (+a || .3)); },
   kick(deg) { CAMS.fovKick = Math.max(CAMS.fovKick, +deg || 4); },
   get fov() { return CAMS.fov; },
+  stage(o) { return stageSet(o); }, get staged() { return STAGE.on; }, stageState: STAGE,   // [XX hero]
   setPointerLock
 };
 XX.playerFx = {
@@ -1030,5 +1100,6 @@ XX.playerFx = {
   lunge(yaw, speed, dur) { LOCO.lunge = { t: 0, dur: +dur || .15, dx: Math.sin(yaw) * Math.sign(speed || 1), dz: Math.cos(yaw) * Math.sign(speed || 1), speed: Math.abs(+speed || 4) }; },
   addInteractable, interactables: INTER.list, currentInteractable: () => INTER.cur,
   setLook(on) { LOOK.on = !!on; if (on) applyLook(); else { EL.c = { e: -1, t: 0 }; EL.w = { e: -1, t: 0 }; } },
+  lookParams, medW: () => MED.w,     // [XX hero]
   _dbg: { FX, MED, LOCO, FLY, SIT, POSE, G, LOOK }
 };

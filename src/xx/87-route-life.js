@@ -283,7 +283,7 @@ function mkRival(def, x, z, y, yaw, land, o) {
 function unlistRival(e) { const i = XX.enemies.indexOf(e); if (i >= 0) XX.enemies.splice(i, 1); }
 function rmRival(e) { cancelStrikes(e); unlistRival(e); e.alive = false; const i = RIV.indexOf(e); if (i >= 0) RIV.splice(i, 1); rmFig(e); if (e.named && e.bossOn) { e.bossOn = false; XX.emit('bossEnd', e, false); XX.emit('rivalBossEnd', e); } }
 function cancelStrikes(e) { for (const s of e.strikes) { try { s.cancel(); } catch (er) { /* fx */ } } e.strikes.length = 0; }
-function bark(e, line, col) { if (!line) return; toast(e.name + '：「' + line + '」'); floatAt(e.x, e.y + 2.3, e.z, line.length > 12 ? line.slice(0, 12) + '…' : line, col || '#fff1c8', .85); }
+function bark(e, line, col) { if (!line) return; if (XX.hero && XX.hero.fmt) line = XX.hero.fmt(line); toast(e.name + '：「' + line + '」'); floatAt(e.x, e.y + 2.3, e.z, line.length > 12 ? line.slice(0, 12) + '…' : line, col || '#fff1c8', .85); }
 
 // ---- landing rectangles ----
 function inLanding(l, x, z, y, m) {
@@ -654,10 +654,10 @@ function chanTick(dt) {
   try { XX.ui.prompt('測靈根　' + '▰'.repeat(n) + '▱'.repeat(10 - n), false); } catch (e) { /* hud */ }
   if (k < 1) return;
   PZ.chan = null; try { XX.ui.prompt(''); } catch (e) { /* hud */ }
-  const el = computeRoot(); RS.root = el; RS.trials.root = 1; rsave();
+  let el = computeRoot(); if (XX.hero && XX.hero.stele) el = XX.hero.stele(el); RS.root = el; RS.trials.root = 1; rsave();
   try { PL.skillPts = (PL.skillPts | 0) + 1; C.save && C.save(); } catch (e) { /* combat */ }
   const b = B(); try { if (b && b.stele && b.stele.glow) b.stele.glow(el, 1); else FX.pillar && FX.pillar({ x: PLAZA.stele.x, z: PLAZA.stele.z, y: PLAZA.y, r: 1.3, h: 12, element: el === 'earth' ? 'earth' : el, dur: 2.4 }); } catch (e) { /* fx */ }
-  banner('靈根・' + ELEM_N[el], '上品　技能點 +1', 'gold'); XX.emit('trial', 'root', el);
+  const hb = XX.hero && XX.hero.steleBanner ? XX.hero.steleBanner(el) : null; banner(hb ? hb[0] : '靈根・' + ELEM_N[el], hb ? hb[1] : '上品　技能點 +1', 'gold'); XX.emit('trial', 'root', el);
 }
 // ---- the 比武 ring ----
 const RING_UNSAFE = { x: PLAZA.ring.x, z: PLAZA.ring.z, r: (PLAZA.ring.r || 8) + 1, on: () => !!(DUEL && DUEL.kind === 'ring') };

@@ -3,7 +3,7 @@
 //
 //   node tools/perf.mjs --out .perf/run.json [--views spawn,hall,…] [--quality low,med,high,ultra] [--w 1280 --h 720]
 //                       [--frames 2] [--js-frames 60] [--steps 240] [--aq 0] [--no-sw] [--no-seg] [--seg-all] [--seg-cb] [--ablate]
-//                       [--shots dir] [--file built.html] [--keep] [--detail] [--list]
+//                       [--shots dir] [--file built.html] [--keep] [--detail] [--list] [--eval-file page.js]
 //   node tools/perf.mjs --compare .perf/baseline.json .perf/run.json      (delta table, no browser)
 //   node tools/perf.mjs --print .perf/baseline.json [--detail]            (re-print the tables of a saved run)
 //
@@ -218,8 +218,19 @@ try {
   for (let i = 0; i < 180; i++) { if (await page.evaluate(() => { const l = document.getElementById('loading'); return !l || getComputedStyle(l).display === 'none'; })) break; if (i === 179) throw new Error('boot: loading screen still visible after 180 s'); await sleep(1000); }
   log('booted; starting a new game through the title menu');
   await page.evaluate(() => { const b = document.querySelector('[data-a=new]'); if (b) b.click(); const k = document.querySelector('#xhNewG [data-a=skip]'); if (k) k.click(); });   // 跳過序章: the views assume the sect start
-  for (let i = 0; i < 240; i++) { if (await page.evaluate(() => XX.state === 'play' && CH.ok && !!(CH.md && CH.md.gc))) break; if (i === 239) throw new Error('game did not reach state "play" with the character loaded'); await sleep(500); }
+  for (let i = 0; i < 240; i++) {
+    // since the character creator: 跳過序章 opens it first; accept the game's own look (no hero change)
+    if (await page.evaluate(() => XX.state === 'play' && CH.ok && !!(CH.md && CH.md.gc))) break;
+    await page.evaluate(() => { try { if (XX.creator && XX.creator.isOpen && XX.creator.isOpen()) XX.creator.debugAccept(); } catch (e) { } });
+    if (i === 239) throw new Error('game did not reach state "play" with the character loaded'); await sleep(500);
+  }
   await sleep(1500);
+  if (A['eval-file']) {      // --eval-file f.js: page-side script (e.g. a custom hero); may return a promise, awaited before measuring
+    const src = fs.readFileSync(path.resolve(A['eval-file']), 'utf8');
+    const r = await page.evaluate(async src => { const v = await (0, eval)(src); return v === undefined ? null : JSON.parse(JSON.stringify(v)); }, src);
+    log('--eval-file ' + A['eval-file'] + ' → ' + JSON.stringify(r).slice(0, 300));
+    await sleep(500);
+  }
   // ---- switch to manual frames for good ----
   await page.evaluate(() => __PERF.startManual());
   for (let i = 0; i < 120; i++) { if (await page.evaluate(() => !!__PERF.pending)) break; if (i === 119) throw new Error('could not capture the frame loop callback'); await sleep(500); }

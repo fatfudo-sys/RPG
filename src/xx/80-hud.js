@@ -449,6 +449,7 @@ body.xh-modal #xhToasts{bottom:auto;top:max(10px,env(safe-area-inset-top));flex-
 .bk-tab .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
 .bk-tab .dot{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);flex:none}
 .bk-tab .n{font:600 10px/1 ${SERIF};opacity:.75;letter-spacing:0}
+.bk-tab.asp::after{content:'志';flex:none;margin-left:2px;padding:0 3px;font:700 10px/15px ${SERIF};letter-spacing:0;color:#fbf3e4;background:#b0362c;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,235,200,.35);vertical-align:1px}   /* [XX hero] 志向 seal */
 .bk-tree{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}
 .bk-fh{padding:8px 20px 6px;flex:none}
 .bk-fh .n{font:900 20px/1.3 ${KAI};letter-spacing:.2em;color:var(--ink)}
@@ -939,7 +940,7 @@ function drawQuestMark() {
 // HUD: player frame, buffs, skill bar, target card, boss bar, stones, buttons
 // ---------------------------------------------------------------------------------------------------------------
 const pfEl = $('#xhPF'), pf = {
-  rl: $('.rl', pfEl), sub: $('.sub', pfEl), lv: $('.lv', pfEl),
+  rl: $('.rl', pfEl), sub: $('.sub', pfEl), lv: $('.lv', pfEl), nm: (() => { const e = h('div', 'nm', null); e.style.display = 'none'; $('.m', pfEl).insertBefore(e, $('.t', pfEl)); return e; })(),   // [XX hero]
   hpI: $('.hp i', pfEl), hpU: $('.hp u', pfEl), hpS: $('.hp s', pfEl), hpT: $('.hp span', pfEl),
   mpI: $('.mp i', pfEl), mpB: $('.mp b', pfEl), mpT: $('.mp span', pfEl), xpI: $('.xp i', pfEl), xpT: $('.xp em', pfEl)
 }, pc = {};
@@ -956,6 +957,7 @@ function updPF() {
   const rn = resName(); if (rn !== pc.rn) { pc.rn = rn; pf.mpB.textContent = rn; const l = rn === '靈力'; pfEl.classList.toggle('ling', l); sbEl.classList.toggle('ling', l); }
   const lv = PL.lv | 0, L = XX.DB && XX.DB.level ? XX.DB.level(lv) : null, realm = PL.realm || (L && L.realm) || '凡人', sub = PL.sub || (L && L.sub) || '';
   if (lv !== pc.lv || realm !== pc.realm || sub !== pc.sub) { pc.lv = lv; pc.realm = realm; pc.sub = sub; pc.exp = -1; pf.rl.innerHTML = vert(realm); pf.sub.textContent = sub; pf.lv.textContent = lv + ' 級'; }
+  { const nm = (PL.name || '') + ''; if (nm !== pc.nm) { pc.nm = nm; pf.nm.textContent = nm; pf.nm.style.display = nm ? '' : 'none'; } }   // [XX hero] created name above the realm row
   const ex = Math.floor(PL.exp || 0);
   if (ex !== pc.exp) {
     pc.exp = ex; let need = 0; try { need = +C.expToNext(lv) || 0; } catch (e) { need = 0; }
@@ -1520,6 +1522,7 @@ const tEl = h('div', null, '<div class="veil"></div><div class="name">' + vert('
 tEl.id = 'xhTitle'; shield(tEl);
 mkSeg($('.q', tEl), QN, curQ, setQ);
 const hasSave = () => { try { const s = XX.save.get('player', null); if (s && s.lv >= 1 && (s.lv > 1 || s.exp > 0 || (s.stones | 0) > 0 || Object.keys(s.learned || {}).length > 4)) return true;
+  const hh = XX.save.get('hero', null); if (hh && hh.made === 'creator') return true;   // [XX hero]
   const t = XX.save.get('town', null); return !!(t && typeof t === 'object' && t.born === 'town' && ((t.main | 0) > 0 || (t.coins | 0) > 0)); } catch (e) { return false; } };   // [XX town] a mortal mid-prologue counts too
 let camSave = null, started = false;
 function showTitle() {
@@ -1532,6 +1535,7 @@ function doStart(isNew, opt) {
   if (isNew) { try { if (XX.debug && XX.debug.newChar) XX.debug.newChar(); } catch (e) { XX.logErr('hud.newChar', e); } SET.tut = {}; SET.hints = true; saveSet(); }
   // [XX town] the town life module picks the start (prologue in 煙雨鎮 / 跳過序章 / resume) and the respawn point before we place the player
   let tb = null; try { const t = XX.townLife; if (t && t.begin) tb = t.begin(!!isNew, opt || {}) || null; } catch (e) { XX.logErr('hud.townBegin', e); }
+  try { XX.hero && XX.hero.onStart(!!isNew, opt || {}); } catch (e) { XX.logErr('hud.heroStart', e); }   // [XX hero] grants / name / mods after begin()
   tEl.classList.remove('on');
   XX.setState('play');
   const sp = (XX.world && XX.world.spawn) || {};
@@ -1555,7 +1559,7 @@ M.panels.newg = { el: ngEl };
 ngEl.addEventListener('click', guard(e => {
   const b = e.target.closest ? e.target.closest('[data-a]') : null; if (!b) return; const a = b.dataset.a;
   closeOver(); if (XX.state !== 'title') return;
-  if (a === 'prologue') doStart(true, { skip: false }); else if (a === 'skip') doStart(true, { skip: true });
+  if (a === 'prologue' || a === 'skip') { const skip = a === 'skip'; if (XX.creator && XX.creator.open) XX.creator.open({ mode: 'new', skip }, hero => doStart(true, { skip, hero }), () => openOver('newg')); else doStart(true, { skip }); }   // [XX hero] creator first
 }, 'newGame'));
 function newGame() { if (XX.townLife && XX.townLife.begin && XX.world && XX.world.town) openOver('newg'); else doStart(true); }
 tEl.addEventListener('click', guard(e => {
@@ -1580,7 +1584,7 @@ XX.tick.push(function hudTitleCam(dt, raw) {
 // ---------------------------------------------------------------------------------------------------------------
 const paEl = panel('xhPause', '<div class="xh-ph"><div class="ttl"><span class="xh-seal">歇</span>暫歇</div></div><div class="xh-hr"></div><div class="ls">' +
   '<button type="button" class="xh-btn wide pri" data-a="resume">繼續修行</button><button type="button" class="xh-btn wide" data-a="book">技能書</button><button type="button" class="xh-btn wide" data-a="sheet">角色</button>' +
-  '<button type="button" class="xh-btn wide" data-a="help">操作說明</button>' +
+  '<button type="button" class="xh-btn wide" data-a="help">操作說明</button>' + '<button type="button" class="xh-btn wide" data-a="mirror">易容</button>' +   // [XX hero]
   '<div class="xh-row" data-r="q"><span>畫質</span></div><div class="xh-row" data-r="dr"><span>動態解析度</span></div>' +
   '<div class="xh-row" data-r="rs"><span>算繪解析度</span></div><div class="xh-qinfo"></div>' +
   '<div class="xh-row" data-r="fps"><span>幀率顯示</span></div><div class="xh-row" data-r="s"><span>音效</span></div><div class="xh-row" data-r="h"><span>指引</span></div>' +
@@ -1619,6 +1623,7 @@ M.panels.pause = { el: paEl, open() { syncSegs(); updQInfo(); } };
 paEl.addEventListener('click', guard(e => {
   const b = e.target.closest ? e.target.closest('[data-a]') : null; if (!b) return; const a = b.dataset.a;
   if (a === 'resume') closeModal(); else if (a === 'book' || a === 'sheet') openModal(a); else if (a === 'help') openOver('help');
+  else if (a === 'mirror' && XX.creator) { if (!XX.creator.canMirror()) uiToast('此刻不宜易容'); else { closeModal(true); XX.creator.open({ mode: 'mirror' }); } }   // [XX hero] 易容
   else if (a === 'title') confirmBox('返回標題畫面？修為進度已自動存檔。', '回標題', () => { try { C.save && C.save(); XX.save.flush(); } catch (e) { /* storage */ } camSave = { yaw: S.cam.yaw, pitch: S.cam.pitch, dist: S.cam.dist }; closeModal(true); XX.setState('title'); });
 }, 'pause'));
 function helpHTML() {
@@ -1677,9 +1682,11 @@ function bookTabs() {
       b.type = 'button'; b.dataset.f = f.id; b.title = f.name;
     }
   }
+  let asp = null; try { asp = XX.hero && XX.hero.aspire ? XX.hero.aspire() : null; } catch (e) { asp = null; }   // [XX hero] 志向 seal
   for (const b of BK.tabs.children) {
     const f = facOf(b.dataset.f); let n = 0; for (const sk of DBx.skills) if (sk.faction === f.id && rankOf(sk.id)) n++;
     b.classList.toggle('on', f.id === BK.fac); b.lastChild.textContent = n ? String(n) : '';
+    { const ia = !!asp && f.code === asp.fac; b.classList.toggle('asp', ia); b.title = f.name + (ia ? '　志向：' + asp.n : ''); }   // [XX hero]
   }
 }
 BK.tabs.addEventListener('click', guard(e => { const b = e.target.closest ? e.target.closest('.bk-tab') : null; if (b) { bookFaction(b.dataset.f); BK.det.classList.remove('show'); } }, 'tab'));
@@ -1807,7 +1814,7 @@ function renderSheet() {
   const rg = {}; for (let i = 1; i <= DBx.maxLevel; i++) { const t = DBx.levels[i].tier; (rg[t] || (rg[t] = [i, i]))[1] = i; }
   let lad = ''; for (const r of DBx.realms) lad += '<li class="' + (r.tier < tier ? 'done' : r.tier === tier ? 'cur' : '') + '">' + esc(r.name) + '<span>' + (rg[r.tier] ? rg[r.tier][0] + '–' + rg[r.tier][1] + ' 級' : '') + '</span></li>';
   const nx = DBx.realms.find(r => r.tier === tier + 1);
-  SH.c1.innerHTML = '<div class="sh-h">境界</div><div class="sh-rl"><div class="tab">' + vert(L.realm || PL.realm || '') + '</div><div class="inf"><div class="lv"><small>等級</small>' + lv + '</div><div class="sub">' + esc(L.sub || '') + '</div><div class="trk">' + (L.track === 'immortal' ? '仙道' : '武道') + '・修' + esc(rn) + '</div></div></div>' +
+  SH.c1.innerHTML = (XX.hero && XX.hero.sheetTag && XX.hero.sheetTag() ? '<div class="sh-nm">' + esc(XX.hero.sheetTag()) + '</div>' : '') + '<div class="sh-h">境界</div><div class="sh-rl"><div class="tab">' + vert(L.realm || PL.realm || '') + '</div><div class="inf"><div class="lv"><small>等級</small>' + lv + '</div><div class="sub">' + esc(L.sub || '') + '</div><div class="trk">' + (L.track === 'immortal' ? '仙道' : '武道') + '・修' + esc(rn) + '</div></div></div>' +
     '<div class="sh-xp"><div class="xh-bar"><i style="transform:scaleX(' + ek.toFixed(4) + ')"></i></div><div class="tx"><span>修為</span><span>' + (mx ? '圓滿' : fmt(PL.exp) + ' / ' + fmt(need)) + '</span></div></div>' +
     '<ul class="sh-lad">' + lad + '</ul>' + (nx && rg[nx.tier] ? '<div class="sh-nx">下一重境界：<b>' + esc(nx.name) + '</b>（' + rg[nx.tier][0] + ' 級突破）</div>' : '<div class="sh-nx">已臻此卷至高境界。</div>');
   const ps = pendSum(), left = (PL.statPts | 0) - ps;
