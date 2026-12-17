@@ -709,6 +709,46 @@ function buildTownGate() {
     K.colBox(sx, sz, .65, .42, yaw, y - 1, y + 2.5);
   }
   K.endChunk();
+  // [realms STEP 4] 萬劍碑 (realms.md §5.1): a 2.6 m stele with sword glyphs at the 劍冢古道 entrance, inside the safe
+  // 聽濤峰 circle (RC-17d); 62 owns its 〔F〕「觀想」 interaction (劍意). Faces the pagoda terrace (south-west).
+  K.beginChunk('route:wanjian', { far: 600, farLow: 350 });
+  {
+    const sx = 117.6, sz = 34.2, y = H(sx, sz) - .05, yaw = Math.atan2(112 - sx, 14 - sz);
+    K.sub(sx, y, sz, yaw, () => {
+      K.style([.36, .37, .36], M.STONE, .05, 5); K.box(0, -.45, 0, 1.9, .8, 1.0, { ao0: .7 });
+      K.style([.30, .31, .31], M.STONE, .04, 5); K.box(0, .35, 0, 1.45, 2.35, .34);
+      K.sweep([[-.72, 2.7, 0], [0, 2.95, 0], [.72, 2.7, 0]], .34, .14, {});
+      K.style([.22, .22, .24], M.PLAIN, .02); K.box(0, .55, .172, 1.12, 1.9, .01);
+      // carved sword glyphs: six thin blades fanned across the face
+      K.style([.62, .62, .64], M.STONE, .02, 2);
+      for (let k = 0; k < 6; k++) { const ox = -.45 + k * .18; K.sub(ox, 1.15 + (k % 2) * .18, .18, 0, () => { K.box(0, 0, 0, .035, .9, .02); K.box(0, -.32, 0, .16, .03, .02); }, { tz: (k - 2.5) * .06 }); }
+      // a broken sword thrust into the plinth
+      K.style([.55, .56, .6], M.GOLD, .03, 0); K.sub(.62, .2, .45, 0, () => { K.box(0, 0, 0, .06, 1.05, .02); K.box(0, -.4, 0, .26, .05, .05); }, { tz: -.12 });
+    });
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    markerFace(atlasItem('萬劍碑', { v: true }), sx + fx * .19, y + 2.1, sz + fz * .19, yaw, .42, 1.2, [.86, .74, .4], 60);
+    K.colBox(sx, sz, .95, .5, yaw, y - 1, y + 3);
+  }
+  K.endChunk();
+  // [realms STEP 5] 洗靈池 (realms.md §6.1): a round stone basin of spirit water east of the 大殿 on the sect terrace
+  // (probed open ground (22, 14); the spec's (14, 30) lies inside the hall's collider). 62 owns its 〔F〕 and glints.
+  K.beginChunk('route:xiling', { far: 500, farLow: 300 });
+  {
+    const px = 22, pz = 14, y = H(px, pz) - .02;
+    K.style([.62, .62, .6], M.STONE, .05, 5);
+    K.lathe(px, y, pz, [[2.75, -.3], [2.75, .42], [2.62, .52], [2.3, .52], [2.22, .44], [2.22, .2]], 28);
+    K.style([.30, .56, .62], M.PLAIN, .02);
+    K.lathe(px, y, pz, [[2.24, .3], [1.2, .3], [0, .3]], 28);
+    K.style([.42, .44, .44], M.STONE, .05, 5);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + .2, cx = px + Math.sin(a) * 2.95, cz = pz + Math.cos(a) * 2.95; K.sub(cx, y, cz, a, () => K.box(0, -.15, 0, .55, .42, .32, { ao0: .7 })); }
+    // a low stele with the name, on the hall side, facing the gate (south)
+    const sx = px - 3.6, sz = pz + 2.6, sy = H(sx, sz), yaw = Math.PI * .8;
+    K.sub(sx, sy, sz, yaw, () => { K.style([.36, .37, .36], M.STONE, .05, 5); K.box(0, -.3, 0, 1.1, .5, .6, { ao0: .7 }); K.style([.42, .43, .42], M.STONE, .04, 5); K.box(0, .55, 0, .8, 1.3, .2); });
+    markerFace(atlasItem('洗靈池', { v: true }), sx + Math.sin(yaw) * .11, sy + .62, sz + Math.cos(yaw) * .11, yaw, .3, .9, [.86, .74, .4], 60);
+    K.colCircle(px, pz, 2.75, y - 1, y + .55);
+    K.colBox(sx, sz, .5, .32, yaw, sy - 1, sy + 1.3);
+  }
+  K.endChunk();
 }
 function rockLump(x, y, z, sx, sy, sz, yaw, tilt) {   // a rough boulder from three jittered boxes
   const M = K.M;

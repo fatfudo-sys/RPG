@@ -266,6 +266,7 @@ A module must tolerate a missing peer (stubs return neutral values and `console.
 | `flyStart`, `flyEnd` | – | core, from the `S.player.fly` edge: **always paired**, whatever starts or ends the flight (third Space / hold, tap, landing — after `land` —, deep water, `XX.teleport`, a module writing `S.player.fly`). Emitted at the next update at the latest. |
 | `enterZone` | `zone\|null, prev` | core |
 | `levelup`, `realm`, `enemyKilled`, `playerHit`, `playerDead`, `skillCast`, `equipChanged`, `statsChanged` | by convention: `levelup(lv)`, `realm(index,name)`, `enemyKilled(enemy)`, `playerHit(amount,opts)`, `playerDead()`, `skillCast(skill,slot)`, `equipChanged(slot,id)`, `statsChanged()` | combat / enemies (owners emit; anyone may listen) |
+| `realmLevel`, `breakthrough`, `breakAttempt`, `cultivate`, `xinfa`, `yiGained`, `immune` | `realmLevel(track,realmIdx,lv)`, `breakthrough(id,ok,info)`, `breakAttempt(id,ok,{chance,roll,info})` (STEP 2, fired when an attempt is committed, before its 4 s sequence), `cultivate(kind,value)`, `xinfa(id)`, `yiGained(type)`, `immune(enemy)` (a 凡人 hit a 妖 for 0); `levelup(lv)` now fires when the hidden power floor(P) changes (no UI) | realm (62-realm.js; STEP 5 adds `immortal(1)` after a T4 success, docs/modules/realms.md §10) |
 
 ---
 
@@ -987,3 +988,112 @@ user-visible text in Traditional Chinese; run `node tools/shot.mjs --out … --e
   - While `body.xc-open` in portrait it sits above the sheet (`z-index 32`).
   - Touch segments are ≥ 40×44 px and chips ≥ 44 px wide.
 
+## Addendum — realms STEP 2: the mortal stage (spec `docs/modules/realms.md` §3, §11 STEP 2, §15 STEP 2)
+
+- **`XX.body`** (10-core) = the engine player body `S.player`. 62-realm shadows `S` with its own state; it reads the body
+  through `XX.body`.
+- **Events** (10-core `XX.EVENTS`): `breakAttempt(id, ok, {chance, roll, info})` (62); `townTask(id, 'take' | 'done')`,
+  `townLesson(i)`, `gather(res, itemId, n)` (85).
+- **`XX.realm`** (62) adds:
+  - `can(id, {pill})` → `{ok, chance, parts:[[name, pct]], reqs:[[text, ok]], why, pill:{id,name,bonus,have,use}, target}`
+    (T1–T3; T4+ answer 「後續開放」).
+  - `attempt(id, {pill, force, r})`: commits the roll first (pill taken, bar emptied, `applyBreak` / `applyFail`, flushed;
+    RC-7), then plays a 4 s locked sequence; `busy()` is true during it.
+  - `luan()` (內息紊亂 seconds left), `clearLuan()`.
+  - `N()`, `rateN()`, `learnXinfa(k)`, `hasXinfa(k)`, `useTreasure(id)` → `{ok, msg}`.
+  - `prof(type)`, `profTier(type)`, `addProf(type, n)`, `weaponType()` (`'sabre' | 'sword' | 'fist'`).
+  - `questStep()` → `{sub:'a'…'e', title, text, progress}` for the stage-7 薦書 sub-steps.
+  - `hareXp()`, `taskXp(base)`.
+- **Debug** (62): `XX.debug.attempt(id, o)`; `XX.debug.rolls(id, n, o)` makes n real attempts from one fixed state and
+  restores it after each → `{n, k, rate, chance}`.
+- **`XX.townLife`** (85) adds:
+  - tasks: `tasks` (table), `takeTask(id)`, `handTask(id)` → `{ok, text}`.
+  - lessons: `lessons` (table), `startLesson(i)`, `lesson()` → `{on, n, left, m, r}`, `lessonsDone()` (bit mask).
+  - gathering: `gatherNodes()`, `startGather(node)`, `gathering()`.
+  - 艾香: `lightMoxa()`, `moxa()` → `{on, flee}`.
+  - `newDay()`.
+- **`XX.enemySys`** (70):
+  - Type `yetu` (野兔): `mundane: true`, `passive`, fixed 60 hp, no rewards except 修為 `'hare'`. It flees and stays inside
+    its meadow.
+  - Each enemy carries `e.yao` (every 70 monster except mundane animals) and `e.mundane`.
+  - `zonePop[zone].suppress()`: when it returns true, the spawner skips that zone (85 uses it for 林口 while a 凡人 fetches
+    the crate, RC-4).
+  - Models `hare`, `gwood`, `gbamboo`, `gherb` are available to `figure()` (the 85 gathering nodes are figures).
+- **60-combat `damageEnemy`**:
+  - A 凡人 hitting a `yao` enemy deals 0, floats 「無效」, toasts once per 6 s, and emits `immune`.
+  - From 後天 on, an empty 內力 bar halves the damage dealt to `yao` enemies.
+  - `applyStatus` refuses statuses a 凡人 would put on a `yao`.
+
+
+### realms STEP 3 (UI) addendum
+- **`XX.realm`** (62) adds:
+  - `label(p)` → `{r, name, short, lv, text, full}`: canonical label of a power value; `text` is the short plate form
+    「後天 5 級」, `full` 「後天境 5 級」 (cached per 0.01 P; also 「宗師圓滿」).
+  - `zoneText(p0, p1)`: zone / map range text — same realm 「後天 3–10 級」, else 「凡人 4 級–後天 3 級」.
+  - `lifespan()` (壽元, display only), `short(r)` (凡人 / 後天 / 先天 / 宗師).
+  - `meters()` → `{r, lv, bar, N, capN, kou, xf, zq, capZq, qh, yh, yi, yiN, prof:{sword|sabre|fist:{v, tier, min, next, cur}},
+    wt, sp, spMax, imm, fantai, life, luan, brk, focus}` for the 境界 panel (allocates; UI only, never per frame).
+  - `can()`'s global check accepts the paused state while the 角色 panel is open (the panel pauses the game; the 〔衝關〕
+    button closes it before `attempt()`).
+- **`XX.hero.rootGrade(g?)`** (52) → `{kind: 'tian'|'yi'|'di'|'zhen'|'za'|null, pts, mult, name}` (T4 points §6.1 and the
+  吐納 root multiplier §6.2; legacy / uncreated hero → `kind null, pts 12, mult 1`). `rootGrade('za')` sets a test
+  override, `rootGrade('')` clears it.
+- **80-hud**: enemy plates / target frame / boss bar read `e.rl` if a spawner set one, else `XX.realm.label(e.p ?? e.lv).text`;
+  `e.mundane` / `e.dummy` show no level. Red plate when `e.p ≥ P_eff + 0.7`.
+
+### realms STEP 4 addendum (後天 → 先天 → 宗師, 意, route re-tune; spec `docs/modules/realms.md` §4–§9, §11 STEP 4)
+
+- **Enemies (70)**: levels are now the float hidden power **P**. `spawn(type, {p})` (`{lv}` still accepted); each enemy carries `e.p` (float), `e.lv = round(p)`, `e.rl` (realm label text, e.g. 「後天 7 級」; empty for mundane animals) and, while the player holds 意壓, `e.yiYa` (2 Hz scan; a flagged enemy deals ×0.9 damage). `statsOf(type, p, elite)` is analytic: hp from P, atk/def interpolated, `exp = E(p)·(boss 12 | elite 2.5)·expMul` with `E(p) = 10·p^1.5`. Zone `lv` ranges in 05 are float P ranges (§7.1). Kill exp goes through `XX.realm.gain(n, 'kill'|'boss')`. `XX.debug.spawn(type, {p})`; `XX.debug.enemies()` rows add `p`, `rl`, `exp`.
+- **XX.realm (62)** new API: `yi` (the live 意 state, preallocated, read by 60: `type, band, full, dmg, skill, range, cone, kbMul, stacks, lastLine, lastRing, echoN …`), `yiHit(kind, enemy)`, `refreshYi(force)`, `statFlat(k)` (flat stat adds, e.g. 龍血朱果 vit +2), `wuyiChance(type)`, `wuyiSites()`, `jiyuan()` (機緣 nodes), `channel(dur, label, done)` / `channeling()` (5 s 參悟 / 15 s 悟意 / 2 s 機緣 channels; cancel on move > .8 m, hp loss, death, leaving play), `liquefy()` (氣海化液).
+- **Combat (60)**: `recalc` adds `RL.statFlat`; basic attacks read `YI` for range/cone/kb/crit stacks and fire 劍氣 (line, ≤3 pierce), 刀意 (armor_break, wider arc) and 拳罡 (ring + delayed echo). Each 意 combo emits ≤ 2–3 FX primitives.
+- **Route (87)**: rivals use float `p` (§7.3 table), `RT = {exp 3, namedExp 2.5, linLv 8, linHp 4.5, lowHp .25}`; 林岫 at `max(8, P+.3)`; L5 first clear gives `pill_02`.
+- **Items (85)**: `pill_02/03/04` (kind `brk`), `tr_03r` (raw, refined by 葉郎中 for 30 文 → `tr_03`), `tr_03/04/07/09/11` treasures; realm drops on first kills / elites (`realm.flags.fk_*`).
+- **Route build (47)**: chunk `route:wanjian` — the 萬劍碑 stele at (117.6, 34.2).
+
+### realms STEP 5 addendum (仙道: T4–T7, 靈氣, flight on 靈力; spec `docs/modules/realms.md` §6, §11 STEP 5, §15 STEP 5)
+
+- **XX.realm (62)** adds: `absorbStones()` → `{ok, msg}` (20 靈石 → `E(P_eff)·0.8` immortal 修為, ≥ 2 s apart, needs 煉氣+);
+  `nichong()` (seconds of 靈氣逆衝 left), `washCd()` (洗靈池 cooldown), `nearPool()`, `pool` / `spring` (`{x, z, r}` of 洗靈池 and 靈泉),
+  `lingRate()` (靈氣 修為/s while meditating here), `lingConc()` (spot concentration: 洗靈池 2, 寒潭/鎮妖塔 1.5, sect 1.2, town .5, else 1),
+  `rootInfo()` (`{pts, mult, name}` from `XX.hero.rootGrade()`), `physique()` (fate 體質 bonus, cap 10), `jyNames`.
+  `can('T4', {wash, quan, fruit, pill})` — each 機緣 defaults to on when available (pass `false` to leave it out); `can('T5'..'T7', {pill})`
+  sets `noPill` / `reqPill` and `why = '丹藥未得・後續版本開放'` while the required pill is missing. `attempt()` takes the same options.
+- **Events**: `immortal(1)` after a T4 success (after `breakthrough('T4', true)`), when `XX.flags.flight` turns on for joined players.
+- **Flight**: `XX.flags.flight = joined && hasImmortal()` (87 at load / `begin()` / `onJoined`; 62 after T4). 50-player drains
+  `PL.sp` / `PL.spMax` / `spRegen` when `PL.spMax > 0`, else the old `mp` path.
+- **85**: `joinSect()` no longer sets flight; non-immortal joiners get `pill_04` + 心法 `yinqi`. New item `lingquan` (kind `brk`);
+  `pill_05..pill_10` exist as items (names from `DB.breakPills`) for `debug.give`. 紫檀線香 `it_44` also clears 逆衝.
+- **47**: chunk `route:xiling` — 洗靈池 at (22, 14) on the sect terrace (rim, water disc, kerb stones, small stele; one
+  collider circle + one box). 62 registers the interactables `rl_pool` (r 4.6, opens the 境界 panel) and `rl_spring` at (-63, 158).
+- **Debug**: `XX.debug.give(id, n)` falls back to bag items when `id` is not a skill (e.g. `give('pill_05')`).
+- The realm tick is wrapped in try/catch and disables itself after 50 errors (RC-13).
+
+### realms review-fix addendum (final integration, spec `docs/modules/realms.md` §16)
+
+- **XX.realm (62)**:
+  - `can(id, o)` adds `hint` (T1–T3 with a chance < 50 %: 「再練幾級、多攢內力，成功率更高」 …) and, for T4, `jyK` (the 靈根
+    multiplier applied to every 機緣 and to the 開脈通玄靈丹: 雜 .45, 真 .8, 地 .95, 異 1.05, 天 1.15, unknown .8). `jy[].bonus` and
+    `pill.bonus` are the already-scaled values.
+  - A failed T1–T3 never drops below level 10 of the realm (T5–T7: below their gate level); `applyFail` → `{lost, from, to, xp0, gate}`
+    (`lost` may be 0 at the gate).
+  - `lifespan()` = martial base + immortal bonus (additive, §16 F1). `meters()` adds `capTop` (the realm's top 內力 cap), `over`
+    (內力 above the current cap), `lifeM`, `lifeI`, `lifeIName`, `nichong`, `site` (meditation site multiplier), `medBoost`
+    (青蓮道心 seconds left).
+  - `hareXp()` is stateful (meadow fatigue, `state().flags.hH`, saved); call it once per hare killed (70 does).
+  - `taskXp(base)` = `base + 3·lv` for a 凡人 (was `+ 4·lv`).
+  - `setFocus(f)` marks the choice (`flags.fc`); the default focus after 引氣入體, migration and 跳過序章 is `'m'`.
+  - Kills (`gain(n, 'kill'|'boss'|'rival')`) temper the 氣海 from 先天 on: +0.6 % 氣海 per equal-power kill, then +0.4 % 化液
+    (先天 ≥ 10), at most 4 kills' worth per kill.
+  - Load: a `player` v2 save without `realm` is rebuilt by `rebuildV2` (never migrated as an old global level); during a migration
+    `realm` is written before `player` (one flush).
+- **XX.townLife (85)**: the `town` save adds `pt` (play seconds), `paidT` (start of each giver's 20-minute pay window) and `gn`
+  (gather-node seconds left; restored on load, so a reload no longer refills the 24 nodes). `paid[giver]` counts paid hand-ins in the
+  current window: 凡人 4, 後天+ 2 (an inn sleep no longer resets it). `newDay()` only resets the shop stock.
+- **60-combat**: melee weapon arts (`jw_*`, tags `weapon` / `sword_intent`) carry the 意 too — `skillRange` adds `yi.range`,
+  `arc_cone` adds `yi.cone`, and 0.14 s after the art fires `yiArt()` releases the same 意 strike as the 3rd basic swing (劍氣 line /
+  刀意 armour break / 拳罡 ring + echo). The first 意 release of a fight (≥ 10 s apart) floats 「劍意／刀意／拳意」.
+  `yi.skill` = 1 + .06·band (was .03); 拳意 echo from band 1.
+- **80-hud**: the 境界 column shows 「下一重境界：…（條件 n/m・成功率 x%）〔前往〕」 under the 修為 bar (`data-a="goto"` scrolls to the
+  card); on wide screens each sheet column scrolls on its own. A new breakthrough-result banner (衝關失敗 / 引氣未成 / 引氣入體 / 突破・…)
+  drops stale queued result banners and cuts a running realm cinematic.
+- **87 / 70 tuning**: rivals L1–L9 `p` 4.6–7.4, `RT.lowHp .08`, `RT.exp 1.8`; 白額山君 `expMul .78`; `pill_04` bonus 18 (gen-data).

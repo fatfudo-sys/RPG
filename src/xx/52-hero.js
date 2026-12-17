@@ -503,10 +503,10 @@ function sheetTag() {
 // pure Lv1 preview for the creator (never reads PL / saves; §5.6)
 function preview(rpg) {
   let base = 10;
-  try { const DB = XX.DB; if (DB && DB.levels && DB.levels[1]) base = 10 + (DB.levels[1].bonus ? DB.levels[1].bonus.all | 0 : 0); } catch (e) { /* data */ }
+  try { const DB = XX.DB, R0 = DB && DB.realm2 && DB.realm2[0]; if (R0 && R0.entry) base = 10 + (R0.entry.all | 0); else if (DB && DB.levels && DB.levels[1]) base = 10 + (DB.levels[1].bonus ? DB.levels[1].bonus.all | 0 : 0); } catch (e) { /* data */ }   // [realms] §8.5: 凡人境 1 has no entry bonus
   const a = (rpg && rpg.alloc0) || {}, stats = {};
   for (const k of STAT_IDS) stats[k] = base + (a[k] | 0);
-  let pts = 5; try { const L1 = XX.DB && XX.DB.level && XX.DB.level(1); if (L1 && L1.statPts != null) pts = L1.statPts | 0; } catch (e) { /* data */ }
+  let pts = 5; try { const R0 = XX.DB && XX.DB.realm2 && XX.DB.realm2[0], L1 = XX.DB && XX.DB.level && XX.DB.level(1); if (R0 && R0.entry) pts = R0.entry.stat | 0; else if (L1 && L1.statPts != null) pts = L1.statPts | 0; } catch (e) { /* data */ }
   const fm = fateMods(rpg), rm = rpg && rpg.roots && (rpg.rootMode === 'chosen') ? rootMods(rpg) : null;
   const lines = []; for (const k in fm) if (fm[k]) lines.push(modText(k, fm[k]));
   const rl = []; if (rm) for (const k in rm) if (rm[k]) rl.push(modText(k, Math.round(rm[k] * 100) / 100));
@@ -514,6 +514,8 @@ function preview(rpg) {
   return { base, stats, pts, left: pts - Object.values(a).reduce((s, n) => s + (n | 0), 0), fateLines: lines, rootLines: rl, grant: grantValue(rpg) };
 }
 
+let RGO = null;
+const RG_PTS = { tian: 30, yi: 26, di: 20, zhen: 14, za: 6 }, RG_MUL = { tian: 1.5, yi: 1.4, di: 1.25, zhen: 1.1, za: .9 }, RG_N = { tian: '天靈根', yi: '異靈根', di: '地靈根', zhen: '真靈根', za: '雜靈根' };
 Object.assign(H, {
   GAME_DNA, tables: { DNA_KEYS, GROUPS, ORIGINS, ORIGIN, FATES, FATE, RAR, RAR_ORDER, ROOT_TPL, ASPIRE, BLADES, SURNAMES, GIVEN, TITLES, GIVEN_F, TITLES_F, EL_N, ELS, STAT_IDS, STAT_N, MOD_N, GRANT_CAP, EXP_CAP, GRADE_TIER },
   get: () => HERO, get data() { return HERO; }, commit, reset, onStart,
@@ -524,6 +526,13 @@ Object.assign(H, {
   seed(n) { rnd = n == null ? Math.random : XX.rng(n); },
   aspire() { try { const a = rpgOn() && HERO.rpg.aspire ? ASP[HERO.rpg.aspire] : null; return a ? { id: a.id, n: a.n, fac: a.fac } : null; } catch (e) { return null; } },   // 志向 seal on the 技能書 tab (§5.7)
   hint: HINT, future: () => FUTURE,
+  // [realms] §6.1 T4 引氣入體: the hero's effective 靈根 grade (天 tian / 異 yi / 地 di / 真 zhen / 雜 za) and its chance points;
+  // null / 12 for a legacy or uncreated hero. `rootGrade(g)` sets a test override ('' clears it).
+  rootGrade(g) {
+    if (g !== undefined) { RGO = g ? String(g) : null; return H.rootGrade(); }
+    let kind = RGO; if (!kind) { try { const gr = rpgOn() && HERO.rpg.roots ? gradeOf(HERO.rpg) : null; kind = gr ? gr.kind : null; } catch (e) { kind = null; } }
+    return { kind, pts: RG_PTS[kind] != null ? RG_PTS[kind] : 12, mult: RG_MUL[kind] || 1, name: kind ? (RG_N[kind] || '') : '未知' };
+  },
   // the 人物 sheet's 「命格・靈根」 line (review B-F11): the committed hero's active mods (fates + revealed root + affinity)
   modsText() { try { if (!rpgOn()) return ''; const m = mods(); return Object.keys(m).filter(k => m[k]).map(k => modText(k, m[k])).join('・'); } catch (e) { return ''; } }
 });

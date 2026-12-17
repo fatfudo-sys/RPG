@@ -24,7 +24,7 @@ const T = {
   hitPct: .065,                  // raw hit ≈ this share of the reference player's HP after their defence (× attack mult)
   eliteHp: 4, eliteAtk: 1.3, eliteScale: 1.25,
   expDiv: lv => 5 + 1.1 * lv,    // kills per level at equal level
-  expElite: 4, expBoss: 40, stonesElite: 5, stonesBoss: 60,
+  expElite: 2.5, expBoss: 12, stonesElite: 5, stonesBoss: 60,   // [realms STEP 4] kill 修為 = E(p) · these (§7.2)
   leash: 30, giveUp: 34,         // m from home / from the player before an enemy resets
   resetHeal: .35,                // share of hpMax per second while returning
   assistR: 11,                   // pack assist radius
@@ -57,7 +57,6 @@ function refPlayer(lv) {
 const hpBase = lv => T.hpA + T.hpB * lv + T.hpC * lv * lv;
 const atkBase = lv => { const r = refPlayer(lv); return T.hitPct * r.hp * (1 + r.def / 100); };
 const defBase = lv => (C.tune && C.tune.enemyDef ? C.tune.enemyDef(lv) : 6 + lv * 4);
-function expBase(lv) { let n = 100; try { n = C.expToNext(min(lv, (XX.DB && XX.DB.maxLevel || 50) - 1)) || 100; } catch (e) { } return n / T.expDiv(lv); }
 
 // ===============================================================================================================
 // B. ROSTER
@@ -186,7 +185,7 @@ Object.assign(TYPES, {
   },
   shanjun: {
     name: '白額山君', title: '虎嘯岩之主', element: 'earth', hp: 5.5, atk: 1.15, def: 1.1, mdef: 1.2, speed: 6.2, r: 1.35, h: 2.1, aggro: 22, reach: 2.8, stride: 1.9,
-    model: 'tiger', boss: true, inArena: true, sa: 2, phases: [.5], banner: ['白額山君', '虎嘯山林'], bannerEnd: ['白額山君', '山君伏誅'], phaseBanner: ['山君暴怒', '白額山君'],
+    model: 'tiger', boss: true, inArena: true, sa: 2, expMul: .78,   /* [realms review R2-F9] ≈ 2.5 後天 levels at 後天 20, not 3.2 */ phases: [.5], banner: ['白額山君', '虎嘯山林'], bannerEnd: ['白額山君', '山君伏誅'], phaseBanner: ['山君暴怒', '白額山君'],
     attacks: [
       { id: 'claw', anim: 'bite', shape: 'cone', min: 0, max: 3.6, cd: 2.4, wind: .62, act: .2, rec: .55, mult: 1.0, r: 4.2, angle: 120, lunge: 1.4, w8: 2 },
       { id: 'pounce', anim: 'dash', shape: 'dash', min: 5, max: 16, cd: 7, wind: .85, act: .3, rec: .75, mult: 1.3, len: 14, w: 2.6, kb: 4, chain: [0, 0, 2] },
@@ -196,6 +195,8 @@ Object.assign(TYPES, {
     ]
   }
 });
+// [realms] 凡人境 (realms.md §3.1): the only animal a mortal levels on — mundane (not 妖), passive, flees, fixed 60 hp, no defence
+TYPES.yetu = { name: '野兔', element: 'physical', hp: 1, atk: 0, speed: 5.5, r: .28, h: .4, aggro: 0, stride: 4.2, model: 'hare', mundane: true, passive: true, fixedHp: 60, far: 45, attacks: [] };     // far: draw distance (small)
 for (const k in TYPES) { const t = TYPES[k]; t.id = k; t.def = t.def || 1; t.mdef = t.mdef || 1; for (const a of t.attacks) { a.act = a.act || .2; a.w8 = a.w8 || 1; } }
 
 // zone id → population. `pack` types spawn in groups. Zones that do not exist in XX.world.zones are skipped.
@@ -207,13 +208,20 @@ const ZPOP = {
   coldPool: { cap: 7, mix: [['hanjiao', 3], ['bingpo', 4]] },
   swordRoad: { cap: 6, mix: [['jiankui', 4], ['bingpo', 2]] },
   swordTomb: { cap: 6, mix: [['jiankui', 4], ['shikui', 1.4]], maxOf: { shikui: 2 }, boss: 'canjian' },
-  // [XX route] 青冥林 (route.md §8). mix entry [type, weight, {night, minLv}]; `tune` = per-zone leash / respawn
-  forestEdge: { cap: 5, mix: [['zhuling', 3], ['qinghu', 2], ['yezhu', 1, { minLv: 2 }]], tune: FT },
-  forestW: { cap: 10, mix: [['huilang', 4], ['yezhu', 2], ['qinghu', 2], ['mozhu', 2, { night: true }]], tune: FT, nightLv: 1 },
-  forestDeep: { cap: 8, mix: [['huilang', 3], ['mozhu', 3], ['gumu', 1.2]], maxOf: { gumu: 2 }, tune: FT, nightLv: 1 },
-  shrineWood: { cap: 6, mix: [['huilang', 2], ['zhuling', 2], ['qinghu', 2]], tune: FT, nightLv: 1, packMax: 2 },   // borders the 靈竹林: pairs, not packs of three
-  den: { cap: 0, mix: [], boss: 'shanjun', bossAt: 'centre', bossRespawn: 'respawnDen', tune: FT }
+  // [XX route] 青冥林 (route.md §8). mix entry [type, weight, {night, minP}]; `tune` = per-zone leash / respawn
+  forestEdge: { cap: 5, mix: [['zhuling', 3], ['qinghu', 2], ['yezhu', 1, { minP: 2.6 }]], tune: FT },
+  forestW: { cap: 10, mix: [['huilang', 4], ['yezhu', 2], ['qinghu', 2], ['mozhu', 2, { night: true }]], tune: FT, nightLv: .5 },
+  forestDeep: { cap: 8, mix: [['huilang', 3], ['mozhu', 3], ['gumu', 1.2]], maxOf: { gumu: 2 }, tune: FT, nightLv: .5 },
+  shrineWood: { cap: 6, mix: [['huilang', 2], ['zhuling', 2], ['qinghu', 2]], tune: FT, nightLv: .5, packMax: 2 },   // borders the 靈竹林: pairs, not packs of three
+  den: { cap: 0, mix: [], boss: 'shanjun', bossAt: 'centre', bossRespawn: 'respawnDen', tune: FT },
+  // [realms] hare meadows (RC-6: respawn 40 s); spawn points inside the town safe circle are allowed for mundane animals only
+  meadowE: { cap: 7, mix: [['yetu', 1]], tune: { leash: 40, giveUp: 40, respawn: 40, minSpawnDist: 9 }, meadow: true },
+  meadowW: { cap: 5, mix: [['yetu', 1]], tune: { leash: 40, giveUp: 40, respawn: 40, minSpawnDist: 6.5 }, meadow: true }
 };
+// meadow circles (kind 'meadow' zones): mundane animals may stand only inside (r + pad); flee targets are clamped to them
+let MEAD = null;
+const meadows = () => MEAD || (MEAD = (W.zones || []).filter(z => z.kind === 'meadow'));
+function meadowAt(x, z, pad) { const L = meadows(); for (let i = 0; i < L.length; i++) { const m = L[i], r = m.r + (pad || 0); if ((x - m.x) * (x - m.x) + (z - m.z) * (z - m.z) < r * r) return m; } return null; }
 
 // ===============================================================================================================
 // C. ENEMY OBJECTS: spawn / remove / rewards
@@ -224,14 +232,20 @@ const ZST = {};                    // zone id → {n, pending:[times], filled}
 let nextId = 1, boss = null, bossDeadT = -1e9, inCombat = 0;
 const BOSSES = {}, BOSS_DEAD = {};   // [XX route] zone id → live boss / death time (劍冢 and 虎嘯岩 each have one); `boss` = the engaged / nearest one
 
-function statsOf(type, lv, elite) {
+// [realms STEP 4] statsOf(type, p, elite): p = float power P (realms.md §7.2) — the integer curves are interpolated between
+// floor(p) and ceil(p) (refPlayer stays cached per integer); exp = E(p) · (boss 12 | elite 2.5 | 1) · expMul
+const lerpI = (f, p) => { const a = Math.floor(p), k = p - a; return k < 1e-6 ? f(a) : f(a) + (f(a + 1) - f(a)) * k; };
+const expE = p => { const R = XX.realm; return R && R.E ? R.E(p) : 10 * Math.pow(max(1, p), 1.5); };
+function statsOf(type, p, elite) {
   const t = typeof type === 'string' ? TYPES[type] : type; if (!t) return null;
-  lv = max(1, lv | 0); elite = !!(elite || t.elite);
-  const hp = Math.round(hpBase(lv) * t.hp * (elite && !t.boss ? T.eliteHp : 1));
-  const atk = atkBase(lv) * t.atk * (elite && !t.elite && !t.boss ? T.eliteAtk : 1);
-  const exp = Math.round(expBase(lv) * (t.boss ? T.expBoss : elite ? T.expElite : 1) * (t.expMul || 1));
-  const stones = Math.round((2 + lv * .7) * (t.boss ? T.stonesBoss : elite ? T.stonesElite : 1));
-  return { lv, hp, atk: +atk.toFixed(1), def: Math.round(defBase(lv) * t.def), mdef: Math.round(defBase(lv) * t.mdef), exp, stones };
+  p = max(1, +p || 1); const lv = Math.round(p); elite = !!(elite || t.elite);
+  if (t.mundane) return { lv, p, hp: t.fixedHp || 60, atk: 0, def: 0, mdef: 0, exp: 0, stones: 0 };
+  const hp = Math.round(hpBase(p) * t.hp * (elite && !t.boss ? T.eliteHp : 1));
+  const atk = lerpI(atkBase, p) * t.atk * (elite && !t.elite && !t.boss ? T.eliteAtk : 1);
+  const exp = Math.round(expE(p) * (t.boss ? T.expBoss : elite ? T.expElite : 1) * (t.expMul || 1));
+  const stones = Math.round((2 + p * .7) * (t.boss ? T.stonesBoss : elite ? T.stonesElite : 1));
+  const df = lerpI(defBase, p);
+  return { lv, p, hp, atk: +atk.toFixed(1), def: Math.round(df * t.def), mdef: Math.round(df * t.mdef), exp, stones };
 }
 
 // [integration] structures: stand on arch decks (altar dais, bridges, stepped flights) instead of clipping through them
@@ -247,7 +261,8 @@ function canStand(t, x, z, fromH, stepLen) {
   if (h < cy + 8 && !(h < .3 && h > -6 && W.isWater && W.isWater(x, z))) return false;    // abyss / under the clouds
   if (h < -.3 && !t.swim && !t.hover) return false;                                       // water
   if (h < -1.6 && !t.swim) return false;
-  if (W.isSafe && W.isSafe(x, z)) return false;                                           // sect grounds, stairs …
+  if (t.mundane) { if (!meadowAt(x, z, 1.5) || h < .8) return false; }                    // [realms] hares never leave their meadow (RC-5) nor step down its banks
+  else if (W.isSafe && W.isSafe(x, z)) return false;                                      // sect grounds, stairs …
   const RF = W.route && W.route.face; if (RF && x >= RF.x0 - 2 && x <= RF.x1 + 2 && z >= RF.z0 - 6 && z <= RF.z1) return false;   // [XX route] monsters never set foot on the 千級天梯 face
   if (fromH != null) { const dh = h - fromH, lim = (t.hover ? 2.2 : 1.15) * (stepLen || .3) + .12; if (dh > lim || dh < -lim * 1.6) return false; }
   return true;
@@ -256,7 +271,7 @@ function canStand(t, x, z, fromH, stepLen) {
 function spawn(type, x, z, o) {
   const t = TYPES[type]; if (!t) return null;
   o = o || {};
-  const elite = !!(o.elite || t.elite), lv = max(1, (o.lv || 1) | 0), st = statsOf(t, lv, elite);
+  const elite = !!(o.elite || t.elite) && !t.mundane, p = max(1, +(o.p != null ? o.p : o.lv) || 1), lv = Math.round(p), st = statsOf(t, p, elite);
   const sc = (o.scale || 1) * (elite && !t.elite && !t.boss ? T.eliteScale : 1);
   const e = {
     id: 'e' + (nextId++), type, T: t, name: (elite && !t.elite && !t.boss ? '精英・' : '') + t.name, title: t.title || '', lv, kind: 'enemy',
@@ -271,8 +286,11 @@ function spawn(type, x, z, o) {
     phase: 1, phaseT: 0, enrage: 0, cx: x, cz: z, arenaR: 0,
     // anim
     ph: rnd() * 10, mv: 0, air: 0, fl: 0, seed: rnd(), bornT: now(), dieT: -1, kvx: 0, kvz: 0, hitT: -9, dist: 999, vis: false,
-    onHit: onHit, onDeath: onDeath
+    onHit: onHit, onDeath: onDeath,
+    yao: !t.mundane, mundane: !!t.mundane,           // [realms] every 70 monster is a 妖 (凡人 deal 0 damage) except mundane animals
+    p, rl: null                                       // [realms STEP 4] float power P; plate label (cached once at spawn)
   };
+  try { const RL = XX.realm; if (RL && RL.ready && RL.label && !t.mundane) e.rl = RL.label(p).text; } catch (err) { /* realm */ }
   e.top = e.y + e.h;
   // documented read-only aliases of the leash anchor (hx / hz)
   Object.defineProperty(e, 'homeX', { get() { return this.hx; }, enumerable: false, configurable: true });
@@ -306,12 +324,21 @@ function onDeath(o) {
   const e = this;
   cancelAttack(e); e.state = 'dead'; e.dieT = 0; e.aggro = false; unlist(e);
   if (o && o.noReward) return;
+  if (e.mundane) {                            // [realms] 野兔: 修為 from the realm (src 'hare', RC-1), no 靈石
+    let g = 0; try { const R = XX.realm; if (R && R.ready) g = R.gain(R.hareXp ? R.hareXp() : 4, 'hare'); } catch (err) { XX.logErr('enemies.hare', err); }
+    e.expGiven = g; e.stonesGiven = 0;
+    try { if (g > 0) XX.ui.floatText(e.x, e.y + e.h + .5, e.z, '修為 +' + g, '#d9c8ff', .85); } catch (err) { /* hud */ }
+    const zh = e.zone && ZST[e.zone]; if (zh) zh.pending.push(now() + (e.respawnT || T.respawn) * (.8 + rnd() * .4));
+    return;
+  }
   // rewards
-  let f = 1; const d = e.lv - (PL.lv || 1); f = d >= 0 ? 1 + .06 * min(d, 5) : max(.1, 1 + .12 * d);
+  // [realms STEP 4] 修為 = E(p) · mult · f (f by the power gap to P_eff, §7.2) → XX.realm.gain(…, 'kill' | 'boss')
+  const RL = XX.realm && XX.realm.ready ? XX.realm : null, pe = RL ? RL.P() : (PL.lv || 1);
+  let f = 1; const d = (e.p || e.lv) - pe; f = d >= 0 ? 1 + .06 * min(d, 5) : max(.1, 1 + .12 * d);
   const ex = Math.round(e.exp * f * (e.summon ? .25 : 1)), stn = e.summon ? 0 : Math.round(e.stones * (.7 + rnd() * .6));
   e.expGiven = ex; e.stonesGiven = stn;
-  try { if (ex > 0) C.gainExp(ex); if (stn > 0 && C.addStones) C.addStones(stn); else if (stn > 0) PL.stones = (PL.stones || 0) + stn; } catch (err) { XX.logErr('enemies.reward', err); }
-  try { if (stn > 0) XX.ui.floatText(e.x, e.y + e.h * .6, e.z, '靈石 +' + stn, '#ffe9a0', .85); if (ex > 0) XX.ui.floatText(e.x, e.y + e.h * .6 + .45, e.z, '修為 +' + ex, '#d9c8ff', .85); } catch (err) { /* hud missing */ }
+  let exS = ex; try { if (ex > 0) { const g = RL ? RL.gain(ex, e.boss ? 'boss' : 'kill') : C.gainExp(ex); if (!(g > 0)) exS = 0; else if (RL) exS = g; } if (stn > 0 && C.addStones) C.addStones(stn); else if (stn > 0) PL.stones = (PL.stones || 0) + stn; } catch (err) { XX.logErr('enemies.reward', err); }
+  try { if (stn > 0) XX.ui.floatText(e.x, e.y + e.h * .6, e.z, '靈石 +' + stn, '#ffe9a0', .85); if (exS > 0) XX.ui.floatText(e.x, e.y + e.h * .6 + .45, e.z, '修為 +' + exS, '#d9c8ff', .85); } catch (err) { /* hud missing */ }
   const zs = e.zone && ZST[e.zone]; if (zs && !e.summon && !e.boss) zs.pending.push(now() + (e.elite ? max(T.respawnElite, e.respawnT || 0) : (e.respawnT || T.respawn)) * (.8 + rnd() * .4));
   if (e.boss) bossDied(e);
   if (typeof spawnPart === 'function') deathMotes(e, 10);
@@ -483,6 +510,7 @@ function think(e, dt) {
     e.mv += (0 - e.mv) * min(1, dt * 8); settle(e); return;
   }
   const kb = !!(e.kvx || e.kvz);
+  if (t.mundane) { thinkHare(e, dt, kb); e.mv += (e.mvT - e.mv) * min(1, dt * 8); settle(e); return; }
   switch (e.state) {
     case 'idle':
       e.stT += dt;
@@ -563,6 +591,35 @@ function think(e, dt) {
   }
   e.mv += (e.mvT - e.mv) * min(1, dt * 8);
   settle(e);
+}
+// [realms] 野兔 (§3.1): idle / nibble / short hops; on a hit or the player within 5 m: 6–9 m zig-zag hops away (clamped to the
+// meadow by canStand), calm again after 2 s beyond 7 m
+function thinkHare(e, dt, kb) {
+  const t = e.T, near = e.dist < 5 && !PL.dead, hit = now() - (e.hitT || -9) < .25;
+  if (e.state !== 'flee' && (near || hit)) { e.state = 'flee'; e.stT = 0; e.calm = 0; e.hopT = 0; }
+  if (e.state === 'flee') {
+    e.stT += dt; e.hopT -= dt;
+    e.calm = e.dist > 7 ? (e.calm || 0) + dt : 0;
+    if (e.calm > 2) { e.state = 'idle'; e.stT = 0; e.idleDur = 1 + rnd() * 3; return; }
+    if (e.hopT <= 0 || hyp(e.tx - e.x, e.tz - e.z) < .4) {      // next zig-zag hop: away from the player ± 50°
+      e.hopT = .3 + rnd() * .35; const away = Math.atan2(e.x - P.x, e.z - P.z) + (rnd() - .5) * 1.75, d = 6 + rnd() * 3;
+      let x = e.x + sin(away) * d, z = e.z + cos(away) * d; const m = meadowAt(e.x, e.z, 4) || meadowAt(e.hx, e.hz, 4);
+      if (m) { const dx = x - m.x, dz = z - m.z, l = hyp(dx, dz), lim = m.r; if (l > lim) { x = m.x + dx / l * lim; z = m.z + dz / l * lim; } }
+      if (!canStand(t, x, z, null)) { x = e.x + (m ? (m.x - e.x) * .5 : 0); z = e.z + (m ? (m.z - e.z) * .5 : 0); }   // a bank / the town wall: double back toward the middle
+      e.tx = x; e.tz = z;
+    }
+    if (!kb && !e.rooted && !moveToward(e, e.tx, e.tz, t.speed, dt)) e.hopT = 0;
+    return;
+  }
+  e.stT += dt;
+  if (e.dist > T.despawnDist) { remove(e); return; }
+  if (e.state === 'wander') {
+    if (kb || e.rooted) return;
+    if (!moveToward(e, e.tx, e.tz, t.speed * .35, dt) || e.stT > 6 || hyp(e.tx - e.x, e.tz - e.z) < .3) { e.state = 'idle'; e.stT = 0; e.idleDur = 1.5 + rnd() * 4; }
+    return;
+  }
+  e.state = 'idle';
+  if (e.stT > e.idleDur && !kb) { const a = rnd() * TAU, d = 1.5 + rnd() * 4, x = e.x + cos(a) * d, z = e.z + sin(a) * d; if (canStand(t, x, z, null)) { e.tx = x; e.tz = z; e.state = 'wander'; } e.stT = 0; }
 }
 function lookForPlayer(e) {
   if (e.passive || e.noAggroT > 0) return false;
@@ -692,7 +749,7 @@ function bossSummon(e, a) {
     const ang = off + i * TAU / max(n, 1); let x = e.x + sin(ang) * 6, z = e.z + cos(ang) * 6;
     if (!canStand(TYPES[a.summonType || 'jiankui'], x, z, null)) { x = e.x + sin(ang) * 3; z = e.z + cos(ang) * 3; }
     const st = a.summonType || 'jiankui';
-    const m = spawn(st, x, z, { lv: max(1, e.lv - (st === 'jiankui' ? 4 : 2)), summon: true, owner: e, yaw: ang });
+    const m = spawn(st, x, z, { p: max(1, (e.p || e.lv) - (st === 'jiankui' ? 4 : 2)), summon: true, owner: e, yaw: ang });
     if (m) { m.hx = e.hx; m.hz = e.hz; setAggro(m, false); if (F && F.pillar) F.pillar({ x, z, r: .9, h: 7, style: 0, element: 'metal', dur: .7, a: .9 }); }
   }
 }
@@ -713,6 +770,7 @@ function zonePoint(z, minD) {
   let best = null;
   for (let k = 0; k < 8; k++) {
     let p = null;
+    if (z.kind === 'meadow') { const a = rnd() * TAU, d = Math.sqrt(rnd()) * z.r, x = z.x + cos(a) * d, zz = z.z + sin(a) * d; p = canStand(TYPES.yetu, x, zz, null) && !(W.isWater && W.isWater(x, zz)) && !(W.town && W.town.isTown && W.town.isTown(x, zz)) ? { x, z: zz } : null; if (!p) continue; const dd = hyp(p.x - P.x, p.z - P.z); if (dd < minD) continue; return p; }
     if (W.randomPoint) p = W.randomPoint(z, rnd, 12);
     else { const a = rnd() * TAU, d = Math.sqrt(rnd()) * z.r, x = z.x + cos(a) * d, zz = z.z + sin(a) * d; if (canStand(TYPES.qinghu, x, zz, null)) p = { x, z: zz }; }
     if (!p || !canStand(TYPES.qinghu, p.x, p.z, null) || inBuilding(p.x, p.z, 1.5)) continue;
@@ -725,22 +783,22 @@ function zonePoint(z, minD) {
 function spawnGroup(z, pop, minD) {
   const type = pickType(pop, z.id); if (!type) return 0;
   const p = zonePoint(z, minD); if (!p) return 0;
-  const t = TYPES[type], zs = ZST[z.id], lv0 = z.lv ? z.lv[0] : 1, lv1 = z.lv ? z.lv[1] : lv0;
+  const t = TYPES[type], zs = ZST[z.id], p0 = z.lv ? z.lv[0] : 1, p1 = z.lv ? z.lv[1] : p0;
   const cnt = t.pack > 1 ? min(t.pack - (rnd() < .3 ? 1 : 0), pop.packMax || 9, pop.cap - zs.pending.length - zs.n, T.maxActive - LIVE.length) : 1;
   const mo = (pop.mix.find(m => m[0] === type) || [])[2] || null, nl = NIGHT && pop.nightLv ? pop.nightLv : 0;
-  const baseLv = max(mo && mo.minLv || 1, (XX.randInt ? XX.randInt(lv0, lv1) : lv0) + nl); let made = 0;
+  const minP = max(1, mo && mo.minP || 1), baseP = max(minP, p0 + rnd() * (p1 - p0) + nl); let made = 0;     // [realms STEP 4] P uniform in the zone range
   for (let i = 0; i < max(1, cnt); i++) {
     let x = p.x, zz = p.z;
     if (i > 0) { const a = rnd() * TAU, d = 2 + rnd() * 2.5; x += cos(a) * d; zz += sin(a) * d; if (!canStand(t, x, zz, hAt(p.x, p.z), 5)) continue; }
-    const lv = clamp(baseLv + (i > 0 ? (rnd() < .5 ? 0 : -1) : 0) + (t.elite ? 1 : 0), max(1, mo && mo.minLv || 1), lv1 + nl + (t.elite ? 1 : 0));
-    if (spawn(type, x, zz, { lv, zone: z.id, elite: !t.elite && rnd() < (pop.tune && NIGHT ? T.eliteNight : T.eliteChance) })) made++;
+    const pp = clamp(baseP + (i > 0 ? (rnd() < .5 ? 0 : -.3) : 0) + (t.elite ? .5 : 0), minP, p1 + nl + (t.elite ? .5 : 0));
+    if (spawn(type, x, zz, { p: pp, zone: z.id, elite: !t.elite && rnd() < (pop.tune && NIGHT ? T.eliteNight : T.eliteChance) })) made++;
   }
   return made;
 }
 function spawnBoss(z, pop) {
   const a = z.arena || { x: z.x, z: z.z, r: 22 };
   if (pop.bossAt === 'centre') {     // [XX route] 虎嘯岩: the tiger lies in the middle of its den, facing the entrance (east)
-    const e = spawn(pop.boss, a.x + 1.5, a.z, { lv: z.lv ? z.lv[1] : 8, yaw: PI / 2, zone: z.id });
+    const e = spawn(pop.boss, a.x + 1.5, a.z, { p: z.lv ? z.lv[1] : 6.6, yaw: PI / 2, zone: z.id });
     if (e) { e.arenaR = a.r || 13; e.cx = a.x; e.cz = a.z; e.bossZone = z.id; e.hx = e.x; e.hz = e.z; }
     return e;
   }
@@ -748,7 +806,7 @@ function spawnBoss(z, pop) {
   let dx = P.x - a.x, dz = P.z - a.z; const road = (W.zones || []).find(q => q.id === 'swordRoad');
   if (road) { dx = road.x - a.x; dz = road.z - a.z; }
   const l = hyp(dx, dz) || 1, off = min(11, (a.r || 22) * .45), x = a.x + dx / l * off, zz = a.z + dz / l * off;
-  const e = spawn(pop.boss, x, zz, { lv: z.lv ? z.lv[1] : 20, yaw: Math.atan2(dx, dz) });
+  const e = spawn(pop.boss, x, zz, { p: z.lv ? z.lv[1] : 20, yaw: Math.atan2(dx, dz) });
   if (e) { e.arenaR = a.r || 22; e.cx = a.x; e.cz = a.z; if (BOSSES[e.bossZone] === e) delete BOSSES[e.bossZone]; e.bossZone = z.id; BOSSES[z.id] = e; }
   return e;
 }
@@ -766,7 +824,8 @@ function spawnerTick(dt) {
     for (let i = zs.pending.length - 1; i >= 0; i--) if (zs.pending[i] <= tm) zs.pending.splice(i, 1);
     const want = pop.cap - zs.pending.length;
     if (!pop.cap) continue;
-    if (!zs.filled) { let guard = 0; while (zs.n < want && LIVE.length < T.maxActive && guard++ < pop.cap * 2) spawnGroup(z, pop, 18); zs.filled = true; }
+    if (pop.suppress) { let sup = false; try { sup = !!pop.suppress(); } catch (err) { sup = false; } if (sup) continue; }   // [realms] RC-4 (85: 林口 while a mortal fetches the crate)
+    if (!zs.filled) { let guard = 0; while (zs.n < want && LIVE.length < T.maxActive && guard++ < pop.cap * 2) spawnGroup(z, pop, pop.meadow ? pop.tune.minSpawnDist : 18); zs.filled = true; }
     else if (zs.n < want && LIVE.length < T.maxActive && tm >= zs.t) { zs.t = tm + (spawnGroup(z, pop, (pop.tune && pop.tune.minSpawnDist) || T.minSpawnDist) ? T.spawnEvery : .6); }
   }
 }
@@ -965,7 +1024,7 @@ function buildInstances() {
     for (let i = 0; i < DL.length; i++) {
       const e = DL[i];
       const d = hyp(e.x - cx, e.z - cz), near = d < hiD;
-      if (pass === 0) { e.vis = d < T.drawDist && (!XX.sphereVisible || XX.sphereVisible(e.x, e.y + e.h * .5, e.z, e.h * .8 + e.r + (e.boss ? 5 : 1.2))); }
+      if (pass === 0) { e.vis = d < (e.T.far || T.drawDist) && (!XX.sphereVisible || XX.sphereVisible(e.x, e.y + e.h * .5, e.z, e.h * .8 + e.r + (e.boss ? 5 : 1.2))); }
       if (!e.vis || near !== (pass === 0)) continue;
       const fn = MODELS[e.T.model]; if (!fn) continue;
       animOf(e); A.hi = near;
@@ -977,7 +1036,7 @@ function buildInstances() {
       mId(); mT(e.x, e.y + e.air + A.die * .5, e.z); mRY(e.yaw); if (A.fl > 0) mRX(-A.fl * .22); mS(e.sc * (1 + A.die * .12));
       fn(e, A);
       R.drawn++;
-      if (e.y < 2.5) R.nearWater = true;
+      if (e.y < 2.5 && !e.T.far) R.nearWater = true;          // [realms] small mundane things (野兔, gather nodes) are not mirrored
       if (nSh < SHCAP && d < 70 && e.dieT < 0) {
         const o = nSh * 8, gy = e.T.hover || e.air ? hAt(e.x, e.z) : e.y, rr = e.r * (e.T.model === 'serpent' ? 1.7 : 1.45);
         if (gy > -.2) {
@@ -1595,7 +1654,53 @@ function mHuman(e, A) {
   if (ws === 'flyingSword' && !kneel && !sit) { const a = A.t * 1.6; gatR(BLADE, sin(a) * .5, .7 + sin(a * 2) * .08, -.45 + cos(a) * .25, PI / 2, a, 0, .05, .9, .015, [1, .86, .45], 1.4, .75); }
 }
 
-const MODELS = { bamboo: mBamboo, fox: mFox, wolf: mWolf, toad: mToad, leafwisp: mLeafWisp, serpent: mSerpent, icewisp: mIceWisp, puppet: mPuppet, golem: mGolem, boss: mBoss, greywolf: mGreyWolf, boar: mBoar, spider: mSpider, treant: mTreant, tiger: mTiger, human: mHuman };
+// ---- [realms] 野兔 (brown-grey, long ears, puff tail; hop squash) — visibly unlike the engine's white 垂耳兔 pets ----
+const HR = [.61, .525, .44], HR_D = [.47, .4, .33], HR_B = [.85, .8, .72], HR_IN = [.93, .7, .7];
+function mHare(e, A) {
+  const run = min(1, A.mv), hp = run > .05 ? abs(sin(A.ph * .9)) : 0, up = hp * .14 * run, sq = 1 + (hp - .5) * .16 * run, br = A.br * .01;
+  const nib = run < .05 ? max(0, sin(A.t * 1.3)) * .25 : 0, flop = sin(A.t * 1.7 + e.seed * 9) * .12;
+  mT(0, .15 + up, 0); mRX(-run * .18 + hp * .2 * run);
+  put(SPH, .13, .12 * sq + br, .19 / sq, HR);
+  at(SPH, 0, -.035, .03, .1, .085, .15, HR_B);
+  for (let s = -1; s <= 1; s += 2) {
+    at(SPH, s * .075, -.02, -.07, .065, .085, .1, HR_D);                                        // haunches
+    at(SPH, s * .065, -.12 + up * .3, -.05 + hp * .06 * run, .035, .028, .09, HR_D);          // hind feet
+    at(SPH, s * .045, -.1, .12 - hp * .05 * run, .026, .05, .03, HR);                          // forepaws
+  }
+  at(SPH, 0, .03, -.19, .045, .045, .045, WHITE);                                               // puff tail
+  mPush(); mT(0, .08 - nib * .1, .16); mRX(.15 + nib - run * .1);
+  put(SPH, .08, .075, .09, HR);
+  at(SPH, 0, -.025, .06, .045, .035, .04, HR_B);
+  at(SPH, 0, -.015, .095, .013, .011, .01, PINK);
+  for (let s = -1; s <= 1; s += 2) {
+    at(SPH, s * .048, .022, .045, .016, .019, .014, DARK);
+    mPush(); mT(s * .033, .06, -.025); mRZ(-s * (.18 + run * .1)); mRX(-.35 - run * .5 + flop * s);
+    at(SPH, 0, .1, 0, .026, .12, .017, HR); at(SPH, 0, .1, .009, .014, .09, .009, HR_IN); mp--;
+  }
+  mp--;
+}
+// ---- [realms] gather nodes (85 / 05 `kind:'gather'`): static figures drawn with the same instanced primitives (0 extra draws) ----
+const LOG = [.46, .33, .2], LOG_D = [.32, .22, .13], LOG_E = [.78, .64, .44], BMB = [.42, .66, .3], BMB_D = [.27, .46, .2], HB = [.35, .58, .26];
+const FLW = [[1, 1, .92], [1, .86, .3], [1, .62, .72], [.8, .7, 1]];
+function mGWood(e, A) {
+  for (let i = 0; i < 4; i++) { const y = .09 + (i > 2 ? .16 : 0), x = (i % 3 - 1) * .19 + (i > 2 ? .095 : 0); atR(CYL, x, y, 0, PI / 2, 0, 0, .085, .85, .085, i & 1 ? LOG : LOG_D); at(SPH, x, y, .425, .07, .07, .012, LOG_E); at(SPH, x, y, -.425, .07, .07, .012, LOG_E); }
+  atR(CYL, .3, .03, .25, PI / 2, 1.2, 0, .02, .6, .02, LOG_D); atR(CYL, -.32, .03, -.2, PI / 2, .5, 0, .018, .5, .018, LOG);
+}
+function mGBamboo(e, A) {
+  const sw = sin(A.t * 1.1 + e.seed * 7) * .05;
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.05 + e.seed, rr = .12 + (i % 3) * .1, x = cos(a) * rr, z = sin(a) * rr, h = 1.6 + ((i * 37) % 5) * .2;
+    mPush(); mT(x, 0, z); mRZ(sw + (i - 2.5) * .03); mRX((i % 2 ? .04 : -.04));
+    at(CYL, 0, h / 2, 0, .035, h, .035, i & 1 ? BMB : BMB_D); for (let k = 1; k < 4; k++) at(CYL, 0, h * k / 4, 0, .042, .02, .042, BMB_D);
+    atR(DROP, .06, h * .9, 0, 0, a, -1.1, .05, .26, .015, LEAF); atR(DROP, -.06, h * .75, 0, 0, a + 2, 1.1, .05, .24, .015, LEAF2); mp--;
+  }
+}
+function mGHerb(e, A) {
+  const sw = sin(A.t * 1.4 + e.seed * 5) * .08;
+  for (let i = 0; i < 7; i++) { const a = i * .9 + e.seed * 3, rr = .08 + (i % 3) * .09; atR(CONE, cos(a) * rr, .1, sin(a) * rr, sw + (i % 2 ? .25 : -.2), a, 0, .05, .34, .02, i & 1 ? HB : LEAF); }
+  for (let i = 0; i < 4; i++) { const a = i * 1.6 + e.seed * 2, rr = .12 + (i & 1) * .07, x = cos(a) * rr, z = sin(a) * rr; atR(CYL, x, .14, z, sw, 0, 0, .01, .3, .01, HB); at(SPH, x + sw * .3, .31, z, .045, .03, .045, FLW[(i + ((e.seed * 4) | 0)) % 4], .25); }
+}
+const MODELS = { hare: mHare, gwood: mGWood, gbamboo: mGBamboo, gherb: mGHerb, bamboo: mBamboo, fox: mFox, wolf: mWolf, toad: mToad, leafwisp: mLeafWisp, serpent: mSerpent, icewisp: mIceWisp, puppet: mPuppet, golem: mGolem, boss: mBoss, greywolf: mGreyWolf, boar: mBoar, spider: mSpider, treant: mTreant, tiger: mTiger, human: mHuman };
 
 // ===============================================================================================================
 // I. PUBLIC API + DEBUG + REGISTRATION
@@ -1616,14 +1721,14 @@ Object.assign(XX.debug, {
     o = o || {}; n = n || 1; const out = [], dist = o.dist || 6;
     for (let i = 0; i < n; i++) {
       const a = P.yaw + (n > 1 ? (i / (n - 1) - .5) * (o.spread != null ? o.spread : 1.4) : 0), d = dist + (i % 2) * (n > 3 ? 2 : 0) + ((i / 6) | 0) * 2.5;
-      const e = spawn(type, P.x + sin(a) * d, P.z + cos(a) * d, { lv: o.lv || PL.lv || 1, elite: o.elite, passive: o.passive, yaw: o.yaw != null ? o.yaw : a + PI });
+      const e = spawn(type, P.x + sin(a) * d, P.z + cos(a) * d, { p: o.p != null ? o.p : o.lv || (XX.realm && XX.realm.ready ? XX.realm.P() : PL.lv) || 1, elite: o.elite, passive: o.passive, yaw: o.yaw != null ? o.yaw : a + PI });
       if (e) { if (TYPES[type].boss) { e.arenaR = o.arenaR || 26; e.cx = P.x; e.cz = P.z; } out.push(e); }
     }
     return out;
   },
   clearEnemies: clearAll,
   spawner(on) { T.spawner = !!on; return T.spawner; },
-  enemies() { return LIVE.map(e => ({ id: e.id, type: e.type, name: e.name, lv: e.lv, hp: Math.round(e.hp), hpMax: e.hpMax, state: e.state, aggro: e.aggro, x: +e.x.toFixed(1), z: +e.z.toFixed(1), zone: e.zone, dist: +e.dist.toFixed(1), elite: e.elite, phase: e.phase })); },
+  enemies() { return LIVE.map(e => ({ id: e.id, type: e.type, name: e.name, lv: e.lv, p: e.p, rl: e.rl, exp: e.exp, hp: Math.round(e.hp), hpMax: e.hpMax, state: e.state, aggro: e.aggro, x: +e.x.toFixed(1), z: +e.z.toFixed(1), zone: e.zone, dist: +e.dist.toFixed(1), elite: e.elite, phase: e.phase })); },
   enemyTable() { const o = {}; for (const lv of [1, 3, 5, 8, 10, 12, 15, 18, 20]) { o[lv] = { ref: refPlayer(lv), mob: statsOf('qinghu', lv, false), base: { hp: Math.round(hpBase(lv)), atk: +atkBase(lv).toFixed(1), def: defBase(lv) } }; } return o; }
 });
 

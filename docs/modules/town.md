@@ -1187,3 +1187,44 @@ Numbers: `XX.town.stats` tris 130 276 (+3.1 k for the stalls), colliders 220, li
 - The north-reach boat turns in a tight radius at both ends; the boats have no wake and do not avoid each other at the
   小西河 junction (the two loop boats keep their spacing by construction).
 - Night roster is small (7 people); no drizzle, no ambient sound.
+
+## Addendum — realms STEP 2: the mortal stage (85, spec `docs/modules/realms.md` §3, §15 STEP 2)
+
+- **鎮上差事** (`TASKS`): six givers hand out one task each. 許掌櫃 劈柴 6 木材, 吳貨郎 收青竹 5, 葉郎中 採藥 6 花草,
+  阿蓮 新茶, 周鐵匠 送柴炭 8 木材, 許大娘 野兔擾田 (five 野兔).
+  - A task is offered again 60 s after its hand-in.
+  - 修為 = `XX.realm.taskXp(base)`. Past 凡人 each giver pays it at most twice per in-game day (RC-6).
+  - The first hand-ins at 吳貨郎 / 葉郎中 each add a 武林秘籍殘頁.
+- **Gathering**: 24 nodes (05 props `kind:'gather'`: 枯枝堆 / 竹叢 / 野花草) in and around the two meadows.
+  - 〔F〕採集 takes 1.2 s, and moving cancels it. Each gather gives 1 item, or 2 with a 20 % chance.
+  - 野花草 gives 艾草 / 金銀花 / 薄荷, with a 5 % chance of 七葉金創草.
+  - A gathered node is hidden for 120 s.
+- **兵器百解 lessons** (秦師父, from stage 4 and 凡人 3): 握兵 / 三連 / 身法 / 招式 / 實戰, one at a time and in order.
+  Each pays quest 修為 + proficiency.
+- **驅妖艾香**: 阿武 gives it at s4 → s5. At the crate, 〔F〕點燃艾香 takes 2 s and drives the guards away (a 凡人 cannot hurt
+  them).
+- **Shops**:
+  - 回春堂: 易筋鍛骨丹 150 文 and 百年老山野參 120 文 (one of each per day).
+  - 土地廟: 紫檀線香 15 文.
+  - 錢朝奉: the third 殘頁, for 60 文 or a 前朝古錢.
+  - 許掌櫃: 3 兔肉 → 酒菜.
+- **秦師父**: 呈上秘籍殘頁 (three pages, 凡人 10+) → 《吐納心法》 + 小周天吐納.
+- **Stage 7 tracker**: shows the realm's sub-steps a–e. 族長 gives the 薦書 only at 後天 (`m.r ≥ 1`).
+- **鏢局 board**: deliveries also pay 修為. Hunt jobs need 後天.
+- **Day**: the in-game day advances on an inn night's sleep or on a time-of-day wrap.
+
+
+## Addendum — realms STEP 5 (85)
+
+- `joinSect()` no longer unlocks flight. A non-immortal joiner receives 開脈通玄靈丹 `pill_04` and 心法 《雲夢引氣訣》 (`yinqi`)
+  from the elder, with a hint to the 洗靈池 (大殿東側). Flight follows `joined && immortal` (87, realms.md §6.4).
+- Items: 靈泉水 `lingquan` (kind `brk`, from the 靈泉 at the 寒潭觀景台, once per in-game day); `pill_05..pill_10`
+  (later-realm pills, debug only for now). 紫檀線香 `it_44` clears 內息紊亂 **and** 靈氣逆衝.
+
+## Realms review fixes (2026-12-17, final integration)
+- **Pay window**: paid 修為 hand-ins per giver (`paid[k]`) count inside a 20-minute window of *play time* (`town.pt`, `town.paidT[k]`):
+  凡人 4, 後天+ 2. An inn sleep (`newDay`) no longer resets it (it resets only the shop stock). Capped hand-ins still give coins / items
+  and say 「這陣子的活兒夠了，過些時候（約 N 分鐘）再來吧。」
+- **Gather nodes persist**: `town.gn[nodeId]` = seconds until the node regrows (≤ 120), written on every `save()` and restored at load /
+  `begin`; a reload no longer refills all 24 nodes.
+- 凡人 task 修為 = `base + 3·lv` (62 `taskXp`).

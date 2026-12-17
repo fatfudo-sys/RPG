@@ -136,3 +136,25 @@ Procedural models from 7 instanced primitives (sphere, box, cone, cylinder, blad
   `parseLook` (man/woman/boy, big/stocky/old, colours, headwear, weapon); `pose` guard/bow/kneel/sit/cheer; `glow`.
 - `T.inArena` (白額山君): proximity aggro only once the player is inside `arenaR − 1.5` of the arena centre (the den is
   seen and its zone banner shown before the boss engages). Damage still engages it from anywhere.
+
+## Addendum — realms STEP 2 (spec `docs/modules/realms.md` §3.1, §3.6, §15 STEP 2)
+
+- **`yetu` 野兔**: `mundane`, `passive`, fixed 60 hp, `far: 45` (draw distance), model `hare`.
+  - Lives only in the `kind:'meadow'` zones `meadowE` / `meadowW` (`ZPOP` caps 7 / 5, respawn 40 s).
+  - `canStand` needs the meadow circle + 1.5 m and ground ≥ 0.8 (the east meadow ends at a ravine).
+  - `thinkHare`: zig-zag 6–9 m hops away from the player while it is < 5 m or after a hit; calm again after 2 s beyond 7 m.
+  - Death pays 修為 `XX.realm.hareXp()` (src `'hare'`), with no 靈石 or exp.
+- **`e.yao`**: true for every 70 monster except mundane animals. 60 makes a 凡人's hits on a `yao` deal 0.
+- **`zonePop[id].suppress()`**: when it returns true, the spawner skips that zone (85 sets `forestEdge` for RC-4).
+- **Models** `gwood` / `gbamboo` / `gherb`: the gathering nodes (external figures, `far: 45`).
+- **`T.far`**: a per-type draw distance. Entities with `far` do not switch the reflection pass on.
+
+> **realms STEP 4**: enemy level is the float hidden power `p` (zone `lv` ranges are P ranges); stats/exp come from `statsOf(type, p, elite)` with `exp = 10·p^1.5 × (boss 12 | elite 2.5)`; `e.rl` holds the realm label shown on nameplates. See `docs/modules/realms.md` §7 and the STEP 4 deviations.
+
+
+> **realms STEP 5**: no new enemies. Zone labels in README / maps follow realms.md §7.1 (e.g. 寒潭 「先天 13 → 宗師 14」);
+> 殘劍靈尊 is P 20 (宗師 39). Kill 修為 is split by the player's 修行方向 and overflows to the other track when one is 圓滿.
+
+## Realms review fixes (2026-12-17)
+- 白額山君 `expMul .78` (≈ 2.5 後天 levels at 後天 20 instead of 3.2).
+- 野兔 修為 comes from `XX.realm.hareXp()` (4 + ⌊lv/2⌋ × meadow fatigue 16/H above H = 16; H decays with τ = 300 s of play).

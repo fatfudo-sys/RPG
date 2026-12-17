@@ -32,8 +32,8 @@ Saved through `XX.save` key `'player'` (autosave every 15 s and on level-up / le
 ## 3. `XX.combat` API
 
 Progression
-- `gainExp(n)`; `expToNext()`; `addStones(n)` → total; `usePill(id)` → bool
-- `canLearn(id)` → `{ok, reason}`; `learn(id)`; `canRankUp(id)` → `{ok, reason}`; `rankUp(id)` (ranks 1-5); `rankOf(id)`
+- `gainExp(n[, src])` (→ `XX.realm.gain(n, src || 'kill')` once 62-realm is ready); `expToNext()` (no argument: the primary realm track's 修為 need; with a level argument: the legacy table); `fxLevelUp(big)`; `addStones(n)` → total; `usePill(id)` → bool
+- `canLearn(id)` → `{ok, reason}` (realm gate: `sk.req` via `XX.realm.meets`, reason 「境界未至：需後天境 18 級」); `learn(id)`; `canRankUp(id)` → `{ok, reason}`; `rankUp(id)` (ranks 1-5); `rankOf(id)`
 - `equip(slot, id|null)`; `allocateStat(stat, n=1)`; `respec('stats'|'skills'|'all')`
 - `skillInfo(id[, rank])` → `{id,skill,rank,learned,equipped,ascended,title,cd,cost,castTime,range,resName,canLearn,canRankUp,mult,hits,chance,perHit,effect}` (for menus)
 - `synergies()` → all 32 `{id,name,category,condition,effect,active}`
@@ -131,3 +131,17 @@ Debug (not in normal play): `XX.debug.dummies(n, {hp,dist,lv,element,def,mdef,im
 - hud: implement `XX.ui.floatText(x,y,z,text,color,size)`; skill bar from `castState(slot)`; resource name from `XX.player.d.resName`; death screen may set `XX.combat.autoRespawn=false` and call `respawn()`.
 - enemies: push objects into `XX.enemies` with the contract above, respect `cc/slowMul/atkMul/blind`, do not move while `kvx/kvz` are non-zero, call `gainExp` / `addStones` on `'enemyKilled'`, use `enemyStrike` / `XX.fx.telegraph` / `XX.fx.enemyShot` / `damagePlayer`.
 - player: movement speed should read `XX.player.d.moveSpeed` (combat also pushes `XX.move` mods where available).
+
+
+## Addendum — realms STEP 5 (spec `docs/modules/realms.md` §6, §15 STEP 5)
+
+- Immortal-track players have a third pool **靈力** `PL.sp / spMax / d.spRegen` (from 62 `realmMods`; 0 before 引氣入體).
+  T5–T7 attempts empty it (T1–T3 still empty `mp`). Flight drains `sp` (50-player), not `mp`, when `spMax > 0`.
+- 靈氣逆衝 (failed T4) sets `PMOD.hpRegen = −50` for 120 s; `it_44` 紫檀線香 clears it.
+- Level / realm data: the old `realms` / `realmOf(lv)` tiers are superseded by `DB.realm2` and `XX.realm` (realms.md §2).
+
+## Realms review fixes (2026-12-17) — 意 on weapon arts
+- `yiArtSk(sk)`: melee arts with id `jw_*` or tags `weapon` / `sword_intent`. With a full 意 (宗師 + owned 真意 of the equipped type)
+  they get `+yi.range` reach (`skillRange`), `+yi.cone` degrees (`arc_cone`), and 0.14 s after firing `yiArt()` repeats the 3rd-swing
+  意 release (劍氣 line with pierce / 刀意 armour break / 拳罡 ring + echo strikes). `yi.skill` is ×(1 + .06·band).
+- The first 意 release of a fight (10 s gap) floats the 意 name; the 劍氣 beam is drawn twice (wide metal + thin holy core, a 1.5–1.6).

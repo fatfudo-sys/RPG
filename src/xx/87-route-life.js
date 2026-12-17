@@ -216,21 +216,23 @@ function syncFigs() {
 // 4. rivals 競爭者 (§4): roster, kits, entities
 // =====================================================================================================
 const WIN = '回去再練幾年吧。', WIN_N = '凡夫俗子，也敢擋我？';
+// [realms review R1-F4] re-anchored to the measured arrival (後天 12–14, P ≈ 4.6–5.1 after the forest): L1–L5 P 4.6–6.0,
+// L6–L9 6.1–7.4, L10 unchanged; lowHp .25 → .08 and exp 3 → 1.8 (the climb is no longer a level elevator: ≈ 後天 13 → 19)
 const ROSTER = {
-  L1: [{ name: '石小虎', title: '莽撞少年', lv: 3, kit: 'jw', look: 'man,young,patched,headband,staff', ch: '站住！這一百級，是我石小虎先到的！', yl: '服了服了……你先請。' }],
-  L2: [{ name: '柳三刀', title: '江湖浪客', lv: 4, kit: 'jw', look: 'man,ochre,strawhat,sabre', ch: '刀口舔血十年，今日也想求個仙緣。', yl: '好身手，柳某認栽。' }],
-  L3: [{ name: '靜音', title: '峨眉俗家弟子', lv: 5, kit: 'mo', look: 'woman,young,grey,veil,staff', ch: '阿彌陀佛，請施主賜教。', yl: '施主慈悲……貧尼甘拜下風。' }],
-  L4: [{ name: '趙大', title: '趙家兄弟', lv: 5, kit: 'jw', look: 'man,stocky,blue,spear', ch: '兄弟齊心，其利斷金——上！', yl: '哥，咱們打不過……' },
-    { name: '趙二', title: '趙家兄弟', lv: 6, kit: 'jw', look: 'man,young,blue,headband,sabre', yl: '回去練好了再來！' }],
-  L5: [{ name: '夜梟', title: '蒙面刺客', lv: 7, kit: 'mu', look: 'man,black,mask,daggers2', ch: '雲深霧重，正好取你性命——開個玩笑。', yl: '嘖……下回霧再濃些。' }],
-  L6: [{ name: '何青', title: '青城三秀', lv: 7, kit: 'mo', look: 'woman,young,teal,topknot,sword', ch: '青城三秀在此，三對一，莫怪我們。', yl: '三人都攔你不住……服了。' },
-    { name: '何紫', title: '青城三秀', lv: 7, kit: 'mo', look: 'woman,young,lilac,topknot,sword' },
-    { name: '何素', title: '青城三秀', lv: 8, kit: 'mo', look: 'woman,young,white,topknot,sword' }],
-  L7: [{ name: '藍鳳兒', title: '苗疆毒女', lv: 9, kit: 'mu', look: 'woman,young,indigo,silver,fan', ch: '小哥哥，嚐嚐我的蝶粉可好？', yl: '哼，算你命大。', fan: true }],
-  L8: [{ name: '鐵頭陀', title: '少林俗家・師徒', lv: 10, kit: 'mo', look: 'man,big,monkCap,staff', ch: '灑家這條棍，專打不知天高地厚之人！', yl: '好……好俊的功夫。慧明，咱們回寺。' },
-    { name: '慧明', title: '少林俗家・師徒', lv: 9, kit: 'mo', look: 'boy,monkCap,fists', hpK: .7 }],
-  L9: [{ name: '顧長風', title: '落魄劍客', lv: 11, kit: 'jn', look: 'man,grey,topknot,sword', ch: '九百級了……你我之間，只容一人。', yl: '劍不如人，心服口服。去吧，山門就在上頭。', block: true }],
-  L10: [{ name: '慕容凌霄', title: '慕容世家・天驕', lv: 12, kit: 'sw', look: 'man,young,white,gold,topknot,sword', named: true, ch: '千級天梯，不過是我慕容凌霄的踏腳石。讓開。', taunt: '你逼我用出家傳飛劍——', yl: '……我慕容凌霄，從不認輸。今日，例外。', block: true }]
+  L1: [{ name: '石小虎', title: '莽撞少年', p: 4.6, kit: 'jw', look: 'man,young,patched,headband,staff', ch: '站住！這一百級，是我石小虎先到的！', yl: '服了服了……你先請。' }],
+  L2: [{ name: '柳三刀', title: '江湖浪客', p: 4.9, kit: 'jw', look: 'man,ochre,strawhat,sabre', ch: '刀口舔血十年，今日也想求個仙緣。', yl: '好身手，柳某認栽。' }],
+  L3: [{ name: '靜音', title: '峨眉俗家弟子', p: 5.2, kit: 'mo', look: 'woman,young,grey,veil,staff', ch: '阿彌陀佛，請施主賜教。', yl: '施主慈悲……貧尼甘拜下風。' }],
+  L4: [{ name: '趙大', title: '趙家兄弟', p: 5.3, kit: 'jw', look: 'man,stocky,blue,spear', ch: '兄弟齊心，其利斷金——上！', yl: '哥，咱們打不過……' },
+    { name: '趙二', title: '趙家兄弟', p: 5.5, kit: 'jw', look: 'man,young,blue,headband,sabre', yl: '回去練好了再來！' }],
+  L5: [{ name: '夜梟', title: '蒙面刺客', p: 6.0, kit: 'mu', look: 'man,black,mask,daggers2', ch: '雲深霧重，正好取你性命——開個玩笑。', yl: '嘖……下回霧再濃些。' }],
+  L6: [{ name: '何青', title: '青城三秀', p: 6.1, kit: 'mo', look: 'woman,young,teal,topknot,sword', ch: '青城三秀在此，三對一，莫怪我們。', yl: '三人都攔你不住……服了。' },
+    { name: '何紫', title: '青城三秀', p: 6.1, kit: 'mo', look: 'woman,young,lilac,topknot,sword' },
+    { name: '何素', title: '青城三秀', p: 6.3, kit: 'mo', look: 'woman,young,white,topknot,sword' }],
+  L7: [{ name: '藍鳳兒', title: '苗疆毒女', p: 6.7, kit: 'mu', look: 'woman,young,indigo,silver,fan', ch: '小哥哥，嚐嚐我的蝶粉可好？', yl: '哼，算你命大。', fan: true }],
+  L8: [{ name: '鐵頭陀', title: '少林俗家・師徒', p: 7.0, kit: 'mo', look: 'man,big,monkCap,staff', ch: '灑家這條棍，專打不知天高地厚之人！', yl: '好……好俊的功夫。慧明，咱們回寺。' },
+    { name: '慧明', title: '少林俗家・師徒', p: 6.5, kit: 'mo', look: 'boy,monkCap,fists', hpK: .7 }],
+  L9: [{ name: '顧長風', title: '落魄劍客', p: 7.4, kit: 'jn', look: 'man,grey,topknot,sword', ch: '九百級了……你我之間，只容一人。', yl: '劍不如人，心服口服。去吧，山門就在上頭。', block: true }],
+  L10: [{ name: '慕容凌霄', title: '慕容世家・天驕', p: 7.9, kit: 'sw', look: 'man,young,white,gold,topknot,sword', named: true, ch: '千級天梯，不過是我慕容凌霄的踏腳石。讓開。', taunt: '我已入先天，你拿什麼擋？', yl: '……我慕容凌霄，從不認輸。今日，例外。', block: true }]
 };
 const KEL = { jw: 'metal', jn: 'water', mo: 'holy_zen', mu: 'poison_yin', sw: 'metal' };
 // attack defs: shape/r/angle/len/w, mult (× rival atk), wind/act/rec (s), cd (s), range (start distance), anim, extras
@@ -255,8 +257,8 @@ const KITS = {
     { id: 'wan', n: '萬劍', wan: true, mult: .85, wind: .6, act: 1, rec: .6, cd: 9, range: 99, anim: 'cast', ph: 2 }]
 };
 // tuning (balance bots: tools in docs/modules/route.md §13)
-const RT = { hpMul: 1.7, atkMul: 1, defMul: 1.1, namedHp: 2.2, namedAtk: 1.25, speed: 3.3, gcd: .75, exp: .22, namedExp: .7, dodge: .25, dodgeCd: 4, stagger: .12, healBack: .35,
-  linLv: 11, linAtk: .85, linHp: 3, spawnR: 90, despawnR: 115 };
+const RT = { hpMul: 1.7, atkMul: 1, defMul: 1.1, namedHp: 2.2, namedAtk: 1.25, speed: 3.3, gcd: .75, exp: 1.8, namedExp: 2.5, dodge: .25, dodgeCd: 4, stagger: .12, healBack: .35,
+  linLv: 8, linAtk: .85, linHp: 4.5, lowHp: .08, spawnR: 90, despawnR: 115 };
 const RIV = [];          // live rival entities (landing or ring)
 let DUEL = null;         // { kind:'land'|'ring', land, rivals[], t0, tokens }
 function rivalStats(lv, named, hpK, atkK) {
@@ -264,9 +266,13 @@ function rivalStats(lv, named, hpK, atkK) {
   return { hp: Math.round(s.hp * RT.hpMul * (named ? RT.namedHp : 1) * (hpK || 1)), atk: s.atk * RT.atkMul * (named ? RT.namedAtk : 1) * (atkK || 1), def: Math.round(s.def * RT.defMul), mdef: Math.round(s.mdef * RT.defMul) };
 }
 let rid = 0;
+const RLM = () => (XX.realm && XX.realm.ready ? XX.realm : null);
+function rlabel(p) { try { const r = RLM(); return r ? r.label(p).text : null; } catch (e) { return null; } }
 function mkRival(def, x, z, y, yaw, land, o) {
   o = o || {};
-  const lv = def.lv, st = rivalStats(lv, def.named, (o.hpK || 1) * (def.hpK || 1), o.atkK);
+  const p = +(def.p != null ? def.p : def.lv) || 1, lv = Math.round(p), st = rivalStats(p, def.named, (o.hpK || 1) * (def.hpK || 1) * (1 + RT.lowHp * max(0, 6.5 - p)), o.atkK);
+  // [realms STEP 4] lowHp: the 後天 entry (+3 all) makes a 後天 3–14 player hit ≈ 30–50 % harder than the old Lv 3–7 one, so
+  // the low landings get extra hp (TTK back inside the old §13.6 table ± 30 %); no effect from P 6.5 up   // [realms STEP 4] float power P (§7.3)
   const e = mkFig({ look: def.look, x, y, z, yaw, pose: 'guard' });
   Object.assign(e, {
     id: 'rv' + (++rid), kind: 'rival', rival: true, rd: def, name: def.name,    // roster record is `rd`: `def` is the defence stat (60-combat)
@@ -274,7 +280,8 @@ function mkRival(def, x, z, y, yaw, land, o) {
     hp: st.hp, hpMax: st.hp, atk: st.atk, def: st.def, mdef: st.mdef, alive: true, statuses: [], sa: def.named ? 1 : 0, noKill: true, elite: !def.named, boss: !!def.named,
     named: !!def.named, chip: land ? (def.named ? '天驕' : '競者') : '比武', reach: 1.9, atkable: true, hx: x, hz: z, hyaw: yaw, state: 'guard', stT: 0, cds: {}, cdG: 0, strikes: [], side: rnd() < .5 ? -1 : 1, orbit: rnd() * TAU,
     dodgeT: -9, blockT: 0, buffT: 0, used: {}, yielded: false, kvx: 0, kvz: 0, top: y + 1.75, phase: 1, phT: 0, wanT: 0,
-    onHit: rivalHit, onYield: rivalYield
+    onHit: rivalHit, onYield: rivalYield,
+    p, yao: false, rl: rlabel(p)                     // [realms STEP 4] rivals are humans (a 凡人 could hurt them); plate label cached
   });
   RIV.push(e);
   if (XX.enemies.indexOf(e) < 0) XX.enemies.push(e);
@@ -347,7 +354,8 @@ function rivalYield(info) {
   if (e.named && e.bossOn) { e.bossOn = false; XX.emit('bossEnd', e, true); XX.emit('rivalBossEnd', e); }
   // [L-2] landing XP is paid once per rival slot (RS.paid): losing on purpose re-arms yielded rivals but never pays them again
   const pk = e.land ? e.land.id + ':' + (e.gi | 0) : null;
-  try { const ex = Math.round(C.expToNext(e.lv) * RT.exp * (e.named ? RT.namedExp : 1)); if (ex > 0 && !e.noExp && !(pk && RS.paid[pk])) { if (pk) { RS.paid[pk] = 1; rsave(); } C.gainExp(ex); floatAt(e.x, e.y + 1.8, e.z, '修為 +' + ex, '#d9c8ff', .85); } } catch (er) { XX.logErr('routeLife.exp', er); }
+  // [realms STEP 4] E(P) · 3 (named × 2.5), split by 主修 (§7.3); a slot counts as paid only when 修為 was actually paid
+  try { const r = RLM(), ex = Math.round((r ? r.E(e.p || e.lv) : 10 * Math.pow(e.p || e.lv, 1.5)) * RT.exp * (e.named ? RT.namedExp : 1)); if (ex > 0 && !e.noExp && !(pk && RS.paid[pk])) { const g = r ? r.gain(ex, 'rival') : C.gainExp(ex); if (g > 0) { if (pk) { RS.paid[pk] = 1; rsave(); } floatAt(e.x, e.y + 1.8, e.z, '修為 +' + (r ? g : ex), '#d9c8ff', .85); } } } catch (er) { XX.logErr('routeLife.exp', er); }
   XX.emit('rivalYield', e, info && info.ringOut ? 'ring' : 'hp');
   if (e.rd.yl) bark(e, e.rd.yl, '#ffe7a6');
   if (DUEL && DUEL.kind === 'land') { if (DUEL.rivals.every(r => r.yielded)) landingWon(DUEL.land); }
@@ -390,6 +398,7 @@ function landingWon(l) {
   const n = (l.step / 100) | 0, all = rivalsOf(l.id), lead = (d && d.rivals[0]) || all[0];
   banner('勝', (lead ? (all.length > 1 ? lead.rd.title : lead.name) : '') + '認輸', 'gold');
   if (first && (l.id === 'L5' || l.id === 'L10')) { const t = TL(); try { if (t) { t.give('pill_12', 1); toast('獲得 少林小還丹'); } } catch (e) { /* town */ } }
+  if (first && l.id === 'L5') { const t = TL(); try { if (t && t.give('pill_02', 1)) toast('獲得 先天引氣破關丹'); } catch (e) { /* town */ } }     // [realms STEP 4] §7.4
   if (l.id === 'L10') setTimeout(() => { try { banner('山門已開', '過山門，參加選拔', 'gold'); } catch (e) { /* hud */ } }, 1600);
   else if (n < 10) toast('勝・第' + NUM[n] + '關　結界已開，往第' + NUM[n + 1] + '百級');
   // losers walk aside and sit
@@ -662,11 +671,12 @@ function chanTick(dt) {
 // ---- the 比武 ring ----
 const RING_UNSAFE = { x: PLAZA.ring.x, z: PLAZA.ring.z, r: (PLAZA.ring.r || 8) + 1, on: () => !!(DUEL && DUEL.kind === 'ring') };
 if (Array.isArray(W.unsafe)) W.unsafe.push(RING_UNSAFE);
+const linP = () => { const r = RLM(); return Math.round(max(RT.linLv, (r ? r.P() : PL.lv | 0) + (r ? .3 : 1)) * 100) / 100; };   // [realms STEP 4] 林岫 = max(8.0, P_eff + 0.3)
 const LIN_DEF = { name: '林岫', title: '雲夢外門・執劍師姐', lv: 11, kit: 'jn', look: 'woman,young,white,topknot,sword', ch: '請。', yl: '……是我輸了。好劍。', block: true, win: '再來。' };
 function startRing() {
   if (DUEL) return;
   const rg = PLAZA.ring; ringReset(false);
-  const lv = max(RT.linLv, (PL.lv | 0) + 1), def = Object.assign({}, LIN_DEF, { lv });
+  const lv = linP(), def = Object.assign({}, LIN_DEF, { p: lv });
   let e = PZ.lin;
   if (!e || e.yielded || !e.alive) { if (e) rmRival(e); e = PZ.lin = mkRival(def, rg.x, rg.z + 3, gY(rg.x, rg.z + 3), PI, null, { hpK: RT.linHp / RT.hpMul * 1.0 + 0, atkK: RT.linAtk }); }
   e.ring = true; e.noExp = false; e.yielded = false; e._yd = false; e.invuln = 0; e.alive = true; if (XX.enemies.indexOf(e) < 0) XX.enemies.push(e); e.kit = KITS.jn.concat(KITS.sw.slice(0, 2)); e.elite = true;
@@ -712,7 +722,7 @@ function finishRite() {
 }
 function onJoined() {
   if (RS.stage !== 'done') { allCleared(RS); RS.stage = 'done'; rsave(); XX.emit('routeStage', 'done', 'plaza'); }
-  XX.flags.flight = true; applyBarriers(false);
+  XX.flags.flight = canFly(); applyBarriers(false);
 }
 XX.on('joinSect', () => { try { onJoined(); } catch (e) { XX.logErr('routeLife.joinSect', e); } });
 // ---- plaza people / interactables (only while the selection is on) ----
@@ -736,7 +746,7 @@ function plazaUp() {
     PZ.inter.push(pfx.addInteractable({ id: 'rt_st', x: S2.x, y, z: S2.z, r: 4.2, prio: 1.5, label: '測靈根・測靈碑', onInteract: steleAct }));
     PZ.inter.push(pfx.addInteractable({ id: 'rt_lin', x: rg.x + 3, y: gY(rg.x + 3, rg.z + 1), z: rg.z + 1, r: 3.4, prio: 1.5, label: '比武・林岫', onInteract: () => { if (!DUEL) talk(linDlg()); } }));
   }
-  const def = Object.assign({}, LIN_DEF, { lv: max(RT.linLv, (PL.lv | 0) + 1) });
+  const def = Object.assign({}, LIN_DEF, { p: linP() });
   if (!PZ.lin) { PZ.lin = mkRival(def, rg.x + 3, rg.z + 1, gY(rg.x + 3, rg.z + 1), -PI / 2, null, { hpK: RT.linHp / RT.hpMul, atkK: RT.linAtk }); PZ.lin.ring = true; unlistRival(PZ.lin); PZ.lin.state = 'guard'; PZ.lin.hx = PZ.lin.x; PZ.lin.hz = PZ.lin.z; PZ.lin.hyaw = -PI / 2; }
 }
 function plazaDown() {
@@ -838,11 +848,14 @@ function duelTick() {
     if (far) { toast('離開了擂台，比試作罷。'); resetRivals(DUEL, false); endDuel(); }
   }
 }
+// [realms STEP 5] RC-8 / §6.4: flight needs joined AND 引氣入體 (a 靈力 pool); the 50-player drain reads 靈力
+const immortal = () => { const r = XX.realm; return !r || !r.ready || r.hasImmortal(); };
+const canFly = () => joined() && immortal();
 function flightTick() {
-  if (joined()) return;
+  if (canFly()) return;
   if (XX.flags.flight !== false) XX.flags.flight = false;
   if (P.fly) { P.fly = false; P.air = true; }
-  if (S.act && S.act.jump && P.air && (P.jumps | 0) >= 2 && now() > flyToast) { flyToast = now() + 4; toast('凡人之身，尚不能御劍。'); }
+  if (S.act && S.act.jump && P.air && (P.jumps | 0) >= 2 && now() > flyToast) { flyToast = now() + 4; toast(joined() ? '未曾引氣入體，尚不能御劍。' : '凡人之身，尚不能御劍。'); }
 }
 XX.reg('tick', function routeLifeTick(dt) {
   if (XX.state !== 'play' && XX.state !== 'dead') return;
@@ -879,14 +892,14 @@ function begin(isNew, opt) {
   opt = opt || {};
   for (let i = RIV.length - 1; i >= 0; i--) rmRival(RIV[i]); DUEL = null; plazaDown(); for (const f of SPAR.splice(0)) rmFig(f); PZ.chan = null; PZ.rite = null;
   if (isNew) { RS = opt.skip ? allCleared(blankR('done')) : blankR('none'); rsave(); }
-  XX.flags.flight = joined();
+  XX.flags.flight = canFly();
   for (const k in BOPEN) delete BOPEN[k]; applyBarriers(true);
   slow = 0;          // [L-1] the position check (stageTick → mortalLockCheck) runs on the first play tick
   return RS.stage;
 }
 XX.onReady(function routeLifeInit() {
   try { fixPos(); } catch (e) { XX.logErr('routeLife.fixPos', e); }
-  XX.flags.flight = joined();
+  XX.flags.flight = canFly();
   applyBarriers(true);
 }, 'routeLifeInit');
 

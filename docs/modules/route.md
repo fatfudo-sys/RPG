@@ -548,6 +548,9 @@ guard. Mid-trial saves resume at the plaza with finished trials kept.
 
 ## 7. Zone level curve (whole game after the change)
 
+> **Superseded** by `docs/modules/realms.md` §7 (zones carry float power P and realm labels; rivals §7.3). Flight is no
+> longer unlocked at the ceremony: it needs `joined && 引氣入體` (realms.md §6.4, RC-8); the 寒潭 stays flight-only.
+
 | zone | lv | enters at player lv | notes |
 |-|-|-|-|
 | 煙雨鎮 (dojo 木人樁) | 1 | 1 | prologue stages 0-4 |
@@ -1045,3 +1048,9 @@ Rendering of every route figure moved to `46-figures.js` (`XX.figKit`); the bind
 - **Fallback:** folk rig (this file's §4.1 pipeline) when `figRig = 'folk'` or `figKit.ok === false`; `#dev` never
   compiles the figure program.
 - Perf: see `.perf/fig.json` and figures.md "Deviations … STEP 2".
+
+> **realms STEP 4**: rival roster levels are float P per `realms.md` §7.3 (石小虎 2.7 … 慕容凌霄 7.9); exp via `XX.realm.gain(…, 'rival')`; 林岫 P = max(8, P_player + .3); the 萬劍碑 stele (chunk `route:wanjian`) is the 劍意 悟意 site.
+
+## Realms review fixes (2026-12-17) — stairs re-anchored
+The forest delivers the player to the camp at 後天 12–14 (P ≈ 4.6–5.1). Rivals: L1 4.6, L2 4.9, L3 5.2, L4 5.3/5.5, L5 6.0,
+L6 6.1/6.1/6.3, L7 6.7, L8 7.0/6.5, L9 7.4, L10 7.9 (unchanged). `RT.lowHp` .25 → .08, `RT.exp` 3 → 1.8.

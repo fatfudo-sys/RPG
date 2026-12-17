@@ -8,7 +8,7 @@ other modules is guarded (`XX.combat`, `XX.DB`, `XX.world`, `XX.enemySys` may be
 | Thing | Element | Notes |
 |---|---|---|
 | Title screen | `#xhTitle` | Over live 3D vista (slow camera orbit). 開始修行 / 繼續修行 (only with save) / 操作說明 / 畫質. Module ends with `XX.setState('title')`. |
-| Player frame | `#xhPF` | Realm tablet, sub-realm, level, 氣血, 內力/靈力 (name follows resource), gold exp line. |
+| Player frame | `#xhPF` | Realm tablet of the primary track, sub-stage, level *inside the realm* (「12 級」), a small second line for the other track (「仙・煉氣 3 級」), 氣血, martial bar 體力/內力, thin 靈力 bar (only with 引氣入體), gold 修為 line (「修為 43%」 / 「修為圓滿」). realms.md §8.1. |
 | Buff / status chips | `#xhBuffs` | From `player.buffs` / `player.statuses`, timers + stacks. |
 | Skill bar | `#xhSB` | dodge + melee/ranged/buff + passive; procedural jade-seal icons, conic cooldown sweep, cost, insufficient state, key labels, press flash, tooltips. On touch it becomes a thumb cluster around the engine 攻 button. |
 | Target card / boss bar | `#xhTg`, `#xhBoss` | Replace the engine `#tgCard` (hidden). Boss bar from `bossStart/bossPhase/bossEnd` or `XX.enemySys.boss`. |
@@ -19,7 +19,7 @@ other modules is guarded (`XX.combat`, `XX.DB`, `XX.world`, `XX.enemySys` may be
 | Death screen | `#xhDead` | 「道消」, button 回宗門復活 → `XX.combat.respawn()`. HUD sets `XX.combat.autoRespawn=false`. |
 | Pause menu | Esc / ☰ | 繼續 / 技能書 / 角色 / 操作說明 / 畫質 / 音效 / 提示 / 回標題 (confirm). |
 | 技能書 (K) | `#xhBook` | 14 faction tabs, 4 slot columns x 5 tiers, prerequisite links, locked/learnable/learned/equipped, detail pane with numbers, 學習/升階/裝備/卸下, synergies. |
-| 角色 (B) | `#xhSheet` | Six attributes +/- with pending allocation and live derived preview, realm ladder, exp, 洗點重修. |
+| 角色 (B) | `#xhSheet` | Column 1 = the 境界 panel (realms.md §8.2): primary track + 修為, other track, 修持 meters (內力 口, 心法, 先天真氣, 氣海, 武道真意, 兵器熟練, 丹田靈力, 四肢百骸, 壽元, 內息紊亂), two ladders with per-realm ranges, breakthrough card (checklist, chance + 明細, pill, reason), 主修 radio. Rebuilt at 2 Hz while open only when its html changes. Columns 2–3: six attributes +/- with preview, derived stats, 洗點重修. |
 
 Panels set `XX.state='paused'`, close with Esc, and stop pointer/click/wheel propagation.
 
@@ -109,3 +109,28 @@ Actions bound: `skillBook`, `sheet`, `map` (states play + paused). `XX.autoPause
 - **enemies / route** (route review fixes): the target frame's chip shows `entity.chip` when set (rivals 「競者」 / 「天驕」,
   林岫 「比武」), else 「精英」 for `elite`. While the boss bar is up, a non-boss target frame is hidden and `#xhMid` carries
   `.boss`, which drops banners 12 vh so they do not overlap the boss bar.
+
+
+## Realm labels (realms.md STEP 3)
+
+No global level is shown anywhere. Enemy plates / target frame / boss bar: 「竹靈　後天 5 級」 (`XX.realm.label`); 野兔 and 木人樁 show no level. Zone banner and big-map labels: `XX.realm.zoneText(lv0, lv1)`. Skill book: node 「境界未至」, detail 「修習條件：後天境 18 級」 (`sk.req.text`), ascend 「煉氣十級蛻變」. The `book` hint fires at 凡人 2 / any later realm or > 3 skill points.
+
+
+## Realms STEP 5 (dual track)
+
+- 境界 panel, 仙道 card: before 煉氣 the T4 card 「仙道・引氣入體」 lists the requirements, 機緣 checkboxes
+  (`data-a="jy" data-k="wash|quan|fruit|pill"`; each defaults to on when held / available), 靈根 line, chance + 明細, the
+  failure note (no 修為 loss, 逆衝 2 min) and the button. From 煉氣 on, T5–T7 cards show 輔丹 (`data-a="brkpillI"`) and,
+  while the required pill is missing, chance 「—」 with 「丹藥未得・後續版本開放」.
+- F at the 洗靈池 (`rl_pool`) opens the sheet on the 境界 column. Buff list adds 「靈氣逆衝」.
+- Banners: T4 ok 「引氣入體」, T4 fail 「引氣未成」; T5–T7 ok subtitles per realms.md §8.4.
+
+## Realms review fixes (2026-12-17)
+- 境界 column: `nextLine()` prints 「下一重境界：<target>（<gate>・條件 n/m・成功率 x%）〔前往〕」 under the 修為 bar; 〔前往〕
+  (`data-a="goto"`) scrolls the breakthrough card into view. At ≥ 1001 px the three sheet columns scroll independently.
+- 修持 rows: 內力 never prints a 0 or smaller denominator (`min(N, cap) / cap` + 「溢 N」 note, or 「凡人境十級後方可續練」);
+  壽元 shows the parts 「（武道 150・煉氣期 +42）」; 「打坐」 row (site ×1.2 / 青蓮道心 ×1.5); 「靈氣逆衝 m:ss」 next to 內息紊亂.
+- 主修 radios list the split per kill (武 100% / 武 50%・仙 50% / 仙 100%); default 武道為主.
+- Breakthrough card: `c.hint` line under the chance; failure footers mention the gate floor.
+- Banners: a breakthrough-result banner (`衝關失敗|引氣未成|引氣入體` or 突破・…) removes queued result / 修為精進 banners and ends a
+  running realm cinematic.

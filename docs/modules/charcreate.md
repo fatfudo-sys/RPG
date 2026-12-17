@@ -542,9 +542,13 @@ town state that `begin()` creates, which is why they run in `onStart` *after* `b
   | 紫霄御雷訣 | wf |
 
   The four 江湖 `jw_*` starters are unchanged. 仙門 skills stay gated by `learnGate` until 選拔.
-- **Starting realm:** always **Lv1 後天境 初窺門徑**. The creator's 煉氣–化神 realms do not exist in the game (Lv1–50
-  ends at 金丹). A higher start would skip the prologue's mortal framing, the 選拔 gating and the whole level curve.
-  The creator's realm slider is not shown.
+- **Starting realm** (updated by realms.md STEP 3, §8.5): 自凡塵起 starts at **凡人境・一級** (5 stat points, base
+  stat 10 — 凡人 has no entry bonus; 52 `preview()` reads `DB.realm2[0].entry`). 跳過序章 starts at **後天境一級・煉氣期一級**
+  (「入宗時長老為你引氣入體」). The card and the creator summary show these texts; 易容 shows the current realm. Levels count
+  inside each realm (realms.md); there is no global level. The creator's realm slider is not shown.
+- **(realms STEP 5)** 自凡塵起 characters reach the immortal track only by 引氣入體 after joining the sect; the 命格 體質 fates
+  (混沌道胎 and the other 道體 +5, 筋骨強健 / 體格健朗 +2, cap 10) and the 靈根 grade (`XX.hero.rootGrade()`) feed the T4 chance.
+  跳過序章 still starts at 後天 1 + 煉氣 1 with flight.
 
 ---
 

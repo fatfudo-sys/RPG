@@ -133,3 +133,5 @@ XX.setGame = function (on) {
   if (document.body) document.body.classList.toggle('xx-game', XX.game);
 };
 XX.setGame(XX.game);
+// [realms] inert stub (RC-13): under #dev no game module runs, so nothing may branch on a real realm; 62-realm.js replaces it
+XX.realm = { ready: false, isMortal: () => false, hasImmortal: () => false, P: () => (XX.player && XX.player.lv) || 1, meets: () => true, label: () => ({ r: 0, name: '', lv: 1, text: '' }) };

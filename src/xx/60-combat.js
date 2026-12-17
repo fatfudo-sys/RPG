@@ -53,6 +53,9 @@ FX.palette = PAL;
 // ===============================================================================================================
 // A. PLAYER MODEL
 // ===============================================================================================================
+// [realms] 62-realm.js owns the cultivation state; until it is ready (module load order, #dev) the legacy level row is used
+const RLM = () => { const r = XX.realm; return r && r.ready ? r : null; };
+const YIS = () => { const r = XX.realm; return r && r.ready ? r.yi || null : null; };     // [realms STEP 4] 62's preallocated 意 state
 const MOD0 = () => ({});
 let MODS = {};                    // additive percentages gathered from passive / buffs / synergies (see recalc)
 const HOOKS = { dmg: [], critCh: [], critDmg: [], hit: [], crit: [], kill: [], hurt: [], cast: [], tick: [] };
@@ -73,7 +76,8 @@ function newChar() {
   for (const k in CD) delete CD[k];
 }
 function snapshot() {
-  return { v: 1, lv: PL.lv, exp: PL.exp, alloc: Object.assign({}, PL.alloc), statPts: PL.statPts, skillPts: PL.skillPts, stones: PL.stones,
+  const rl = RLM();     // [realms] player v2: lv = floor(P_eff) kept for legacy readers, exp lives in `realm`
+  return { v: rl ? 2 : 1, lv: PL.lv, exp: rl ? 0 : PL.exp, prog: rl && (PL.lv > 1 || PL.exp > 0 || rl.state().m.lv > 1 || rl.state().m.r > 0) ? 1 : undefined, alloc: Object.assign({}, PL.alloc), statPts: PL.statPts, skillPts: PL.skillPts, stones: PL.stones,
     learned: Object.assign({}, PL.learned), equipped: Object.assign({}, PL.equipped), hp: Math.round(PL.hp), mp: Math.round(PL.mp) };
 }
 function saveNow() { try { XX.save.set('player', snapshot()); } catch (e) { XX.logErr('combat.save', e); } }
@@ -96,7 +100,8 @@ const mod = k => MODS[k] || 0;
 // ---- recalc: stats -> derived; passive / buff / synergy modifiers; hooks ----
 function recalc() {
   dirty = false;
-  const L = DB.level(PL.lv), rm = DB.realms[L.tier - 1];
+  const RL = RLM();
+  const L = RL ? RL.row() : DB.level(PL.lv), rm = DB.realms[clamp(L.tier, 1, DB.realms.length) - 1];
   PL.tier = L.tier; PL.realm = L.realm; PL.sub = L.sub; PL.resName = L.resName;
   MODS = MOD0(); for (const k in HOOKS) HOOKS[k].length = 0;
   for (const k in FLAGS) if (k[0] !== '_') delete FLAGS[k]; for (const k in STACK_BONUS) delete STACK_BONUS[k];
@@ -109,7 +114,7 @@ function recalc() {
   for (const f of C.modSources) { try { addMods(f()); } catch (e) { XX.logErr('combat.modSource', e); } }
   for (const st of PL.statuses) { const f = P_STATUS_MODS[st.id]; if (f) addMods(f, st.stacks); }
   // synergies (two passes: resonance depends on comprehension)
-  const base = 10 + allBonus(PL.lv);
+  const base = RL ? RL.baseStat() : 10 + allBonus(PL.lv);
   const com0 = (base + (PL.alloc.comprehension || 0)) * (1 + (mod('stat_comprehension') + mod('allStat')) / 100);
   const res = 1 + (com0 * DB.stat.comprehension.per.synergy_resonance_pct + mod('syn')) / 100;
   ACTIVE_SYN.length = 0;
@@ -117,12 +122,12 @@ function recalc() {
   genCycle();
   // stats
   const s = D.s || (D.s = {});
-  for (const k of STAT_IDS) { s[k] = (base + (PL.alloc[k] || 0)) * (1 + (mod('stat_' + k) + mod('allStat')) / 100); PL.stats[k] = Math.round(s[k]); }
+  for (const k of STAT_IDS) { s[k] = (base + (PL.alloc[k] || 0) + (RL && RL.statFlat ? RL.statFlat(k) : 0)) * (1 + (mod('stat_' + k) + mod('allStat')) / 100); PL.stats[k] = Math.round(s[k]); }   // [realms STEP 4] statFlat: 龍血朱果 體魄 +2
   const per = k => DB.stat[k].per;
   D.res = res; D.base = base;
   D.physAtk = s.strength * per('strength').physical_atk * (1 + (mod('physAtk') + mod('atk')) / 100) + mod('physAtkFlat');
   D.spellAtk = s.spirit * per('spirit').spell_atk * (1 + (mod('spellAtk') + mod('atk')) / 100) + mod('spellAtkFlat');
-  D.hpMax = Math.round((L.hp + s.vitality * per('vitality').max_hp) * (1 + mod('hp') / 100) + mod('hpFlat'));
+  D.hpMax = Math.round((L.hp + s.vitality * per('vitality').max_hp) * (1 + mod('hp') / 100 + (RL ? RL.fantai() : 0)) + mod('hpFlat'));
   D.mpMax = Math.round((L.res + s.spirit * per('spirit').max_resource) * (1 + mod('mp') / 100));
   D.pdef = s.vitality * per('vitality').physical_def * (1 + (mod('def') + mod('pdef')) / 100) + mod('pdefFlat');
   D.mdef = s.spirit * per('spirit').magical_def * (1 + (mod('def') + mod('mdef')) / 100);
@@ -148,9 +153,11 @@ function recalc() {
   D.dr = Math.min(80, mod('dr'));
   D.lifesteal = mod('lifesteal') * (1 + mod('lifestealMul') / 100);
   D.moveSpeed = DB.formulas.base_move_speed_mps * (1 + D.movePct / 100) * (1 + D.moveBuff / 100);
-  D.resName = rm.resource;
+  D.resName = rm.resource; D.spMax = 0; D.spRegen = 0;
+  if (RL) { try { RL.derive(D, s, mod); } catch (e) { XX.logErr('combat.realmDerive', e); } PL.resName = D.resName; }   // [realms] 體力 / 內力 bar, 靈力 pool, 煉氣 defence
   const hadMax = PL.hpMax > 0 && PL._init;
-  PL.hpMax = D.hpMax; PL.mpMax = D.mpMax;
+  PL.hpMax = D.hpMax; PL.mpMax = D.mpMax; PL.spMax = D.spMax;
+  if (!(PL.sp >= 0)) PL.sp = D.spMax; PL.sp = Math.min(PL.sp, D.spMax);
   if (!hadMax) { PL.hp = PL._hp > 0 ? Math.min(PL._hp, D.hpMax) : D.hpMax; PL.mp = PL._mp >= 0 ? Math.min(PL._mp, D.mpMax) : D.mpMax; PL._init = true; PL._hp = PL._mp = undefined; }
   PL.hp = Math.min(PL.hp, PL.hpMax); PL.mp = Math.min(PL.mp, PL.mpMax);
   // mirrors for the HUD
@@ -165,8 +172,10 @@ function markDirty(save) { dirty = true; if (save) saveT = Math.min(saveT, .5); 
 const rankOf = id => PL.learned[id] || 0;
 
 // ---- exp / level ----
-function expToNext(lv) { return DB.level(lv == null ? PL.lv : lv).exp; }
-function gainExp(n) {
+// [realms] without an argument: the primary track's 修為 need; WITH an argument the old table value (70 / 87 legacy callers)
+function expToNext(lv) { const RL = RLM(); if (lv == null && RL) return RL.need(); return DB.level(lv == null ? PL.lv : lv).exp; }
+function gainExp(n, src) {
+  { const RL = RLM(); if (RL) return RL.gain(n, src || 'kill'); }
   n = +n || 0; if (n <= 0 || PL.lv >= DB.maxLevel) return 0;
   if (dirty) recalc();
   const got = Math.round(n * (1 + D.exp / 100)); PL.exp += got;
@@ -187,10 +196,11 @@ function levelUp() {
   try { fxLevelUp(big || !!L.event); } catch (e) { XX.logErr('combat.fxLevelUp', e); }
   const rs = L.realm + (L.sub ? '・' + L.sub : '');   // many levels have no sub-stage name
   if (big) { XX.emit('realm', L.tier, L.realm); XX.ui.banner('突破・' + L.realm, L.event || L.sub || ''); }
-  else if (L.event) XX.ui.banner(L.event, rs + '　Lv.' + PL.lv);
-  else XX.ui.toast('修為精進　Lv.' + PL.lv + '　' + rs);
+  else if (L.event) XX.ui.banner(L.event, rs);            // [realms] RC-14: no global level in any text (62 owns level-up UI)
+  else XX.ui.toast('修為精進　' + rs);
 }
 function setLevel(lv) {              // debug / presets: jump to a level, granting every point on the way (keeps allocations)
+  { const RL = RLM(); if (RL) { RL.setCanonical(lv); return; } }    // [realms] canonical path point with P ≥ lv
   lv = clamp(lv | 0, 1, DB.maxLevel);
   let sp = 0, kp = 0; for (let i = 1; i <= lv; i++) { sp += DB.levels[i].statPts; kp += DB.levels[i].skillPts; }
   let usedS = 0; for (const k of STAT_IDS) usedS += PL.alloc[k] || 0;
@@ -210,7 +220,7 @@ function canLearn(id) {
   if (!sk) return { ok: false, reason: '查無此招' };
   if (rankOf(id)) return { ok: false, reason: '已習得' };
   if (typeof C.learnGate === 'function') { let g = null; try { g = C.learnGate(sk); } catch (e) { XX.logErr('combat.learnGate', e); } if (g) return { ok: false, reason: String(g), gate: true }; }   // [XX town] 入宗可習
-  if (PL.lv < sk.lv) return { ok: false, reason: '需達 Lv.' + sk.lv + '（' + sk.realm + '）' };
+  { const RL = RLM(); if (RL ? !RL.meets(sk.req) : PL.lv < sk.lv) return { ok: false, reason: RL ? '境界未至：需' + RL.reqText(sk.req) : '境界未至（' + sk.realm + '）', realm: true }; }
   for (const p of sk.prereq) if (!rankOf(p)) return { ok: false, reason: '需先習得「' + (DB.skill(p) ? DB.skill(p).name : p) + '」' };
   if (PL.skillPts < T.learnCost) return { ok: false, reason: '技能點不足' };
   return { ok: true, reason: '' };
@@ -232,7 +242,7 @@ function rankUp(id) {
 }
 function equip(slot, id) {
   if (!DB.slots.includes(slot)) return false;
-  if (id != null) { const sk = DB.skill(id); if (!sk || sk.slot !== slot || !rankOf(id)) return false; }
+  if (id != null) { const sk = DB.skill(id); if (!sk || sk.slot !== slot || !rankOf(id)) return false; const RL = RLM(); if (RL && !RL.meets(sk.req)) return false; }   // [realms] 境界未至: learned but locked arts stay unequipped (§2.5)
   if (CAST && CAST.slot === slot) return false;
   if (PL.equipped[slot] === (id || null)) return true;
   if (slot === 'buff') endBuffsOf(PL.equipped.buff);
@@ -270,18 +280,21 @@ function respec(kind) {                 // 'stats' | 'skills' | 'all'
 function skillInfo(id, rank) {
   const sk = DB.skill(id); if (!sk) return null;
   if (dirty) recalc();
-  const r = rank || rankOf(id) || 1, asc = !!(sk.ascend && PL.lv >= sk.ascend.lv);
+  const r = rank || rankOf(id) || 1, asc = isAsc(sk);
   const atk = sk.slot === 'melee' || sk.slot === 'ranged';
   const o = { id, skill: sk, rank: r, learned: !!rankOf(id), equipped: PL.equipped[sk.slot] === id, ascended: asc, title: asc ? sk.ascend.title : sk.name,
     cd: skillCd(sk, r), cost: skillCost(sk, r), castTime: sk.cast / (1 + D.cast / 100), range: skillRange(sk),
-    resName: sk.resType === 'none' ? '' : D.resName, canLearn: canLearn(id), canRankUp: canRankUp(id) };
+    resName: sk.resType === 'none' ? '' : usesSp(sk) ? '靈力' : D.resName, canLearn: canLearn(id), canRankUp: canRankUp(id) };
   if (atk) { o.mult = skillMult(sk, r); o.hits = sk.hits; o.chance = Math.min(1, sk.chance + sk.rank.chance * (r - 1)); o.perHit = Math.round(baseDamage(sk.scaling) * o.mult); }
   else if (sk.slot === 'buff') { o.dur = buffDur(sk, r); o.potency = 1 + sk.rank.potency / 100 * (r - 1); }
   else o.potency = 1 + sk.rank.stat / 100 * (r - 1);
   o.effect = effectOf(sk);
   return o;
 }
-const isAsc = sk => !!(sk.ascend && PL.lv >= sk.ascend.lv);
+// [realms] ascend (martial_to_immortal_ascend) opens at 煉氣 10; spirit_mana / hp_and_mana skills spend the 靈力 pool
+const isAsc = sk => { if (!sk.ascend) return false; const RL = RLM(); return RL ? RL.meets(sk.ascend.req) : PL.lv >= sk.ascend.lv; };
+const usesSp = sk => !!RLM() && (sk.resType === 'spirit_mana' || sk.resType === 'hp_and_mana');
+const poolOf = sk => usesSp(sk) ? (PL.sp || 0) : PL.mp;
 const skillMult = (sk, r) => sk.mult + sk.rank.dmg * (r - 1) + (isAsc(sk) ? sk.ascend.mult : 0);
 function skillCd(sk, r) {
   let cd = Math.max(.2, sk.cd - (sk.rank.cd || 0) * (r - 1));
@@ -299,8 +312,11 @@ function skillRange(sk) {
   let r = sk.range + (isAsc(sk) ? sk.ascend.range : 0), pct = mod('range');
   if (sk.slot === 'ranged') pct += D.rangedRange; if (sk.slot === 'melee') pct += mod('rangeMelee');
   if (sk.tags.includes('sword_intent')) pct += mod('rangeSword'); if (sk.tags.includes('ranged_qi')) pct += mod('rangeQi');
-  return r * (1 + pct / 100) + (sk.slot === 'ranged' ? mod('rangeRangedFlat') : 0);
+  const Y = YIS(), yr = Y && Y.full && yiArtSk(sk) ? Y.range : 0;            // [realms review R1-F7] 意 reach on weapon arts too
+  return r * (1 + pct / 100) + (sk.slot === 'ranged' ? mod('rangeRangedFlat') : 0) + yr;
 }
+// a 兵器百解 / weapon melee art that carries the equipped weapon's 意 (§5.2)
+const yiArtSk = sk => !!sk && sk.slot === 'melee' && (sk.id.charCodeAt(0) === 106 && sk.id.charCodeAt(1) === 119 || (sk.tags && (sk.tags.indexOf('weapon') >= 0 || sk.tags.indexOf('sword_intent') >= 0)));
 const buffDur = (sk, r) => (sk.dur + (sk.rank.dur || 0) * (r - 1)) * (1 + D.buffDur / 100);
 
 // ===============================================================================================================
@@ -352,6 +368,7 @@ function applyStatus(t, id, stacks, o) {
   const isP = t === PL;
   if (!t.statuses) t.statuses = [];
   if (isP) { if (PL.dead) return null; } else if (t.alive === false || t.dead) return null;
+  if (!isP && t.yao && XX.realm && XX.realm.ready && XX.realm.isMortal()) return null;     // [realms] §3.6 no status on 妖 from a 凡人
   let dur = o.dur || def.dur, max = def.maxStacks;
   const buffLike = !!BUFF_STATUS[id];
   if (o.chance != null && rnd() >= o.chance) return null;
@@ -448,6 +465,7 @@ function computeHit(sk, rank, e, o) {
   const mit = 100 / (100 + Math.max(0, def * (1 - Math.min(.9, pen / 100)) - flat));
   // crit
   let cc = D.crit + (o.critBonus || 0); for (const f of HOOKS.critCh) cc += f(c) || 0;
+  const Y = YIS(); if (Y && Y.stacks && (c.basic || c.slot === 'melee')) cc += 2 * Y.stacks;        // [realms STEP 4] 劍意 stacks: +2 % crit each
   let isCrit = o.crit != null ? !!o.crit : (PL.stealth ? true : rnd() * 100 < cc);
   if (o.noCrit) isCrit = false;
   c.crit = isCrit;
@@ -459,6 +477,7 @@ function computeHit(sk, rank, e, o) {
   if (GEN_EL[el]) syn *= 1 + DB.elRules.genDmg / 100;
   if (sk.tags) { if (sk.tags.includes('sword_intent')) syn *= (1 + mod('dmgSword') / 100) * (1 + .05 * has(e, 'sword_wound')); if (sk.tags.includes('martial_origin')) syn *= 1 + mod('dmgMartial') / 100; }
   for (const f of HOOKS.dmg) { const m = f(c); if (m) syn *= m; }
+  if (Y && Y.on && (c.basic || c.slot === 'melee')) { syn *= Y.dmg; if (Y.full && !c.basic && sk.tags && (sk.tags.indexOf('weapon') >= 0 || sk.tags.indexOf('sword_intent') >= 0)) syn *= Y.skill; }   // [realms STEP 4] 意 damage (§5.2)
   if (e.vuln) syn *= e.vuln;
   if (e.frozen && (o.kb || sk.kb || 0) >= T.shatterKb) { syn *= T.shatterMult; c.shatter = true; } else c.shatter = false;
   let dmg = base * mult * elem * mit * critMod * syn;
@@ -468,6 +487,7 @@ function computeHit(sk, rank, e, o) {
   return dmg;
 }
 // damageEnemy(e, amount | {skill, rank, mult, hitMult, crit}, {element, crit, kb, x, z (knockback origin), status, chance, stacks, dot, silent, slot, noFx}) -> damage dealt
+const IMM = { t: -99, t2: -99 };
 function damageEnemy(e, amount, o) {
   if (!e || e.alive === false || e.dead) return 0;
   o = o || NOOPT;
@@ -480,6 +500,19 @@ function damageEnemy(e, amount, o) {
     dmg = computeHit(sk, amount.rank || rankOf(sk.id) || 1, e, amount); crit = PART.isCrit; el = sk.element;
   } else dmg = Math.max(0, Math.round(+amount || 0));
   if (dmg <= 0) return 0;
+  // [realms] §3.6: 凡人之軀傷不得妖物 (every 70 monster is a 妖 except mundane animals; rivals / dummies / figures are not);
+  // 後天+ with an empty 內力 bar hurt 妖 at half strength
+  if (e.yao && XX.realm && XX.realm.ready) {
+    if (XX.realm.isMortal()) {
+      e.hitT = XX.time;
+      if (!(XX.time - (e.immT || -9) < .4)) { e.immT = XX.time; floatAt(e.x, (e.y || 0) + (e.h || 1.6) + .25, e.z, '無效', '#b9b2a6', .95); }
+      if (!(XX.time - IMM.t < 6) && !o.dot) { IMM.t = XX.time; try { XX.ui.toast('凡人之軀，傷不得妖物——需內力方能傷妖。'); } catch (err) { /* hud */ } }
+      if (typeof e.onHit === 'function' && !o.dot) { try { e.onHit(0, { element: el, crit: false, dot: false, kb: 0, skill: sk, immune: true }); } catch (err) { XX.logErr('enemy.onHit', err); } }
+      XX.emit('immune', e);
+      return 0;
+    }
+    if (PL.mp < 1 && !o.dot) { dmg = Math.max(1, Math.round(dmg * .5)); if (!(XX.time - IMM.t2 < 8)) { IMM.t2 = XX.time; try { XX.ui.toast('內力枯竭，傷妖乏力'); } catch (err) { /* hud */ } } }
+  }
   if (e.shield > 0) { const ab = Math.min(e.shield, dmg); e.shield -= ab; dmg -= ab; if (dmg <= 0) { floatAt(e.x, (e.y || 0) + (e.h || 1.6) + .2, e.z, '格擋', '#cfd8e8', .9); return 0; } }
   if (o.dot && mod('dotCrit') > 0 && rnd() * 100 < D.crit) { dmg = Math.round(dmg * D.critDmg / 100); crit = true; }
   if (e.hp == null) e.hp = e.hpMax || 1;
@@ -542,6 +575,7 @@ function damagePlayer(amount, o) {
   }
   let dmg = amount;
   if (from && from.atkMul != null && !o.raw) dmg *= from.atkMul;
+  if (from && from.yiYa && !o.raw) dmg *= .9;                   // [realms STEP 4] 意壓 (62 flags weaker enemies within 6 m)
   if (!o.raw) { const def = (o.element && o.element !== 'physical') ? D.mdef : D.pdef; dmg *= 100 / (100 + Math.max(0, def)); }
   let dr = D.dr; if (PL.saBuff >= 2 || (CAST && CAST.sk.sa >= 2)) dr = Math.max(dr, DB.status.super_armor.value * 100);
   dmg *= 1 - Math.min(85, dr) / 100;
@@ -605,7 +639,7 @@ function die() {
   saveNow();
 }
 function respawn() {
-  PL.dead = false; recalc(); PL.hp = PL.hpMax; PL.mp = PL.mpMax; PL.invuln = T.respawnInvuln; PL.shield = 0;
+  PL.dead = false; recalc(); PL.hp = PL.hpMax; PL.mp = PL.mpMax; PL.sp = PL.spMax || 0; PL.invuln = T.respawnInvuln; PL.shield = 0;
   DASH = null; XX.lockMove('xxDash', false);
   if (XX.state === 'dead') XX.setState('play');
   XX.respawn();
@@ -737,19 +771,66 @@ XX.onPlayerHit = info => {
     for (const e of list) { resetSpec(BASIC_SK, 1, 'ranged'); SPEC.mult = 1.2 + (info.stage || 1) * .6; resetOpt('ranged', 2, info.x, info.z); damageEnemy(e, SPEC, OPT); }
     return list.length > 0;
   }
-  const i = combo < 0 ? 0 : combo, B = T.basic;
-  const list = queryCone(P.x, P.z, P.yaw, B.range, B.coneDeg, P.y + 1);
+  const i = combo < 0 ? 0 : combo, B = T.basic, Y = YIS(), yf = !!(Y && Y.full);
+  const kbI = B.kb[i] * (yf && i === 2 ? Y.kbMul : 1);
+  const list = queryCone(P.x, P.z, P.yaw, B.range + (yf ? Y.range : 0), B.coneDeg + (yf ? Y.cone : 0), P.y + 1);     // [realms STEP 4] 意: reach / cone
   try { fxBasicSlash(i); } catch (e) { XX.logErr('combat.fxBasic', e); }
   let any = false;
   for (const e of list) {
-    resetSpec(BASIC_SK, 1, 'melee'); SPEC.mult = B.mult[i]; SPEC.basic = true; SPEC.kb = B.kb[i];
-    resetOpt('melee', B.kb[i], P.x, P.z);
+    resetSpec(BASIC_SK, 1, 'melee'); SPEC.mult = B.mult[i]; SPEC.basic = true; SPEC.kb = kbI;
+    resetOpt('melee', kbI, P.x, P.z);
     if (damageEnemy(e, SPEC, OPT) > 0) { any = true; afterHit(e); }
   }
+  if (yf) { try { yiBasic(i, list, any, Y); } catch (e) { XX.logErr('combat.yi', e); } }
   if (any) XX.emit('basicHit', i, list);                // [XX town] combo index of a landed basic swing (dojo drill)
   if (any) { restoreMp(B.gain[i]); HIT.stop = Math.max(HIT.stop, i === 2 ? T.hitStopHeavy : T.hitStop); HIT.shake = Math.max(HIT.shake, i === 2 ? .3 : .16); sfx('hit', i === 2 ? 1 : .8); }
   return any;                          // false: the engine may still chip rocks
 };
+// [realms STEP 4] 意 on the basic combo (§5.2): stacks per landed hit; the 3rd swing releases 劍氣 (line, pierce) /
+// 刀意 armor break / 拳罡 ring + delayed echo strikes. Reads 62's preallocated YI; VFX reuse the combat primitives.
+function yiDmg(e, mult, kb) { resetSpec(BASIC_SK, 1, 'melee'); SPEC.mult = mult; SPEC.basic = true; SPEC.kb = kb; resetOpt('melee', kb, P.x, P.z); OPT.noFx = true; const d = damageEnemy(e, SPEC, OPT); if (d > 0) afterHit(e); return d; }
+let yiFloatT = -99;
+const YI_FN = { sword: '劍意', sabre: '刀意', fist: '拳意', spear: '槍意' };
+function yiArt() {                     // after a weapon art: the same 意 release as the 3rd basic swing (劍氣 / 破甲 / 拳罡 + echo)
+  if (PL.dead || XX.state !== 'play') return;
+  const Y = YIS(); if (!Y || !Y.full) return;
+  const B = T.basic, list = queryCone(P.x, P.z, P.yaw, B.range + Y.range, B.coneDeg + Y.cone, P.y + 1);
+  yiBasic(2, list, list.length > 0, Y);
+}
+function yiBasic(i, list, any, Y) {
+  const RL = RLM(); if (any && RL && RL.yiHit) RL.yiHit(i);
+  if (i !== 2) return;
+  const B = T.basic, y = P.y + 1, fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
+  if (XX.time - yiFloatT > 10 && YI_FN[Y.type]) { yiFloatT = XX.time; floatAt(P.x, P.y + 2.5, P.z, YI_FN[Y.type], '#f3e6b0', 1.25); }   // first 意 release of a fight
+  if (Y.type === 'sword' && Y.line > 0) {                       // 劍氣: a line along the facing, pierces up to Y.pierce targets
+    const x1 = P.x + fx * Y.line, z1 = P.z + fz * Y.line, L = queryLine(P.x, P.z, x1, z1, Y.lineW, y);
+    L.sort((a, b) => hyp(a.x - P.x, a.z - P.z) - hyp(b.x - P.x, b.z - P.z));
+    let n = 0; for (const e of L) { if (n >= Y.pierce) break; if (alive(e)) { yiDmg(e, B.mult[2] * Y.linePct, .4); n++; } }
+    FX.beam({ x0: P.x + fx * .8, y0: y, z0: P.z + fz * .8, x1, y1: y, z1, w: Y.lineW * 1.4, element: 'metal', dur: .4, a: 1.5 });
+    FX.beam({ x0: P.x + fx * .8, y0: y, z0: P.z + fz * .8, x1, y1: y, z1, w: Y.lineW * .5, element: 'holy_zen', style: 1, dur: .3, a: 1.6 });
+    FX.arc({ x: P.x, y: y - .1, z: P.z, yaw: P.yaw, r: 2.2, angle: 50, element: 'metal', dur: .3 });
+    Y.lastLine = n;
+  } else if (Y.type === 'sabre') {                              // 刀意: armor break on the 3rd hit (+ wider cone / kb above)
+    const st = DB.status.armor_break, k = Math.max(1, Math.round(Y.armor / ((st && st.value) || .12)));
+    for (const e of list) if (alive(e)) applyStatus(e, 'armor_break', k);
+    FX.arc({ x: P.x, y: y - .2, z: P.z, yaw: P.yaw, r: B.range + Y.range + .4, angle: B.coneDeg + Y.cone, element: 'earth', dur: .38, thick: 1 });
+  } else if (Y.type === 'fist') {                               // 拳罡 ring + echo strikes 0.18 s apart
+    const L = queryCircle(P.x, P.z, Y.ring, y);
+    for (const e of L) if (alive(e)) yiDmg(e, B.mult[2] * Y.ringPct, .8);
+    FX.ring({ x: P.x, y: P.y + .1, z: P.z, r: Y.ring, element: 'lightning', dur: .45 }); FX.sparks(P.x, y, P.z, 'lightning', 6, 5);
+    Y.lastRing = L.length;
+    for (let k = 1; k <= Y.echo; k++) after(.18 * k, yiEcho, k);
+  }
+}
+function yiEcho(k) {
+  if (PL.dead || XX.state !== 'play') return;
+  const B = T.basic, Y = YIS(); if (!Y || !Y.full) return;
+  const L = queryCone(P.x, P.z, P.yaw, B.range, B.coneDeg, P.y + 1);
+  let n = 0; for (const e of L) if (alive(e) && yiDmg(e, B.mult[1] * .8, .4) > 0) n++;
+  try { fxBasicSlash(k % 2); } catch (e) { /* fx */ }
+  if (n) { const RL = RLM(); if (RL && RL.yiHit) RL.yiHit(2 + k); }
+  Y.echoN = (Y.echoN | 0) + 1;
+}
 function resetSpec(sk, rank, slot) { SPEC.skill = sk; SPEC.rank = rank; SPEC.mult = null; SPEC.hitMult = null; SPEC.crit = null; SPEC.critBonus = 0; SPEC.slot = slot; SPEC.basic = false; SPEC.noCrit = false; SPEC.kb = sk.kb || 0; }
 function resetOpt(slot, kb, x, z) { OPT.kb = kb; OPT.x = x; OPT.z = z; OPT.slot = slot; OPT.heavy = false; OPT.element = null; OPT.crit = false; OPT.dot = false; OPT.silent = false; OPT.noFx = false; OPT.splash = false; }
 function afterHit(e) {                 // hit / crit hooks; CTX was filled by computeHit
@@ -794,7 +875,7 @@ function castState(slot) {
   if (!sk) return { id: null, skill: null, ready: false, cdLeft: 0, cdTotal: 0, cost: 0, enough: false, casting: false, reason: 'empty' };
   if (dirty) recalc();
   const r = rankOf(id) || 1, left = Math.max(0, (CD[id] || 0) - XX.time), cost = skillCost(sk, r);
-  const o = { id, skill: sk, rank: r, cdLeft: left, cdTotal: CDT[id] || skillCd(sk, r), cost, enough: PL.mp >= cost, casting: !!(CAST && CAST.slot === slot), active: false, reason: '' };
+  const o = { id, skill: sk, rank: r, cdLeft: left, cdTotal: CDT[id] || skillCd(sk, r), cost, enough: poolOf(sk) >= cost, casting: !!(CAST && CAST.slot === slot), active: false, reason: '' };
   if (slot === 'buff') for (const b of PL.buffs) if (b.id === id) { o.active = true; o.buffLeft = b.t; o.buffDur = b.dur; }
   o.reason = slot === 'passive' ? 'passive' : left > 0 ? 'cd' : !o.enough ? 'cost' : PL.cc ? 'cc' : (PL.silenced && slot !== 'melee') ? 'silence' : '';
   o.ready = !o.reason;
@@ -813,10 +894,10 @@ function cast(slot, ev) {
   if (XX.time < (CD[id] || 0)) return castFail(slot, 'cd');
   let cost = skillCost(sk, r);
   if (FLAGS._halfNext && slot !== 'buff') cost = Math.round(cost * .5);
-  if (PL.mp < cost) return castFail(slot, 'cost', D.resName + '不足');
+  if (poolOf(sk) < cost) return castFail(slot, 'cost', (usesSp(sk) ? '靈力' : D.resName) + '不足');
   const range = skillRange(sk);
   const aim = getAim(sk, slot === 'buff' ? 0.01 : range, ev);
-  PL.mp -= cost;
+  if (usesSp(sk)) PL.sp = Math.max(0, PL.sp - cost); else PL.mp -= cost;
   if (sk.resType === 'hp_and_mana') PL.hp = Math.max(1, PL.hp - PL.hp * T.hpManaHpPct * (1 + mod('hpCost') / 100));
   if (FLAGS._halfNext && slot !== 'buff') FLAGS._halfNext = false;
   const cd = skillCd(sk, r); CD[id] = XX.time + cd; CDT[id] = cd;
@@ -847,6 +928,7 @@ function fireCast() {
   sfx('swing', 1.2);
   const ex = EXEC[sk.shape];
   try { if (ex) ex(sk, c.rank, c, c.slot); } catch (e) { XX.logErr('combat.exec:' + sk.id, e); }
+  { const Y = YIS(); if (Y && Y.full && yiArtSk(sk)) after(.14, yiArt, 0); }      // [realms review R1-F7] weapon arts release the 意 too
   if (sk.slot !== 'buff' && FLAGS.swordVolley && sk.tags.includes('sword_intent')) volley(2, .45, 'metal');
   if (sk.slot !== 'buff' && FLAGS.buffVolley) volley(FLAGS.buffVolley, .5, 'metal');
   if (sk.slot !== 'buff' && FLAGS.talismanProc && rnd() < FLAGS.talismanProc) volley(1, .85, 'lightning');
@@ -890,7 +972,7 @@ const aoeMul = () => 1 + mod('radius') / 100;
 // ---- generic executors, one per hitbox shape ----
 const EXEC = {
   arc_cone(sk, rank, c, slot) {
-    const n = sk.hits, gap = clamp(.5 / n, .08, .2), r = sk.params.radius * scaleOf(sk, c), ang = sk.params.angle;
+    const Y = YIS(), n = sk.hits, gap = clamp(.5 / n, .08, .2), r = sk.params.radius * scaleOf(sk, c), ang = sk.params.angle + (Y && Y.full && yiArtSk(sk) ? Y.cone : 0);
     const ctx = { sk, rank, slot, yaw: c.yaw, r, ang, n, ranged: slot === 'ranged' };
     for (let i = 0; i < n; i++) after(i * gap, arcHit, ctx, i);
   },
@@ -1340,7 +1422,7 @@ const elEq = (a, b) => a === b || (b === 'water' && a === 'ice');
 function equippedSkills() { const a = []; for (const s of DB.slots) { const sk = PL.equipped[s] && DB.skill(PL.equipped[s]); if (sk) a.push(sk); } return a; }
 function synActive(sy) {
   const eq = equippedSkills();
-  if (sy.id === 'syn_02' && PL.lv < 20) return false;
+  if (sy.id === 'syn_02') { const RL = RLM(); if (RL ? !(RL.state().m.r >= 2 && RL.hasImmortal()) : PL.lv < 20) return false; }   // [realms] 先天+ and 煉氣
   if (sy.elements) { let n = 0; for (const el of sy.elements) { if (!eq.some(s => elEq(s.element, el))) return false; } for (const s of eq) if (sy.elements.some(el => elEq(s.element, el))) n++; return n >= sy.minSlots; }
   if (!sy.tags) return false;
   if (sy.id === 'syn_11') { const set = {}; let n = 0; for (const s of eq) if (WUXING[s.element] && !set[s.element]) { set[s.element] = 1; n++; } return n >= 3; }
@@ -2007,6 +2089,7 @@ function combatTick(dt, raw) {
   if (PL.invuln > 0) PL.invuln = Math.max(0, PL.invuln - dt);
   if (PL.hp < PL.hpMax) PL.hp = Math.min(PL.hpMax, PL.hp + D.hpRegen * dt);
   if (PL.mp < PL.mpMax) PL.mp = Math.min(PL.mpMax, PL.mp + D.mpRegen * dt);
+  if (PL.sp < PL.spMax) PL.sp = Math.min(PL.spMax, PL.sp + D.spRegen * dt);     // [realms] 靈力
   for (let i = HOTS.length - 1; i >= 0; i--) { const h = HOTS[i]; h.t -= dt; if (h.hp) healPlayer(h.hp * dt, true); if (h.mp) restoreMp(h.mp * dt); if (h.t <= 0) HOTS.splice(i, 1); }
   if (CAST) {
     if (PL.cc && !CAST.fired) cancelCast(true);
@@ -2091,7 +2174,7 @@ Object.assign(XX.debug, {
   give(id, rank) { const sk = DB.skill(id); if (!sk) return false; PL.learned[id] = clamp(rank || PL.learned[id] || 1, 1, 5); if (sk.slot === 'buff') endBuffsOf(PL.equipped.buff); PL.equipped[sk.slot] = id; delete CD[id]; recalc(); XX.emit('equipChanged', sk.slot, id); return true; },
   preset(id) { const p = DB.presets.find(x => x.id === id) || DB.presets[id | 0]; if (!p) return false; for (const k of STAT_IDS) PL.alloc[k] = 0; setLevel(p.lv); let pts = PL.statPts; const tot = STAT_IDS.reduce((s, k) => s + p.stats[k], 0) || 1;
     for (const k of STAT_IDS) { const n = Math.floor(pts * p.stats[k] / tot); PL.alloc[k] = n; PL.statPts -= n; } for (const s of DB.slots) XX.debug.give(p.equipped[s], 1); recalc(); PL.hp = PL.hpMax; PL.mp = PL.mpMax; return p.name; },
-  resetCd() { for (const k in CD) delete CD[k]; PL.mp = PL.mpMax; },
+  resetCd() { for (const k in CD) delete CD[k]; PL.mp = PL.mpMax; if (PL.spMax > 0) PL.sp = PL.spMax; },
   newChar() { endAllBuffs(); cancelCast(false); DASH = null; XX.lockMove('xxDash', false); newChar(); PL._init = false; recalc(); saveNow(); },
   combat() { return { lv: PL.lv, exp: PL.exp, hp: Math.round(PL.hp), hpMax: PL.hpMax, mp: Math.round(PL.mp), mpMax: PL.mpMax, shield: PL.shield | 0, stats: Object.assign({}, PL.stats), d: JSON.parse(JSON.stringify(D)), mods: Object.assign({}, MODS),
     equipped: Object.assign({}, PL.equipped), buffs: PL.buffs.map(b => b.id + ':' + b.t.toFixed(1)), syn: ACTIVE_SYN.map(s => s.id), prims: PRIMS.length, proj: PROJ.length, zones: ZONES.length, cast: CAST ? CAST.sk.id : null }; },
@@ -2105,7 +2188,7 @@ XX.on('cloudRescue', () => { if (PL.dead || !(T.fallPenalty > 0)) return; const 
 Object.assign(C, {
   cast, basicAttack, castState, cancelCast: () => cancelCast(false),
   damageEnemy, damagePlayer, healPlayer, restoreMp, addShield, applyStatus, removeStatus, dispel, hasStatus: has,
-  gainExp, expToNext, addStones, recalc, usePill,
+  gainExp, expToNext, addStones, fxLevelUp: big => fxLevelUp(!!big), recalc, usePill,
   canLearn, learn, canRankUp, rankUp, equip, allocateStat, respec, skillInfo, synergies, rankOf,
   computeHit, preview(id, e, o) { const sk = id === 'basic' ? BASIC_SK : DB.skill(id); if (!sk) return null; const dmg = computeHit(sk, (o && o.rank) || rankOf(sk.id) || 1, e, o || { crit: false }); return Object.assign({ dmg }, PART); },
   query: { circle: (x, z, r, y) => queryCircle(x, z, r, y), cone: (x, z, yaw, r, angleDeg, y) => queryCone(x, z, yaw, r, angleDeg, y), line: (x0, z0, x1, z1, w, y) => queryLine(x0, z0, x1, z1, w, y), nearest: queryNearest },

@@ -167,14 +167,16 @@ XX.on('flyEnd', () => {
   if (FLY.exhausted) { FLY.exhausted = false; MOVE.flyUp = MOVE0.flyUp; MOVE.flySink = MOVE0.flySink; }
 });
 function flyTick(dt) {
-  const mpMax = +PL.mpMax || 0;
+  // [realms STEP 5] §6.4: flight spends the 靈力 pool (PL.sp / PL.spMax) once the player has one; else the old bar (fallback)
+  const useSp = (+PL.spMax || 0) > 0, mpMax = useSp ? +PL.spMax : (+PL.mpMax || 0);
   if (P.fly) {
     if (mpMax > 0 && XX.state === 'play') {
       const boost = (S.keys.has('ShiftLeft') || S.keys.has('ShiftRight')) && Math.hypot(P.vx, P.vz) > MOVE.fly * .7;
-      // net drain: the combat module keeps regenerating the resource (PL.d.mpRegen per second), so cancel that first
-      const regen = PL.d && isFinite(PL.d.mpRegen) ? Math.max(0, +PL.d.mpRegen) : 0;
-      PL.mp = Math.max(0, (+PL.mp || 0) - (regen + mpMax * (T.flyDrainPct + (boost ? T.flyBoostPct : 0))) * dt);
-      if (PL.mp <= 0 && !FLY.exhausted) {
+      // net drain: the combat module keeps regenerating the resource (PL.d.mpRegen / spRegen per second), so cancel that first
+      const rg = PL.d ? (useSp ? PL.d.spRegen : PL.d.mpRegen) : 0, regen = isFinite(rg) ? Math.max(0, +rg) : 0;
+      const cur = Math.max(0, (useSp ? +PL.sp : +PL.mp) || 0) - (regen + mpMax * (T.flyDrainPct + (boost ? T.flyBoostPct : 0))) * dt;
+      if (useSp) PL.sp = Math.max(0, cur); else PL.mp = Math.max(0, cur);
+      if (cur <= 0 && !FLY.exhausted) {
         FLY.exhausted = true; MOVE0.flyUp = MOVE.flyUp; MOVE0.flySink = MOVE.flySink;
         XX.ui.toast('靈力耗盡——飛劍緩緩降落');
       }
@@ -195,7 +197,7 @@ function flyTick(dt) {
   }
   // not enough resource: flight cannot start (only our own ban is ever lifted)
   if (mpMax > 0 && !P.fly) {
-    const low = (+PL.mp || 0) < mpMax * T.flyMinPct;
+    const low = (+(useSp ? PL.sp : PL.mp) || 0) < mpMax * T.flyMinPct;
     if (low && XX.flags.flight !== false) { XX.flags.flight = false; FLY.ban = true; }
     else if (!low && FLY.ban) { XX.flags.flight = true; FLY.ban = false; }
     if (FLY.ban && S.act.jump && P.air && (P.jumps | 0) >= 2 && XX.time > FLY.banToast) { FLY.banToast = XX.time + 3; XX.ui.toast('靈力不足，無法御劍'); }

@@ -45,8 +45,36 @@ const ITEMS = {
   boarHide: { name: '山豬皮', kind: 'mat', sell: 8, desc: '粗硬的山豬皮，可做皮甲' },
   spiderSilk: { name: '蛛絲', kind: 'mat', sell: 8, desc: '墨蛛吐的絲，韌而不斷' },
   treeHeart: { name: '古木心', kind: 'mat', sell: 20, desc: '古木精的木心，帶著一縷靈氣' },
-  tigerBone: { name: '虎骨', kind: 'mat', sell: 60, desc: '白額山君的骨，價值不菲' }
+  tigerBone: { name: '虎骨', kind: 'mat', sell: 60, desc: '白額山君的骨，價值不菲' },
+  // [realms] 凡人境 (realms.md §3): gathering, 野兔, 艾香, 殘頁, breakthrough pill / 天材地寶 / 線香 (§7.4)
+  wood: { name: '木材', kind: 'mat', sell: 1, desc: '枯枝劈成的柴薪，客棧與鐵匠鋪收' },
+  bamboo: { name: '青竹', kind: 'mat', sell: 2, desc: '新砍的青竹，雜貨鋪收' },
+  honeysuckle: { name: '金銀花', kind: 'mat', sell: 3, desc: '清熱的藥草，郎中與茶館用得上' },
+  mint: { name: '薄荷', kind: 'mat', sell: 2, desc: '清涼的香草，茶館拿來配新茶' },
+  harePelt: { name: '兔皮', kind: 'mat', sell: 4, desc: '野兔的皮毛' },
+  hareMeat: { name: '兔肉', kind: 'mat', sell: 3, desc: '許掌櫃收三份，燒一桌酒菜' },
+  moxa: { name: '驅妖艾香', kind: 'quest', desc: '阿武給的艾香，在林口點起來，竹靈自會退開' },
+  it_38: { name: '武林秘籍殘頁', kind: 'quest', desc: '殘破的內功心法書頁，集齊三頁交給青竹武館秦師父' },
+  qingcha: { name: '清茶', kind: 'use', buff: 'tea', sell: 1, desc: '五分鐘內內力回復 +15%' },
+  it_44: { name: '安神靜氣紫檀線香', kind: 'use', calm: true, sell: 5, desc: '點起來寧神靜氣，平復「內息紊亂」' },
+  pill_01: { name: '易筋鍛骨丹', kind: 'brk', desc: '衝擊後天境時於角色面板勾選服用：成功率 +25%' },
+  tr_01: { name: '七葉金創草', kind: 'treasure', sell: 6, desc: '敷服皆可，回復 60 氣血' },
+  tr_02: { name: '百年老山野參', kind: 'treasure', desc: '內力修為 +15（凡人境十級以上方受得住），並回復 200 氣血' },
+  // [realms STEP 4] breakthrough pills and 天材地寶 (realms.md §7.4)
+  pill_02: { name: '先天引氣破關丹', kind: 'brk', desc: '衝擊先天境時於角色面板勾選服用：成功率 +30%' },
+  pill_03: { name: '宗師意境破障丹', kind: 'brk', desc: '衝擊武道宗師時於角色面板勾選服用：成功率 +28%' },
+  pill_04: { name: '開脈通玄靈丹', kind: 'brk', desc: '引氣入體時服用：成功率 +18%（隨靈根增減）' },
+  tr_03r: { name: '先天無漏花（生）', kind: 'mat', desc: '藥性未化，需入丹煉化——回春堂葉郎中可代為煉化' },
+  tr_03: { name: '先天無漏花', kind: 'treasure', desc: '已煉化：先天真氣 +2 縷（後天境參悟先天功後服用）' },
+  tr_04: { name: '天山千年雪蓮', kind: 'treasure', desc: '氣海化液 +30%，並回復一半內力' },
+  tr_07: { name: '玉髓天靈果', kind: 'treasure', desc: '服下立得一級修為（凡胎受不住）' },
+  tr_09: { name: '龍血朱果', kind: 'treasure', desc: '體魄永久 +2；天地靈氣亦隨之親近（引氣入體的機緣）' },
+  tr_11: { name: '青蓮道心草', kind: 'treasure', desc: '十分鐘內打坐修煉事半功倍（×1.5）' },
+  // [realms STEP 5] 仙道 (realms.md §6.1, §6.5, §7.4)
+  lingquan: { name: '靈泉水', kind: 'brk', desc: '寒潭泉眼的靈水：引氣入體時作為機緣（成功率 +15%）' }
 };
+// [realms STEP 5] 築基 / 金丹 / 元嬰 pills (T5–T7): data only — no source in this version (debug.give)
+try { const BP = XX.DB && XX.DB.breakPills; if (BP) for (const id of ['pill_05', 'pill_06', 'pill_07', 'pill_08', 'pill_09', 'pill_10']) if (BP[id] && !ITEMS[id]) ITEMS[id] = { name: BP[id].name, kind: 'brk', desc: ({ 5: '衝擊築基期', 6: '衝擊金丹期', 7: '衝擊元嬰期' }[BP[id].T] || '衝關') + '時於角色面板服用' + (BP[id].required ? '（必需）' : '') + '：成功率 +' + BP[id].bonus + '%' }; } catch (e) { /* data */ }
 const iname = id => (ITEMS[id] && ITEMS[id].name) || (XX.DB && XX.DB.pill && XX.DB.pill[id] && XX.DB.pill[id].name) || id;
 const BUFFS = {
   food: { name: '酒足飯飽', ch: '食', dur: 600, mods: { hpRegen: 30 }, desc: '氣血回復 +30%' },
@@ -55,7 +83,7 @@ const BUFFS = {
   bless: { name: '土地庇佑', ch: '佑', dur: 300, mods: { move: 10, hpRegen: 20 }, desc: '移動 +10%、氣血回復 +20%' },
   whet: { name: '刀鋒淬亮', ch: '鋒', dur: 180, mods: { physAtk: 10 }, desc: '外功 +10%' }
 };
-const PRICE = { pill_11: 24, pill_12: 56, pill_13: 60, it_25: 20, it_43: 15, ration: 4, eq_rb_01: 90, food: 8, tea: 2, rest: 10, incense: 5, ferry: 2, rumor: 3, forge: 30, forgeNoIron: 80, up: [40, 60, 80] };
+const PRICE = { refine: 30, pill_01: 150, tr_02: 120, it_44: 15, pill_11: 24, pill_12: 56, pill_13: 60, it_25: 20, it_43: 15, ration: 4, eq_rb_01: 90, food: 8, tea: 2, rest: 10, incense: 5, ferry: 2, rumor: 3, forge: 30, forgeNoIron: 80, up: [40, 60, 80] };
 const DROPS = { zhuling: 'zlMarrow', qinghu: 'foxPelt', shichan: 'toadVenom', huilang: 'wolfFang', yezhu: 'boarHide', mozhu: 'spiderSilk', gumu: 'treeHeart', shanjun: 'tigerBone' };
 const DROP_SURE = { gumu: 1, shanjun: 1 };                   // [XX route] always drop
 const FOREST_Z = { forestEdge: 1, forestW: 1, forestDeep: 1, shrineWood: 1, den: 1 };
@@ -67,6 +95,25 @@ const JOBS = [
   { id: 'h_fox', kind: 'hunt', name: '獵青狐', text: '青狐夜裡偷雞，擊退三隻。', type: 'qinghu', need: 3, reward: 36, at: 'forestW' },
   { id: 'h_toad', kind: 'hunt', name: '除石蟾', text: '碧玉湖畔石蟾傷人，在湖邊擊退三隻。', type: 'shichan', zone: 'lake', need: 3, reward: 40, at: 'lake' },
   { id: 'h_elite', kind: 'hunt', name: '懸賞精英', text: '青冥林或碧玉湖出沒的精英妖物，擊敗一隻。', elite: true, need: 1, reward: 60, item: 'pill_12', at: 'forestW' }
+];
+// [realms] 鎮上差事 (realms.md §3.4): one active task per giver, offered again 60 s after a hand-in. 修為 = XX.realm.taskXp(base)
+// (凡人 base + 4·lv; 後天+ half a kill, at most 2 paid hand-ins per giver per in-game day — RC-6)
+const TASKS = [
+  { id: 'g_wood', giver: 'xu', name: '劈柴', need: { wood: 6 }, coins: 15, base: 30, text: '客棧灶下的柴火見底了，幫我收六捆木材來。', done: '好柴！今晚的灶火有著落了。' },
+  { id: 'g_bamboo', giver: 'wu', name: '收青竹', need: { bamboo: 5 }, coins: 18, base: 30, scrap: 'wu', text: '編竹器要青竹，砍五根來，竹叢在鎮東、鎮西的荒地邊。', done: '青竹收下了。' },
+  { id: 'g_herb', giver: 'ye', name: '採藥', need: { flower: 6 }, coins: 20, base: 34, scrap: 'ye', text: '藥櫃空了，採六株花草來——艾草、金銀花、薄荷都行。', done: '藥性正好，辛苦了。' },
+  { id: 'g_tea', giver: 'lian', name: '新茶', need: { mint: 3, honeysuckle: 3 }, item: ['qingcha', 2], base: 30, text: '想試一款新茶，要三株薄荷、三株金銀花。', done: '香！這兩壺清茶你帶著。' },
+  { id: 'g_coal', giver: 'zhou', name: '送柴炭', need: { wood: 8 }, item: ['it_25', 1], base: 34, text: '爐火要旺，送八捆木材來，給你一塊淬火石。', done: '爐火旺了。淬火石拿去。' },
+  { id: 'r_hare', giver: 'xuDaniang', name: '野兔擾田', hunt: 5, coins: 12, item: ['ration', 1], base: 30, text: '野兔把菜啃得精光！到東郊草坡或西園荒地趕走五隻。', done: '菜畦總算清靜了，這些你拿著。' }
+];
+const FLOWERS = ['herb', 'honeysuckle', 'mint'];
+// [realms] 秦師父's 兵器百解 lessons (§3.3): one-time, in order; 修為 counts as a town task (src 'quest')
+const LESSONS = [
+  { n: '握兵', text: '佩上兵器（或赤手空拳），普攻打中二十下。', goal: 20, prof: 30, xp: 30 },
+  { n: '三連', text: '三十息之內，打出五套完整的普攻三連。', goal: 5, prof: 30, xp: 40, limit: 30 },
+  { n: '身法', text: '我舉杖時，看準時機閃避，五次。', goal: 5, prof: 30, xp: 40 },
+  { n: '招式', text: '近戰技、遠程技各命中五次。', goal: 10, prof: 30, xp: 50 },
+  { n: '實戰', text: '四分鐘內，到鎮外荒地獵十隻野兔。', goal: 10, prof: 40, xp: 60, limit: 240 }
 ];
 const RUMORS = [
   { id: 'vista', name: '觀瀑台', x: -40, z: -4, line: '宗門廣場西緣有座觀瀑台，正對雲夢飛瀑。聽說晨霧散開的那一刻，瀑前會掛一道彩虹。' },
@@ -86,7 +133,7 @@ const MAIN = [
   { t: '族長之召', x: '過歸家橋，到沈氏祠堂見族長', k: 'npc', id: 'elder' },
   { t: '青竹三式', x: '在青竹武館練成 普攻／閃避／武技', k: 'npc', id: 'qin' },
   { t: '順水鏢局', x: '到順水鏢局見鏢師阿武', k: 'npc', id: 'awu' },
-  { t: '竹林驚擾', x: '出鎮西柵門，到林口竹叢擊退竹靈，取回貨箱', k: 'prop', id: 'crate' },
+  { t: '竹林驚擾', x: '出鎮西柵門，到林口竹叢點起驅妖艾香，取回貨箱', k: 'prop', id: 'crate' },
   { t: '渡口送件', x: '把貨箱交給南渡口的老船夫', k: 'npc', id: 'boatman' },
   { t: '薦書', x: '回沈氏祠堂見族長', k: 'npc', id: 'elder' },
   { t: '登仙之路', x: '出西柵門，穿過青冥林，往天梯腳的問道坪', k: 'npc', id: 'yunshang' },     // [XX route] sub-stages: XX.route.life.quest()
@@ -121,6 +168,8 @@ window.XX_noRabbit = function (x, z) {
   // [XX route AD12] nor at 林口 (the forestEdge zone, 6 m margin), nor on the 選拔 plaza / 神道 / 山門前 forecourt
   const fx = x + 112, fz = z + 262; if (fx * fx + fz * fz < 42 * 42) return true;
   if (x * x + z * z < 56 * 56 || (x > -14 && x < 14 && z > -70 && z < -20)) return true;
+  // [realms] nor in the 野兔 meadows (+4 m): only the huntable 野兔 live there
+  { const Z = XX.world && XX.world.zones; if (Z) for (let i = 0; i < Z.length; i++) { const q = Z[i]; if (q.kind === 'meadow' && Math.hypot(x - q.x, z - q.z) < q.r + 4) return true; } }
   return !!(t && t.isTown && (t.isTown(x, z) || t.isTown(x + 2, z) || t.isTown(x - 2, z) || t.isTown(x, z + 2) || t.isTown(x, z - 2)));
 };
 const barkOf = n => BARKS[n.id] || (n.bk && BARKS[n.bk]) || ['……'];
@@ -129,12 +178,14 @@ const barkOf = n => BARKS[n.id] || (n.bk && BARKS[n.bk]) || ['……'];
 // 2. state + save (`yunmeng.save.v1` → key `town`, §4.1)
 // =====================================================================================================
 const TOWN_V = 1;
-function blank(born) { return { v: TOWN_V, born, coins: 0, bag: {}, gear: { blade: null, robe: null }, main: 0, dojo: 0, flags: {}, job: null, jobsDone: 0, sect: false, respawn: 'home', buffs: {}, up: {} }; }
+function blank(born) { return { v: TOWN_V, born, coins: 0, bag: {}, gear: { blade: null, robe: null }, main: 0, dojo: 0, flags: {}, job: null, jobsDone: 0, sect: false, respawn: 'home', buffs: {}, up: {},
+  tasks: {}, taskCd: {}, day: 0, paid: {}, stock: {}, paidT: {}, pt: 0, gn: {} }; }    // [realms] 鎮上差事 (active / cooldown s), in-game day, paid hand-ins per giver in the current 20-min play window (+ its start, paidT), shop stock today, play seconds (pt), gather-node seconds left (gn)
 function legacy(born) { const t = blank(born || 'legacy'); t.sect = true; t.main = 9; t.respawn = 'sect'; t.flags.freeHide = 1; return t; }
 function playerProgress() {
   try {
     const s = XX.save.get('player', null); if (!(s && s.lv >= 1)) return false;
-    if (s.lv > 1 || s.exp > 0 || (s.stones | 0) > 0 || Object.keys(s.learned || {}).length > 4) return true;
+    if (s.lv > 1 || s.exp > 0 || s.prog || (s.stones | 0) > 0 || Object.keys(s.learned || {}).length > 4) return true;
+    const rs = XX.save.get('realm', null); if (rs && rs.m && ((rs.m.lv | 0) > 1 || (rs.m.r | 0) > 0 || +rs.m.xp > 0)) return true;   // [realms]
     // [L4] a saved position without a `town` key is a pre-town save (this build writes `town` before any `pos`):
     // that player is by definition a sect disciple, even one who has not earned anything yet
     const p = XX.save.get('pos', null); return !!(p && isFinite(p.x) && isFinite(p.z));
@@ -152,18 +203,36 @@ function migrate(t) {                      // fill / repair fields in place; unk
   for (const k in t.buffs) if (!BUFFS[k] || !(+t.buffs[k] > 0)) delete t.buffs[k];
   if (t.job && !(isObj(t.job) && JOBS.find(j => j.id === t.job.id))) t.job = null;
   if (t.sect) t.main = 9;
+  for (const k in t.tasks) if (!TASKS.find(q => q.id === k) || !isObj(t.tasks[k])) delete t.tasks[k];
+  for (const k in t.taskCd) if (!(+t.taskCd[k] > 0)) delete t.taskCd[k];
+  t.day = Math.max(0, t.day | 0);
+  t.pt = Math.max(0, +t.pt || 0);
+  for (const k in t.paidT) if (!(+t.paidT[k] >= 0)) delete t.paidT[k];
+  for (const k in t.gn) { const v = +t.gn[k]; if (v > 0) t.gn[k] = Math.min(120, v); else delete t.gn[k]; }
+  // [realms] old saves at s5 get the 驅妖艾香 (realms.md §3.5)
+  if (t.main === 5 && !t.flags.crate && !t.flags.moxaLit && !(t.bag.moxa > 0)) t.bag.moxa = 1;
   return t;
 }
 let ST = null;
 function loadState() {
   const t = XX.save.get('town', null);
-  if (isObj(t) && (typeof t.main === 'number' || typeof t.born === 'string')) { ST = migrate(t); return 'loaded'; }
+  if (isObj(t) && (typeof t.main === 'number' || typeof t.born === 'string')) { ST = migrate(t); if (GNREF) gatherRestore(); return 'loaded'; }
   ST = playerProgress() ? legacy('legacy') : blank('town');           // no / corrupt `town` key: a pre-town save keeps playing as a sect disciple
   if (ST.born === 'legacy') save();
   return ST.born;
 }
 let saveT = 0;
-function save() { try { XX.save.set('town', ST); } catch (e) { XX.logErr('townLife.save', e); } }
+let GNREF = null;           // = GNODES once declared (save() can run before §4b is evaluated)
+function save() {
+  try {
+    if (ST && ST.gn && GNREF) {            // [realms review] gather-node cooldowns survive a reload (no refill-by-reload farm)
+      for (const k in ST.gn) delete ST.gn[k];
+      const t = XX.time; for (const n of GNREF) if (n.until > t) ST.gn[n.id] = Math.ceil(n.until - t);
+    }
+    XX.save.set('town', ST);
+  } catch (e) { XX.logErr('townLife.save', e); }
+}
+function gatherRestore() { if (!ST || !ST.gn) return; const t = XX.time; for (const n of GNODES) { const v = +ST.gn[n.id]; n.until = v > 0 ? t + Math.min(120, v) : 0; } }
 loadState();
 
 // =====================================================================================================
@@ -201,10 +270,14 @@ function equip(slot, id) {
 }
 function addBuff(id) { const b = BUFFS[id]; if (!b) return false; ST.buffs[id] = b.dur; save(); recalc(); return true; }
 const BUFF_LIST = []; let buffKey = '';
+const LUAN_B = { id: 'luan', name: '內息紊亂', ch: '亂', desc: '氣血上限 −10%、內力回復 −50%，不可衝關', t: 0, debuff: true };
+const NC_B = { id: 'nichong', name: '靈氣逆衝', ch: '逆', desc: '氣血回復 −50%，不可引氣、衝關', t: 0, debuff: true };
 function buffList() {
   let key = ''; for (const k in ST.buffs) key += k + ',';
   if (key !== buffKey) { buffKey = key; BUFF_LIST.length = 0; for (const k in ST.buffs) BUFF_LIST.push({ id: k, name: BUFFS[k].name, ch: BUFFS[k].ch, desc: BUFFS[k].desc, t: 0 }); }
   for (const b of BUFF_LIST) b.t = ST.buffs[b.id] || 0;
+  const lu = RLM() ? RLM().luan() : 0, nc = RLM() && RLM().nichong ? RLM().nichong() : 0;   // [realms] 內息紊亂 (breakthrough failure) / 靈氣逆衝 (failed 引氣入體)
+  if (lu > 0 || nc > 0) { LUAN_B.t = lu; NC_B.t = nc; return lu > 0 && nc > 0 ? BUFF_LIST.concat(LUAN_B, NC_B) : BUFF_LIST.concat(lu > 0 ? LUAN_B : NC_B); }
   return BUFF_LIST;
 }
 // carried pills for the quick-pill key (combat asks; see 60-combat.js quickPillInfo)
@@ -217,12 +290,45 @@ C.carriedUse = function (id) { if (!take(id)) return false; let ok = false; try 
 function useItem(id) {
   const it = ITEMS[id]; if (!it || !has(id)) return '沒有這件東西。';
   if (it.kind === 'pill') { if (PL.dead) return '……'; if (!take(id)) return ''; let ok = false; try { ok = !!C.usePill(id, true); } catch (e) { ok = false; } if (!ok) { give(id); return '此刻服不下（丹藥尚在調息）。'; } return '服下' + it.name + '。'; }
+  if (it.kind === 'treasure') { const r = RLM(); if (!r) return '……'; const o = r.useTreasure(id); if (o.ok) take(id); return o.msg; }     // [realms] 天材地寶
+  if (it.kind === 'brk') return it.desc;
+  if (it.calm) { const r = RLM(); if (!r || !(r.luan() > 0 || (r.nichong && r.nichong() > 0))) return '內息平穩，用不著線香。'; take(id); r.clearLuan(); return '線香青煙繚繞，紊亂的內息漸漸平復。'; }
   if (it.kind === 'use') { take(id); addBuff(it.buff); return '用了' + it.name + '：' + BUFFS[it.buff].name + '（' + BUFFS[it.buff].desc + '）。'; }
   if (it.kind === 'blade' || it.kind === 'robe') { equip(it.kind, id); return '換上' + it.name + '。'; }
   return it.desc || '';
 }
 // sect gate for the skill book: before joining only the four 江湖 factions can be learned
-C.learnGate = function (sk) { if (!ST || ST.sect || !sk || !sk.id) return null; return MORTAL_FAC[String(sk.id).slice(0, 2)] ? null : '入宗可習：拜入雲夢宗後方可修習仙門功法'; };
+C.learnGate = function (sk) {
+  if (!ST || !sk || !sk.id) return null;
+  const fc = String(sk.id).slice(0, 2);
+  if (fc !== 'jw' && XX.realm && XX.realm.ready && XX.realm.isMortal()) return '凡人只能修練兵器百解';     // [realms] §3.3
+  if (ST.sect) return null;
+  return MORTAL_FAC[fc] ? null : '入宗可習：拜入雲夢宗後方可修習仙門功法';
+};
+// [realms] helpers: realm, quest 修為, in-game day, daily stock
+const RLM = () => (XX.realm && XX.realm.ready ? XX.realm : null);
+const isMortalP = () => { const r = RLM(); return !!(r && r.isMortal()); };
+const mLv = () => { const r = RLM(); return r ? r.state().m.lv : 1; };
+const mR = () => { const r = RLM(); return r ? r.state().m.r : 1; };
+function qxp(n, x, y, z) {                 // town-quest 修為 (src 'quest' — the only source a 凡人 levels on besides 野兔, RC-1)
+  const r = RLM(); if (!r || !(n > 0)) return 0;
+  const g = r.gain(n, 'quest');
+  if (g > 0) floatAt(x != null ? x : P.x, (y != null ? y : P.y) + 2.5, z != null ? z : P.z, '修為 +' + g, '#d9c8ff', .95);
+  return g;
+}
+function newDay() { ST.day = (ST.day | 0) + 1; ST.stock = {}; save(); }
+// [realms review R2-F2/F4] paid task hand-ins per giver: 凡人 4, 後天+ 2 per 20-minute window of PLAY time (ST.pt) — an inn sleep
+// or a reload no longer resets the cap
+const PAY_WIN = 1200;
+function payOk(k) {
+  const cap = isMortalP() ? 4 : 2, w = ST.paidT[k];
+  if (w == null || ST.pt - w >= PAY_WIN) { ST.paidT[k] = ST.pt; ST.paid[k] = 0; }
+  const n = ST.paid[k] | 0; if (n >= cap) return false;
+  ST.paid[k] = n + 1; return true;
+}
+const payLeft = k => { const w = ST.paidT[k]; return w == null ? 0 : Math.max(0, PAY_WIN - (ST.pt - w)); };
+function stockLeft(id, per) { const v = ST.stock[id]; return v == null ? per : v | 0; }
+function useStock(id, per) { ST.stock[id] = stockLeft(id, per) - 1; save(); }
 
 // =====================================================================================================
 // 4. world records (lane B's XX.town when ready, else the static layout), quest targets
@@ -247,6 +353,165 @@ function targetOf(kind, id) {
 }
 
 // =====================================================================================================
+// 4b. [realms] the mortal stage (realms.md §3): 鎮上差事, 兵器百解 lessons, gathering, 野兔 drops, 驅妖艾香
+// =====================================================================================================
+const flowerCount = () => has('herb') + has('honeysuckle') + has('mint');
+function taskReady(T) {
+  const a = ST.tasks[T.id]; if (!a) return false;
+  if (T.hunt) return (a.have | 0) >= T.hunt;
+  for (const k in T.need) if ((k === 'flower' ? flowerCount() : has(k)) < T.need[k]) return false;
+  return true;
+}
+function taskNeedShort(T) { if (T.hunt) return '野兔 ×' + T.hunt; const o = []; for (const k in T.need) o.push((k === 'flower' ? '花草' : iname(k)) + ' ×' + T.need[k]); return o.join('、'); }
+function takeTask(id) { const T = TASKS.find(q => q.id === id); if (!T || ST.tasks[id] || ST.taskCd[id] > 0) return false; ST.tasks[id] = { have: 0 }; save(); XX.emit('townTask', id, 'take'); return true; }
+function handTask(id) {             // → {ok, text}
+  const T = TASKS.find(q => q.id === id); if (!T || !taskReady(T)) return { ok: false, text: '東西還不夠。' };
+  if (!T.hunt) for (const k in T.need) {
+    if (k !== 'flower') { take(k, T.need[k]); continue; }
+    let n = T.need[k];                                         // 花草: 艾草 first, then whichever of 金銀花 / 薄荷 there is more of
+    const a = Math.min(n, has('herb')); if (a) { take('herb', a); n -= a; }
+    while (n > 0) { const k2 = has('honeysuckle') >= has('mint') ? 'honeysuckle' : 'mint'; if (!take(k2, 1)) break; n--; }
+  }
+  delete ST.tasks[id]; ST.taskCd[id] = 60;
+  const r = RLM(), giver = npcRec(T.giver) || P; let xp = 0, capped = false;
+  if (r) {
+    if (payOk(T.giver)) xp = r.taskXp(T.base); else capped = true;      // RC-6 + review: per-giver cap in a play-time window
+  }
+  const got = xp ? qxp(xp, giver.x, isFinite(giver.y) ? giver.y : P.y, giver.z) : 0;
+  if (T.coins) addCoins(T.coins, 'task');
+  if (T.item) give(T.item[0], T.item[1]);
+  let extra = '';
+  if (T.scrap && r) { const sc = r.state().scrap; if (!sc[T.scrap]) { sc[T.scrap] = 1; r.save(true); give('it_38', 1); extra = '\n「這張殘頁是收貨時夾帶的，像是什麼武功的書頁，送你吧。」（獲得 武林秘籍殘頁）'; } }
+  ST.jobsDone = (ST.jobsDone | 0) + 1; save(); XX.emit('townTask', id, 'done');
+  const rw = [T.coins ? pr(T.coins) : '', T.item ? iname(T.item[0]) + (T.item[1] > 1 ? ' ×' + T.item[1] : '') : '', got ? '修為 ' + got : ''].filter(Boolean).join('、');
+  return { ok: true, text: (capped ? '這陣子的活兒夠了，過些時候（約 ' + Math.ceil(payLeft(T.giver) / 60) + ' 分鐘）再來吧。' : T.done) + '（差事完成' + (rw ? '：' + rw : '') + '）' + extra };
+}
+function addTaskChoices(d, giver, back) {
+  for (const T of TASKS) {
+    if (T.giver !== giver) continue;
+    if (ST.tasks[T.id]) {
+      if (taskReady(T)) d.choices.unshift(ch('交差・' + T.name, () => back(handTask(T.id).text), { pri: true, note: taskNeedText(T) }));
+      else d.choices.push(ch('差事・' + T.name + '（進行中）', () => back(T.text + '（' + taskNeedText(T) + '）'), { note: taskNeedText(T) }));
+    } else {
+      const cd = ST.taskCd[T.id] | 0;
+      d.choices.push(ch('接差事・' + T.name, () => { if (!takeTask(T.id)) return back('過一會兒再來吧。'); return back(T.text); }, { note: cd > 0 ? '稍候 ' + cd + ' 息' : taskNeedShort(T), disabled: cd > 0, reason: '剛交過差，稍候再來' }));
+    }
+  }
+}
+// ---- 兵器百解 lessons (秦師父, after stage 3, 凡人境三級以上) ----
+const LS = { on: -1, n: 0, left: 0, seq: 0 };
+const lessonsDone = () => { const r = RLM(); return r ? r.state().lessons | 0 : 0; };
+const nextLesson = () => { const b = lessonsDone(); for (let i = 0; i < LESSONS.length; i++) if (!(b & (1 << i))) return i; return -1; };
+function startLesson(i) {
+  LS.on = i; LS.n = 0; LS.seq = 0; LS.left = LESSONS[i].limit || 0;
+  LQE.m = 0; LQE.r = 0;
+  if (i === 2) startDrill('dodge');
+  toast('兵器百解・' + LESSONS[i].n + '：' + LESSONS[i].text);
+}
+function lessonProgress(k) {
+  if (LS.on < 0) return; const L = LESSONS[LS.on];
+  LS.n += k || 1;
+  if (LS.n >= L.goal) {
+    const i = LS.on, r = RLM(); LS.on = -1;
+    if (r) { r.state().lessons = (r.state().lessons | 0) | (1 << i); r.addProf(r.weaponType(), L.prof); r.save(true); }
+    qxp(L.xp);
+    tbCall('emote', 'qin', 'nod');
+    toast('兵器百解・' + L.n + '　習成（熟練 +' + L.prof + '）');
+    if (i === 4) toast('秦師父：「兵器百解，你已入門。往後的路，要靠內功了。」');
+    XX.emit('townLesson', i);
+  }
+}
+function lessonFail(msg) { if (LS.on < 0) return; const L = LESSONS[LS.on]; LS.on = -1; toast('兵器百解・' + L.n + '：' + (msg || '時辰已過，回秦師父處重來')); }
+XX.on('basicHit', (i, list) => {
+  if (LS.on === 0) lessonProgress(1);
+  else if (LS.on === 1) { if (i === 0) LS.seq = 1; else if (i === LS.seq) LS.seq++; else LS.seq = 0; if (LS.seq >= 3) { LS.seq = 0; lessonProgress(1); } }
+});
+const LQE = { m: 0, r: 0 };
+XX.on('enemyHit', (e, dealt) => {
+  if (LS.on !== 3 || !e || !e.hitSk || e.hitSk === 'basic') return;
+  if (e.hitSlot === 'melee' && LQE.m < 5) { LQE.m++; lessonProgress(1); } else if (e.hitSlot === 'ranged' && LQE.r < 5) { LQE.r++; lessonProgress(1); }
+});
+function lessonTick(dt) {
+  if (LS.on < 0) return;
+  if (LESSONS[LS.on].limit) { LS.left -= dt; if (LS.left <= 0) lessonFail(); }
+}
+// ---- gathering: 24 nodes (05 props kind 'gather'), drawn as 70 primitive figures; 〔F〕採集 1.2 s; hidden 120 s ----
+const GNODES = WT.props.filter(p => p.kind === 'gather').map(p => ({ id: p.id, name: p.name, res: p.res, x: p.x, z: p.z, y: 0, until: 0, fig: null, it: null }));
+GNREF = GNODES; if (ST) gatherRestore();
+const GA = { node: null, t: 0, x: 0, z: 0 };
+const RES_N = { wood: '木材', bamboo: '青竹', herb: '花草' };
+function gatherLoot(res) {
+  if (res === 'wood') return 'wood';
+  if (res === 'bamboo') return 'bamboo';
+  const r = Math.random(); return r < .05 ? 'tr_01' : FLOWERS[Math.floor(Math.random() * 3) % 3];
+}
+function startGather(n) {
+  if (GA.node || XX.time < n.until) return;
+  if (XX.state !== 'play' || PL.dead) return;
+  GA.node = n; GA.t = 0; GA.x = P.x; GA.z = P.z;
+  try { XX.ui.prompt && XX.ui.prompt('採集中……', false); } catch (e) { /* hud */ }
+}
+function gatherTick(dt) {
+  if (!GA.node) return;
+  const n = GA.node;
+  if (XX.state !== 'play' || PL.dead || hyp(P.x - GA.x, P.z - GA.z) > .6) { GA.node = null; promptOff(); if (XX.state === 'play') toast('採集中斷'); return; }
+  GA.t += dt; if (GA.t < 1.2) return;
+  GA.node = null; promptOff();
+  const id = gatherLoot(n.res), k = Math.random() < .2 ? 2 : 1;
+  give(id, k); n.until = XX.time + 120; save(); if (n.fig) n.fig.hide = true; if (n.it) n.it.off = true;
+  floatAt(n.x, n.y + 1.4, n.z, iname(id) + (k > 1 ? ' ×' + k : ''), '#cfe8c0', .9);
+  toast('採得 ' + iname(id) + ' ×' + k);
+  XX.emit('gather', n.res, id, k);
+}
+function gatherInit() {
+  const ES = XX.enemySys, pfx = XX.playerFx;
+  for (const n of GNODES) {
+    n.y = groundAt(n.x, n.z, 'g:' + n.id);
+    if (!n.fig && ES && ES.figure && ES.figures) {
+      const h = (n.id.charCodeAt(n.id.length - 1) * 2.399) % 6.283;
+      n.fig = ES.figure({ T: { model: 'g' + n.res, hover: 0, far: 45 }, x: n.x, y: n.y, z: n.z, yaw: h, r: n.res === 'bamboo' ? .55 : .5, h: n.res === 'bamboo' ? 2.2 : .6, frozen: false, gather: n.id });
+      ES.figures.push(n.fig);
+    }
+    if (!n.it && pfx && pfx.addInteractable) {
+      n.it = { id: n.id, x: n.x, y: n.y, z: n.z, r: 2.1, off: false, label: () => '採集・' + n.name + '（' + RES_N[n.res] + '）', onInteract: () => startGather(n) };
+      pfx.addInteractable(n.it);
+    }
+  }
+}
+function gatherSync() { const t = XX.time; for (const n of GNODES) { const off = t < n.until; if (n.fig) n.fig.hide = off; if (n.it) n.it.off = off || !!GA.node; } }
+// ---- 林口 crate with 驅妖艾香 (§3.5, RC-4) ----
+const MOXA = { on: false, t: 0, x: 0, z: 0, flee: 0 };
+const crateSuppress = () => !!(ST && ST.main === 5 && !ST.flags.crate && isMortalP());
+function lightMoxa() {
+  if (MOXA.on || !has('moxa')) return;
+  MOXA.on = true; MOXA.t = 0; MOXA.x = P.x; MOXA.z = P.z;
+  try { XX.ui.prompt && XX.ui.prompt('點燃艾香……', false); } catch (e) { /* hud */ }
+}
+function moxaTick(dt) {
+  if (MOXA.flee > 0) {
+    MOXA.flee -= dt;
+    if (MOXA.flee <= 0) { for (const e of CM) if (e.alive && XX.enemySys && XX.enemySys.remove) { try { XX.enemySys.remove(e); } catch (er) { /* enemies */ } } CM.length = 0; }
+  }
+  if (!MOXA.on) return;
+  if (XX.state !== 'play' || PL.dead || hyp(P.x - MOXA.x, P.z - MOXA.z) > .8) { MOXA.on = false; promptOff(); if (XX.state === 'play') toast('艾香沒點著，再試一次'); return; }   // RC-4: guards nearby do not cancel it
+  MOXA.t += dt; if (MOXA.t < 2) return;
+  MOXA.on = false; promptOff();
+  take('moxa', 1); ST.flags.moxaLit = 1; save(); syncProps();
+  try { const F = XX.fx; if (F) { F.pillar && F.pillar({ x: CRATE.x, y: groundAt(CRATE.x, CRATE.z, 'p:crate'), z: CRATE.z, r: 2.4, taper: 1.6, h: 5, style: 1, element: 'wood', dur: 6, a: .45 }); F.ring && F.ring({ x: CRATE.x, y: groundAt(CRATE.x, CRATE.z, 'p:crate') + .2, z: CRATE.z, r: 9, element: 'wood', dur: 1.6, a: .6 }); } } catch (e) { /* fx */ }
+  for (const e of CM) if (e.alive) {                                 // the guards turn passive, flee 15 m and are gone after 6 s
+    e.passive = true; e.aggro = false; const a = Math.atan2(e.x - CRATE.x, e.z - CRATE.z), tx = CRATE.x + Math.sin(a) * 17, tz = CRATE.z + Math.cos(a) * 17;
+    e.hx = tx; e.hz = tz; e.state = 'return'; e.stT = 0; e.cur = null;
+  }
+  MOXA.flee = 6;
+  toast('艾煙裊裊升起，竹靈嘶叫著退入竹林深處。'); toast('竹靈已退，去取回貨箱。');
+}
+// RC-4: while a 凡人 fetches the crate, 林口 has no ambient spawns and no monster within 40 m of the crate
+function crateClean() {
+  const ES = XX.enemySys; if (!ES || !ES.list) return;
+  const L = ES.list;
+  for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if (!e || e.townCrate || e.mundane || e.boss) continue; if (e.zone === 'forestEdge' || hyp(e.x - CRATE.x, e.z - CRATE.z) < 40) { try { ES.remove(e); } catch (er) { /* enemies */ } } }
+}
+// =====================================================================================================
 // 5. quest 「拜入雲夢」 + jobs tracker
 // =====================================================================================================
 const Q = { stage: 0, title: '', text: '', target: null, hidden: true, progress: null, kind: 'main' };
@@ -257,7 +522,23 @@ function quest() {
   if (m < 9) {
     const d = MAIN[m]; Q.title = '拜入雲夢・' + d.t; Q.text = d.x; Q.target = targetOf(d.k, d.id);
     if (m === 3) { Q.progress = [dojoCount(), 3]; Q.text = '在青竹武館練成 普攻／閃避／武技（' + dojoCount() + '/3）'; const nx = !(ST.dojo & 1) ? '普攻三連' : !(ST.dojo & 2) ? '閃避' : '武技'; Q.text += '　下一式：' + nx; }
-    if (m === 5) { const k = Math.min(3, ST.flags.crateKills | 0); Q.progress = [k, 3]; Q.text = k < 3 ? '出鎮西柵門，到林口竹叢擊退竹靈（' + k + '/3），取回貨箱' : '竹靈已退，取回貨箱'; }
+    if (m === 5) {
+      const k = Math.min(3, ST.flags.crateKills | 0);
+      if (ST.flags.moxaLit || k >= 3) Q.text = '竹靈已退，取回貨箱';
+      else if (has('moxa')) Q.text = '出鎮西柵門，到林口竹叢點起驅妖艾香，取回貨箱';        // [realms] §3.5
+      else { Q.progress = [k, 3]; Q.text = '出鎮西柵門，到林口竹叢擊退竹靈（' + k + '/3），取回貨箱'; }
+    }
+    if (m === 7) {      // [realms] 「薦書」 sub-steps (realms.md §3.5) — XX.realm.questStep()
+      const r = RLM(), qs = r && r.questStep ? r.questStep() : null;
+      if (qs) {
+        Q.title = '拜入雲夢・' + qs.title; Q.text = qs.text; Q.progress = qs.progress;
+        if (qs.sub === 'b') { const n = Math.min(3, has('it_38')); Q.progress = [n, 3]; Q.text = n >= 3 ? '殘頁已齊，交給青竹武館秦師父' : '集齊武林秘籍殘頁（' + n + '/3），交給青竹武館秦師父（或以天材地寶得內力）'; const src = n >= 3 ? 'qin' : scrapSource(); Q.target = src ? targetOf('npc', src) : null; }
+        else if (qs.sub === 'a') { const g = nearestGiver(); Q.target = g ? targetOf('npc', g) : targetOf('prop', 'noticeboard'); }
+        else if (qs.sub === 'e') Q.target = targetOf('npc', 'elder');
+        else Q.target = null;
+      }
+    }
+    Q.text += taskLines();
     if (m === 8) {      // [XX route] 登仙之路: route sub-stage (forest / camp / climb / plaza)
       const RL = XX.route && XX.route.life; let r = null; try { r = RL && RL.quest ? RL.quest() : null; } catch (e) { r = null; }
       if (r && r.title) { Q.title = r.title; Q.text = r.text; Q.progress = r.progress || null; Q.target = r.k === 'npc' ? targetOf('npc', r.id) : r.k === 'pos' ? (TGT.kind = 'pos', TGT.id = 'route', TGT.x = r.x, TGT.z = r.z, TGT.y = isFinite(r.y) ? r.y : groundAt(r.x, r.z), TGT.h = 3, TGT) : null; }
@@ -270,11 +551,32 @@ function quest() {
     if (j.kind === 'deliver') { const n = npcDef(j.target); Q.text = '把包裹交給' + (n ? n.name : '收件人'); Q.target = targetOf('npc', j.target); }
     else if ((j.have | 0) >= j.need) { Q.text = '差事已成，回順水鏢局交差'; Q.target = targetOf('npc', 'awu'); }
     else { Q.progress = [j.have | 0, j.need]; Q.text = (J ? J.text.replace(/。$/, '') : '') + '（' + (j.have | 0) + '/' + j.need + '）'; const z = (W.zones || []).find(q => q.id === (J && J.at)); Q.target = z ? (TGT.kind = 'pos', TGT.id = z.id, TGT.x = z.x, TGT.z = z.z, TGT.y = groundAt(z.x, z.z, 'z:' + z.id), TGT.h = 3, TGT) : null; }
+    Q.text += taskLines();
     return Q;
   }
   Q.title = '拜入雲夢・' + MAIN[9].t; Q.text = MAIN[9].x; Q.target = null; Q.hidden = !!ST.flags.freeHide;
+  const tl = taskLines(); if (tl) { Q.text += tl; Q.hidden = false; }
   return Q;
 }
+// [realms] active 鎮上差事 / 兵器百解 lesson lines under the tracker text
+function taskNeedText(T) {
+  if (T.hunt) { const a = ST.tasks[T.id]; return '野兔 ' + Math.min(T.hunt, (a && a.have) | 0) + '/' + T.hunt; }
+  const o = []; for (const k in T.need) o.push((k === 'flower' ? '花草' : iname(k)) + ' ' + Math.min(T.need[k], k === 'flower' ? flowerCount() : has(k)) + '/' + T.need[k]); return o.join('、');
+}
+function taskLines() {
+  let s = '';
+  for (const T of TASKS) if (ST.tasks[T.id]) s += '\n差事・' + T.name + '　' + taskNeedText(T) + (taskReady(T) ? '　✓' : '');
+  if (LS.on >= 0) { const L = LESSONS[LS.on]; s += '\n兵器百解・' + L.n + '　' + Math.min(L.goal, LS.n) + '/' + L.goal + (L.limit ? '　' + Math.max(0, Math.ceil(LS.left)) + ' 息' : ''); }
+  return s;
+}
+function nearestGiver() {          // sub-step a: an open task to hand in, else the nearest giver who has one to offer, else the board
+  let best = null, bd = 1e9;
+  for (const T of TASKS) { if (!ST.tasks[T.id] || !taskReady(T)) continue; const n = npcRec(T.giver); if (!n) continue; const d = hyp(n.x - P.x, n.z - P.z); if (d < bd) { bd = d; best = T.giver; } }
+  if (best) return best;
+  for (const T of TASKS) { if (ST.tasks[T.id] || (ST.taskCd[T.id] > 0)) continue; const n = npcRec(T.giver); if (!n) continue; const d = hyp(n.x - P.x, n.z - P.z); if (d < bd) { bd = d; best = T.giver; } }
+  return best;
+}
+function scrapSource() { const r = RLM(), sc = r ? r.state().scrap : {}; return !sc.wu ? 'wu' : !sc.ye ? 'ye' : !sc.pawn ? 'qian' : null; }
 function setStage(n, quiet) {
   n = clamp(n | 0, 0, 9); const prev = ST.main | 0; if (n === prev) return n;
   ST.main = n; save(); try { syncProps(); } catch (e) { /* records */ } XX.emit('questStage', n, prev);
@@ -307,14 +609,15 @@ function respawnLabel() {
   return ST.respawn === 'home' ? { btn: '回家', sb: '氣血歸零，魂歸故里……\n回到沈家小院，重整旗鼓。' } : { btn: '回土地廟', sb: '氣血歸零，魂歸故里……\n土地公庇佑，重整旗鼓。' };
 }
 function setTod(h) { try { if (XX.atmo && XX.atmo.set) { XX.atmo.set({ tod: h }); return; } } catch (e) { /* atmo optional */ } try { XX.debug.setTod(h); } catch (e) { /* engine */ } }
-function resetRuntime() { crateClear(); DR.on = null; DR.cue = null; try { if (dojoUp()) C.clearDummies(); } catch (e) { /* combat */ } }
+function resetRuntime() { LS.on = -1; GA.node = null; MOXA.on = false; MOXA.flee = 0; for (const n of GNODES) n.until = 0; gatherRestore(); crateClear(); DR.on = null; DR.cue = null; try { if (dojoUp()) C.clearDummies(); } catch (e) { /* combat */ } }
 // begin(isNew, {skip}) — the HUD calls this from 開始修行 / 繼續修行 before it places the player.
 // Returns {teleport, banner}: teleport → the HUD respawns the player at XX.world.spawn (the chosen start).
 function begin(isNew, opt) {
   opt = opt || {}; resetRuntime();
   const RL = XX.route && XX.route.life;
   if (isNew) {
-    ST = opt.skip ? legacy('skip') : blank('town'); modsDirty = true;
+    ST = opt.skip ? legacy('skip') : blank('town'); modsDirty = true; gatherRestore();
+    if (opt.skip) { try { if (XX.realm && XX.realm.skipStart) XX.realm.skipStart(); } catch (e) { XX.logErr('townLife.realmSkip', e); } }   // [realms] 後天 1 + 煉氣 1
     applyRespawn(); save(); recalc();
     try { if (RL && RL.begin) RL.begin(true, opt); } catch (e) { XX.logErr('townLife.routeBegin', e); }
     if (opt.skip) return { teleport: false };
@@ -330,12 +633,16 @@ function joinSect() {
   if (ST.sect) return false;
   take('letter', has('letter')); take('token', has('token'));
   ST.sect = true; setStage(9, true); ST.respawn = 'sect'; applyRespawn(); ST.flags.freeT = 0; save();
-  // [XX route] §5.4: +3 skill points, +50 靈石, flight unlocked
+  // [XX route] §5.4: +3 skill points, +50 靈石. [realms STEP 5] flight is NOT unlocked here any more (RC-8): it needs 引氣入體
+  // (T4, 62). The 入門 rite gives 《雲夢引氣訣》 and one 開脈通玄靈丹 (§6.1, §7.4).
   try { PL.skillPts = (PL.skillPts | 0) + 3; if (C.addStones) C.addStones(50); else PL.stones = (PL.stones | 0) + 50; if (C.save) C.save(); } catch (e) { XX.logErr('townLife.join', e); }
-  XX.flags.flight = true;
+  const rl = RLM(), imm = !!(rl && rl.hasImmortal());
+  XX.flags.flight = imm;
+  if (!imm) { give('pill_04', 1); try { if (rl) rl.learnXinfa('yinqi'); } catch (e) { XX.logErr('townLife.realmJoin', e); } }
   try { XX.ui.banner('拜入雲夢宗', '自此踏上仙途', 'gold'); } catch (e) { /* hud */ }
   XX.emit('joinSect');
-  setTimeout(() => toast('御劍：空中再按 Space 御劍飛行'), 2600);
+  if (!imm) { setTimeout(() => toast('長老授你《雲夢引氣訣》，並賜開脈通玄靈丹一枚'), 2600); setTimeout(() => toast('大殿東側有洗靈池——可在角色面板（B）・境界引氣入體'), 5400); }
+  else setTimeout(() => toast('御劍：空中再按 Space 御劍飛行'), 2600);
   try { XX.save.flush(); } catch (e) { /* storage */ }
   return true;
 }
@@ -361,6 +668,7 @@ function drillDone(kind) {
   const bit = kind === 'basic' ? 1 : kind === 'dodge' ? 2 : 4, nm = kind === 'basic' ? '普攻三連' : kind === 'dodge' ? '閃避' : '武技';
   if (DR.on === kind) { DR.on = null; DR.cue = null; promptOff(); }
   const fresh = !(ST.dojo & bit); ST.dojo |= bit; save();
+  if (fresh) qxp(20);                                  // [realms] s3: 20 per drill
   const r = npcRec('qin'); if (r) floatAt(P.x, P.y + 2.4, P.z, fresh ? '練成・' + nm : '再練・' + nm, '#ecd391', 1);
   toast((fresh ? '練成「' : '又練了一回「') + nm + '」' + (ST.main === 3 ? '（' + dojoCount() + '/3）' : ''));
   tbCall('emote', 'qin', 'nod');
@@ -397,7 +705,12 @@ XX.on('dodge', () => {
   if (DR.on !== 'dodge' || !DR.cue) return;
   const t = DR.cue.t; DR.cue = null; DR.wait = 1.3; promptOff(); tbCall('setAnim', 'qin', 'idle');
   try { DR.ring && DR.ring.cancel && DR.ring.cancel(); } catch (e) { /* fx */ }
-  if (t >= .25 && t <= .9) { DR.ok++; floatAt(P.x, P.y + 2.2, P.z, '好！（' + DR.ok + '/3）', '#ecd391', 1); if (DR.ok >= 3) drillDone('dodge'); }
+  const need = LS.on === 2 ? 5 : 3;
+  if (t >= .25 && t <= .9) {
+    DR.ok++; floatAt(P.x, P.y + 2.2, P.z, '好！（' + DR.ok + '/' + need + '）', '#ecd391', 1);
+    if (LS.on === 2) { lessonProgress(1); if (DR.ok >= need) { DR.on = null; DR.cue = null; promptOff(); } }     // [realms] lesson 3 身法
+    else if (DR.ok >= 3) drillDone('dodge');
+  }
   else floatAt(P.x, P.y + 2.1, P.z, '太早了', '#cfd8e8', .9);
 });
 const wantDrill = (kind, bit) => DR.on === kind || (ST.main === 3 && !(ST.dojo & bit));
@@ -420,7 +733,9 @@ const CRATE = WT.props.find(p => p.id === 'crate') || { x: -90, z: -153 };
 const CM = [];
 function crateClear() { for (const e of CM) { if (e.alive && XX.enemySys && XX.enemySys.remove) { try { XX.enemySys.remove(e); } catch (er) { /* enemies */ } } } CM.length = 0; }
 function crateTick() {
-  if (ST.main !== 5 || ST.flags.crate) { if (CM.length) crateClear(); return; }
+  if (ST.main !== 5 || ST.flags.crate) { if (CM.length && !(MOXA.flee > 0)) crateClear(); return; }
+  if (crateSuppress() && hyp(P.x - CRATE.x, P.z - CRATE.z) < 130) crateClean();        // [realms] RC-4
+  if (ST.flags.moxaLit) return;
   const k = ST.flags.crateKills | 0; if (k >= 3) return;
   let alive = 0; for (const e of CM) if (e.alive) alive++;
   if (alive || PL.dead) return;
@@ -429,21 +744,29 @@ function crateTick() {
   CM.length = 0;
   for (let i = 0; i < 3 - k; i++) {
     const a = 2.1 * i + .6, r = 4.5 + i * .6, x = CRATE.x + Math.sin(a) * r, z = CRATE.z + Math.cos(a) * r;
-    let e = null; try { e = XX.enemySys.spawn('zhuling', x, z, { lv: 1, yaw: Math.atan2(P.x - x, P.z - z) }); } catch (er) { e = null; }
+    let e = null; try { e = XX.enemySys.spawn('zhuling', x, z, { lv: 1, yaw: Math.atan2(P.x - x, P.z - z), passive: isMortalP() }); } catch (er) { e = null; }   // [realms] RC-4: passive guards for a 凡人
     if (e) { e.townCrate = true; CM.push(e); }
   }
-  if (CM.length) toast('竹靈從竹影裡竄了出來！');
+  if (CM.length) toast(isMortalP() ? '竹靈從竹影裡探出頭來，嘶嘶作響——點起艾香吧。' : '竹靈從竹影裡竄了出來！');
 }
-XX.on('playerDead', () => { if (CM.length) { crateClear(); if (ST.main === 5 && (ST.flags.crateKills | 0) < 3) { ST.flags.crateKills = 0; save(); } } if (DR.on) { DR.on = null; DR.cue = null; promptOff(); } });
+if (XX.enemySys && XX.enemySys.zonePop && XX.enemySys.zonePop.forestEdge) XX.enemySys.zonePop.forestEdge.suppress = crateSuppress;   // [realms] RC-4
+XX.on('playerDead', () => { if (LS.on >= 0) lessonFail('倒下了，回秦師父處重來'); GA.node = null; MOXA.on = false; if (CM.length) { crateClear(); if (ST.main === 5 && (ST.flags.crateKills | 0) < 3) { ST.flags.crateKills = 0; save(); } } if (DR.on) { DR.on = null; DR.cue = null; promptOff(); } });
 
 // =====================================================================================================
 // 9. kills: copper, materials, hunt jobs, crate guards
 // =====================================================================================================
 XX.on('enemyKilled', e => {
   if (!e || e.dummy) return;
+  if (e.mundane) {                                                       // [realms] 野兔: no copper; 兔皮 / 兔肉; 野兔擾田 + lesson 5 counts
+    const r = Math.random(), y = (e.y || 0) + .9;
+    if (r < .3) { give('harePelt', 1); floatAt(e.x, y + .5, e.z, iname('harePelt'), '#cfe8c0', .8); } else if (r < .6) { give('hareMeat', 1); floatAt(e.x, y + .5, e.z, iname('hareMeat'), '#cfe8c0', .8); }
+    const a = ST.tasks.r_hare; if (a && (a.have | 0) < 5) { a.have = (a.have | 0) + 1; save(); toast('野兔擾田（' + a.have + '/5）' + (a.have >= 5 ? '　回去找許大娘' : '')); }
+    if (LS.on === 4) lessonProgress(1);
+    return;
+  }
   if (e.townCrate && ST.main === 5) { ST.flags.crateKills = Math.min(3, (ST.flags.crateKills | 0) + 1); save(); if (ST.flags.crateKills >= 3) toast('竹靈已退，去取回貨箱。'); syncProps(); }
   const z = (e.zone && (W.zones || []).find(q => q.id === e.zone)) || (XX.zoneAt ? XX.zoneAt(e.x, e.z) : null);
-  const low = !!(z && z.lv && (z.lv[1] <= 6 || FOREST_Z[z.id]) && !z.safe);     // [XX route] all of 青冥林 (incl. 古林深處 / 虎嘯岩) pays copper
+  const low = !!(z && z.lv && (z.lv[1] <= 6.5 || FOREST_Z[z.id]) && !z.safe);     // [XX route] all of 青冥林 (incl. 古林深處 / 虎嘯岩) pays copper
   if (low && !e.summon) {
     const c = e.boss ? 60 : 1 + Math.floor(Math.random() * 4) + (e.elite ? 10 : 0); addCoins(c, 'kill');
     floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + .9, e.z, '銅錢 +' + c, '#f3d58a', .8);
@@ -451,12 +774,26 @@ XX.on('enemyKilled', e => {
     if (fz && !sure && Math.random() < .15) { give('herb', 1); floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + 1.8, e.z, iname('herb'), '#cfe8c0', .8); }
     const drop = DROPS[e.type]; if (drop && Math.random() < (sure ? 1 : fz ? .25 : .35)) { give(drop, 1); floatAt(e.x, (e.y || 0) + (e.h || 1.6) * .6 + 1.35, e.z, iname(drop), '#cfe8c0', .8); }
   }
+  realmDrops(e, z);
   const j = ST.job; if (j && j.kind === 'hunt' && (j.have | 0) < j.need) {
     const J = JOBS.find(q => q.id === j.id); if (!J) return;
     let ok = J.elite ? (e.elite && low) : e.type === J.type; if (ok && J.zone) ok = (e.zone || (z && z.id)) === J.zone;
     if (ok) { j.have = (j.have | 0) + 1; save(); XX.emit('townJob', j); toast(J.name + '（' + Math.min(j.have, j.need) + '/' + j.need + '）' + (j.have >= j.need ? '　回鏢局交差' : '')); }
   }
 });
+
+// [realms STEP 4] breakthrough pills / 天材地寶 from kills (realms.md §7.4); first-kill flags live in `realm.flags`
+function realmDrops(e, z) {
+  const r = RLM(); if (!r || e.summon) return;
+  const fl = r.state().flags, zid = e.zone || (z && z.id) || '', y = (e.y || 0) + (e.h || 1.6) * .6 + 2.2;
+  const drop = (id, msg) => { if (!give(id, 1)) return; floatAt(e.x, y, e.z, iname(id), '#e6d2ff', 1); toast(msg || '獲得 ' + iname(id)); };
+  if (e.type === 'shanjun' && !fl.fk_shanjun) { fl.fk_shanjun = 1; r.save(true); drop('pill_02'); drop('tr_03r', '獲得 先天無漏花（生）——需入丹煉化'); }
+  if (e.type === 'canjian' && !fl.fk_canjian) { fl.fk_canjian = 1; r.save(true); drop('pill_03'); }
+  if (e.type === 'hanjiao' && e.elite && Math.random() < .08) drop('pill_03');
+  if (e.elite && (zid === 'north' || zid === 'coldPool') && Math.random() < .04) drop('pill_04');
+  if (e.type === 'gumu' && Math.random() < .08) drop('tr_02');
+  if (e.type === 'bingpo' && e.elite && Math.random() < .1) drop('tr_04');
+}
 
 // =====================================================================================================
 // 10. dialogs (content). Each builder returns a dialog object for XX.ui.talk (80-hud.js renders it).
@@ -483,7 +820,12 @@ function sellCols(id, after, filter) {
 }
 function deliverCh(id, after) {
   const j = ST.job; if (!j || j.kind !== 'deliver' || j.target !== id || !has('parcel')) return null;
-  return ch('交付鏢局包裹', () => { take('parcel', has('parcel')); const J = JOBS.find(q => q.id === j.id), rw = J ? J.reward : 12; ST.job = null; ST.jobsDone = (ST.jobsDone | 0) + 1; addCoins(rw, 'job'); save(); XX.emit('townJob', null); return after('「辛苦了，鏢局果然靠得住。」（差事完成，得 ' + rw + ' 文）'); }, { pri: true });
+  return ch('交付鏢局包裹', () => { take('parcel', has('parcel')); const J = JOBS.find(q => q.id === j.id), rw = J ? J.reward : 12; ST.job = null; ST.jobsDone = (ST.jobsDone | 0) + 1; addCoins(rw, 'job'); save(); XX.emit('townJob', null); const g = boardXp(); return after('「辛苦了，鏢局果然靠得住。」（差事完成，得 ' + rw + ' 文' + (g ? '、修為 ' + g : '') + '）'); }, { pri: true });
+}
+function boardXp() {                         // [realms] 鏢局 deliveries count as a town task (base 26; RC-6 cap 2/day after 凡人)
+  const r = RLM(); if (!r) return 0;
+  if (!payOk('board')) return 0; save();
+  return qxp(r.taskXp(26));
 }
 function restCh(price, after, label) {
   const poor = price > 0 && coins() < price;
@@ -493,6 +835,7 @@ function restCh(price, after, label) {
     PL.hp = PL.hpMax; PL.mp = PL.mpMax;
     if (price > 0) {   // inn: the time jumps to the next 08:00 or 18:00
       let tod = 12; try { tod = S.tod; } catch (e) { tod = 12; }
+      if (!(tod >= 8 && tod < 18)) newDay();       // [realms] sleeping to the morning starts a new in-game day (daily stock / RC-6)
       const toDusk = tod >= 8 && tod < 18, fn = () => { try { if (XX.atmo && XX.atmo.preset) XX.atmo.preset(toDusk ? 'dusk' : 'morning'); } catch (e) { /* atmo */ } setTod(toDusk ? 18 : 8); };
       if (XX.ui.fade) XX.ui.fade(1100, fn); else fn();
       return after('一覺睡到' + (toDusk ? '黃昏' : '天明') + '，氣血與內力都回滿了。');
@@ -534,15 +877,18 @@ const D = {
   },
   elder(msg) {
     const m = ST.main, d = base('elder');
+    const rr = RLM(), houtian = !rr || rr.state().m.r >= 1 || !!rr.state().i;     // [realms] §3.5: the 薦書 needs 後天境
     d.text = msg || (m < 2 ? '先回家把行囊帶上，再來見我。'
       : m === 2 ? '雲夢宗六十年一開山門，凡有靈根者皆可登階求道。你自小筋骨不凡……可仙途凶險。先到青竹武館隨秦師父練熟拳腳，再替鎮上辦一件事，我便修書一封，薦你上山。'
         : m === 3 ? '武館就在中洲，過小西橋便是。秦師父的話，要聽。'
           : m < 7 ? '鏢局阿武那邊的事，辦妥了再來見我。'
-            : m === 7 ? '去吧。舊山道早年崩塌了，得出西柵門，穿過青冥林，到天梯腳的問道坪。那裡有接引弟子，把薦書交給她，再登千級天梯。'
+            : m === 7 ? (houtian ? '好，好！內力已成，竹林裡的東西再也奈何不了你。薦書在此。\n舊山道早年崩塌了，得出西柵門，穿過青冥林，到天梯腳的問道坪。那裡有接引弟子，把薦書交給她，再登千級天梯。'
+              : '林中妖物，凡人刀劍傷它不得。你先修出內力，破入後天境，我再修書薦你上山。')
               : m === 8 ? '薦書收好，莫要弄丟了。'
                 : '沈家出了個仙師，祖宗面上有光。');
-    if (m === 2) setStage(3);
-    if (m === 7) { give('letter', 1); setStage(8, true); toast('獲得「薦書」'); toast('主線・' + MAIN[8].t + '：' + MAIN[8].x); }
+    if (m === 2) { setStage(3); qxp(20); }
+    if (m === 7 && houtian) { give('letter', 1); setStage(8, true); toast('獲得「薦書」'); toast('主線・' + MAIN[8].t + '：' + MAIN[8].x); }
+    if (m === 7 && !houtian) d.choices.push(ch('請教修行', () => D.elder('鎮上的差事、武館的兵器百解、草坡上的野兔，都是磨練。凡人境十級，根基方穩。內功心法嘛……秦師父見多識廣，你問問他，有沒有殘缺的秘籍可以湊。')));
     d.choices.push(ch('問雲夢宗', () => D.elder('雲夢宗在雲海之上，宗門前有千級天梯，攔路的都是各地來求仙的好手。修仙之人以靈石為貨，與我們凡人用的銅錢不同。入了宗門，可別忘了鎮上的鄉親。')));
     return d;
   },
@@ -556,15 +902,32 @@ const D = {
     d.choices.push(ch(lab('basic', 1, '普攻三連'), () => { startDrill('basic'); return null; }, { pri: m === 3 && !(ST.dojo & 1) }));
     d.choices.push(ch(lab('dodge', 2, '閃避'), () => { startDrill('dodge'); return null; }, { pri: m === 3 && !!(ST.dojo & 1) && !(ST.dojo & 2) }));
     d.choices.push(ch(lab('skill', 4, '武技'), () => { startDrill('skill'); return null; }, { pri: m === 3 && (ST.dojo & 3) === 3 && !(ST.dojo & 4) }));
+    {                                                                    // [realms] 兵器百解 lessons + 吐納心法 from 3 殘頁
+      const back = t => D.qin(t), r = RLM(), nl = nextLesson(), lvOk = mLv() >= 3 || mR() >= 1;
+      if (r && m >= 4 && nl >= 0) {
+        const L = LESSONS[nl], on = LS.on >= 0;
+        d.choices.unshift(ch('兵器百解・' + L.n, () => { if (LS.on >= 0) return back('先把手上這一課練完。'); if (!(mLv() >= 3 || mR() >= 1)) return back('根基太淺，先去鎮上做些差事、獵幾隻野兔，到凡人境三級再來。'); startLesson(nl); return null; },
+          { pri: lvOk && !on, note: on ? '練習中' : '第 ' + (nl + 1) + '/5 課', disabled: on || !lvOk, reason: on ? '練習中' : '需凡人境三級' }));
+      }
+      if (r && !r.hasXinfa('tuna') && (has('it_38') > 0 || (ST.main === 7 && mLv() >= 10))) {
+        const n = has('it_38'), ok = n >= 3 && (mLv() >= 10 || mR() >= 1);
+        d.choices.unshift(ch('呈上秘籍殘頁', () => {
+          if (!(has('it_38') >= 3)) return back('三張殘頁缺一不可。鎮上吳貨郎、葉郎中常收些舊貨，當鋪錢朝奉手上也有一張。');
+          if (!(mLv() >= 10 || mR() >= 1)) return back('根基未穩，心法練了反傷經脈。到凡人境十級再來。');
+          take('it_38', 3); r.learnXinfa('tuna'); toast('習得《吐納心法》'); toast('習得「小周天吐納」');
+          return back('三頁拼得上——是《吐納心法》！口訣我替你補全了。\n盤膝打坐〔Z〕，引氣入丹田，積滿十縷，便是你的第一口內力。');
+        }, { pri: ok, note: '殘頁 ' + Math.min(3, n) + '/3', disabled: !ok, reason: n < 3 ? '殘頁不足三張' : '需凡人境十級' }));
+      }
+    }
     d.choices.push(ch('請教心得', () => D.qin('普攻打到第三下最重，收招時可以接武技。敵人蓄勢時地上會有紅光，那時候閃，便是瞬步無傷。')));
     return d;
   },
   awu(msg) {
     const m = ST.main, d = base('awu');
-    if (m === 4) setStage(5);
+    if (m === 4) { setStage(5); qxp(10); if (!has('moxa') && !ST.flags.moxaLit) { give('moxa', 1); toast('獲得「驅妖艾香」'); } }     // [realms] §3.5
     const mm = ST.main;
     d.text = msg || (mm < 4 ? '鏢局只接正經生意。小兄弟要找差事，先把武館的功夫練熟。'
-      : mm === 5 ? '前日吳貨郎出西柵門進林口收山貨，被竹靈驚了，貨箱落在林口竹叢邊。你去把貨箱取回來——竹靈怕的是刀，不是人。'
+      : mm === 5 ? '前日吳貨郎出西柵門進林口收山貨，被竹靈驚了，貨箱落在林口竹叢邊。你去把貨箱取回來。\n林口的竹靈刀槍不入，凡人傷它不得。拿這束驅妖艾香去，點起來牠們自會退開。'
         : mm === 6 ? '貨箱交給南渡口的老船夫，他今晚就要裝船。'
           : jobLine());
     if (mm >= 6) addJobChoices(d, t => D.awu(t));
@@ -572,6 +935,8 @@ const D = {
   },
   xu(msg) {
     const d = base('xu', msg || '歇一晚再走，客房能養足精神。'), dc = deliverCh('xu', t => D.xu(t)); if (dc) d.choices.push(dc);
+    addTaskChoices(d, 'xu', t => D.xu(t));
+    if (has('hareMeat') >= 3) d.choices.push(ch('三份兔肉換一桌酒菜', () => { if (!take('hareMeat', 3)) return D.xu('兔肉不夠三份。'); addBuff('food'); return D.xu('紅燒野兔，香！這桌算我的。（酒足飯飽：氣血回復 +30%，十分鐘）'); }, { note: '兔肉 ' + has('hareMeat') + '/3' }));
     d.choices.push(restCh(PRICE.rest, t => D.xu(t), '住店歇息'));
     d.choices.push(ch('來一份酒菜', () => { if (!pay(PRICE.food)) return D.xu('銅錢不夠。'); addBuff('food'); return D.xu('熱騰騰的酒菜下肚，渾身都暖了。（酒足飯飽：氣血回復 +30%，十分鐘）'); }, { note: pr(PRICE.food), disabled: coins() < PRICE.food, reason: '銅錢不足' }));
     d.choices.push(saveCh(t => D.xu(t)));
@@ -588,6 +953,7 @@ const D = {
       d.choices.push(ch('淬鍊快意刀・+' + (up + 1), () => { if (!(has('it_25') > 0 && coins() >= price)) return D.zhou('需要精鐵淬火石和 ' + price + ' 文。'); take('it_25'); pay(price); ST.up.eq_wp_01 = up + 1; if (ST.gear.blade && ST.gear.blade.id === 'eq_wp_01') ST.gear.blade.up = up + 1; save(); recalc(); return D.zhou('刀身淬了一層青光。（精鋼快意刀 +' + (up + 1) + '，外功再 +6）'); },
         { note: '淬火石＋' + pr(price), disabled: !ok, reason: has('it_25') ? '銅錢不足（需 ' + price + ' 文）' : '需要精鐵淬火石' }));
     }
+    addTaskChoices(d, 'zhou', t => D.zhou(t));
     d.choices.push(buyCh('it_25', PRICE.it_25, t => D.zhou(t)));
     d.choices.push(buyCh('it_43', PRICE.it_43, t => D.zhou(t)));
     if (hasBlade && !(ST.gear.blade && ST.gear.blade.id === 'eq_wp_01')) d.choices.push(ch('佩上快意刀', () => { equip('blade', 'eq_wp_01'); return D.zhou('刀已上身。'); }));
@@ -597,6 +963,13 @@ const D = {
     const d = base('ye', msg || '金創散能應急，聚氣散也有備貨。'), dc = deliverCh('ye', t => D.ye(t)); if (dc) d.choices.push(dc);
     const ft = ST.flags.freeHealT, hurt = PL.hp < PL.hpMax * .3, freeOk = hurt && (ft == null || XX.time - ft > 600 || XX.time < ft);   // 懸壺濟世: once per 10 min (XX.time restarts per session)
     if (hurt) d.choices.push(ch('懸壺濟世（免費救治）', () => { if (!freeOk) return D.ye('剛替你治過，傷藥也得省著用。'); ST.flags.freeHealT = XX.time; save(); try { C.healPlayer(PL.hpMax, true); } catch (e) { PL.hp = PL.hpMax; } return D.ye('傷口敷好了。年輕人，別逞強。'); }, { pri: true, disabled: !freeOk, reason: '十分鐘內只救治一次' }));
+    addTaskChoices(d, 'ye', t => D.ye(t));
+    {                                                                    // [realms] 易筋鍛骨丹 / 百年老山野參: one a day each
+      const back = t => D.ye(t), lv = mLv(), r0 = mR();
+      if (r0 === 0 && lv >= 10) { const left = stockLeft('pill_01', 1), poor = coins() < PRICE.pill_01; d.choices.push(ch('買易筋鍛骨丹', () => { if (stockLeft('pill_01', 1) < 1) return back('今日的丹藥賣完了，明日請早。'); if (!pay(PRICE.pill_01)) return back('銅錢不夠。'); useStock('pill_01', 1); give('pill_01'); return back('易筋鍛骨丹，衝關時服下，筋骨自開。（角色面板衝關時勾選服用）'); }, { note: pr(PRICE.pill_01) + '　今日餘 ' + left, disabled: poor || left < 1, reason: left < 1 ? '今日已售罄' : '銅錢不足（需 ' + PRICE.pill_01 + ' 文）' })); }
+      if (r0 >= 1 || lv >= 10) { const left = stockLeft('tr_02', 1), poor = coins() < PRICE.tr_02; d.choices.push(ch('買百年老山野參', () => { if (stockLeft('tr_02', 1) < 1) return back('老參難得，一天只出一支。'); if (!pay(PRICE.tr_02)) return back('銅錢不夠。'); useStock('tr_02', 1); give('tr_02'); return back('百年的老參，服下可添內力。'); }, { note: pr(PRICE.tr_02) + '　今日餘 ' + left, disabled: poor || left < 1, reason: left < 1 ? '今日已售罄' : '銅錢不足（需 ' + PRICE.tr_02 + ' 文）' })); }
+    }
+    if (has('tr_03r')) { const poor = coins() < PRICE.refine; d.choices.push(ch('煉化先天無漏花', () => { if (!take('tr_03r')) return D.ye('……'); if (!pay(PRICE.refine)) { give('tr_03r'); return D.ye('煉丹的炭火錢，三十文。'); } give('tr_03'); return D.ye('這花得用文火慢煨……好了，藥性已化開。後天境參悟過先天功的人服下，可添兩縷先天真氣。'); }, { pri: true, note: pr(PRICE.refine), disabled: poor, reason: '銅錢不足（需 30 文）' })); }     // [realms STEP 4] §7.4
     d.choices.push(buyCh('pill_11', PRICE.pill_11, t => D.ye(t)));
     d.choices.push(buyCh('pill_12', PRICE.pill_12, t => D.ye(t)));
     d.choices.push(buyCh('pill_13', PRICE.pill_13, t => D.ye(t)));
@@ -609,12 +982,14 @@ const D = {
     const back = t => D.wu(t);
     d.cols = [{ head: '買', items: [buyCh('ration', PRICE.ration, back), buyCh('it_25', PRICE.it_25, back), buyCh('eq_rb_01', PRICE.eq_rb_01, back, { disabled: coins() < PRICE.eq_rb_01 || has('eq_rb_01') > 0, reason: has('eq_rb_01') ? '已有一套' : '銅錢不足（需 90 文）' })] },
       { head: '賣', items: sellCols('wu', back, (k, it) => it.kind === 'mat' && k !== 'antiqueCoin' && k !== 'oldCoin'), none: '沒有可賣的山貨' }];
+    addTaskChoices(d, 'wu', back);
     if (has('eq_rb_01') && !(ST.gear.robe && ST.gear.robe.id === 'eq_rb_01')) d.choices.push(ch('換上粗布勁裝', () => { equip('robe', 'eq_rb_01'); return D.wu('合身！像個走江湖的了。（氣血 +90、外防 +14）'); }, { pri: true }));
     return d;
   },
   lian(msg) {
     const d = base('lian', msg || '客官喝茶還是聽故事？北邊山上的事，我這兒聽得最多。');
     d.choices.push(ch('來一壺清茶', () => { if (!pay(PRICE.tea)) return D.lian('銅錢不夠。'); addBuff('tea'); return D.lian('雨前的清茶，喝了耳聰目明。（清茶醒神：內力回復 +15%，五分鐘）'); }, { note: pr(PRICE.tea), disabled: coins() < PRICE.tea, reason: '銅錢不足' }));
+    addTaskChoices(d, 'lian', t => D.lian(t));
     const next = RUMORS.find(r => !ST.flags['ru_' + r.id]);
     d.choices.push(ch('打聽傳聞', () => { if (!next) return D.lian('新鮮事都說給你聽了，改日再來。'); if (!pay(PRICE.rumor)) return D.lian('銅錢不夠。'); ST.flags['ru_' + next.id] = 1; save(); mkT = -1; toast('輿圖上標記了「' + next.name + '」'); return D.lian(next.line + '\n（輿圖上標記了「' + next.name + '」）'); },
       { note: next ? pr(PRICE.rumor) : '已聽完', disabled: !next || coins() < PRICE.rumor, reason: next ? '銅錢不足' : '沒有新傳聞了' }));
@@ -627,17 +1002,25 @@ const D = {
     const st = PL.stones | 0;
     d.choices.push(ch('以靈石兌銅錢（1 → 20 文）', () => { if ((PL.stones | 0) < 1) return D.qian('仙家的靈石，你身上可沒有。'); try { if (C.addStones) C.addStones(-1); else PL.stones--; } catch (e) { PL.stones = Math.max(0, (PL.stones | 0) - 1); } addCoins(20, 'exchange'); return D.qian('一塊靈石，二十文，童叟無欺。（不收銅錢換回靈石）'); }, { note: '靈石 ' + st, disabled: st < 1, reason: '沒有靈石' }));
     if (st >= 5) d.choices.push(ch('兌五塊靈石（→ 100 文）', () => { if ((PL.stones | 0) < 5) return D.qian('不夠五塊。'); try { C.addStones(-5); } catch (e) { PL.stones -= 5; } addCoins(100, 'exchange'); return D.qian('五塊靈石，一百文。'); }, { note: '靈石 ' + st }));
+    { const r = RLM(), sc = r ? r.state().scrap : null;                // [realms] the third 殘頁
+      if (sc && !sc.pawn && (ST.main >= 7 || has('it_38'))) {
+        const poor = coins() < 60;
+        d.choices.push(ch('買下那張殘頁', () => { if (sc.pawn) return back('已經給你了。'); if (!pay(60)) return back('六十文，少一文都不行。'); sc.pawn = 1; r.save(true); give('it_38'); return back('前朝流出的武功殘頁，識貨。（獲得 武林秘籍殘頁）'); }, { note: pr(60), disabled: poor, reason: '銅錢不足（需 60 文）' }));
+        if (has('antiqueCoin')) d.choices.push(ch('以前朝古錢換殘頁', () => { if (sc.pawn || !take('antiqueCoin')) return back('……'); sc.pawn = 1; r.save(true); give('it_38'); return back('古錢換殘頁，你不吃虧。（獲得 武林秘籍殘頁）'); }, { note: '前朝古錢' }));
+      }
+    }
     d.cols = [{ head: '典當', items: sellCols('qian', back, (k, it) => it.kind !== 'quest'), none: '沒有可典當的東西' }];
     return d;
   },
   xubo(msg) {
     const d = base('xubo', msg || '上炷香，走夜路也安心些。');
     d.choices.push(incenseCh(t => D.xubo(t)));
+    d.choices.push(buyCh('it_44', PRICE.it_44, t => D.xubo(t)));        // [realms] 安神靜氣紫檀線香
     d.choices.push(ch(ST.respawn === 'temple' ? '已設土地廟為歸處　✓' : '設為歸處（倒下時回到這裡）', () => { setRespawn('temple'); return D.xubo('土地公記下你了。往後若有閃失，魂魄自會回到廟前。'); }, { disabled: ST.respawn === 'temple', reason: '已是歸處' }));
     if (ST.respawn === 'temple') d.choices.push(ch(ST.sect ? '改回宗門為歸處' : '改回家中為歸處', () => { setRespawn(ST.sect ? 'sect' : 'home'); return D.xubo('好，好。'); }));
     return d;
   },
-  xuDaniang(msg) { const d = base('xuDaniang', msg || (ST.flags.p_vegPlot ? '艾草拿去給葉郎中，他用得上。' : '菜畦旁有幾株艾草，郎中用得上。')); const dc = deliverCh('xuDaniang', t => D.xuDaniang(t)); if (dc) d.choices.push(dc); return d; },
+  xuDaniang(msg) { const d = base('xuDaniang', msg || (ST.flags.p_vegPlot ? '艾草拿去給葉郎中，他用得上。' : '菜畦旁有幾株艾草，郎中用得上。')); const dc = deliverCh('xuDaniang', t => D.xuDaniang(t)); if (dc) d.choices.push(dc); addTaskChoices(d, 'xuDaniang', t => D.xuDaniang(t)); return d; },
   linDaniang(msg) { const d = base('linDaniang', msg || (ST.flags.p_basket ? '路上買點吃的，別餓著。' : '竹籃裡的銅錢，是替你留的。')); const dc = deliverCh('linDaniang', t => D.linDaniang(t)); if (dc) d.choices.push(dc); return d; },
   ashun(msg) { return base('ashun', msg || (ST.flags.p_waterJar ? '朝奉說那是古錢嗎？哇！' : '水缸邊撿到一枚舊錢，你拿去問問朝奉吧！')); },
   zhao(msg) {
@@ -650,7 +1033,7 @@ const D = {
   boatman(msg) {
     const m = ST.main, d = base('boatman');
     if (m === 6 && has('crate')) {
-      take('crate', has('crate')); addCoins(30, 'quest'); setStage(7, true); toast('交付貨箱，獲得 30 文'); toast('主線・' + MAIN[7].t + '：' + MAIN[7].x);
+      take('crate', has('crate')); addCoins(30, 'quest'); setStage(7, true); qxp(60); toast('交付貨箱，獲得 30 文'); toast('主線・' + MAIN[7].t + '：' + MAIN[7].x);
       d.text = msg || '好，貨我收了。……你要上山？那得先找族長要薦書。';
     } else d.text = msg || (m < 6 ? '要過河？兩文錢，北碼頭到南渡口。' : '雲海上起風了，船得早些靠岸。');
     const dc = deliverCh('boatman', t => D.boatman(t)); if (dc) d.choices.push(dc);
@@ -693,12 +1076,14 @@ function addJobChoices(d, back) {
   }
   if (ST.main < 7) return;
   for (const J of JOBS) {
-    d.choices.push(ch((J.kind === 'deliver' ? '送件・' : '獵妖・') + J.name, () => takeJob(J.id) ? back('「' + J.name + '」交給你了。' + J.text) : back('接不了。'), { note: '+' + pr(J.reward) + (J.item ? '＋丹' : '') }));
+    const lock = J.kind === 'hunt' && isMortalP();       // [realms] 凡人 cannot hurt 妖物
+    d.choices.push(ch((J.kind === 'deliver' ? '送件・' : '獵妖・') + J.name, () => takeJob(J.id) ? back('「' + J.name + '」交給你了。' + J.text) : back('接不了。'), { note: lock ? '需後天境' : '+' + pr(J.reward) + (J.item ? '＋丹' : ''), disabled: lock, reason: '需後天境：凡人傷不得妖物' }));
   }
 }
 function takeJob(id) {
   if (ST.job || ST.main < 7) return false;
   const J = JOBS.find(q => q.id === id); if (!J) return false;
+  if (J.kind === 'hunt' && isMortalP()) return false;
   ST.job = J.kind === 'deliver' ? { id, kind: 'deliver', target: J.target, need: 1, have: 0, reward: J.reward, item: 'parcel' } : { id, kind: 'hunt', target: J.type || 'elite', need: J.need, have: 0, reward: J.reward };
   if (J.kind === 'deliver') give('parcel', 1);
   save(); XX.emit('townJob', ST.job); return true;
@@ -719,7 +1104,7 @@ function bagDlg(msg) {
   for (const k in ST.bag) {
     const it = ITEMS[k]; if (!it) continue;
     const eq = (ST.gear.blade && ST.gear.blade.id === k) || (ST.gear.robe && ST.gear.robe.id === k);
-    const verb = it.kind === 'pill' ? '服用' : it.kind === 'use' ? '使用' : (it.kind === 'blade' || it.kind === 'robe') ? (eq ? '已裝備' : '裝備') : '';
+    const verb = it.kind === 'pill' || it.kind === 'treasure' ? '服用' : it.kind === 'use' ? '使用' : (it.kind === 'blade' || it.kind === 'robe') ? (eq ? '已裝備' : '裝備') : '';
     items.push(ch((verb ? verb + '・' : '') + it.name, () => bagDlg(verb && !eq ? useItem(k) : it.desc || it.name), { note: '×' + has(k), small: it.desc && !verb ? '' : '', disabled: false }));
   }
   d.cols = [{ head: '物品', items, none: '行囊空空' }];
@@ -751,7 +1136,7 @@ const PROPS = {
       if (!ST.sect && (ST.main | 0) < 1) { toast('先去跟沈嬸說一聲吧。'); return; }
       give('woodSword'); give('pill_11', 2); give('oldIron'); addCoins(12, 'woodshed'); equip('blade', 'woodSword'); takeProp('woodshed');
       toast('取得 木劍、止血金創散 ×2、舊鐵料、12 文'); toast('木劍已佩上（外功 +4）');
-      if (ST.main <= 1) setStage(2);
+      if (ST.main <= 1) { setStage(2); qxp(10); }        // [realms] §3.5 quest 修為: s1 10
     }
   },
   vegPlot: { label: () => '查看菜畦', act() { if (ST.flags.p_vegPlot) return; give('herb', 2); takeProp('vegPlot'); toast('採了兩株艾草'); } },
@@ -761,18 +1146,19 @@ const PROPS = {
   incense: { label: () => '上香', act() { XX.emit('townTalk', 'incense'); try { XX.ui.talk({ id: 'incense', seal: '香', name: '土地廟・香爐', title: '', coins: coins(), text: '香爐裡積了厚厚一層香灰。', choices: [incenseCh(t => ({ id: 'incense', seal: '香', name: '土地廟・香爐', coins: coins(), text: t, choices: [] }))] }); } catch (e) { XX.logErr('townLife.incense', e); } } },
   northPier: { label: () => '北碼頭・搭渡船', act() { XX.emit('townTalk', 'northPier'); try { XX.ui.talk({ id: 'northPier', seal: '渡', name: '北碼頭', title: '', coins: coins(), text: '小船靠在石階下，船家在南渡口。坐一趟兩文錢。', choices: [ferryCh('south', t => ({ id: 'northPier', seal: '渡', name: '北碼頭', coins: coins(), text: t, choices: [] }))] }); } catch (e) { XX.logErr('townLife.pier', e); } } },
   crate: {
-    label: () => '取回貨箱',
+    label: () => (ST.main === 5 && !ST.flags.moxaLit && has('moxa') && (ST.flags.crateKills | 0) < 3 ? '點燃艾香' : '取回貨箱'),
     act() {
       if (ST.main !== 5) { toast('一只破了角的貨箱。'); return; }
-      if ((ST.flags.crateKills | 0) < 3) { toast('竹靈還在附近！'); return; }
-      give('crate'); ST.flags.crate = 1; give('pill_12'); takeProp('crate'); setStage(6, true);
+      if (!ST.flags.moxaLit && has('moxa') && (ST.flags.crateKills | 0) < 3) { lightMoxa(); return; }     // [realms] 〔F〕點燃艾香 (2 s)
+      if (!ST.flags.moxaLit && (ST.flags.crateKills | 0) < 3) { toast('竹靈還在附近！'); return; }
+      give('crate'); ST.flags.crate = 1; give('pill_12'); takeProp('crate'); setStage(6, true); qxp(80);
       toast('取回貨箱，獲得少林小還丹'); toast('主線・' + MAIN[6].t + '：' + MAIN[6].x);
     }
   },
   well: { label: () => '查看水井', act() { toast('井水清涼，映著一方灰白的天。'); } }
 };
 function propOff(p) {
-  if (p.id === 'crate') return ST.main !== 5 || !!ST.flags.crate || (ST.flags.crateKills | 0) < 3;
+  if (p.id === 'crate') return ST.main !== 5 || !!ST.flags.crate || (!ST.flags.moxaLit && !has('moxa') && (ST.flags.crateKills | 0) < 3) || MOXA.on;
   if (p.id === 'woodshed' && !ST.sect && (ST.main | 0) < 1) return true;   // [L5] 沈嬸 sends you there first
   if (/^(woodshed|vegPlot|basket|waterJar)$/.test(p.id)) return !!ST.flags['p_' + p.id];
   if (p.id === 'northPier') { if (RIDE.on && performance.now() - RIDE.t > 6000) RIDE.on = false; return RIDE.on; }
@@ -817,7 +1203,7 @@ XX.on('townReady', () => { try { bindAll(); syncProps(); } catch (e) { XX.logErr
 // =====================================================================================================
 // 12. ticks: buffs, crate, dojo, drills, rumours visited, free-stage timer, B-late rebind
 // =====================================================================================================
-let slowT = 0, buffSaveT = 0;
+let slowT = 0, buffSaveT = 0, lastTod = null, forestT = -99;
 XX.reg('tick', function townLifeTick(dt) {
   if (!ST) return;
   if (XX.state === 'play' && dt > 0) {
@@ -825,15 +1211,21 @@ XX.reg('tick', function townLifeTick(dt) {
     if (gone) { save(); recalc(); }
     if ((buffSaveT += dt) > 10) { buffSaveT = 0; if (Object.keys(ST.buffs).length) save(); }
     drillTick(dt);
+    gatherTick(dt); moxaTick(dt); lessonTick(dt);                        // [realms]
+    for (const k in ST.taskCd) { ST.taskCd[k] -= dt; if (ST.taskCd[k] <= 0) delete ST.taskCd[k]; }
+    ST.pt = (ST.pt || 0) + dt;
+    { let t = 12; try { t = S.tod; } catch (e) { t = 12; } if (isFinite(t)) { if (lastTod != null && lastTod - t > 12) newDay(); lastTod = t; } }
   }
   slowT -= dt; if (slowT > 0) return; slowT = .25;
   if (XX.state !== 'play' && XX.state !== 'paused') return;
-  crateTick(); dojoTick(); syncProps();
+  crateTick(); dojoTick(); syncProps(); gatherSync();
   if (regSrc !== 'town' && TB()) bindAll();
   for (const r of RUMORS) if (ST.flags['ru_' + r.id] && !ST.flags['rv_' + r.id] && hyp(P.x - r.x, P.z - r.z) < 25) { ST.flags['rv_' + r.id] = 1; save(); mkT = -1; toast('尋得傳聞之地・' + r.name); }
   if (ST.main === 9 && !ST.flags.freeHide && XX.state === 'play') { ST.flags.freeT = (ST.flags.freeT || 0) + .25; if (ST.flags.freeT > 600 || (XX.zone && XX.zone.id === 'sect' && ST.flags.freeT > 30)) {   /* [XX route] joining happens on the plaza: show it a while first */ ST.flags.freeHide = 1; save(); } }
 }, 'townLifeTick');
-XX.onReady(function townLifeInit() { bindAll(); syncProps(); applyRespawnIfPlaying(); }, 'townLifeInit');
+XX.onReady(function townLifeInit() { bindAll(); syncProps(); applyRespawnIfPlaying(); gatherInit(); if (XX.enemySys && XX.enemySys.zonePop && XX.enemySys.zonePop.forestEdge) XX.enemySys.zonePop.forestEdge.suppress = crateSuppress; }, 'townLifeInit');
+// [realms] a 凡人 walking into 青冥林 is warned once a minute
+XX.on('enterZone', z => { if (!z || !FOREST_Z[z.id] || XX.state !== 'play' || !isMortalP() || XX.time - forestT < 60) return; forestT = XX.time; toast('青冥林・妖物橫行'); toast('凡人之軀傷不得妖物，先練出內力再來。'); });
 function applyRespawnIfPlaying() { if (XX.state === 'play') applyRespawn(); }
 
 // =====================================================================================================
@@ -850,6 +1242,9 @@ XX.townLife = {
   crateMobs: () => CM.slice(), board: () => { try { XX.ui.talk(boardDialog()); return true; } catch (e) { return false; } },
   prop: id => { const A = PROPS[id]; if (!A) return false; XX.emit('townTalk', id); A.act(); syncProps(); return true; },
   load: loadState, save, bindAll, source: () => regSrc,
+  // [realms] the mortal stage
+  tasks: TASKS, takeTask, handTask, lessons: LESSONS, startLesson, lesson: () => ({ on: LS.on, n: LS.n, left: LS.left, m: LQE.m, r: LQE.r }), lessonsDone,
+  gatherNodes: () => GNODES, startGather, gathering: () => !!GA.node, lightMoxa, moxa: () => ({ on: MOXA.on, flee: MOXA.flee }), newDay,
   // test helper: click the dialog button whose label contains `text` (the real HUD button)
   pick(text) {
     const bs = document.querySelectorAll('#xhTalk.on button'); for (const b of bs) { if (b.textContent.indexOf(text) >= 0) { b.click(); return true; } }

@@ -849,24 +849,30 @@ for (const p of EXP_PATHS) {
 }
 sites.push(site('lanSword', 'lanternPath', '劍冢道燈列', 112, 28, 46 + LIFT, 0, 0, { path: 'swordRoad', pts: EXP_PATH.swordRoad.pts, w: EXP_PATH.swordRoad.w, offset: 3.2, spacing: 14, both: false }));
 
+// [realms STEP 4] zone `lv` = float power range P [p0, p1] (realms.md §7.1); spawn P uniform in it, night +0.5 (70)
 const zones = [
   { id: 'sect', name: '雲夢宗', kind: 'safe', x: 0, z: 0, r: 52, lv: [1, 1], safe: true, prio: 5 },
   { id: 'town', name: '煙雨鎮', kind: 'town', x: -4, z: -284, r: 92, lv: [1, 1], safe: true, prio: 5 },
   { id: 'camp', name: '問道坪', kind: 'safe', x: -66, z: -160, r: 18, lv: [1, 1], safe: true, prio: 6 },
-  { id: 'tianti', name: '千級天梯', kind: 'trial', x0: FACE.x0, z0: -172, x1: 54, z1: -52, lv: [3, 12], noSpawn: true, prio: 4 },
-  { id: 'forestEdge', name: '林口', kind: 'wild', x: -112, z: -262, r: 36, lv: [1, 3], element: 'wood', prio: 2 },
-  { id: 'den', name: '虎嘯岩', kind: 'boss', x: -284, z: -246, r: 30, lv: [8, 8], element: 'earth', arena: { x: -284, z: -246, r: 13, y: 14 }, prio: 3 },
-  { id: 'forestDeep', name: '古林深處', kind: 'wild', x: -248, z: -196, r: 48, lv: [4, 7], element: 'wood', prio: 1 },
-  { id: 'forestW', name: '青冥林', kind: 'wild', x: -190, z: -278, r: 62, lv: [2, 5], element: 'wood' },
-  { id: 'shrineWood', name: '溪西林', kind: 'wild', x: -214, z: -118, r: 42, lv: [3, 6], element: 'wood' },
-  { id: 'bamboo', name: '靈竹林', kind: 'wild', x: -118, z: -122, r: 52, lv: [3, 6], element: 'wood' },
-  { id: 'maple', name: '落霞楓谷', kind: 'wild', x: 146, z: -112, r: 74, lv: [8, 11], element: 'fire' },
-  { id: 'lake', name: '碧玉湖', kind: 'scenic', x: -116, z: 4, r: 56, lv: [4, 7], element: 'water' },
-  { id: 'coldPool', name: '寒潭', kind: 'wild', x: -84, z: 166, r: 48, lv: [10, 15], element: 'water' },
+  { id: 'tianti', name: '千級天梯', kind: 'trial', x0: FACE.x0, z0: -172, x1: 54, z1: -52, lv: [2.7, 7.9], noSpawn: true, prio: 4 },
+  { id: 'forestEdge', name: '林口', kind: 'wild', x: -112, z: -262, r: 36, lv: [2.2, 3.0], element: 'wood', prio: 2 },
+  { id: 'den', name: '虎嘯岩', kind: 'boss', x: -284, z: -246, r: 30, lv: [6.6, 6.6], element: 'earth', arena: { x: -284, z: -246, r: 13, y: 14 }, prio: 3 },
+  { id: 'forestDeep', name: '古林深處', kind: 'wild', x: -248, z: -196, r: 48, lv: [4.3, 5.8], element: 'wood', prio: 1 },
+  { id: 'forestW', name: '青冥林', kind: 'wild', x: -190, z: -278, r: 62, lv: [2.7, 4.2], element: 'wood' },
+  { id: 'shrineWood', name: '溪西林', kind: 'wild', x: -214, z: -118, r: 42, lv: [3.4, 4.9], element: 'wood' },
+  { id: 'bamboo', name: '靈竹林', kind: 'wild', x: -118, z: -122, r: 52, lv: [3.9, 5.3], element: 'wood' },
+  { id: 'maple', name: '落霞楓谷', kind: 'wild', x: 146, z: -112, r: 74, lv: [8.5, 11], element: 'fire' },
+  { id: 'lake', name: '碧玉湖', kind: 'scenic', x: -116, z: 4, r: 56, lv: [4.9, 6.4], element: 'water' },
+  { id: 'coldPool', name: '寒潭', kind: 'wild', x: -84, z: 166, r: 48, lv: [10.5, 15], element: 'water' },
   { id: 'swordRoad', name: '劍冢古道', kind: 'wild', x: 122, z: 96, r: 46, lv: [12, 16], element: 'metal' },
   { id: 'swordTomb', name: '劍冢', kind: 'boss', x: 150, z: 182, r: 44, lv: [15, 20], element: 'metal', arena: { x: 150, z: 182, r: 24, y: 70 + LIFT }, prio: 3 },
-  { id: 'north', name: '後山', kind: 'wild', x: -6, z: 150, r: 60, lv: [8, 12], element: 'earth' },
-  { id: 'pagodaE', name: '聽濤峰', kind: 'scenic', x: 112, z: 14, r: 24, lv: [1, 1], safe: true, prio: 4 }
+  { id: 'north', name: '後山', kind: 'wild', x: -6, z: 150, r: 60, lv: [9, 12], element: 'earth' },
+  { id: 'pagodaE', name: '聽濤峰', kind: 'scenic', x: 112, z: 14, r: 24, lv: [1, 1], safe: true, prio: 4 },
+  // [realms] 凡人境 hare meadows (realms.md §3.1, RC-5): the open strips between the town shelf and the town safe circle,
+  // re-probed for STEP 2 (walkable, dry, slope < .6, reachable on foot from 後街 / the 許家 farm; edges ≥ 30 m from every
+  // wild zone). Not `safe`: 70 lets only `mundane` animals stand here (the town circle stays safe for monsters).
+  { id: 'meadowE', name: '東郊草坡', kind: 'meadow', x: 72, z: -292, r: 13, lv: [1, 1], prio: 6 },
+  { id: 'meadowW', name: '西園荒地', kind: 'meadow', x: -76, z: -332, r: 9, lv: [1, 1], prio: 6 }
 ];
 const safeZone = { x: 0, z: 0, r: 52 };
 let XX_TOWN = null;
@@ -977,6 +983,12 @@ let XX_TOWN = null;
     { id: 'northPier', name: '北碼頭', kind: 'ferry', site: 'gate', x: 11, z: -213, r: 1.8 },
     { id: 'well', name: '水井', kind: 'well', site: null, x: 6, z: -296, r: 1.2 }
   ];
+  // [realms] §3.2 gather nodes (木材 枯枝堆 ×8 / 青竹 竹叢 ×7 / 花草 野花草 ×9): probed open ground (dry, slope < .45, ≥ 1.5 m from
+  // lots and buildings, off the paved paths), ≥ 6.5 m apart. Drawn by 70's primitive batch (XX.enemySys.figures), used by 85.
+  [['wood', [[64, -246], [80, -252], [62, -320], [80, -326], [-84, -316], [-72, -346], [-50.9, -292.4], [-56.7, -283.3]]],
+    ['bamboo', [[79, -276], [60, -272], [84, -302], [-86, -328], [-68, -312], [58, -338], [-82, -304]]],
+    ['herb', [[70, -262], [66, -298], [76, -312], [72, -236], [-78, -340], [-74, -322], [-58, -316], [-20, -212], [-52, -332]]]
+  ].forEach(([res, L]) => L.forEach((q, i) => props.push({ id: 'g_' + res + (i + 1), name: res === 'wood' ? '枯枝堆' : res === 'bamboo' ? '竹叢' : '野花草', kind: 'gather', res, site: null, x: q[0], z: q[1], r: 1.6 })));
   const willows = [[15.5, -236], [12.8, -248], [6.1, -280], [4.1, -292], [.6, -316], [5.3, -242], [2.7, -254], [-3.1, -282], [-7.4, -310], [-9.2, -324],
     [-4, -267.8], [-18, -268.3], [-16, -276.4], [-2, -275], [-31.2, -292], [-32, -322], [-39.4, -290], [-39.6, -318], [-20, -340], [4, -341], [-12, -365.5]];
   const boats = [

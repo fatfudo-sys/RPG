@@ -750,7 +750,7 @@ function renderFate() {
   if (gl.origin) gtx.push(gl.origin.g); if (gl.coins) gtx.push('銅錢 +' + gl.coins + ' 文');
   const l1 = h('div', null, sm); h('b', null, l1, '入世所得　'); l1.appendChild(D.createTextNode(gtx.length ? gtx.join('、') : '無'));
   const l2 = h('div', null, sm); h('b', null, l2, '命格加成　'); l2.appendChild(D.createTextNode(pv.fateLines.length ? pv.fateLines.join('，') : '無'));
-  h('div', null, sm, '起始境界：後天境・初窺門徑（Lv1）');
+  h('div', null, sm, '起始境界：' + (CR.skip ? '後天境一級・煉氣期一級（入宗時長老為你引氣入體）' : '凡人境・一級'));   // [realms] §8.5
 }
 function fateText(f) { const t = []; for (const k in f.m) t.push(HE.modText(k, f.m[k])); if (f.coins) t.push('入世得銅錢 ' + f.coins + ' 文'); return t.join('，') || '—'; }
 function facName(code) { try { const f = XX.DB && XX.DB.factionByCode && XX.DB.factionByCode[code]; return (f && f.name) || code; } catch (e) { return code; } }
@@ -1013,7 +1013,7 @@ function drawCard(cv, shot) {
     const line = (k, v) => { c.font = F('800', 15, KAI); c.fillStyle = CIN; c.fillText(k, rx, y); c.font = F('600', 15); c.fillStyle = INK2; const pb = pcy + R5 + 26 * K, wl = rw - 84 * K - (y < pb ? 2 * R5 + 52 * K : 0); y = wrapText(c, v, rx + 84 * K, y, wl, 21 * K) + 4 * K; };
     if (!mir) line('入世所得', gtx.length ? gtx.join('、') : '無');
     line('命格加成', pv.fateLines.length ? pv.fateLines.join('，') : '無');
-    line('起始境界', '後天境・初窺門徑（一級）');
+    line('起始境界', mir ? (XX.player && XX.player.realmText ? XX.player.realmText + (XX.player.realm2Text ? '・' + XX.player.realm2Text : '') : '凡人境・一級') : CR.skip ? '後天境一級・煉氣期一級' : '凡人境・一級');   // [realms] §8.5
   }
   // credit (CC BY-NC 4.0: the portrait is a render of the modified model)
   c.font = F('500', 13); c.fillStyle = INK2; c.textAlign = 'left';
