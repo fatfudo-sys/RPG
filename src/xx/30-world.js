@@ -118,7 +118,7 @@ window.XX_mask = function worldMask(m) {
       if (TW && x > TW.bbox[0] - 4 && x < TW.bbox[1] + 4 && z > TW.bbox[2] - 4 && z < TW.bbox[3] + 4 && townNear(x, z, 4)) {
         let ld = 1e9; for (const L of I.TOWN_LOTS) { if (x < L.bb[0] - 2 || x > L.bb[1] + 2 || z < L.bb[2] - 2 || z > L.bb[3] + 2) continue; const e = TW.lotDist(L.id, x, z); if (e < ld) ld = e; }
         const farm = x < -40 || x > 38;                                    // farm belts keep a lawn; the town core has none near buildings / water
-        g *= ld < 3 ? ss(1.5, 3, ld) * .4 : .4;
+        g *= ss(1.5, 3, ld) * (.52 + .20 * gnv);
         if (!farm) { const cd = TW.canalDist(x, z); g *= ss(5.5, 7.5, cd) * ss(3, 6, ld); }
         tn = 1;
         if (vegPlot && Math.abs(x - vegPlot.x) < 5.5 && Math.abs(z - vegPlot.z) < 4) { g = 0; tn = 2; }

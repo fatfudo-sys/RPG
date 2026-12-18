@@ -1218,6 +1218,7 @@ void main(){
   vW=p; vN=aNor.xyz; vAO=aNor.w; vUV=aUV; vC=aCol; vM=m; gl_Position=uVP*vec4(p,1.);
 }`;
 const FS = `${XX_SURFACE_FS}
+${STONE_FS}
 in vec3 vW; in vec3 vN; in vec2 vUV; in vec4 vC; in float vAO; flat in vec3 vM; out vec4 o;
 uniform vec4 xaLamp; uniform highp sampler2D xaTex; uniform vec4 xaP; uniform vec4 xaPl;
 void main(){
@@ -1250,10 +1251,13 @@ void main(){
   }else if(m==2){
     vec2 sc=p2>.5?vec2(.72,.36)*(1.+.25*step(.5,fract(floor(vUV.y/.36)*.37))):p1<.5?vec2(.9,.45):p1<1.5?vec2(1.4,.6):p1<2.5?vec2(1.6,3.):p1<3.5?vec2(1.25,1.25):p1<4.5?vec2(.5,2.):vec2(3.,1.6);
     float row=floor(vUV.y/sc.y); vec2 q=vec2(vUV.x/sc.x+mod(row,2.)*.5,vUV.y/sc.y); vec2 f=fract(q);
-    float jw=.03/min(sc.x,sc.y);
-    float j=smoothstep(0.,jw,f.x)*smoothstep(1.,1.-jw,f.x)*smoothstep(0.,jw*sc.x/sc.y,f.y)*smoothstep(1.,1.-jw*sc.x/sc.y,f.y);
-    c*=mix(.7,1.,j)*(.9+.18*hash12(floor(q)+3.));
-    c*=.9+.2*nz;
+    c*=.86+.25*hash12(floor(q)+3.);
+    float distStone=distance(vW,uCam);
+    vec3 axisN=vec3(0.,1.,0.);
+    c=paver(c,vUV,q,sc,distStone,axisN);
+    vec3 tangent=abs(N.y)>.85?vec3(1,0,0):normalize(cross(vec3(0,1,0),N));
+    N=normalize(N+tangent*axisN.x+cross(tangent,N)*axisN.z);
+    c*=.87+.24*nz;
     if(p1>4.5){ c=mix(c,vec3(.36,.46,.38),.35*smoothstep(.4,.8,vnoise(vW.xz*.8+vW.y*.5))); }
     if(p2>.5){                                                                                     // [XX town] canal revetment: wet below the waterline, moss band above it
       float wl=.28+.08*vnoise(vW.xz*1.3);
@@ -1351,7 +1355,8 @@ void main(){
     st=max(st,smoothstep(.62,.95,vnoise(vec2(vUV.x*7.3+p1*1.3,hy*.35)))*smoothstep(top-1.8,top-.1,hy)*.8);  // drip streaks under the coping
     c=mix(c,c*vec3(.60,.61,.60),st*.75);
     c=mix(c,c*vec3(.68,.74,.64),smoothstep(.58,.9,n2)*.6);                                             // grey-green mould patches
-    c*=.95+.07*nz; c=min(c,vec3(.86));
+    vec4 lime=mineral(vUV*.73,distance(uCam,vW)*.73);
+    c*=.92+.10*nz+.28*(lime.b-.5)-.16*(1.-lime.a); c=min(c,vec3(.86));
   }else if(m==15){                                                                                 // [XX town] WILLOW strands: fine lanceolate leaves
     float cd=distance(vW,uCam); if(ign<1.-smoothstep(1.2,3.6,cd))discard;                       // fade strands right in front of the camera
     float v=vUV.y, Lf=.085, sg=floor(v/Lf), q=fract(v/Lf), sd=mod(sg,2.)*2.-1.;
