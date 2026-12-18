@@ -1559,6 +1559,7 @@ function qInfoText() {
     }
   } catch (e) { /* api */ }
   let t = '目前：' + (QLBL[tier] || tier);
+  if (XX.atmo?.isHDR?.()) t += ' · HDR 算繪';
   try { const f = XX.fsr && XX.fsr.state(); if (f && f.on) return t + ' · 升頻 ' + (FSL[f.mode] || f.mode) + ' ' + f.w + '×' + f.h + '→' + f.ow + '×' + f.oh; else if (f && f.bad) t += ' · 升頻不可用'; } catch (e) { /* api */ }   // one short line while upscaling (the 解析度/倒影 tail wrapped over the next row)
   if (scale != null) t += ' · 解析度 ' + Math.round(scale * 100) + '%';
   if (refl != null) t += ' · 倒影 ' + (typeof refl === 'number' ? (refl > 0 ? '1/' + refl : '關') : refl);
@@ -1656,7 +1657,7 @@ const paEl = panel('xhPause', '<div class="xh-ph"><div class="ttl"><span class="
   '<div class="xh-row" data-r="rs"><span>算繪解析度</span></div><div class="xh-qinfo"></div>' +
   '<div class="xh-row" data-r="fps"><span>幀率顯示</span></div><div class="xh-row" data-r="s"><span>音效</span></div><div class="xh-row" data-r="h"><span>指引</span></div>' +
   '<div class="xh-row" data-r="ar"><span>鏡頭回正</span></div><div class="xh-row" data-r="sh"><span>鏡頭震動</span></div><div class="xh-row" data-r="iy"><span>反轉俯仰</span></div>' +
-  '<div class="xh-row" data-r="tod"><span>天色</span></div><div class="xh-row" data-r="weather"><span>天氣</span></div><div class="xh-row" data-r="pp"><span>柔光後製</span></div>' +
+  '<div class="xh-row" data-r="tod"><span>天色</span></div><div class="xh-row" data-r="weather"><span>天氣</span></div><div class="xh-row" data-r="film"><span>電影色調</span></div><div class="xh-row" data-r="dof"><span>景深</span></div><div class="xh-qinfo">高／極畫質開啟後製時生效。景深跟隨角色對焦。</div><div class="xh-row" data-r="pp"><span>柔光後製</span></div>' +
   '<button type="button" class="xh-btn wide" data-a="title">回標題</button></div>');
 mkSeg($('[data-r=q]', paEl), QN, curQ, setQ);
 mkSeg($('[data-r=fsr]', paEl), FSN, curF, setF);
@@ -1690,6 +1691,11 @@ mkSeg($('[data-r=weather]', paEl), [['auto','流轉'],['clear','晴朗'],['cloud
     if (XX.atmo && XX.atmo.weather(v)) { SET.weather = v; saveSet(); }
   });
 mkSeg($('[data-r=tod]', paEl), TODN, () => { const a = atmoGet(); return (a && a.preset) || SET.tod || 'morning'; }, v => { try { if (XX.atmo && XX.atmo.preset(v)) { SET.tod = v; saveSet(); } } catch (e) { XX.logErr('hud.tod', e); } });
+for(const [key,items,def] of [['film',ONOFF,true],['dof',[[0,'關'],[1,'自然'],[2,'人像']],1]]){
+  mkSeg($('[data-r='+key+']',paEl),items,()=>SET[key]??def,v=>{
+    XX.atmo.set({[key]:v}); SET[key]=v; saveSet();
+  });
+}
 mkSeg($('[data-r=pp]', paEl), ONOFF, () => { const a = atmoGet(); return a ? !!a.post : SET.post !== false; }, v => { try { XX.atmo && XX.atmo.set({ post: !!v }); SET.post = !!v; saveSet(); } catch (e) { XX.logErr('hud.post', e); } });
 M.panels.pause = { el: paEl, open() { syncSegs(); updQInfo(); } };
 paEl.addEventListener('click', guard(e => {
@@ -2169,7 +2175,7 @@ XX.onReady(function hudInit() {
   try { if (SET.fsr && SET.fsr !== 'off') applyF(SET.fsr); } catch (e) { XX.logErr('hud.fsr', e); }   // applies on software GL too (the FSR path is the same)
   try { fpsEl.classList.toggle('on', !!SET.fps); } catch (e) { /* dom */ }
   try { if (SET.sfx === false) S.sfx = false; } catch (e) { /* engine */ }
-  try { if (XX.atmo) { if (SET.weather) XX.atmo.weather(SET.weather,true); if (SET.tod && SET.tod !== 'morning') XX.atmo.preset(SET.tod); if (SET.post === false) XX.atmo.set({ post: false }); } } catch (e) { XX.logErr('hud.atmo', e); }
+  try { if (XX.atmo) { XX.atmo.set({film:SET.film??true,dof:SET.dof??1}); if (SET.weather) XX.atmo.weather(SET.weather,true); if (SET.tod && SET.tod !== 'morning') XX.atmo.preset(SET.tod); if (SET.post === false) XX.atmo.set({ post: false }); } } catch (e) { XX.logErr('hud.atmo', e); }
   try { if ('autoRespawn' in C) C.autoRespawn = false; } catch (e) { /* combat missing */ }
   syncSegs(); updSlow();
 }, 'hudInit');

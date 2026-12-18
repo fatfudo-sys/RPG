@@ -5644,20 +5644,48 @@ const FS=new Float32Array(64);let nFS=0;
   function syncBtns(){$('bHorse').classList.toggle('on',S.horse);$('bSail').classList.toggle('on',RAFT.sail);$('bRaft').classList.toggle('on',S.player.onRaft)}
 function setSlider(id,v){const el=$(id);el.value=v;el.dispatchEvent(new Event('input'))}
 // ---------- M2.2 scene buffer (MSAA → resolve colour + depth) for refraction ----------
-const SF={w:0,h:0,samples:0};
-function ensureSceneFB(w,h){if(SF.w===w&&SF.h===h&&SF.want===AQ.msaa)return;SF.w=w;SF.h=h;SF.want=AQ.msaa;
+const SF={w:0,h:0,samples:0,frame:null,color:null};
+// HDR composite is separate from the opaque resolve: water and late FX read
+// SF.ct while writing SF.frame. The final grade targets the canvas or FSR.
+function ensureSceneFB(w,h){
+  const wanted=XXG()&&window.XX.atmo?.wantHDR?.()&&!SF.failedHDR;
+  if(wanted&&SF.floatOK==null)SF.floatOK=!!gl.getExtension('EXT_color_buffer_float');
+  const hdr=!!(wanted&&SF.floatOK);
+  if(SF.w===w&&SF.h===h&&SF.want===AQ.msaa&&SF.hdr===hdr)return;
+  if(SF.frame){gl.deleteFramebuffer(SF.frame);gl.deleteTexture(SF.color);SF.frame=SF.color=null}
+  SF.hdr=hdr;
+  const fmt=hdr?gl.RGBA16F:gl.RGBA8,type=hdr?gl.HALF_FLOAT:gl.UNSIGNED_BYTE;
+  SF.w=w;SF.h=h;SF.want=AQ.msaa;
   if(SF.ms){gl.deleteFramebuffer(SF.ms);gl.deleteFramebuffer(SF.res);gl.deleteRenderbuffer(SF.rbC);gl.deleteRenderbuffer(SF.rbD);gl.deleteTexture(SF.ct);gl.deleteTexture(SF.dt)}
-  const smp=Math.min(AQ.msaa||4,gl.getParameter(gl.MAX_SAMPLES)||0);SF.samples=smp;   /*[perf] AQ.msaa: 4, or 2 on the lowest governor rungs*/
-  SF.rbC=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,SF.rbC);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,smp,gl.RGBA8,w,h);
+  let smp=Math.min(AQ.msaa||4,gl.getParameter(gl.MAX_SAMPLES)||0);
+  if(hdr){
+    const counts=f=>Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,f,gl.SAMPLES)||[]);
+    const depth=counts(gl.DEPTH_COMPONENT24);
+    smp=Math.max(0,...counts(fmt).filter(n=>n<=smp&&depth.includes(n)));
+  }
+  SF.samples=smp;   /*[perf] AQ.msaa: 4, or 2 on the lowest governor rungs*/
+  SF.rbC=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,SF.rbC);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,smp,fmt,w,h);
   SF.rbD=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,SF.rbD);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,smp,gl.DEPTH_COMPONENT24,w,h);
   SF.ms=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SF.ms);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,SF.rbC);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,SF.rbD);
   const ok1=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
-  gl.activeTexture(gl.TEXTURE8);SF.ct=makeTex(w,h,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,null,gl.LINEAR);
+  gl.activeTexture(gl.TEXTURE8);SF.ct=makeTex(w,h,fmt,gl.RGBA,type,null,gl.LINEAR);
   gl.activeTexture(gl.TEXTURE9);SF.dt=makeTex(w,h,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null,gl.NEAREST);gl.activeTexture(gl.TEXTURE0);
   SF.res=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SF.res);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,SF.ct,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,SF.dt,0);
   const ok2=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+  if(hdr){
+    gl.activeTexture(gl.TEXTURE7);SF.color=makeTex(w,h,fmt,gl.RGBA,type,null,gl.LINEAR);
+    gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
+    SF.frame=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SF.frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,SF.color,0);
+    const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    if(!ok1||!ok2||!ok||!SF.frame||!SF.color){
+      SF.failedHDR=true;console.warn('[scene] HDR allocation failed, reverting to RGBA8');
+      return ensureSceneFB(w,h);
+    }
+  }
   if(!ok1||!ok2)reportError('[scene buffer] framebuffer incomplete: msaa='+ok1+' resolve='+ok2)}
 
 // ---------- state ----------
@@ -6368,11 +6396,12 @@ function render(dt){if(pausedSkip())return;FRAME_N++;stats.draws=0;/*[XX fsr] ta
   // ---- resolve MSAA → colour+depth textures, then copy colour to the canvas ----
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,SF.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,SF.res);
   gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,SF.res);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,SF.res);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,SF.frame);
   gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  /*[XX] hook 5b (scene resolved to SF.ct/SF.dt and copied to the canvas; water, mist particles not drawn yet)*/xxDraw('XX_afterResolve',null,w,h,w,h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,SF.frame);
+  /*[XX] hook 5b (scene resolved to SF.ct/SF.dt and copied to the canvas; water, mist particles not drawn yet)*/xxDraw('XX_afterResolve',SF.frame,w,h,w,h);
   if(wv.any)renderReflection(w,h,wv.rect);else S.reflDone=false;
+  if(SF.hdr)gl.bindFramebuffer(gl.FRAMEBUFFER,SF.frame);
   gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,SF.ct);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,SF.dt);
   if(RFL.ct){gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,RFL.ct);}gl.activeTexture(gl.TEXTURE0);
   // ---- water: samples the scene for refraction / thickness, manual depth test ----
@@ -6393,12 +6422,19 @@ function render(dt){if(pausedSkip())return;FRAME_N++;stats.draws=0;/*[XX fsr] ta
     gl.uniform4fv(p.u('uWA'),WA);gl.uniform4fv(p.u('uWB'),WB);gl.uniform1i(p.u('uNW'),$('cWake').checked?nWake:0);
   gl.bindVertexArray(waterGrid.vao);gl.drawElements(gl.TRIANGLES,waterGrid.count,gl.UNSIGNED_SHORT,0);stats.draws++;}
   drawParticles(1);mdGizmo();
-  /*[XX] hook 5d: late blended VFX on the finished canvas (after water + mist). No depth buffer: DEPTH_TEST off, depth write off; SF.ct/SF.dt on units 8/9 for manual occlusion*/xxDraw('XX_drawFxLate',null,w,h,dt||0,undefined,true);
+  /*[XX] hook 5d: late blended VFX on the finished canvas (after water + mist). No depth buffer: DEPTH_TEST off, depth write off; SF.ct/SF.dt on units 8/9 for manual occlusion*/xxDraw('XX_drawFxLate',SF.frame,w,h,dt||0,undefined,true);
   gl.depthMask(true);
   if(S.dbgField&&field.ok){const sz=Math.round(h*.3);gl.viewport(Math.round(h*.02),Math.round(h*.12),sz,sz);
     p=progs.fieldDbg;gl.useProgram(p);gl.bindVertexArray(fsVAO);gl.drawArrays(gl.TRIANGLES,0,3);stats.draws++;gl.viewport(0,0,w,h)}
   gl.enable(gl.DEPTH_TEST);
-  /*[XX] hook 5c: post-processing on the finished frame (canvas bound), then late GL overlay*/xxDraw('XX_post',null,w,h,w,h);xxDraw('XX_overlay',null,w,h,w,h);
+  /*[XX] hook 5c: post-processing on the finished frame (canvas bound), then late GL overlay*/SF.presented=false;xxDraw('XX_post',null,w,h,w,h);
+  if(SF.hdr&&!SF.presented){
+    // A failed/disabled post callback must not leave a blank canvas.
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,SF.frame);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+    gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);SF.failedHDR=true;
+  }
+  xxDraw('XX_overlay',null,w,h,w,h);
   /*[XX fsr] EASU + RCAS to the real canvas (after post/grade, before the HUD)*/if(FSR.hooked)fsrPresent();
   gpuEnd(q);gpuPoll();rtPoll()}
 function rtPoll(){if(!timerExt)return;const dis=gl.getParameter(timerExt.GPU_DISJOINT_EXT);while(RTQ.pending.length){const q=RTQ.pending[0];if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))break;RTQ.pending.shift();

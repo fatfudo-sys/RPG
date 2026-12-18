@@ -28,6 +28,8 @@ const DEF = {
   grade: 1,             // colour-grade amount 0..1
   sat: 1.06,            // extra saturation multiplier
   exposure: 1.04,
+  film: true,           // ACES approximation, with float scene targets when supported
+  dof: 1,               // 0 off / 1 subtle / 2 portrait
   vignette: .32,
   shafts: .68,           // sun glow / light shafts strength (high+ quality only)
   petals: 1, motes: 1, birds: 1, leaves: 1, fallMist: 1,   // ambient life densities 0..2
@@ -420,9 +422,51 @@ float xaCavity(vec2 uv,vec3 src){
  return min(.32,occ*.125)*xaContact.x*(1.-smoothstep(20.,46.,z))*
         (1.-smoothstep(.06,.32,changed))*(1.-smoothstep(.67,1.,max(src.r,max(src.g,src.b))));
 }
+// The palette is display-referred. Approximate linear light before the
+// Narkowicz ACES fit, then re-encode for the SDR canvas and FSR.
+uniform vec4 xaLens; // focus distance, radius in pixels, film, quality
+vec3 xaFilm(vec3 rgb){
+ vec3 x=clamp(rgb,0.,16.);x=x*x*.74;
+ return sqrt(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.));
+}
+vec3 xaFocus(vec2 uv,vec3 src){
+ float z=xaZ(uv),focus=xaLens.x;
+ // A generous sharp zone around the avatar. Fade nearer than the focus
+ // plane only for distant foreground objects along the sides of the view.
+ float coc=smoothstep(.23,.97,abs(z-focus)/max(z,focus));
+ if(z<focus)coc*=.48*smoothstep(.12,.38,length(uv-.5));
+ float r=xaLens.y*coc;
+ if(r<.45)return src;
+ vec2 px=r/vec2(textureSize(xaTex,0));
+ vec3 sum=src;float total=1.;
+ int n=xaLens.w>2.5?12:6;
+ vec2 dir=vec2(.92388,.38268);
+ for(int i=0;i<12;i++){
+  if(i>=n)break;
+  vec2 q=uv+px*dir*sqrt((float(i)+.5)/float(n));
+  float sampleZ=xaZ(q);
+  float w=1.-smoothstep(.08,.34,abs(sampleZ-z)/max(z,sampleZ));
+  vec3 tap=textureLod(xaTex,q,0.).rgb;
+  w*=1.+.4*smoothstep(.75,1.35,max(max(tap.r,tap.g),tap.b));
+  sum+=w*tap;total+=w;
+  dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+ }
+ return mix(src,sum/total,smoothstep(.45,1.25,r));
+}
 void main(){vec2 uv=vNdc*.5+.5;vec3 src=texture(xaTex,uv).rgb;
- vec3 c=src*xaP.z;
+ vec3 c=src;
+ if(xaLens.y>0.)c=xaFocus(uv,src);
+ c*=xaP.z;
  if(xaContact.x>0.)c*=1.-vec3(1.,.94,.84)*xaCavity(uv,src);
+ if(xaLens.z>.5){
+  if(xaBl.w>.5){
+   vec3 glow=texture(xaBA,uv).rgb*xaBl.x;
+   if(xaBl.y>0.)glow+=texture(xaBC,uv).rgb*xaBl.y;
+   if(xaBl.z>0.)glow+=texture(xaBD,uv).rgb*xaBl.z;
+   c+=glow*.69;
+  }
+  c=xaFilm(c);
+ }
  float l=dot(c,vec3(.2126,.7152,.0722));
  // gentle filmic S-curve: soft toe, soft shoulder
  vec3 f=c*c*(3.-2.*c);vec3 g=mix(c,f,.22);
@@ -437,7 +481,7 @@ void main(){vec2 uv=vNdc*.5+.5;vec3 src=texture(xaTex,uv).rgb;
  c+=(hash12(gl_FragCoord.xy)-.5)*.006;
  // [perf] bloom screen-blend folded in (was 1-3 full-canvas ONE_MINUS_DST_COLOR,ONE passes): same math, c+b(1-c) on [0,1]
  c=clamp(c,0.,1.);
- if(xaBl.w>.5){vec3 b=min(texture(xaBA,uv).rgb*xaBl.x,vec3(1.));c+=b*(1.-c);
+ if(xaLens.z<.5&&xaBl.w>.5){vec3 b=min(texture(xaBA,uv).rgb*xaBl.x,vec3(1.));c+=b*(1.-c);
   if(xaBl.y>0.){b=min(texture(xaBC,uv).rgb*xaBl.y,vec3(1.));c+=b*(1.-c);}
   if(xaBl.z>0.){b=min(texture(xaBD,uv).rgb*xaBl.z,vec3(1.));c+=b*(1.-c);}}
  o=vec4(c,1.);}`;
@@ -447,20 +491,23 @@ void main(){vec3 c=texture(xaTex,vNdc*.5+.5).rgb*xaCol*xaP.x;o=vec4(c,1.);}`;
 function mkProg(vs, fs, name) { try { return program(vs, fs, name); } catch (e) { XX.logErr('atmo ' + name, e); return null; } }
 const RT = { w: 0, h: 0, a: null, b: null, c: null, d: null };
 function mkRT(w, h) {
-  const tex = XX.makeTex(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR);
+  const tex = XX.makeTex(w, h, SF.hdr?gl.RGBA16F:gl.RGBA8, gl.RGBA, SF.hdr?gl.HALF_FLOAT:gl.UNSIGNED_BYTE, null, gl.LINEAR);
   const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-  return { tex, fb, w, h };
+  const ok = !!tex && !!fb && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  return { tex, fb, w, h, ok };
 }
 function delRT(r) { if (r) { gl.deleteFramebuffer(r.fb); gl.deleteTexture(r.tex); } }
 function ensureRT(w, h) {
-  if (RT.w === w && RT.h === h && RT.a) return true;
+  if (RT.w === w && RT.h === h && RT.hdr === SF.hdr && RT.a) return RT.ok;
   delRT(RT.a); delRT(RT.b); delRT(RT.c); delRT(RT.d);
   const w4 = Math.max(8, w >> 2), h4 = Math.max(8, h >> 2), w8 = Math.max(4, w >> 3), h8 = Math.max(4, h >> 3);
   RT.a = mkRT(w4, h4); RT.b = mkRT(w4, h4); RT.c = mkRT(w8, h8); RT.d = mkRT(w8, h8);
-  RT.w = w; RT.h = h;
+  RT.w = w; RT.h = h; RT.hdr = SF.hdr;
+  RT.ok = RT.a.ok && RT.b.ok && RT.c.ok && RT.d.ok;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return true;
+  if (!RT.ok && SF.hdr) SF.failedHDR = true;
+  return RT.ok;
 }
 
 // 256x256 RGBA8 lattice: texel (i,j) = values at corners (i,j), (i+1,j), (i,j+1), (i+1,j+1), wrapping at 256
@@ -483,6 +530,8 @@ function makeNoiseTex() {
 const SEEDS = { petal: 320, mote: 150, bird: 27, mist: 44 };
 const SPR = { vao: {}, n: {} };
 const FLOCK = new Float32Array(16), FALLS = new Float32Array(16);
+A.wantHDR = () => G.ok && !!G.post && cfg.enabled && cfg.post && cfg.film && A.quality()>=2;
+A.isHDR = () => !!SF.hdr;
 function initGL() {
   G.seaA = G.sea = mkProg(FSVS, SEA_FS.replace('@XAVN@', XAVN_ALU), 'xaSea');
   try { G.nz = makeNoiseTex(); } catch (e) { G.nz = null; XX.logErr('atmo noise tex', e); }
@@ -646,11 +695,11 @@ const ONE3 = [1, 1, 1];
 XX.post.push(function atmoPost(w, h) {
   const PP = G.post; if (!G.ok || !PP || !cfg.post || !cfg.enabled) return;
   const q = A.quality();
-  const scr = XX.grabScreen(); if (!scr) return;
-  ensureRT(w, h);
+  const scr = SF.hdr ? SF.color : XX.grabScreen(); if (!scr) return;
+  const buffersOK = ensureRT(w, h);
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
   gl.bindVertexArray(fsVAO);
-  const bloom = cfg.bloom > .01;
+  const bloom = buffersOK && cfg.bloom > .01;
   let shaft = 0;
   if (bloom) {
     const a = RT.a, b = RT.b, c = RT.c, d = RT.d;
@@ -686,9 +735,14 @@ XX.post.push(function atmoPost(w, h) {
   gl.uniform4f(PP.grade.u('xaP'), clamp(cfg.grade, 0, 1), cfg.sat * PAL.sat, cfg.exposure, cfg.vignette);
   gl.uniform4f(PP.grade.u('xaQ'), A.night || 0, 0, w / h, 0);
   // 14/15 are per-draw model units. Model draws explicitly bind both next frame.
-  const contact = q >= 2 && cfg.contact > 0 && SF.dt && SF.ct;
+  const dof = q>=2 ? clamp(cfg.dof,0,2) : 0;
+  const player=S.player,cam=S.cam.pos;
+  const focus=Math.hypot(cam[0]-player.x,cam[1]-player.y-eyeH(),cam[2]-player.z);
+  gl.uniform4f(PP.grade.u('xaLens'),Math.max(.5,focus),Math.min(8,h/1080*(dof>1?5.6:2.2*dof)),cfg.film&&q>=2?1:0,q);
+  const depth = q>=2 && SF.dt && SF.ct;
+  const contact = depth && cfg.contact > 0;
   gl.uniform2f(PP.grade.u('xaContact'), contact ? clamp(cfg.contact, 0, 1) : 0, q === 3 ? 1 : 0);
-  if (contact) { XX.bindTex(SF.dt, 14); XX.bindTex(SF.ct, 15); }
+  if (depth) { XX.bindTex(SF.dt, 14); XX.bindTex(SF.ct, 15); }
   // [perf] fold the bloom screen-blend into this pass when the engine's unit 8-10 textures are known (restored below);
   // otherwise fall back to the separate blended add passes
   let fold = false;
@@ -700,7 +754,8 @@ XX.post.push(function atmoPost(w, h) {
     gl.uniform4f(PP.grade.u('xaBl'), cfg.bloom * (q >= 1 ? .42 : .7), q >= 1 ? cfg.bloom * .5 : 0, shaft ? .55 : 0, 1);
   } else gl.uniform4f(PP.grade.u('xaBl'), 0, 0, 0, 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  if (contact) { XX.bindTex(null, 14); XX.bindTex(null, 15); }
+  SF.presented=true;
+  if (depth) { XX.bindTex(null, 14); XX.bindTex(null, 15); }
   if (fold) {
     XX.bindTex(SF.ct, 8);
     if (q >= 1) XX.bindTex(SF.dt, 9);
