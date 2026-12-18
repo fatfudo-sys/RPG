@@ -639,7 +639,7 @@ function extrasGeom(md) {
     return ex.rest.length - 1;
   };
   const addGrid = (rows, tris) => { for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], C = rows[j + 1], n = A.length; for (let i = 0; i + 1 < n; i++) tris.push(A[i], C[i + 1], A[i + 1], A[i], C[i], C[i + 1]); } };
-  const addLobe = (cen, rx, ry, rz, rotZ, ws, tris, u0 = .14, u1 = .44, v0 = .32, v1 = .90, su = 14, sv = 10) => {
+  const addLobe = (cen, rx, ry, rz, rotZ, ws, tris, u0 = .14, u1 = .44, v0 = .32, v1 = .90, su = heroFine()?24:14, sv = heroFine()?16:10) => {
     const cz = Math.cos(rotZ), sz = Math.sin(rotZ), rows = [];
     for (let j = 0; j <= sv; j++) {
       const phi = j / sv * Math.PI, row = [];
@@ -653,7 +653,7 @@ function extrasGeom(md) {
     }
     addGrid(rows, tris);
   };
-  const addTube = (pts, rads, wsList, tris, u0 = .12, u1 = .46, v0 = .25, v1 = .95, na = 12) => {
+  const addTube = (pts, rads, wsList, tris, u0 = .12, u1 = .46, v0 = .25, v1 = .95, na = heroFine()?20:12) => {
     const rows = [];
     for (let j = 0; j < pts.length; j++) {
       const c = pts[j], p0 = pts[Math.max(0, j - 1)], p1 = pts[Math.min(pts.length - 1, j + 1)];
@@ -683,11 +683,12 @@ function extrasGeom(md) {
     const st = ex.idx.length, tris = [];
     addLobe([0, .54, -.21], .095, .075, .085, 0, [[iHead, 1]], tris);
     const pts = [], rads = [], wsl = [], b1 = iH1 > 0 ? iH1 : iHead, b2 = iH2 > 0 ? iH2 : b1, b3 = iH3 > 0 ? iH3 : b2, b4 = iH4 > 0 ? iH4 : b3;
-    for (let k = 0; k <= 12; k++) {
-      const fk = k / 12;
+    const sections = heroFine()?24:12;
+    for (let k = 0; k <= sections; k++) {
+      const fk = k / sections;
       pts.push(ptH(0, .54 + .06 * Math.sin(Math.PI * Math.min(1, fk * 2.2)) - fk * 1.12, -.22 - .24 * Math.pow(fk, .55) - .06 * fk));
       rads.push(.065 + .075 * Math.sin(Math.PI * Math.pow(fk, .75)) - .05 * Math.pow(fk, 2));
-      if (fk < .25) wsl.push([[iHead, 1 - fk * 2], [b1, fk * 2]]);
+      if (fk < .25) wsl.push([[iHead, 1 - fk * 4], [b1, fk * 4]]);
       else if (fk < .55) wsl.push([[b1, 1 - (fk - .25) / .3], [b2, (fk - .25) / .3]]);
       else if (fk < .82) wsl.push([[b2, 1 - (fk - .55) / .27], [b3, (fk - .55) / .27]]);
       else wsl.push([[b3, 1 - (fk - .82) / .18], [b4, (fk - .82) / .18]]);
@@ -859,7 +860,7 @@ function* jobFor(gr, dna) {
   if (gr === 'atlas') {
     if (S.atlas < 0) return;
     if (isDef('atlas', dna)) { yield* restoreTex(S.atlas); return; }
-    const o = {}; yield* atlasJob(512, palOf(dna), o); upTex(S.atlas, o.src, o.w, o.h); return;
+    const o = {}; yield* atlasJob(CH.md.hf?.atlasSize || 512, palOf(dna), o); upTex(S.atlas, o.src, o.w, o.h); return;
   }
   if (gr === 'skinBody') {
     if (S.body < 0) return;

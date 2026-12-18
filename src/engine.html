@@ -1992,10 +1992,28 @@ SRC.rockDepthFS=`in vec3 vPos;in vec3 vN;in vec3 vCol;in vec2 vK;in float vSeed;
 // ---- PMX character: GPU skinning (BDEF1/2/4) from a bone-matrix texture, inverted-hull outline ----
 SRC.chrVS=`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aUV;layout(location=3) in uvec4 aBI;layout(location=4) in vec4 aBW;
 uniform highp sampler2D uBoneTex;uniform mat4 uModel;uniform float uEdge;
+uniform int uGarment;
+uniform vec4 uDrape[5]; // world offset xz, lift, torsion
+uniform vec3 uHemRoot;
 out vec3 vPos;out vec3 vN;out vec2 vUV;out vec3 vRP;
 mat4 bm(uint i){int x=int(i)*4;return mat4(texelFetch(uBoneTex,ivec2(x,0),0),texelFetch(uBoneTex,ivec2(x+1,0),0),texelFetch(uBoneTex,ivec2(x+2,0),0),texelFetch(uBoneTex,ivec2(x+3,0),0));}
 void main(){mat4 Sk=bm(aBI.x)*aBW.x;if(aBW.y>0.)Sk+=bm(aBI.y)*aBW.y;if(aBW.z>0.)Sk+=bm(aBI.z)*aBW.z;if(aBW.w>0.)Sk+=bm(aBI.w)*aBW.w;
  vec4 wp=uModel*(Sk*vec4(aP,1.));vec3 n=normalize(mat3(uModel)*(mat3(Sk)*aN));
+ if(uGarment!=0){
+  // Anchored collar/waist. Match the shorter open front of the gauze to
+  // its inner skirt. Keep the UV seam continuous on closed sleeves.
+  float t=clamp((aUV.y-.01)/.97,0.,1.);
+  if(uGarment==2)t*=.84-.16*cos(.5+5.283185*(aUV.x-.504)/.242);
+  bool sleeve=uGarment>=3;
+  float f=4.*smoothstep(sleeve?.38:.10,1.,t);
+  int k=min(3,int(f));vec4 d=mix(uDrape[k],uDrape[k+1],f-float(k));
+  vec2 radial=wp.xz-uHemRoot.xz;
+  vec2 roll=vec2(-radial.y,radial.x)*d.w;
+  if(sleeve)roll*=uGarment==3?.42:-.42;
+  wp.xz+=(d.xy+roll)*(sleeve?.54:1.);
+  wp.y+=d.z*(sleeve?.36:1.);
+  if(!sleeve&&t>.62)wp.y=max(wp.y,uHemRoot.y+.012);
+ }
  if(uEdge>0.)wp.xyz+=n*uEdge*distance(wp.xyz,uCam);
  vPos=wp.xyz;vN=n;vUV=aUV;vRP=aP;gl_Position=uVP*wp;}`;
 // Shared fragment lighting for the hero, route figures and architectural finishes.
@@ -2086,6 +2104,17 @@ void main(){
   col+=vec3(1.,.84,.96)*step(.9955,sh1)*pow(.5+.5*sin(uTime*(1.5+sh1*3.)+sh1*900.),6.)*.6*(.35+dif);}
  if(uSurface>.5){
   if(uFinish==2)col=xsMetal(alb,col,N,V,sh,.29,1.);
+  else if(uFinish==3){
+   // Two longitudinal lobes following the hair UVs.
+   vec3 strand=warp-N*dot(N,warp);
+   float valid=smoothstep(1e-15,1e-12,dot(strand,strand));
+   strand*=inversesqrt(max(dot(strand,strand),1e-15));
+   vec3 halfV=normalize(uL+V+vec3(1e-6));
+   float axis=dot(strand,halfV),facing=max(dot(N,halfV),0.);
+   vec3 light=mix(uHor,uSunC,.7)*sh*facing*valid;
+   col+=light*(vec3(.14,.15,.2)*exp2(-95.*axis*axis)
+      +mix(alb,vec3(.75,.50,.85),.36)*.21*exp2(-36.*sq(abs(axis)-.24)));
+  }
   else if(uElK==3)col+=xsSilk(alb,N,V,warp,sh);
   else if(uFinish==1){
    float skin=smoothstep(.015,.12,alb.r-alb.b)*smoothstep(.27,.62,alb.r);
@@ -2833,6 +2862,8 @@ function chUpdate(dt){if(!CH.ok)return;const P=S.player,c=Math.cos(P.yaw),s=Math
   CH.boneData.set(CH.sk.mat);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,CH.boneTex);
   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,CH.md.bones.length*4,1,gl.RGBA,gl.FLOAT,CH.boneData);gl.activeTexture(gl.TEXTURE0)}
 function drawChar(refl){if(!CH.ok||!$('cChOn').checked)return;const p=progs.chr,g=gl;g.useProgram(p);setCommon(p);
+  g.uniform4fv(p.u('uDrape[0]'),DRAPE.x);
+  g.uniform3fv(p.u('uHemRoot'),DRAPE.root);
   g.uniformMatrix4fv(p.u('uModel'),false,CH.model);g.uniform1i(p.u('uBoneTex'),15);g.uniform1i(p.u('uTex'),14);
   g.activeTexture(g.TEXTURE15);g.bindTexture(g.TEXTURE_2D,CH.boneTex);g.bindVertexArray(CH.vao);
   const pass=(edge)=>{g.uniform1f(p.u('uEdge'),0);g.uniform1i(p.u('uOutlinePass'),edge?1:0);
@@ -3071,6 +3102,32 @@ function gcMats(g){const W=gcWorld(g,false),M=g.mat,f=GCM.f;if(g.sh&&g.sh.w>0)W[
     for(let c=0;c<4;c++)for(let r=0;r<4;r++)M[o+c*4+r]=g.flip?A[c*4+r]*f[r]*f[c]:A[c*4+r];M[o+13]+=g.yOff}}
 function gcPlay(g,clip,rate,loop,t0){if(g.cur&&g.cur.clip===clip){g.cur.rate=rate;g.cur.loop=loop;return}
   g.prev=g.cur;g.fw=g.prev?0:1;g.cur={clip,t:t0||0,rate,loop}}
+// Four coupled spring bands below a fixed waist. Update once per animation
+// tick, never per render pass (mirror and outline share the same pose).
+const DRAPE={x:new Float32Array(20),v:new Float32Array(20),root:new Float32Array(3),enabled:false};
+function advanceDrape(dt){
+ const d=DRAPE,P=S.player,x=d.x,v=d.v,r=d.root;
+ const on=heroFine()&&CH.md.hf&&!(P.swim&&!P.onRaft)&&(!AQ.on||AQ.lvl<3);
+ if(!on){d.enabled=false;return}
+ const reset=!d.enabled||d.md!==CH.md||dt>.18||Math.hypot(P.x-r[0],P.y-r[1],P.z-r[2])>2.5;
+ d.enabled=true;d.md=CH.md;r[0]=P.x;r[1]=P.y;r[2]=P.z;
+ if(reset){x.fill(0);v.fill(0);return}
+ if(!(dt>0))return;
+ const w=S.wind,wind=w.s*(.52+.19*Math.sin(time*2.1)+.11*Math.sin(time*4.7));
+ const wx=Math.cos(w.d)*wind-P.vx*.12,wz=Math.sin(w.d)*wind-P.vz*.12;
+ const scale=.105/Math.max(1,Math.hypot(wx,wz));
+ const lift=Math.min(.095,.006*Math.hypot(P.vx,P.vz)+.009*Math.abs(P.vy||0));
+ const steps=Math.ceil(dt*120),h=dt/steps;
+ for(let step=0;step<steps;step++)for(let i=1;i<=4;i++){
+  const t=i*.25;
+  for(let j=0;j<4;j++){
+   const k=4*i+j,goal=j===0?wx*scale:j===1?wz*scale:j===2?lift:clamp(-.095*CH.turn,-.15,.15);
+   const spring=96-32*t;
+   v[k]+=h*((goal*t*t-x[k])*spring+32*(x[k-4]-x[k])-12*v[k]);
+   x[k]+=h*v[k];
+  }
+ }
+}
 function gcUpdate(dt){const g=CH.md.gc,P=S.player,c=Math.cos(P.yaw),s=Math.sin(P.yaw);
   const lv=[P.vx*c-P.vz*s,0,P.vx*s+P.vz*c];for(let i=0;i<3;i++)CH.vel[i]=lerp(CH.vel[i],lv[i],1-Math.exp(-dt*5));
   const mode=P.onRaft||S.horse?null:P.fly?'fly':P.dodge>0?'dodge':P.air?'jump':null;
@@ -3103,6 +3160,7 @@ function gcUpdate(dt){const g=CH.md.gc,P=S.player,c=Math.cos(P.yaw),s=Math.sin(P
   try{if(HAIRP.on)clHairSim(g,dt)}catch(e){HAIRP.on=false;if(!HAIRP.err){HAIRP.err=1;reportError('[hair] 已自動停用髮絲物理：'+(e.stack||e))}}
   gcMats(g);
   CH.model=chModelMatrix();
+  advanceDrape(dt);
   try{ribUpdate(dt);gcFlyTrail(dt)}catch(e){reportError('[ribbon] '+(e.stack||e));RIB.on=false}
   try{swtUpdate()}catch(e){reportError('[sword trail] '+(e.stack||e));SWT.base=null}
   if(g.hand>0){const M=g.mat,o=g.hand*16,p=CH.md.bones[g.hand].pos;CH.wristW=chToWorld(CH.model,[M[o]*p[0]+M[o+4]*p[1]+M[o+8]*p[2]+M[o+12],M[o+1]*p[0]+M[o+5]*p[1]+M[o+9]*p[2]+M[o+13],M[o+2]*p[0]+M[o+6]*p[1]+M[o+10]*p[2]+M[o+14]])}
@@ -3199,19 +3257,22 @@ function clHairSim(g,dt){if(!HAIRP.on||!CH.md)return;if(HAIRP.md!==CH.md||!HAIRP
   const wd=S.wind||{d:0,s:0},gs=.55+.3*Math.sin(t*1.7)*Math.sin(t*.63+1.3)+.15*Math.sin(t*4.1);
   const ws=(wd.s*2.6+.25)*gs*HAIRP.wind,wv=[Math.cos(wd.d)*ws,Math.sin(t*2.3)*.05*ws,Math.sin(wd.d)*ws];
   const gm=g.mat,cols=[];if(CH.md.hf&&CH.md.hf.col&&gm)for(const c of CH.md.hf.col){if(!c||!c.p||c.b==null||c.b*16+16>gm.length)continue;const p=hfMP(gm.subarray(c.b*16,c.b*16+16),c.p);if(p.every(Number.isFinite))cols.push({c:chToWorld(Mw,p),r:c.r*sc})}
-  let W=gcWorld(g,false);const NSUB=3,h=dt/NSUB,G=-9.8;
+  let W=gcWorld(g,false);const NSUB=heroFine()?Math.max(2,Math.ceil(dt*180)):3,h=dt/NSUB,G=-9.8;
+  const damping=Math.pow(.968,h*180);
   for(const c of HAIRP.ch){const n=c.b.length;if(c.b.some(j=>!W[j]||!g.R[j]||!g.T[j]))continue;
     // 動畫姿勢：根與各節末端（世界座標）
     const head=W[c.b[0]],root=toW([head[12],head[13],head[14]]),A=[];
     for(let i=0;i<n;i++){const m=W[c.b[i]],tip=i+1<n?[W[c.b[i+1]][12],W[c.b[i+1]][13],W[c.b[i+1]][14]]:hrMP(m,[0,c.leaf,0]);A.push(toW(tip))}
     const L=[];let pr=root;for(let i=0;i<n;i++){L.push(Math.hypot(...hrV(A[i],pr)));pr=A[i]}
     if(!c.x||Math.hypot(...hrV(c.r0||root,root))>3){c.x=A.map(a=>a.slice());c.p=A.map(a=>a.slice())}c.r0=root;
+    const ratio=c.h?clamp(h/c.h,.125,8):1;c.h=h;
     for(let s=0;s<NSUB;s++){let prev=root;
       for(let i=0;i<n;i++){const x=c.x[i],p=c.p[i],v=[(x[0]-p[0]),(x[1]-p[1]),(x[2]-p[2])];c.p[i]=x.slice();
+        if(!s)for(let k=0;k<3;k++)v[k]*=ratio;
         const vel=v.map(q=>q/h),dr=c.drag*(.8+.5*i/n);
         const K=c.k[i]*HAIRP.stiff/sc;   // 彈簧：拉回動畫姿勢（K 越小越柔）
         const acc=[(wv[0]-vel[0])*dr+(A[i][0]-x[0])*K,G*c.grav+(wv[1]-vel[1])*dr+(A[i][1]-x[1])*K,(wv[2]-vel[2])*dr+(A[i][2]-x[2])*K];
-        for(let k=0;k<3;k++)x[k]+=v[k]*.968+acc[k]*h*h;
+        for(let k=0;k<3;k++)x[k]+=v[k]*damping+acc[k]*h*h;
         // 長度約束
         let d=hrV(x,prev),dl=Math.hypot(...d)||1e-6;for(let k=0;k<3;k++)x[k]=prev[k]+d[k]/dl*L[i];
         // 角度上限：偏離動畫方向不超過 70°（防止甩進身體／穿頭）
@@ -3228,6 +3289,8 @@ function clHairSim(g,dt){if(!HAIRP.on||!CH.md)return;if(HAIRP.md!==CH.md||!HAIRP
 // ===================== C4: 修仙漢服（程序化裙／廣袖／腰封＋貼圖換色）＋ 披帛飄帶物理 ＋ 御劍飛行 =====================
 var HANFU=true;
 // v24 減面：服裝網格解析度（量測仍用高解析，只有輸出網格降面）＋隱藏於裙內的身體三角形剔除
+// Pick topology once at construction, keeping indices stable during sculpting.
+function heroFine(){return XXG()&&(qName==='high'||qName==='ultra')}
 var HF_LOD={NV:10,NM:22,NVo:8,NUo:36,NUb:24,NBr:3,NS:10,NA:20},HF_CULL=true,HF_STAT=null;
 function hfSm(a,b,x){const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 function hfMix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
@@ -3315,7 +3378,9 @@ function hfGenerate(md){const g=md.gc;if(!g)return null;const B=md.bones,bi=re=>
   const addV=(p,uv,ws)=>{out.pos.push(p);out.uv.push(uv);out.w.push(ws.filter(x=>x[1]>1e-3).sort((a,b)=>b[1]-a[1]).slice(0,4));return out.pos.length-1};
   const grid=(rows,closed,name,dbl)=>{const st=out.idx.length;for(let j=0;j+1<rows.length;j++){const A=rows[j],C=rows[j+1],n=A.length;for(let i=0;i+1<n;i++){out.idx.push(A[i],A[i+1],C[i+1],A[i],C[i+1],C[i])}}out.mats.push({name,start:st,count:out.idx.length-st,dbl})};
   // 身體截面（每個角度的最大半徑）
-  const hipP=bp(ix.hip),upP=bp(ix.up);const NU=48;
+  const hipP=bp(ix.hip),upP=bp(ix.up);
+  const fine=heroFine(),NU=fine?80:48;
+  const detail=fine?{NV:18,NM:24,NVo:16,NUo:64,NUb:40,NBr:5,NS:18,NA:32}:HF_LOD;
   const prof=(y,cx,cz,hw,arm)=>{const r=new Array(NU).fill(0);for(let v=0;v<P.length;v++){if(isArm[v]===2||(!arm&&isArm[v]===1))continue;const p=P[v];if(Math.abs(p[1]-y)>hw)continue;
       const a=Math.atan2(p[0]-cx,p[2]-cz),k=((Math.round(a/(Math.PI*2)*NU)%NU)+NU)%NU,d=Math.hypot(p[0]-cx,p[2]-cz);if(d>r[k])r[k]=d}
     const s=r.map((x,i)=>Math.max(x,r[(i+1)%NU]*.97,r[(i+NU-1)%NU]*.97));return s};
@@ -3324,7 +3389,7 @@ function hfGenerate(md){const g=md.gc;if(!g)return null;const B=md.bones,bi=re=>
   // 腰心：只用軀幹頂點（排除頭髮、手臂）的包圍盒中點；舊版用全部頂點平均，被背後長髮拉向後方 → 後腰過大
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let v=0;v<P.length;v++){if(isArm[v])continue;const p=P[v];if(Math.abs(p[1]-yTop)<.03){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2])}}
   const cx=x1>x0?(x0+x1)/2:hipP[0],cz=z1>z0?(z0+z1)/2:hipP[2];
-  const yBot=.055,NV=HF_LOD.NV,NM=HF_LOD.NM;
+  const yBot=.055,NV=detail.NV,NM=detail.NM;
   // ===== 內裙：月白長裙，過腳踝，細褶 =====
   // 先量每列身體需求半徑，再對每個角度擬合一條「直線 A 字」：避免外套下擺把裙子頂出平台
   const rows=[],skirtRows=[],req=[],smRows=[];for(let j=0;j<=NM;j++){const t=j/NM,y=yTop+(yBot-yTop)*t,body=prof(y,cx,cz,.035,false);req.push(body.map(r=>r?r+.014+.02*t:0))}
@@ -3339,7 +3404,7 @@ function hfGenerate(md){const g=md.gc;if(!g)return null;const B=md.bones,bi=re=>
     rows.push(row);smRows.push({y,sm});skirtRows.push({y,r:sm.reduce((a,b)=>a+b,0)/NU})}
   grid(rows,true,'Hanfu_InnerSkirt',true);
   // ===== 外紗：冰藍披紗裙，前開、後長 =====
-  {const rw=[],a0=.5,NVo=HF_LOD.NVo,NUo=HF_LOD.NUo;for(let j=0;j<=NVo;j++){const t0=j/NVo,row=[];for(let i=0;i<=NUo;i++){const th=a0+(Math.PI*2-2*a0)*i/NUo,te=(.68+.32*(.5-.5*Math.cos(th)))*t0;
+  {const rw=[],a0=.5,NVo=detail.NVo,NUo=detail.NUo;for(let j=0;j<=NVo;j++){const t0=j/NVo,row=[];for(let i=0;i<=NUo;i++){const th=a0+(Math.PI*2-2*a0)*i/NUo,te=(.68+.32*(.5-.5*Math.cos(th)))*t0;
       const fy=te*NV,j0=Math.min(NV-1,Math.floor(fy)),f=fy-j0,k=Math.round(th/(Math.PI*2)*NU)%NU;
       const rA=Math.hypot(out.pos[rows[j0][k]][0]-cx,out.pos[rows[j0][k]][2]-cz),rB=Math.hypot(out.pos[rows[j0+1][k]][0]-cx,out.pos[rows[j0+1][k]][2]-cz);
       const r=(rA+(rB-rA)*f)*(1.03+.05*te)+.018,y=yTop+.01+(yBot-yTop)*te,pl=1+.04*te*Math.sin(th*9);
@@ -3347,7 +3412,7 @@ function hfGenerate(md){const g=md.gc;if(!g)return null;const B=md.bones,bi=re=>
       row.push(addV(p,[.504+.242*i/NUo,.01+.97*t0],[[ix.hip,1-leg],[ix.tL,leg*sL],[ix.tR,leg*(1-sL)]]))}rw.push(row)}
     grid(rw,false,'Hanfu_OuterGauze',true)}
   // ===== 腰封：銀紋寬腰帶 =====
-  {const rw=[],NB=HF_LOD.NBr,NUb=HF_LOD.NUb;for(let j=0;j<=NB;j++){const t=j/NB,y=yTop-.02+.115*t;let sm=null;for(const yy of[y-.02,y,y+.02]){const body=prof(yy,cx,cz,.02,false),s2=body.map((r,k)=>(body[(k+NU-1)%NU]+2*r+body[(k+1)%NU])/4);sm=sm?sm.map((x,k)=>Math.max(x,s2[k])):s2}const row=[];
+  {const rw=[],NB=detail.NBr,NUb=detail.NUb;for(let j=0;j<=NB;j++){const t=j/NB,y=yTop-.02+.115*t;let sm=null;for(const yy of[y-.02,y,y+.02]){const body=prof(yy,cx,cz,.02,false),s2=body.map((r,k)=>(body[(k+NU-1)%NU]+2*r+body[(k+1)%NU])/4);sm=sm?sm.map((x,k)=>Math.max(x,s2[k])):s2}const row=[];
       for(let i=0;i<=NUb;i++){const k=Math.round(i/NUb*NU)%NU,th=(i%NUb)/NUb*Math.PI*2,kk=[k,(k+1)%NU,(k+NU-1)%NU,(k+2)%NU,(k+NU-2)%NU],r=Math.max(Math.max(...kk.map(q=>sm[q])),.08)+.016;row.push(addV([cx+Math.sin(th)*r,y,cz+Math.cos(th)*r],[.754+.242*i/NUb,.01+.48*t],[[ix.hip,1-hfSm(.2,.9,t)],[ix.up,hfSm(.2,.9,t)]]))}rw.push(row)}
     grid(rw,true,'Hanfu_Belt',false)}
   // ===== 廣袖：上臂合身、過肘外擴，袖口斜長下垂 =====
@@ -3355,7 +3420,7 @@ function hfGenerate(md){const g=md.gc;if(!g)return null;const B=md.bones,bi=re=>
     const d1=hfN(hfSub(PE,PU)),d2=hfN(hfSub(PH,PE)),st=hfSub(PU,hfSc(d1,.035)),en=hfAdd(PH,hfSc(d2,.05));const pts=[st,PU,PE,PH,en];
     const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(...hfSub(pts[i],pts[i-1])));const tot=L[L.length-1],sE=L[2]/tot,sW=L[3]/tot;
     const at=s=>{const x=s*tot;let i=1;while(i<pts.length-1&&L[i]<x)i++;const f=(x-L[i-1])/(L[i]-L[i-1]||1);return[hfAdd(pts[i-1],hfSc(hfSub(pts[i],pts[i-1]),f)),hfN(hfSub(pts[i],pts[i-1]))]};
-    const out2=[S,0,0],back=hfN(hfAdd(hfSc(fwd,-.8),[-S*.6,0,0])),NS=HF_LOD.NS,NA=HF_LOD.NA,rw=[];let Tp=null,Nf=null;
+    const out2=[S,0,0],back=hfN(hfAdd(hfSc(fwd,-.8),[-S*.6,0,0])),NS=detail.NS,NA=detail.NA,rw=[];let Tp=null,Nf=null;
     for(let j=0;j<=NS;j++){const s=j/NS;let[c,T]=at(s);if(j>0&&j<NS){const[,T2]=at(Math.min(1,s+.03)),[,T1]=at(Math.max(0,s-.03));T=hfN(hfAdd(T1,T2))}
       if(!Nf){Nf=hfN(hfSub(fwd,hfSc(T,hfDot(T,fwd))))}else{Nf=hfN(hfSub(Nf,hfSc(T,hfDot(T,Nf))))}const Bf=hfCr(T,Nf);
       // 量手臂（含護甲）半徑
@@ -3403,8 +3468,8 @@ async function hfPxBlob(px,w,h){const cv=typeof OffscreenCanvas!=='undefined'?ne
   const cx=cv.getContext('2d');cx.putImageData(new ImageData(px,w,h),0,0);return cv.convertToBlob?await cv.convertToBlob({type:'image/png'}):await new Promise(r=>cv.toBlob(r,'image/png'))}
 async function gcRecolorBlob(blob,kind){const bm=await createImageBitmap(blob),w=bm.width,h=bm.height;const cv=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});
   const cx=cv.getContext('2d');cx.drawImage(bm,0,0);const id=cx.getImageData(0,0,w,h);hfRecolorPx(id.data,kind);cx.putImageData(id,0,0);return cv.convertToBlob?await cv.convertToBlob({type:'image/png'}):await new Promise(r=>cv.toBlob(r,'image/png'))}
-async function hfBuild(md){if(!HANFU||!md.gc)return;try{const G=hfGenerate(md);if(!G)return;const N=512,px=hfAtlasPx(N),blob=await hfPxBlob(px,N,N),nm='hanfu_atlas.png';
-    md.textures.push(nm);md.texFiles.push(new File([blob],nm,{type:'image/png'}));hfAppend(md,G,md.textures.length-1);
+async function hfBuild(md){if(!HANFU||!md.gc)return;try{const G=hfGenerate(md);if(!G)return;const N=heroFine()?1024:512,px=hfAtlasPx(N),blob=await hfPxBlob(px,N,N),nm='hanfu_atlas.png';
+    md.textures.push(nm);md.texFiles.push(new File([blob],nm,{type:'image/png'}));hfAppend(md,G,md.textures.length-1);md.hf.atlasSize=N;
     const cl=md.gc.clips;md.gc.C.yujian=G.clip;gcSample(md.gc,md.gc.C.idle,0,md.gc.T,md.gc.R,md.gc.S);gcMats(md.gc)}catch(e){reportError('[hanfu] '+(e.stack||e))}}
 // ===================== 御劍：劍平放腳下，劍尖朝前、劍面朝上 =====================
 function gcFlyMat(g,W){const s=g.sh,F=g.flip?[0,0,-1]:[0,0,1],U=[0,1,0];
@@ -3440,28 +3505,57 @@ function ribInit(){RIB.chains=[];RIB.ready=false;const md=CH.md;if(!md||!md.hf||
     RIB.bb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,RIB.bb);g.bufferData(g.ARRAY_BUFFER,new Uint16Array(nv*4),g.STATIC_DRAW);g.enableVertexAttribArray(3);g.vertexAttribIPointer(3,4,g.UNSIGNED_SHORT,0,0);
     RIB.ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,RIB.ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,I,g.STATIC_DRAW);g.bindVertexArray(null)}
   RIB.idx=I;RIB.ready=true}
+function ribbonCapsule(p,i,a,b,pad){
+ const A=a.c,B=b.c,x=B[0]-A[0],y=B[1]-A[1],z=B[2]-A[2];
+ const t=clamp(((p[i]-A[0])*x+(p[i+1]-A[1])*y+(p[i+2]-A[2])*z)/Math.max(1e-8,x*x+y*y+z*z),0,1);
+ const dx=p[i]-A[0]-t*x,dy=p[i+1]-A[1]-t*y,dz=p[i+2]-A[2]-t*z;
+ const r=a.r+(b.r-a.r)*t+pad,dd=dx*dx+dy*dy+dz*dz;
+ if(dd>=r*r)return;
+ if(dd<1e-12){p[i]+=r;return}
+ const k=r/Math.sqrt(dd)-1;p[i]+=dx*k;p[i+1]+=dy*k;p[i+2]+=dz*k;
+}
 function ribUpdate(dt){if(!RIB.on||!CH.ok||!CH.md||!CH.md.hf)return;if(!RIB.ready||RIB.md!==CH.md){RIB.md=CH.md;ribInit();if(!RIB.ready)return}
   // LOD：鏡頭離角色越遠，模擬越省；超過 55 m 直接不算也不畫
-  {const cp=S.cam&&S.cam.pos,Pp=S.player;const cd=cp?Math.hypot(cp[0]-Pp.x,cp[1]-Pp.y,cp[2]-Pp.z):0;RIB.skip=cd>55||(typeof $==='function'&&$('cChOn')&&!$('cChOn').checked);if(RIB.skip){for(const c of RIB.chains)c.init=false;return}RIB.sub=cd>18?1:2}
+  {const cp=S.cam&&S.cam.pos,Pp=S.player;const cd=cp?Math.hypot(cp[0]-Pp.x,cp[1]-Pp.y,cp[2]-Pp.z):0;RIB.skip=cd>55||(typeof $==='function'&&$('cChOn')&&!$('cChOn').checked);if(RIB.skip){for(const c of RIB.chains)c.init=false;return}RIB.sub=cd>18?1:heroFine()?Math.max(2,Math.ceil(Math.min(dt,1/30)*180)):2}
   const P=S.player,sc=CH.scale,md=CH.md,cols=md.hf.col.map(c=>({c:ribBoneW(c),r:c.r*sc}));
   const hip=cols[cols.length-1].c,fw=[Math.sin(P.yaw),0,Math.cos(P.yaw)];
   const wd=(typeof S!=='undefined'&&S.wind)?S.wind:{d:0,s:0},wind=[Math.cos(wd.d)*wd.s*1.4,0,Math.sin(wd.d)*wd.s*1.4];
   const NS=RIB.sub||2,h=Math.min(dt,1/30)/NS;if(h<=0)return;
   for(const c of RIB.chains){const A=ribBoneW(c.a),Bp=c.b?ribBoneW(c.b):null,n=c.n,p=c.p,q=c.q;if(c.la){const s2=Math.hypot(A[0]-c.la[0],A[1]-c.la[1],A[2]-c.la[2])/Math.max(dt,1e-3);c.spd=(c.spd||0)+(Math.min(s2,30)-(c.spd||0))*Math.min(1,dt*4)}else c.spd=0;c.la=A;
     if(!c.init||Math.hypot(A[0]-p[0],A[1]-p[1],A[2]-p[2])>2.5){for(let i=0;i<n;i++){let x;if(Bp){const f=i/(n-1);x=[A[0]+(Bp[0]-A[0])*f-fw[0]*.25*Math.sin(Math.PI*f),A[1]+(Bp[1]-A[1])*f-.45*Math.sin(Math.PI*f),A[2]+(Bp[2]-A[2])*f-fw[2]*.25*Math.sin(Math.PI*f)]}else x=[A[0]-fw[0]*.05*i*c.seg,A[1]-i*c.seg,A[2]-fw[2]*.05*i*c.seg];p.set(x,i*3);q.set(x,i*3)}c.init=true}
+    const ratio=c.lastStep?clamp(h/c.lastStep,.125,8):1;c.lastStep=h;
     for(let sub=0;sub<NS;sub++){
       for(let i=0;i<n;i++){if(i===0||(Bp&&i===n-1))continue;const o=i*3;const t=time*2.3+i*.55+c.tw*3;
         const fl=[Math.sin(t*1.7+c.tw)*.9,Math.sin(t*2.3)*.35,Math.cos(t*1.3+i)*.9];
-        for(let k=0;k<3;k++){const v=(p[o+k]-q[o+k])/h;const air=wind[k]+fl[k]*(.3+.25*wd.s)*c.fl;const acc=(k===1?c.gr:0)+2.6*(air*(1+.12*c.spd)-v)-fw[k]*c.bias*1.2;q[o+k]=p[o+k];p[o+k]+=(v+acc*h)*h}}
+        for(let k=0;k<3;k++){const v=clamp((p[o+k]-q[o+k])*(sub===0?ratio:1)/h,-18,18);const air=wind[k]+fl[k]*(.3+.25*wd.s)*c.fl;const acc=(k===1?c.gr:0)+2.6*(air*(1+.12*c.spd)-v)-fw[k]*c.bias*1.2;q[o+k]=p[o+k];p[o+k]+=(v+acc*h)*h}}
       p.set(A,0);if(Bp)p.set(Bp,(n-1)*3);
       for(let it=0;it<4;it++){for(let i=0;i<n-1;i++){const a=i*3,b=a+3,dx=p[b]-p[a],dy=p[b+1]-p[a+1],dz=p[b+2]-p[a+2],d=Math.hypot(dx,dy,dz)||1e-6,e=(d-c.seg)/d;
           const wa=i===0?0:(Bp&&i===n-1?0:.5),wb=(i+1===n-1&&Bp)?0:(i===0?1:.5),tot=wa+wb||1;
           p[a]+=dx*e*wa/tot;p[a+1]+=dy*e*wa/tot;p[a+2]+=dz*e*wa/tot;p[b]-=dx*e*wb/tot;p[b+1]-=dy*e*wb/tot;p[b+2]-=dz*e*wb/tot}
-        if(it>=2)for(let i=1;i<n;i++){if(Bp&&i===n-1)continue;const o=i*3;for(const s of cols){const dx=p[o]-s.c[0],dy=p[o+1]-s.c[1],dz=p[o+2]-s.c[2],d=Math.hypot(dx,dy,dz);if(d<s.r&&d>1e-6){const k=s.r/d;p[o]=s.c[0]+dx*k;p[o+1]=s.c[1]+dy*k;p[o+2]=s.c[2]+dz*k}}
+        if(it>=2)for(let i=1;i<n;i++){if(Bp&&i===n-1)continue;const o=i*3;
+          if(heroFine()&&cols.length===7){
+            // Bridge gaps between existing upper body, head and waist spheres.
+            ribbonCapsule(p,o,cols[4],cols[5],c.w*.18);
+            ribbonCapsule(p,o,cols[4],cols[6],c.w*.18);
+          }
+          for(const s of cols){const dx=p[o]-s.c[0],dy=p[o+1]-s.c[1],dz=p[o+2]-s.c[2],d=Math.hypot(dx,dy,dz);if(d<s.r&&d>1e-6){const k=s.r/d;p[o]=s.c[0]+dx*k;p[o+1]=s.c[1]+dy*k;p[o+2]=s.c[2]+dz*k}}
           if(it===3&&typeof hAt==='function'){const gy=hAt(p[o],p[o+2])+.02;if(p[o+1]<gy)p[o+1]=gy}}}}}
   // [XX visual] hard length limit: a chain can never be longer than its rest length (low fps / teleports used to leave metres-long planks)
   if(XA)for(const c of RIB.chains){const n=c.n,p=c.p,L=c.seg*1.04;for(let i=1;i<n;i++){const a=(i-1)*3,b=i*3,dx=p[b]-p[a],dy=p[b+1]-p[a+1],dz=p[b+2]-p[a+2],d=Math.hypot(dx,dy,dz);if(d>L){const k=L/d;p[b]=p[a]+dx*k;p[b+1]=p[a+1]+dy*k;p[b+2]=p[a+2]+dz*k}}
     if(c.b){const B2=ribBoneW(c.b);p.set(B2,(n-1)*3);for(let i=n-2;i>0;i--){const a=(i+1)*3,b=i*3,dx=p[b]-p[a],dy=p[b+1]-p[a+1],dz=p[b+2]-p[a+2],d=Math.hypot(dx,dy,dz);if(d>L){const k=L/d;p[b]=p[a]+dx*k;p[b+1]=p[a+1]+dy*k;p[b+2]=p[a+2]+dz*k}}}}
+  // Length projection changes p after Verlet integration. Keep the history
+  // within one physical time step so corrections cannot inject runaway velocity.
+  for(const c of RIB.chains){
+    const p=c.p,q=c.q,maxMove=h*Math.min(18,5+c.spd);
+    for(let j=3;j<p.length;j+=3){
+      const dx=q[j]-p[j],dy=q[j+1]-p[j+1],dz=q[j+2]-p[j+2];
+      const d=Math.hypot(dx,dy,dz);
+      if(d>maxMove){
+        const k=maxMove/d;
+        q[j]=p[j]+dx*k;q[j+1]=p[j+1]+dy*k;q[j+2]=p[j+2]+dz*k;
+      }
+    }
+  }
   // 建立帶狀網格（世界空間；骨 0 只含 yOff 平移，先扣掉）
   const D=RIB.data,yo=md.gc.yOff||0;let v=0;
   for(const c of RIB.chains){const n=c.n,p=c.p;let ps=null;
@@ -7094,9 +7188,12 @@ function elMat(p,m,rib){const g=gl;
   if(m&&m._finish==null){
     const name=(m.name||'')+' '+(m.nameE||'');
     m._finish=/sword|weapon|blade|hairpin|劍|剣/i.test(name)?2:
+      /hair|髪|髮|bang/i.test(name)?3:
       /face|head|body|skin|肌|顔|臉|脸/i.test(name)&&!/hair|eye|brow|lash/i.test(name)?1:0;
   }
   g.uniform1i(p.u('uFinish'),rib?0:m._finish);
+  if(m&&m._drape==null)m._drape=({Hanfu_InnerSkirt:1,Hanfu_OuterGauze:2,Hanfu_Sleeve_L:3,Hanfu_Sleeve_R:4})[m.name]||0;
+  g.uniform1i(p.u('uGarment'),!rib&&DRAPE.enabled?m._drape:0);
   {const sk=window.XX_silk;if(sk&&sk.on&&(rib||(m&&m._ek===3))){g.uniform1i(p.u('uElK'),3);g.uniform1f(p.u('uElS'),m&&m._lin?m._lin:0);g.uniform3fv(p.u('uElG'),sk.G);g.uniform1f(p.u('uElRim'),sk.rim);return}}let k=rib?1:elKind(m);const q=k===2?EL.w:k===1?EL.c:null;if(!q||q.e<0)k=0;g.uniform1i(p.u('uElK'),k);if(!k)return;const E=EL_LIST[q.e],T=EL_T[q.t];
   g.uniform3fv(p.u('uElA'),E.A);g.uniform3fv(p.u('uElB'),E.B);g.uniform3fv(p.u('uElC'),E.C);g.uniform3fv(p.u('uElG'),E.G);
   const md=CH.md,hgt=md&&md.y1>md.y0?md.y1-md.y0:1;g.uniform1f(p.u('uElS'),rib?0:1.6/hgt);
