@@ -225,6 +225,7 @@ try {
     if (i === 239) throw new Error('game did not reach state "play" with the character loaded'); await sleep(500);
   }
   await sleep(1500);
+  if (A.fsr) await page.evaluate(m => { window.__FSR_MODE = m; }, A.fsr);
   if (A['eval-file']) {      // --eval-file f.js: page-side script (e.g. a custom hero); may return a promise, awaited before measuring
     const src = fs.readFileSync(path.resolve(A['eval-file']), 'utf8');
     const r = await page.evaluate(async src => { const v = await (0, eval)(src); return v === undefined ? null : JSON.parse(JSON.stringify(v)); }, src);
@@ -245,6 +246,7 @@ try {
     __PERF.go = (v, q) => {
       const P = S.player, PL = XX.player, V = __PERF.V = {}; __PERF.seed(20261215);
       XX.setQuality(q); if (AQ.lvl !== AQ_PIN) aqApply(AQ_PIN);
+      if (window.__FSR_MODE !== undefined) XX.fsr.set(window.__FSR_MODE);   // --fsr off|quality|balanced|perf ([XX fsr] upscaling)
       XX.setState('play'); if (PL.dead) XX.combat.respawn();
       try { XX.debug.clearEnemies(); XX.debug.dummies(0); } catch (e) { }
       XX.debug.resetCd(); PL.hp = PL.hpMax;
@@ -260,7 +262,7 @@ try {
       return true;
     };
     __PERF.state = () => ({ pos: XX.debug.pos, cam: Array.from(S.cam.pos).map(v => +v.toFixed(1)), tod: +S.tod.toFixed(2), state: XX.state, dead: !!XX.player.dead, zone: XX.zone && XX.zone.id,
-      enemies: XX.enemySys.count, aggro: XX.enemySys.list.filter(e => e.aggro).length, fx: XX.debug.fxCount(), particles: parts.length, canvas: canvas.width + 'x' + canvas.height, q: qName, aq: AQ.lvl,
+      enemies: XX.enemySys.count, aggro: XX.enemySys.list.filter(e => e.aggro).length, fx: XX.debug.fxCount(), particles: parts.length, canvas: canvas.width + 'x' + canvas.height, render: typeof rndW === 'function' ? rndW() + 'x' + rndH() : canvas.width + 'x' + canvas.height, fsr: XX.fsr ? XX.fsr.get() : 'n/a', q: qName, aq: AQ.lvl,
       errs: XX.errors.length, err: (document.getElementById('err') || {}).textContent || '' });
     __PERF.fbNames = () => { const o = {}; const add = (n, f) => { try { const fb = f(); if (fb) o[__PERF.fbIdOf(fb)] = n; } catch (e) { } };
       add('SF.ms (MSAA scene)', () => SF.ms); add('SF.res (resolve)', () => SF.res); add('RFL.fb (reflection)', () => RFL.fb); add('SM.fb (tree shadow map)', () => SM.fb); add('PM.fb (pad mask)', () => PM.fb); return o; };

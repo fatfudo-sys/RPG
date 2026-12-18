@@ -114,3 +114,8 @@ Data: embed the 24 starter skills (<15 KB) or all 280 as positional arrays (~94 
 8. Heightfield cannot make true floating islands; steep slopes (limit 1.6) block walking, so peaks need stairs, flight or flattened pads.
 9. `rbInitCand`, `tgUI` (FOV/near/far), `mgCutGrass` (1024 grid, unit 6) hard-code engine constants; changing camera or world size breaks them silently.
 10. Parallel workers editing the same very long lines (5821, 5828, 6132, 6136) will conflict; land the hook pass first.
+
+
+## FSR 1.0 upscaling (`[XX fsr]`, game mode only)
+
+`render()` begins with `fsrBegin()` (targets + `gl.bindFramebuffer(…,null)` redirect to `FSR.fb`) and ends with `fsrPresent()` (EASU → `FSR.mtex`, RCAS → canvas) right after the XX post/grade chain and before the HUD. `rndW()/rndH()` give the internal render size (= canvas size when 關). `fsrResize()` is called first by `resize()`; PX_BUDGET and `AQ.scale` limit the internal size, never above what 關 would render. Details: docs/XX_API.md, addendum "FSR 1.0 spatial upscaling".

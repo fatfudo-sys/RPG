@@ -2195,7 +2195,7 @@ function bakeLeafAtlas(){LEAFA.ok=false;if(!SRC.leafBakeFS)return;let fb=null;
     for(let ty=0;ty<3;ty++){gl.viewport(0,ty*128,2048,128);gl.uniform1i(bp.u('uType'),ty);gl.drawArrays(gl.TRIANGLES,0,3)}
     gl.useProgram(progs.treeDepthA);gl.uniform1i(progs.treeDepthA.u('uLeafA'),7);LEAFA.ok=true}
   catch(e){reportError('[leaf atlas] '+(e.message||e)+' – analytic shadow leaves')}
-  finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(fb)gl.deleteFramebuffer(fb);gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,canvas.width,canvas.height)}}
+  finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(fb)gl.deleteFramebuffer(fb);gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,rndW(),rndH())}}
 // ---------- GL helpers ----------
 function compile(type,src,name){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(s);const ls=src.split('\n');const m=/ERROR: \d+:(\d+)/.exec(log);
@@ -2716,7 +2716,7 @@ function drawChar(refl){if(!CH.ok||!$('cChOn').checked)return;const p=progs.chr,
     for(let i=0;i<CH.mats.length;i++){const m=CH.mats[i];if(m.skip||(edge&&!m.edge))continue;const t=m.tex>=0?CH.glTex[m.tex]:null;
       g.activeTexture(g.TEXTURE14);g.bindTexture(g.TEXTURE_2D,t);g.uniform1i(p.u('uHasTex'),t?1:0);
       g.uniform4fv(p.u('uDiff'),m.diffuse);g.uniform1f(p.u('uSoft'),m.soft);elMat(p,m,false);
-      if(edge){g.uniform1f(p.u('uEdge'),m.edgeSize*CH.edgeK*2*Math.tan(29*Math.PI/180)/canvas.height);g.uniform4fv(p.u('uEdgeCol'),m.edgeColor)}
+      if(edge){g.uniform1f(p.u('uEdge'),m.edgeSize*CH.edgeK*2*Math.tan(29*Math.PI/180)/rndH());g.uniform4fv(p.u('uEdgeCol'),m.edgeColor)}
       else{if(m.dbl)g.disable(g.CULL_FACE);else{g.enable(g.CULL_FACE);g.cullFace(g.BACK)}}
       g.drawElements(g.TRIANGLES,m.count,g.UNSIGNED_INT,m.start*4);stats.draws++}
     g.activeTexture(g.TEXTURE0)};
@@ -5475,7 +5475,7 @@ function drawParticles(pass){
   const p=progs.part;gl.useProgram(p);setCommon(p);gl.uniform1i(p.u('uPass'),pass);gl.bindVertexArray(partVAO);
   if(pass===0){gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.drawArraysInstanced(gl.TRIANGLES,0,6,partN);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)}
   else{if(!parts.some(q=>q.kind===3))return;
-    gl.uniform2f(p.u('uNF'),.08,5000);gl.uniform2f(p.u('uScr'),canvas.width,canvas.height);
+    gl.uniform2f(p.u('uNF'),.08,5000);gl.uniform2f(p.u('uScr'),rndW(),rndH());
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLES,0,6,partN);gl.disable(gl.BLEND)}
   stats.draws++}
 const FS=new Float32Array(64);let nFS=0;
@@ -6204,10 +6204,10 @@ function xxDraw(name,fb,vw,vh,a,b,nd){if(!XXG()||typeof window[name]!=='function
 // drawn by the XX drawUI hooks, which still run). Forced redraw every .5 s and on any change of the signature.
 const PZ={sig:'',t:0};
 function pausedSkip(){if(!XXG()||!XX.paused){PZ.sig='';return false}const c=S.cam.pos,P=S.player;
-  const sig=canvas.width+','+canvas.height+','+qName+','+AQ.rung+','+S.tod+','+c[0]+','+c[1]+','+c[2]+','+P.x+','+P.y+','+P.z+','+S.cam.yaw+','+S.cam.pitch+','+XX.state+','+time;
+  const sig=canvas.width+','+canvas.height+','+rndW()+','+rndH()+','+qName+','+AQ.rung+','+S.tod+','+c[0]+','+c[1]+','+c[2]+','+P.x+','+P.y+','+P.z+','+S.cam.yaw+','+S.cam.pitch+','+XX.state+','+time;
   const now=performance.now();if(sig!==PZ.sig||now-PZ.t>500){PZ.sig=sig;PZ.t=now;return false}return true}
 let FRAME_N=0;
-function render(dt){if(pausedSkip())return;FRAME_N++;stats.draws=0;const w=canvas.width,h=canvas.height;const P=S.player;/*[XX] heal units 0-2 once per frame*/if(XXG())xxTex012();
+function render(dt){if(pausedSkip())return;FRAME_N++;stats.draws=0;/*[XX fsr] targets + framebuffer-0 redirect; nothing when upscaling is off*/if(FSR.on||FSR.hooked)fsrBegin();const w=FSR.on?FSR.w:canvas.width,h=FSR.on?FSR.h:canvas.height;const P=S.player;/*[XX] heal units 0-2 once per frame*/if(XXG())xxTex012();
   updateLight();updateCasters();renderTreeSM();fieldStep(dt||0);rippleStep(dt||0);renderPadMask();ensureSceneFB(w,h);
   const proj=M4.persp(58*Math.PI/180,w/h,.08,5000);const view=M4.lookAt(S.cam.pos,[P.x,P.y+eyeH(),P.z],[0,1,0]);
   VP=M4.mul(proj,view);invVP=invert(VP);extractPlanes(VP);const wv=waterVis();   /*[perf] water capsules in view (main frustum)*/
@@ -6269,6 +6269,7 @@ function render(dt){if(pausedSkip())return;FRAME_N++;stats.draws=0;const w=canva
     p=progs.fieldDbg;gl.useProgram(p);gl.bindVertexArray(fsVAO);gl.drawArrays(gl.TRIANGLES,0,3);stats.draws++;gl.viewport(0,0,w,h)}
   gl.enable(gl.DEPTH_TEST);
   /*[XX] hook 5c: post-processing on the finished frame (canvas bound), then late GL overlay*/xxDraw('XX_post',null,w,h,w,h);xxDraw('XX_overlay',null,w,h,w,h);
+  /*[XX fsr] EASU + RCAS to the real canvas (after post/grade, before the HUD)*/if(FSR.hooked)fsrPresent();
   gpuEnd(q);gpuPoll();rtPoll()}
 function rtPoll(){if(!timerExt)return;const dis=gl.getParameter(timerExt.GPU_DISJOINT_EXT);while(RTQ.pending.length){const q=RTQ.pending[0];if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))break;RTQ.pending.shift();
   if(!dis){const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;if(ms<100)RTQ.last=RTQ.last==null?ms:lerp(RTQ.last,ms,.1)}gl.deleteQuery(q)}}
@@ -6296,7 +6297,7 @@ function hud(raw){ft.push(raw*1000);if(ft.length>240)ft.shift();hudT+=raw;if(hud
   const Rr=RAFT;$('pField').textContent=field.ok?(field.nSrc+' src · '+nRing+' ring'):'off';$('pPart').textContent=parts.length;$('pBody').textContent=BODY.length;
   $('pWater').textContent='wave '+(waveA()*.39).toFixed(2)+' m · ripples '+RIP.filter(r=>time-r[2]<5).length+' · MSAA ×'+SF.samples+' · phys '+(stats.phys||0).toFixed(2)+' ms';
   $('pRaft').textContent=Rr.M.toFixed(0)+' kg · COM ('+Rr.c[0].toFixed(2)+', '+Rr.c[2].toFixed(2)+') · tilt '+(Rr.tilt*57.3).toFixed(1)+'° · draft '+(Rr.draft*100).toFixed(0)+' cm · '+Math.hypot(Rr.v[0],Rr.v[2]).toFixed(2)+' m/s';
-  $('pRes').textContent=canvas.width+'×'+canvas.height+' ('+Q.label+')';
+  $('pRes').textContent=rndW()+'×'+rndH()+(FSR.on?' → '+canvas.width+'×'+canvas.height+' FSR':'')+' ('+Q.label+')';
     {const q=rqCur(),gms=RTQ.last!=null?RTQ.last.toFixed(2)+' ms GPU':(timerExt?'…':'GPU n/a');
      $('pRip').textContent=RW.on?(q.label+' · '+RW.res+'² · '+Math.round(1/RW.DT)+' Hz · '+RW.steps+' step/f · '+gms+' · '+RW.nSrc+' src'):(RW.ok?'off（簡易漣漪）':'不支援（簡易漣漪）');
      $('pCau').textContent=S.caust?(q.taps+' 取樣 · '+q.layers+' 層光紋 · '+S.caustR+' m · 水深 '+S.caustDepth.toFixed(2)):'off'}
@@ -6440,7 +6441,150 @@ $('aqT').addEventListener('change',e=>{AQ.target=1000/+e.target.value;aqResetWin
 // Render pixels: device-pixel ratio × tier dpr × governor scale. [perf] pixel budget per tier: on HiDPI screens the DPR supersampling is
 // capped (never below one pixel per CSS pixel × tier dpr, so DPR-1 screens are unchanged); scale quantised to 1/32, so resizes do not jitter.
 const PX_BUDGET={low:1.0,med:2.6,high:3.7,ultra:5.0};
-function resize(){const css=Math.max(1,innerWidth*innerHeight),dpr=Math.min(devicePixelRatio||1,IS_TOUCH?1.5:2);let d=dpr*Q.dpr;
+// ---------- [XX fsr] FidelityFX Super Resolution 1.0 style spatial upscaling (game mode only; 關 = this whole block is inert) ----------
+// The 3D scene (every pass up to and including the XX post/grade chain) is drawn into an RGBA8 target at the INTERNAL size FSR.w×FSR.h
+// (framebuffer 0 is redirected to FSR.fb for the frame by wrapping gl.bindFramebuffer(…,null)), then two fullscreen triangles
+// upscale it to the canvas (native size FSR.ow×FSR.oh): EASU (edge-adaptive spatial upsampling) → RCAS (robust contrast-adaptive
+// sharpening). Both run on the final tonemapped/graded LDR image (gamma space, what FSR 1 expects). The HUD/DOM are never touched.
+// The EASU / RCAS kernels below are ported from AMD FidelityFX FSR 1.0 (ffx_fsr1.h, FsrEasuF / FsrRcasF), reading the source with
+// texelFetch instead of textureGather (WebGL2 has no gather) — same 12-tap kernel, same weights.
+//   Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved. — FidelityFX FSR 1.0, MIT licence:
+//   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+//   (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge,
+//   publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do
+//   so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or
+//   substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+//   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+//   SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT
+//   OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+const FSR={mode:'off',k:1,on:false,bad:false,hooked:false,w:0,h:0,ow:0,oh:0,fb:null,tex:null,mfb:null,mtex:null,tw:0,th:0,mw:0,mh:0,pe:null,pr:null,sharp:.7,why:''};
+const FSR_MODES={off:1,quality:.77,balanced:.67,perf:.5};
+const FSR_OUT_MAX=8.7e6,FSR_MIN=.4,FSR_FLOOR=.3;   // output pixel cap (~4K), min internal/output ratio from the budget, floor incl. the governor scale
+const rndW=()=>FSR.on?FSR.w:canvas.width,rndH=()=>FSR.on?FSR.h:canvas.height;   // size of the 3D render (= canvas size when upscaling is off)
+const FSR_EASU=`uniform sampler2D uFsrT;uniform vec4 uC0;out vec4 fo;
+vec3 fsrL(ivec2 p,ivec2 mx){return texelFetch(uFsrT,clamp(p,ivec2(0),mx),0).rgb;}
+float fsrLum(vec3 c){return c.b*.5+(c.r*.5+c.g);}
+void fsrTap(inout vec3 aC,inout float aW,vec2 off,vec2 dir,vec2 len,float lob,float clp,vec3 c){
+  vec2 v=vec2(off.x*dir.x+off.y*dir.y,off.x*(-dir.y)+off.y*dir.x);v*=len;
+  float d2=min(v.x*v.x+v.y*v.y,clp);
+  float wB=.4*d2-1.,wA=lob*d2-1.;wB*=wB;wA*=wA;wB=1.5625*wB-.5625;
+  float w=wB*wA;aC+=c*w;aW+=w;}
+void fsrSet(inout vec2 dir,inout float len,float w,float lA,float lB,float lC,float lD,float lE){
+  float lenX=max(abs(lD-lC),abs(lC-lB)),dirX=lD-lB;dir.x+=dirX*w;
+  lenX=clamp(abs(dirX)/max(lenX,1e-20),0.,1.);lenX*=lenX;len+=lenX*w;
+  float lenY=max(abs(lE-lC),abs(lC-lA)),dirY=lE-lA;dir.y+=dirY*w;
+  lenY=clamp(abs(dirY)/max(lenY,1e-20),0.,1.);lenY*=lenY;len+=lenY*w;}
+void main(){
+  ivec2 ip=ivec2(gl_FragCoord.xy),mx=textureSize(uFsrT,0)-1;
+  vec2 pp=vec2(ip)*uC0.xy+uC0.zw,fp=floor(pp);pp-=fp;ivec2 q=ivec2(fp);
+  //    b c
+  //  e f g h
+  //  i j k l
+  //    n o
+  vec3 b=fsrL(q+ivec2(0,-1),mx),c=fsrL(q+ivec2(1,-1),mx),e=fsrL(q+ivec2(-1,0),mx),f=fsrL(q,mx),g=fsrL(q+ivec2(1,0),mx),h=fsrL(q+ivec2(2,0),mx);
+  vec3 i=fsrL(q+ivec2(-1,1),mx),j=fsrL(q+ivec2(0,1),mx),k=fsrL(q+ivec2(1,1),mx),l=fsrL(q+ivec2(2,1),mx),n=fsrL(q+ivec2(0,2),mx),o=fsrL(q+ivec2(1,2),mx);
+  float bL=fsrLum(b),cL=fsrLum(c),eL=fsrLum(e),fL=fsrLum(f),gL=fsrLum(g),hL=fsrLum(h),iL=fsrLum(i),jL=fsrLum(j),kL=fsrLum(k),lL=fsrLum(l),nL=fsrLum(n),oL=fsrLum(o);
+  vec2 dir=vec2(0.);float len=0.;
+  fsrSet(dir,len,(1.-pp.x)*(1.-pp.y),bL,eL,fL,gL,jL);
+  fsrSet(dir,len,pp.x*(1.-pp.y),cL,fL,gL,hL,kL);
+  fsrSet(dir,len,(1.-pp.x)*pp.y,fL,iL,jL,kL,nL);
+  fsrSet(dir,len,pp.x*pp.y,gL,jL,kL,lL,oL);
+  vec2 dir2=dir*dir;float dirR=dir2.x+dir2.y;bool zro=dirR<(1./32768.);
+  dirR=inversesqrt(max(dirR,1e-12));dirR=zro?1.:dirR;dir.x=zro?1.:dir.x;dir*=dirR;
+  len=len*.5;len*=len;
+  float stretch=(dir.x*dir.x+dir.y*dir.y)/max(abs(dir.x),abs(dir.y));
+  vec2 len2=vec2(1.+(stretch-1.)*len,1.-.5*len);
+  float lob=.5+((1./4.-.04)-.5)*len,clp=1./lob;
+  vec3 mn=min(min(min(f,g),j),k),mxv=max(max(max(f,g),j),k);
+  vec3 aC=vec3(0.);float aW=0.;
+  fsrTap(aC,aW,vec2(0.,-1.)-pp,dir,len2,lob,clp,b);
+  fsrTap(aC,aW,vec2(1.,-1.)-pp,dir,len2,lob,clp,c);
+  fsrTap(aC,aW,vec2(-1.,1.)-pp,dir,len2,lob,clp,i);
+  fsrTap(aC,aW,vec2(0.,1.)-pp,dir,len2,lob,clp,j);
+  fsrTap(aC,aW,vec2(0.,0.)-pp,dir,len2,lob,clp,f);
+  fsrTap(aC,aW,vec2(-1.,0.)-pp,dir,len2,lob,clp,e);
+  fsrTap(aC,aW,vec2(1.,1.)-pp,dir,len2,lob,clp,k);
+  fsrTap(aC,aW,vec2(2.,1.)-pp,dir,len2,lob,clp,l);
+  fsrTap(aC,aW,vec2(2.,0.)-pp,dir,len2,lob,clp,h);
+  fsrTap(aC,aW,vec2(1.,0.)-pp,dir,len2,lob,clp,g);
+  fsrTap(aC,aW,vec2(1.,2.)-pp,dir,len2,lob,clp,o);
+  fsrTap(aC,aW,vec2(0.,2.)-pp,dir,len2,lob,clp,n);
+  fo=vec4(min(mxv,max(mn,aC/aW)),1.);}`;
+const FSR_RCAS=`uniform sampler2D uFsrT;uniform float uSharp;out vec4 fo;
+vec3 fsrL(ivec2 p,ivec2 mx){return texelFetch(uFsrT,clamp(p,ivec2(0),mx),0).rgb;}
+void main(){
+  ivec2 sp=ivec2(gl_FragCoord.xy),mx=textureSize(uFsrT,0)-1;
+  //    b
+  //  d e f
+  //    h
+  vec3 b=fsrL(sp+ivec2(0,-1),mx),d=fsrL(sp+ivec2(-1,0),mx),e=fsrL(sp,mx),f=fsrL(sp+ivec2(1,0),mx),h=fsrL(sp+ivec2(0,1),mx);
+  vec3 mn4=min(min(min(b,d),f),h),mx4=max(max(max(b,d),f),h);
+  vec3 hitMin=min(mn4,e)/(4.*max(mx4,vec3(1e-6)));
+  vec3 hitMax=(1.-max(mx4,e))/min(4.*mn4-4.,vec3(-1e-5));
+  vec3 lobeV=max(-hitMin,hitMax);
+  float lobe=max(-(.25-1./16.),min(max(max(lobeV.r,lobeV.g),lobeV.b),0.))*uSharp;
+  float rcpL=1./(4.*lobe+1.);
+  fo=vec4(clamp((lobe*(b+d+h+f)+e)*rcpL,0.,1.),1.);}`;
+let _fsrBF=null,_fsrOwn=false;   // the bindFramebuffer that was in effect when the redirect was installed (restored exactly on unhook)
+function fsrHook(){if(FSR.hooked)return;_fsrOwn=Object.prototype.hasOwnProperty.call(gl,'bindFramebuffer');_fsrBF=gl.bindFramebuffer;
+  gl.bindFramebuffer=function(t,f){return _fsrBF.call(gl,t,f===null?FSR.fb:f)};FSR.hooked=true}
+function fsrUnhook(){if(!FSR.hooked)return;if(_fsrOwn)gl.bindFramebuffer=_fsrBF;else delete gl.bindFramebuffer;FSR.hooked=false}
+function fsrFreeI(){if(FSR.tex)gl.deleteTexture(FSR.tex);if(FSR.fb)gl.deleteFramebuffer(FSR.fb);FSR.tex=FSR.fb=null;FSR.tw=FSR.th=0}
+function fsrFreeO(){if(FSR.mtex)gl.deleteTexture(FSR.mtex);if(FSR.mfb)gl.deleteFramebuffer(FSR.mfb);FSR.mtex=FSR.mfb=null;FSR.mw=FSR.mh=0}
+function fsrFree(){fsrFreeI();fsrFreeO()}
+function fsrMk(w,h,filter){gl.activeTexture(gl.TEXTURE7);const t=makeTex(w,h,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,null,filter);const f=gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.activeTexture(gl.TEXTURE0);return{t,f,ok}}
+// (re)create the internal target (FSR.w×FSR.h) and the native EASU output; false = could not (caller degrades to 關)
+function fsrEnsure(){
+  const okI=FSR.tex&&FSR.tw===FSR.w&&FSR.th===FSR.h,okO=FSR.mtex&&FSR.mw===FSR.ow&&FSR.mh===FSR.oh;
+  if(okI&&okO&&FSR.pe)return true;
+  if(gl.isContextLost())return false;
+  while(gl.getError()!==gl.NO_ERROR);const mt=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(FSR.w>mt||FSR.h>mt||FSR.ow>mt||FSR.oh>mt)return false;
+  let ok=true;   // the two targets are (re)created independently: a governor rung step only changes the internal one
+  if(!okI){fsrFreeI();const a=fsrMk(FSR.w,FSR.h,gl.NEAREST);FSR.tex=a.t;FSR.fb=a.f;FSR.tw=FSR.w;FSR.th=FSR.h;ok=ok&&a.ok}
+  if(!okO){fsrFreeO();const b=fsrMk(FSR.ow,FSR.oh,gl.NEAREST);FSR.mtex=b.t;FSR.mfb=b.f;FSR.mw=FSR.ow;FSR.mh=FSR.oh;ok=ok&&b.ok}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(!ok||gl.getError()!==gl.NO_ERROR){fsrFree();return false}
+  if(!FSR.pe){try{FSR.pe=program(SRC.fsVS,FSR_EASU,'fsrEasu');FSR.pr=program(SRC.fsVS,FSR_RCAS,'fsrRcas');
+    for(const p of [FSR.pe,FSR.pr]){gl.useProgram(p);gl.uniform1i(p.u('uFsrT'),7)}}catch(e){FSR.pe=FSR.pr=null;try{console.warn('[XX fsr] shader: '+(e&&e.message||e))}catch(e2){}return false}}
+  return true}
+function fsrFail(why){FSR.bad=true;FSR.why=why;FSR.on=false;fsrUnhook();try{fsrFree()}catch(e){}try{console.warn('[XX fsr] upscaling disabled, plain render path: '+why)}catch(e){}resize()}
+function fsrBegin(){if(!FSR.on){fsrUnhook();return}let ok=false;try{ok=fsrEnsure()}catch(e){ok=false}if(!ok){fsrFail('render target');return}fsrHook()}
+function fsrPresent(){
+  fsrUnhook();
+  try{
+    const ow=canvas.width,oh=canvas.height;
+    gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);
+    gl.bindVertexArray(fsVAO);gl.activeTexture(gl.TEXTURE7);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,FSR.mfb);gl.viewport(0,0,ow,oh);gl.useProgram(FSR.pe);gl.bindTexture(gl.TEXTURE_2D,FSR.tex);
+    const sx=FSR.w/ow,sy=FSR.h/oh;gl.uniform4f(FSR.pe.u('uC0'),sx,sy,.5*sx-.5,.5*sy-.5);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,ow,oh);gl.useProgram(FSR.pr);gl.bindTexture(gl.TEXTURE_2D,FSR.mtex);
+    gl.uniform1f(FSR.pr.u('uSharp'),Math.pow(2,-FSR.sharp));gl.drawArrays(gl.TRIANGLES,0,3);stats.draws+=2;
+    gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.enable(gl.DEPTH_TEST)
+  }catch(e){fsrFail('present: '+(e&&e.message||e))}}
+// canvas / internal size. Output = native (dpr-capped, ≤ ~4K px); internal = output × mode ratio, capped by the tier's PX_BUDGET (the budget
+// limits the INTERNAL pixel count — the real cost — so on a tight budget FSR just upscales more instead of fighting the tier), then × the
+// governor's AQ.scale (the user's manual 算繪解析度 too), never above the chosen ratio, floored at FSR_FLOOR of the output.
+function fsrResize(css){
+  FSR.on=false;if(!(FSR.k<1)||FSR.bad||!XXG())return false;
+  const dpr=Math.min(devicePixelRatio||1,IS_TOUCH?1.5:2);
+  let dO=Math.min(dpr,Math.sqrt(FSR_OUT_MAX/css)),di=dO*FSR.k;const B=(PX_BUDGET[qName]||2.6)*1e6;
+  if(css*di*di>B)di=Math.sqrt(B/css);
+  {let d0=dpr*Q.dpr;if(css*d0*d0>B)d0=Math.max(Math.min(d0,Q.dpr),Math.sqrt(B/css));di=Math.min(di,d0)}   // never render more internal pixels than 關 would at this tier
+  dO=Math.min(dO,di/FSR_MIN);dO=Math.round(dO*32)/32;di=Math.min(di,dO*FSR.k);di*=AQ.scale;di=Math.max(di,dO*FSR_FLOOR);di=Math.round(di*64)/64;
+  const ow=Math.max(320,Math.floor(innerWidth*dO)),oh=Math.max(200,Math.floor(innerHeight*dO));
+  if(canvas.width!==ow)canvas.width=ow;if(canvas.height!==oh)canvas.height=oh;
+  FSR.ow=ow;FSR.oh=oh;FSR.w=Math.min(ow,Math.max(256,Math.floor(innerWidth*di)));FSR.h=Math.min(oh,Math.max(1,Math.round(FSR.w*oh/ow)));AQ.px=di;FSR.on=true;return true}
+function fsrSet(mode){
+  if(!(mode in FSR_MODES))mode='off';const was=FSR.on;FSR.mode=mode;FSR.k=FSR_MODES[mode];
+  if(mode!=='off'&&FSR.bad)FSR.bad=false;   // an explicit user choice retries once
+  resize();if(was&&!FSR.on){fsrUnhook();try{fsrFree()}catch(e){}}return FSR.on?mode:'off'}
+if(typeof window.XX==='object'&&window.XX){
+  // XX.fsr.set('off'|'quality'|'balanced'|'perf') · .get() · .state() → {mode,k,on,bad,why,w,h,ow,oh,sharp}
+  XX.fsr={set:fsrSet,get:()=>FSR.mode,modes:()=>Object.keys(FSR_MODES),ratio:m=>FSR_MODES[m],setSharp:v=>{FSR.sharp=clamp(+v||0,0,2)},
+    state:()=>({mode:FSR.mode,k:FSR.k,on:FSR.on,bad:FSR.bad,why:FSR.why,w:rndW(),h:rndH(),ow:canvas.width,oh:canvas.height,sharp:FSR.sharp})}}
+function resize(){const css=Math.max(1,innerWidth*innerHeight);if(fsrResize(css))return;const dpr=Math.min(devicePixelRatio||1,IS_TOUCH?1.5:2);let d=dpr*Q.dpr;
   const B=(PX_BUDGET[qName]||2.6)*1e6;if(css*d*d>B)d=Math.max(Math.min(d,Q.dpr),Math.sqrt(B/css));d=Math.round(d*32)/32;
   d*=AQ.scale;AQ.px=d;canvas.width=Math.max(320,Math.floor(innerWidth*d));canvas.height=Math.max(200,Math.floor(innerHeight*d))}
 // [XX] governor / render-scale API (the HUD settings show and override it)

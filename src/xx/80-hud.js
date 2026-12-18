@@ -1530,6 +1530,11 @@ function applyDynRes(on) {
 const RSN = [['auto', '自動'], [1, '100%'], [.85, '85%'], [.7, '70%'], [.5, '50%']];
 function applyRScale(v) { try { if (typeof XX.setRenderScale === 'function') XX.setRenderScale(v === 'auto' || v == null ? null : +v); } catch (e) { XX.logErr('hud.rscale', e); } }
 function setRScale(v) { SET.rscale = v === 'auto' ? null : +v; applyRScale(SET.rscale); saveSet(); updQInfo(); }
+// 升頻 (FSR 1.0 spatial upscaling, engine XX.fsr): 關 / 品質 77% / 平衡 67% / 效能 50% of the output resolution; persisted in SET.fsr
+const FSN = [['off', '關'], ['quality', '品質'], ['balanced', '平衡'], ['perf', '效能']], FSL = { quality: '品質', balanced: '平衡', perf: '效能' };
+function curF() { try { const f = XX.fsr; if (f) { if (f.state().bad) return 'off'; return f.get(); } } catch (e) { /* api */ } return FSN.some(function (o) { return o[0] === SET.fsr; }) ? SET.fsr : 'off'; }
+function applyF(v) { try { if (XX.fsr && XX.fsr.set) XX.fsr.set(v || 'off'); } catch (e) { XX.logErr('hud.fsr', e); } }
+function setF(v) { SET.fsr = v === 'off' ? null : v; applyF(v); saveSet(); updQInfo(); }
 function setDynRes(on) { SET.dynRes = !!on; applyDynRes(!!on); saveSet(); updQInfo(); }
 function applyQ(v) {
   if (v === 'auto') {
@@ -1554,6 +1559,7 @@ function qInfoText() {
     }
   } catch (e) { /* api */ }
   let t = '目前：' + (QLBL[tier] || tier);
+  try { const f = XX.fsr && XX.fsr.state(); if (f && f.on) return t + ' · 升頻 ' + (FSL[f.mode] || f.mode) + ' ' + f.w + '×' + f.h + '→' + f.ow + '×' + f.oh; else if (f && f.bad) t += ' · 升頻不可用'; } catch (e) { /* api */ }   // one short line while upscaling (the 解析度/倒影 tail wrapped over the next row)
   if (scale != null) t += ' · 解析度 ' + Math.round(scale * 100) + '%';
   if (refl != null) t += ' · 倒影 ' + (typeof refl === 'number' ? (refl > 0 ? '1/' + refl : '關') : refl);
   return t;
@@ -1576,10 +1582,11 @@ const ONOFF = [[true, '開'], [false, '關']];
 // title screen
 // ---------------------------------------------------------------------------------------------------------------
 const tEl = h('div', null, '<div class="veil"></div><div class="name">' + vert('雲夢仙途') + '</div><div class="sub">' + vert('一劍凌雲海　千山入夢來') + '<span class="xh-seal">仙</span></div>' +
-  '<div class="menu"><button type="button" class="xh-mi" data-a="cont">繼續修行</button><button type="button" class="xh-mi" data-a="new">開始修行</button><button type="button" class="xh-mi" data-a="help">操作說明</button><div class="q"><span>畫質</span></div></div>' +
+  '<div class="menu"><button type="button" class="xh-mi" data-a="cont">繼續修行</button><button type="button" class="xh-mi" data-a="new">開始修行</button><button type="button" class="xh-mi" data-a="help">操作說明</button><div class="q"><span>畫質</span></div><div class="q q2"><span>升頻</span></div></div>' +
   '<div class="ft">雲夢仙途・試煉卷</div>', D.body);
 tEl.id = 'xhTitle'; shield(tEl);
 mkSeg($('.q', tEl), QN, curQ, setQ);
+mkSeg($('.q2', tEl), FSN, curF, setF);
 const hasSave = () => { try { const s = XX.save.get('player', null); if (s && s.lv >= 1 && (s.lv > 1 || s.exp > 0 || s.prog || (s.stones | 0) > 0 || Object.keys(s.learned || {}).length > 4)) return true;
   const rs = XX.save.get('realm', null); if (rs && rs.m && ((rs.m.lv | 0) > 1 || (rs.m.r | 0) > 0 || +rs.m.xp > 0 || rs.i)) return true;   // [realms]
   const hh = XX.save.get('hero', null); if (hh && hh.made === 'creator') return true;   // [XX hero]
@@ -1645,13 +1652,14 @@ XX.tick.push(function hudTitleCam(dt, raw) {
 const paEl = panel('xhPause', '<div class="xh-ph"><div class="ttl"><span class="xh-seal">歇</span>暫歇</div></div><div class="xh-hr"></div><div class="ls">' +
   '<button type="button" class="xh-btn wide pri" data-a="resume">繼續修行</button><button type="button" class="xh-btn wide" data-a="book">技能書</button><button type="button" class="xh-btn wide" data-a="sheet">角色</button>' +
   '<button type="button" class="xh-btn wide" data-a="help">操作說明</button>' + '<button type="button" class="xh-btn wide" data-a="mirror">易容</button>' +   // [XX hero]
-  '<div class="xh-row" data-r="q"><span>畫質</span></div><div class="xh-row" data-r="dr"><span>動態解析度</span></div>' +
+  '<div class="xh-row" data-r="q"><span>畫質</span></div><div class="xh-row" data-r="fsr"><span>升頻</span></div><div class="xh-row" data-r="dr"><span>動態解析度</span></div>' +
   '<div class="xh-row" data-r="rs"><span>算繪解析度</span></div><div class="xh-qinfo"></div>' +
   '<div class="xh-row" data-r="fps"><span>幀率顯示</span></div><div class="xh-row" data-r="s"><span>音效</span></div><div class="xh-row" data-r="h"><span>指引</span></div>' +
   '<div class="xh-row" data-r="ar"><span>鏡頭回正</span></div><div class="xh-row" data-r="sh"><span>鏡頭震動</span></div><div class="xh-row" data-r="iy"><span>反轉俯仰</span></div>' +
   '<div class="xh-row" data-r="tod"><span>天色</span></div><div class="xh-row" data-r="pp"><span>柔光後製</span></div>' +
   '<button type="button" class="xh-btn wide" data-a="title">回標題</button></div>');
 mkSeg($('[data-r=q]', paEl), QN, curQ, setQ);
+mkSeg($('[data-r=fsr]', paEl), FSN, curF, setF);
 mkSeg($('[data-r=dr]', paEl), ONOFF, dynResOn, setDynRes);
 mkSeg($('[data-r=rs]', paEl), RSN, () => (SET.rscale == null ? 'auto' : SET.rscale), setRScale);
 mkSeg($('[data-r=fps]', paEl), ONOFF, () => !!SET.fps, v => { SET.fps = !!v; saveSet(); fpsEl.classList.toggle('on', !!v); });
@@ -2154,6 +2162,7 @@ XX.onReady(function hudInit() {
   try { if (SET.quality && SET.quality !== curQ() && !/swiftshader|llvmpipe|software/i.test(typeof gpuName === 'string' ? gpuName : '')) applyQ(SET.quality); } catch (e) { XX.logErr('hud.q', e); }
   try { if (SET.quality === 'auto') XX.qualityAuto = true; if (SET.dynRes === false) applyDynRes(false); } catch (e) { XX.logErr('hud.dynRes', e); }
   try { if (SET.rscale != null && isFinite(SET.rscale) && !/swiftshader|llvmpipe|software/i.test(typeof gpuName === 'string' ? gpuName : '')) applyRScale(SET.rscale); } catch (e) { XX.logErr('hud.rscale', e); }
+  try { if (SET.fsr && SET.fsr !== 'off') applyF(SET.fsr); } catch (e) { XX.logErr('hud.fsr', e); }   // applies on software GL too (the FSR path is the same)
   try { fpsEl.classList.toggle('on', !!SET.fps); } catch (e) { /* dom */ }
   try { if (SET.sfx === false) S.sfx = false; } catch (e) { /* engine */ }
   try { if (XX.atmo) { if (SET.tod && SET.tod !== 'morning') XX.atmo.preset(SET.tod); if (SET.post === false) XX.atmo.set({ post: false }); } } catch (e) { XX.logErr('hud.atmo', e); }

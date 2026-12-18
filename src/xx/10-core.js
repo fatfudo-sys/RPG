@@ -316,7 +316,7 @@ XX.hasClips = () => !!(CH.md && CH.md.gc);
 // Returns the texture, bound on TEXTURE7 (active unit is restored to TEXTURE0). Size = canvas size.
 const GRAB = { tex: null, w: 0, h: 0 };
 XX.grabScreen = function () {
-  const w = canvas.width, h = canvas.height;
+  const w = rndW(), h = rndH();      // [XX fsr] size of the 3D render (= canvas size when upscaling is off)
   gl.activeTexture(gl.TEXTURE7);
   if (!GRAB.tex || GRAB.w !== w || GRAB.h !== h) {
     if (GRAB.tex) gl.deleteTexture(GRAB.tex);

@@ -1097,3 +1097,26 @@ user-visible text in Traditional Chinese; run `node tools/shot.mjs --out … --e
   card); on wide screens each sheet column scrolls on its own. A new breakthrough-result banner (衝關失敗 / 引氣未成 / 引氣入體 / 突破・…)
   drops stale queued result banners and cuts a running realm cinematic.
 - **87 / 70 tuning**: rivals L1–L9 `p` 4.6–7.4, `RT.lowHp .08`, `RT.exp 1.8`; 白額山君 `expMul .78`; `pill_04` bonus 18 (gen-data).
+
+## Addendum — FSR 1.0 spatial upscaling (`升頻`, engine hook `[XX fsr]`)
+
+- **What**: game mode only (`XXG()`); `#dev` never touches it. `XX.fsr.set('off'|'quality'|'balanced'|'perf')` → internal/output ratio
+  1 / .77 / .67 / .5. `XX.fsr.get()`, `XX.fsr.state()` → `{mode,k,on,bad,why,w,h,ow,oh,sharp}` (w×h internal, ow×oh = canvas),
+  `XX.fsr.setSharp(stops)` (RCAS, default .7 stops; was .25 — lowered after review: grain in dark flat areas). HUD: 升頻 row under 畫質 in the pause menu and on the title screen; persisted as
+  `settings.fsr` (`quality`|`balanced`|`perf`; absent = off), re-applied in `hudInit` (also on software GL).
+- **Render path** (`render()` in `src/engine.html`): when `FSR.on`, `w,h = FSR.w,FSR.h` (internal) and framebuffer 0 is redirected to
+  `FSR.fb` (an RGBA8 texture target) for the frame by wrapping `gl.bindFramebuffer(t, null)`, so every pass that "draws to the canvas"
+  after the MSAA resolve (water, mist particles, XX_afterResolve / XX_drawFxLate / XX_post incl. the atmo bloom + grade, XX_overlay,
+  `XX.grabScreen`) works unchanged at the internal size. At the end `fsrPresent()` runs EASU (FSR.fb → native RGBA8 `FSR.mtex`) and RCAS
+  (→ the real canvas, alpha = 1): the final tonemapped/graded LDR image, gamma space, as FSR 1 expects. The redirect is installed only inside
+  `render()` and removed (exact previous `bindFramebuffer` restored) in `fsrPresent`. 關 = `FSR.on === false`: no wrapper, no target, no pass.
+- **Sizes**: use `rndW()` / `rndH()` (internal size, = `canvas.width/height` when off) for anything that maps to the 3D render
+  (gl_FragCoord → UV uniforms, outline width, grab texture, viewport resets). `canvas.width/height` is the native output.
+  Output density = `min(dpr, 1.5 touch / 2)` capped to ~8.7 Mpx; internal = output × ratio, limited by `PX_BUDGET[tier]` (the budget caps the
+  INTERNAL pixel count; if that would push the ratio below .4 the output density shrinks instead), × `AQ.scale` (governor rungs R2…R7 and the
+  manual 算繪解析度), never above the chosen ratio, floored at 30 % of the output; the internal size is additionally capped to what 關 would render at the tier (so 品質 never costs more pixels than 關), and the aspect is derived from the output (h = w·oh/ow). The internal and native targets are (re)created independently (`fsrFreeI/fsrFreeO`). So 畫質「自動」lowers the internal resolution further
+  before it drops a tier and never raises it past the chosen mode.
+- **Failure**: no render target / shader error / present exception → `FSR.bad = true`, `xxErr('fsr')`, back to the plain path next frame
+  (the HUD row then shows 關 — `curF()` reads `XX.fsr.get()`, so API calls and the seg stay in sync — and the readout 「升頻不可用」); choosing a mode again retries.
+- Credit: EASU/RCAS are a port of AMD FidelityFX FSR 1.0 (`ffx_fsr1.h`, MIT, © 2021 AMD) using `texelFetch` instead of `textureGather`;
+  the licence notice is kept in the source. Deviation: the EASU dering min/max uses the four nearest taps (f g j k).

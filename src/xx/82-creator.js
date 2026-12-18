@@ -896,7 +896,7 @@ function grab() {      // one readPixels of the finished frame, inside an XX.pos
     const fn = function creatorGrab(w, hh) {
       try { unreg(); } catch (e) { /* ok */ }
       try {
-        const W = gl.drawingBufferWidth, Hh = gl.drawingBufferHeight, px = new Uint8Array(W * Hh * 4);
+        const fs = typeof FSR === 'object' && FSR.on, W = fs ? w : gl.drawingBufferWidth, Hh = fs ? hh : gl.drawingBufferHeight, px = new Uint8Array(W * Hh * 4);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.UNSIGNED_BYTE, px);
         const c = D.createElement('canvas'); c.width = W; c.height = Hh; const cx = c.getContext('2d'), id = cx.createImageData(W, Hh);
         for (let y = 0; y < Hh; y++) id.data.set(px.subarray((Hh - 1 - y) * W * 4, (Hh - y) * W * 4), y * W * 4);

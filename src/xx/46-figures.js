@@ -1658,7 +1658,7 @@ function drawImpl(list, n) {
   gl.useProgram(p); setCommon(p);
   let lamp = 0; try { lamp = XX.town && XX.town.lamp ? XX.town.lamp() : 0; } catch (e) { }
   gl.uniform1f(p.u('xrLamp'), lamp);
-  gl.uniform1f(p.u('xfOutK'), 1.9 * 2 * Math.tan(29 * PI / 180) / Math.max(1, canvas.height));      // ≈ Claris' edge width (fix F07)
+  gl.uniform1f(p.u('xfOutK'), 1.9 * 2 * Math.tan(29 * PI / 180) / Math.max(1, rndH()));      // ≈ Claris' edge width (fix F07)
   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.activeTexture(gl.TEXTURE0);
   gl.bindVertexArray(G.vao);
   gl.bindBufferRange(gl.UNIFORM_BUFFER, 1, G.ubP, 0, PAL.byteLength);

@@ -1554,8 +1554,8 @@ function archPools() {
   if (qTier() < 1 && A.cfg.pools !== 'force') return;
   const k = lampK();
   gl.useProgram(poolProg); setCommon(poolProg);
-  gl.uniform4f(poolProg.u('xaH'), k, canvas.height / Math.max(canvas.width, 1), A.cfg.poolRadius, A.cfg.poolDist);
-  gl.uniform4f(poolProg.u('xaS'), 1 / canvas.width, 1 / canvas.height, A.cfg.poolGain, 0);
+  gl.uniform4f(poolProg.u('xaH'), k, rndH() / Math.max(rndW(), 1), A.cfg.poolRadius, A.cfg.poolDist);
+  gl.uniform4f(poolProg.u('xaS'), 1 / rndW(), 1 / rndH(), A.cfg.poolGain, 0);
   gl.uniformMatrix4fv(poolProg.u('xaIVP'), false, invVP);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);   // main pass: frontFace(CCW); CULL_FACE is reset by the engine
@@ -1626,7 +1626,7 @@ archDraw.label = 'arch:draw';
 function archBlobs() {
   if (!A.ready || !A.cfg.enabled || !A.cfg.blobs || !blobProg || !nBlob || qTier() < 1) return;
   gl.useProgram(blobProg); setCommon(blobProg);
-  gl.uniform4f(blobProg.u('xaS'), 1 / canvas.width, 1 / canvas.height, 0, 0);
+  gl.uniform4f(blobProg.u('xaS'), 1 / rndW(), 1 / rndH(), 0, 0);
   gl.uniformMatrix4fv(blobProg.u('xaIVP'), false, invVP);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ZERO, gl.SRC_COLOR, gl.ZERO, gl.ONE);
   gl.bindVertexArray(blobVAO); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nBlob);
@@ -1637,7 +1637,7 @@ function archHalos() {
   if (!A.ready || !A.cfg.enabled || !A.cfg.halos || !haloProg || !nHalo) return;
   const k = lampK();
   gl.useProgram(haloProg); setCommon(haloProg);
-  gl.uniform4f(haloProg.u('xaH'), k, canvas.height / Math.max(canvas.width, 1), qTier() ? 1 : .85, .55 * A.cfg.haloGain);
+  gl.uniform4f(haloProg.u('xaH'), k, rndH() / Math.max(rndW(), 1), qTier() ? 1 : .85, .55 * A.cfg.haloGain);
   gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
   gl.bindVertexArray(haloVAO); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nHalo);
 }
