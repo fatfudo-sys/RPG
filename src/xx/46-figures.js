@@ -1078,13 +1078,15 @@ void main(){
   vec4 cp=uVP*vec4(wp,1.); if(ol) cp.z+=.00025*cp.w;
   gl_Position=hide?vec4(2.,2.,2.,1.):cp;
 }`;
-const FSRC = `in vec3 vW; in vec3 vN; in vec3 vR; in vec2 vU; in float vHem;
+const FSRC = `${XX_SURFACE_FS}
+in vec3 vW; in vec3 vN; in vec3 vR; in vec2 vU; in float vHem;
 flat in vec4 vCol; flat in vec4 vGl; flat in vec4 vHA; flat in vec4 vIris; flat in vec4 vHair; flat in uint vFl;
 layout(std140) uniform XfPal { vec4 xfp[1024]; };
 uniform float xfOut; uniform float xrLamp; uniform sampler2D xfFace;
 out vec4 o;
 vec3 pal(int s){ return xfp[int(vHA.z+.5)*16+s].rgb; }
 void main(){
+  vec3 warp=dFdy(vW)*dFdx(vU.x)-dFdx(vW)*dFdy(vU.x);
   if(vW.y<uClipY) discard;
   uint fl=vFl&255u; int slot=int((vFl>>8)&255u), pat=int((vFl>>16)&255u);
   if(vHA.y<.995){ if(hash12(floor(gl_FragCoord.xy)+7.)>vHA.y) discard; }
@@ -1162,6 +1164,11 @@ void main(){
     col+=tint*(hb*.22+hr*.3)*(.4+.6*lit);
   }
   if(mdl==4.){ col+=uSunC*pow(max(dot(N,Hh),0.),24.)*.35*lit+alb*uZen*.18; }
+  if(uSurface>.5&&tierF<2u){
+    if(mdl==1.) col+=xsSkin(alb,N,V,sh);
+    else if(mdl==3.||mdl==5.) col+=xsSilk(alb,N,V,warp,sh);
+    else if(mdl==4.) col=xsMetal(alb,col,N,V,sh,.34,1.);
+  }
   if(mdl==6.||(fl&16u)!=0u) col=alb*(1.1+.6*sin(uTime*6.+vR.y*20.)*.2)+vGl.rgb*vGl.a*.5;
   if(slot==11||slot==7||slot==8) col+=alb*xrLamp*.25;
   // boss glow (fix F09): cloth rims and metal only — skin, hair and the face stay natural; gold trim turns emissive

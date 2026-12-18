@@ -1217,7 +1217,8 @@ void main(){
   }
   vW=p; vN=aNor.xyz; vAO=aNor.w; vUV=aUV; vC=aCol; vM=m; gl_Position=uVP*vec4(p,1.);
 }`;
-const FS = `in vec3 vW; in vec3 vN; in vec2 vUV; in vec4 vC; in float vAO; flat in vec3 vM; out vec4 o;
+const FS = `${XX_SURFACE_FS}
+in vec3 vW; in vec3 vN; in vec2 vUV; in vec4 vC; in float vAO; flat in vec3 vM; out vec4 o;
 uniform vec4 xaLamp; uniform highp sampler2D xaTex; uniform vec4 xaP; uniform vec4 xaPl;
 void main(){
   if(vW.y<uClipY)discard;
@@ -1386,7 +1387,14 @@ void main(){
   float fres=pow(1.-max(dot(N,Vd),0.),3.);
   col+=fres*uHor*.16*xaP.x*(.4+.6*ao)*(.5+.5*N.y+.3);
   vec3 Hh=normalize(uL+Vd);
-  col+=uSunC*spec*pow(max(dot(N,Hh),0.),36.)*dir*.6;
+  if(uSurface>.5 && m==7){
+    // Polished gold vs weathered bronze.
+    col=xsMetal(c,col,N,Vd,sh,p1>.5?.56:.32,clamp(ao,0.,1.));
+  }else if(uSurface>.5 && (m==1||m==2||m==4)){
+    float wet=m==2&&p2>.5?1.-smoothstep(.23,.43,vW.y):0.;
+    float rough=m==1?.42:m==4?.59:mix(.81,.31,wet);
+    col+=xsBRDF(N,Vd,vec3(.04),rough,sh*occ)*(.23+.24*wet);
+  }else col+=uSunC*spec*pow(max(dot(N,Hh),0.),36.)*dir*.6;
   col+=glow*xaLamp.z;
   if(xaLamp.w>.5&&vW.z<-199.){                                                                      // [XX town] lantern-lit streets: warm low fill on walls near street level at night
     float tn=xaLamp.x*(1.-smoothstep(.5,5.5,vW.y-1.6))*smoothstep(-199.,-203.,vW.z);
