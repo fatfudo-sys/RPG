@@ -24,6 +24,7 @@ const DEF = {
   post: true,           // whole post chain
   bloom: .5,            // bloom strength (0 = off)
   bloomThresh: .80,     // bright-pass threshold (display space)
+  contact: .82,         // screen-space ambient occlusion, high / ultra (0 disables)
   grade: 1,             // colour-grade amount 0..1
   sat: 1.06,            // extra saturation multiplier
   exposure: 1.04,
@@ -266,16 +267,31 @@ void main(){float sd=texelFetch(uSceneD,ivec2(gl_FragCoord.xy),0).r;if(gl_FragCo
 }`;
 
 // ---- post chain
-const P_BRIGHT = `in vec2 vNdc;out vec4 o;uniform sampler2D xaTex;uniform vec4 xaP;   // texel xy, threshold, -
+const P_BRIGHT = `in vec2 vNdc;out vec4 o;uniform sampler2D xaTex;uniform vec4 xaP;   // texel xy, threshold, quality
+vec3 xaBright(vec3 c){
+ float l=max(c.r,max(c.g,c.b));
+ return c*smoothstep(xaP.z-.12,xaP.z+.22,l);
+}
+vec3 xaTap(vec2 uv){return xaBright(texture(xaTex,uv).rgb);}
 void main(){vec2 uv=vNdc*.5+.5;vec2 d=xaP.xy;
+ // Extract before downsampling to retain small emissive details. Normalised
+ // 13-tap tent overlaps neighbouring 4x4 footprints during camera motion.
+ if(xaP.w>=2.){
+  vec2 x=vec2(d.x*2.,0.),y=vec2(0.,d.y*2.);
+  vec3 c=xaTap(uv)*.125;
+  c+=(xaTap(uv+x)+xaTap(uv-x)+xaTap(uv+y)+xaTap(uv-y))*.0625;
+  c+=(xaTap(uv+x+y)+xaTap(uv-x+y)+xaTap(uv+x-y)+xaTap(uv-x-y))*.03125;
+  c+=(xaTap(uv+d)+xaTap(uv-d)+xaTap(uv+vec2(d.x,-d.y))+xaTap(uv+vec2(-d.x,d.y)))*.125;
+  o=vec4(c,1.);return;
+ }
  vec3 c=(texture(xaTex,uv+d*vec2(-1,-1)).rgb+texture(xaTex,uv+d*vec2(1,-1)).rgb+texture(xaTex,uv+d*vec2(-1,1)).rgb+texture(xaTex,uv+d*vec2(1,1)).rgb)*.25;
- float l=max(c.r,max(c.g,c.b));float w=smoothstep(xaP.z-.12,xaP.z+.22,l);o=vec4(c*w,1.);}`;
+ o=vec4(xaBright(c),1.);}`;
 const P_BLUR = `in vec2 vNdc;out vec4 o;uniform sampler2D xaTex;uniform vec4 xaP;   // step xy
 void main(){vec2 uv=vNdc*.5+.5;vec2 d=xaP.xy;
  vec3 c=texture(xaTex,uv).rgb*.227027+(texture(xaTex,uv+d*1.384615).rgb+texture(xaTex,uv-d*1.384615).rgb)*.316216
   +(texture(xaTex,uv+d*3.230769).rgb+texture(xaTex,uv-d*3.230769).rgb)*.070270;o=vec4(c,1.);}`;
 const P_SHAFT = `in vec2 vNdc;out vec4 o;uniform highp sampler2D uSceneD;uniform vec4 xaP;uniform vec3 xaCol;   // sun uv xy, aspect, strength
-void main(){vec2 uv=vNdc*.5+.5;vec2 dv=xaP.xy-uv;float j=hash12(gl_FragCoord.xy+fract(uTime)*17.);
+void main(){vec2 uv=vNdc*.5+.5;vec2 dv=xaP.xy-uv;float j=hash12(gl_FragCoord.xy);
  float acc=0.,wsum=0.;for(int i=0;i<14;i++){float f=(float(i)+j)/14.;vec2 q=uv+dv*f*.92;float w=1.-f*.55;
   float inb=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);
   acc+=step(.99999,texture(uSceneD,clamp(q,vec2(.001),vec2(.999))).r)*w*mix(.6,1.,inb);wsum+=w;}
@@ -283,7 +299,50 @@ void main(){vec2 uv=vNdc*.5+.5;vec2 dv=xaP.xy-uv;float j=hash12(gl_FragCoord.xy+
  float fall=exp(-r*2.1)*.85+exp(-r*9.)*.6;
  o=vec4(xaCol*acc*fall*xaP.w,1.);}`;
 const P_GRADE = `in vec2 vNdc;out vec4 o;uniform sampler2D xaTex;uniform sampler2D xaBA;uniform sampler2D xaBC;uniform sampler2D xaBD;uniform vec4 xaBl;uniform vec4 xaP;uniform vec4 xaQ;   // xaP: grade, sat, exposure, vignette  xaQ: night, warm, aspect, -
-void main(){vec2 uv=vNdc*.5+.5;vec3 c=texture(xaTex,uv).rgb*xaP.z;
+// Opaque resolve precedes water and translucent FX. Compare against the finished
+// colour to suppress seabed shadows on reflections and preserve spell highlights.
+uniform highp sampler2D xaDepth;
+uniform sampler2D xaOpaque;
+uniform vec2 xaContact;
+float xaZ(vec2 uv){
+ float d=textureLod(xaDepth,uv,0.).r;
+ return .08/(1.-d*(1.-.08/5000.)); // engine perspective near/far
+}
+// Opposing horizons cancel on slopes. Reject large depth jumps at silhouettes.
+float xaSlope(vec2 uv,float z,float span){
+ if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 0.;
+ float dz=z-xaZ(uv);
+ return dz*inversesqrt(span*span+dz*dz)*(1.-smoothstep(.22,.72,abs(dz)));
+}
+float xaCavity(vec2 uv,vec3 src){
+ float z=xaZ(uv);
+ if(z>46.)return 0.;
+ vec2 size=vec2(textureSize(xaDepth,0));
+ float metre=1.10862*z/size.y; // 2 tan(58 degrees / 2)
+ float radius=clamp(.32/metre,2.,32.);
+ float occ=0.;
+ vec2 axis=vec2(.92388,.38268);
+ for(int i=0;i<4;i++){
+  vec2 px=round(axis*radius*(.72+.28*hash12(gl_FragCoord.xy)));
+  float span=length(px)*metre;
+  vec2 du=px/size;
+  float h=xaSlope(uv+du,z,span)+xaSlope(uv-du,z,span);
+  if(xaContact.y>.5){
+   vec2 nearPx=round(axis*max(radius*.32,1.));
+   float r=length(nearPx)*metre;
+   vec2 dv=nearPx/size;
+   h=mix(h,xaSlope(uv+dv,z,r)+xaSlope(uv-dv,z,r),.55);
+  }
+  occ+=max(h-.055,0.);
+  axis=mat2(.707107,.707107,-.707107,.707107)*axis;
+ }
+ float changed=length(src-textureLod(xaOpaque,uv,0.).rgb);
+ return min(.32,occ*.125)*xaContact.x*(1.-smoothstep(20.,46.,z))*
+        (1.-smoothstep(.06,.32,changed))*(1.-smoothstep(.67,1.,max(src.r,max(src.g,src.b))));
+}
+void main(){vec2 uv=vNdc*.5+.5;vec3 src=texture(xaTex,uv).rgb;
+ vec3 c=src*xaP.z;
+ if(xaContact.x>0.)c*=1.-vec3(1.,.94,.84)*xaCavity(uv,src);
  float l=dot(c,vec3(.2126,.7152,.0722));
  // gentle filmic S-curve: soft toe, soft shoulder
  vec3 f=c*c*(3.-2.*c);vec3 g=mix(c,f,.22);
@@ -356,7 +415,7 @@ function initGL() {
   for (const p of [pb, pl, pg, pa]) if (p) { gl.useProgram(p); gl.uniform1i(p.u('xaTex'), 7); }
   // bloom levels for the folded composite in the grade pass: units 8/9/10 are borrowed for that one draw and re-bound
   // to the engine's SF.ct / SF.dt / RFL.ct right after it (see atmoPost)
-  if (pg) { gl.useProgram(pg); gl.uniform1i(pg.u('xaBA'), 8); gl.uniform1i(pg.u('xaBC'), 9); gl.uniform1i(pg.u('xaBD'), 10); }
+  if (pg) { gl.useProgram(pg); gl.uniform1i(pg.u('xaDepth'), 14); gl.uniform1i(pg.u('xaOpaque'), 15); gl.uniform1i(pg.u('xaBA'), 8); gl.uniform1i(pg.u('xaBC'), 9); gl.uniform1i(pg.u('xaBD'), 10); }
   if (G.spr) {
     const r = XX.rng(20260711);
     for (const k in SEEDS) {
@@ -514,7 +573,7 @@ XX.post.push(function atmoPost(w, h) {
   if (bloom) {
     const a = RT.a, b = RT.b, c = RT.c, d = RT.d;
     gl.viewport(0, 0, a.w, a.h);
-    pass(a, PP.bright, scr, 1 / w, 1 / h, cfg.bloomThresh - .06 * (A.night || 0), 0);
+    pass(a, PP.bright, scr, 1 / w, 1 / h, cfg.bloomThresh - .06 * (A.night || 0), q);
     pass(b, PP.blur, a.tex, 1 / a.w, 0, 0, 0);
     pass(a, PP.blur, b.tex, 0, 1 / a.h, 0, 0);
     if (q >= 1) {
@@ -544,6 +603,10 @@ XX.post.push(function atmoPost(w, h) {
   gl.useProgram(PP.grade); XX.bindTex(scr);
   gl.uniform4f(PP.grade.u('xaP'), clamp(cfg.grade, 0, 1), cfg.sat * PAL.sat, cfg.exposure, cfg.vignette);
   gl.uniform4f(PP.grade.u('xaQ'), A.night || 0, 0, w / h, 0);
+  // 14/15 are per-draw model units. Model draws explicitly bind both next frame.
+  const contact = q >= 2 && cfg.contact > 0 && SF.dt && SF.ct;
+  gl.uniform2f(PP.grade.u('xaContact'), contact ? clamp(cfg.contact, 0, 1) : 0, q === 3 ? 1 : 0);
+  if (contact) { XX.bindTex(SF.dt, 14); XX.bindTex(SF.ct, 15); }
   // [perf] fold the bloom screen-blend into this pass when the engine's unit 8-10 textures are known (restored below);
   // otherwise fall back to the separate blended add passes
   let fold = false;
@@ -555,6 +618,7 @@ XX.post.push(function atmoPost(w, h) {
     gl.uniform4f(PP.grade.u('xaBl'), cfg.bloom * (q >= 1 ? .42 : .7), q >= 1 ? cfg.bloom * .5 : 0, shaft ? .55 : 0, 1);
   } else gl.uniform4f(PP.grade.u('xaBl'), 0, 0, 0, 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (contact) { XX.bindTex(null, 14); XX.bindTex(null, 15); }
   if (fold) {
     XX.bindTex(SF.ct, 8);
     if (q >= 1) XX.bindTex(SF.dt, 9);
