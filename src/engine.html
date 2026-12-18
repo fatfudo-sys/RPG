@@ -671,7 +671,7 @@ float roadProf(float sd){${XW?'return 0.;':''}float a=abs(sd);
 float hgtR(vec2 p){float h=hgt(p);float w=roadW(h);return w>.001?h+roadProf(roadSD(p))*w:h;}
 // ===================== M2: interaction field, river, waves, ripples =====================
 uniform sampler2D uField;uniform sampler2D uTrample;uniform sampler2D uCut;uniform vec4 uField0;
-uniform vec4 uRip[16];uniform int uNRip;uniform vec4 uRing[4];uniform int uNRing;uniform float uWaveA;uniform float uFlowK;
+uniform vec4 uRip[16];uniform int uNRip;uniform vec4 uRing[4];uniform int uNRing;uniform float uWaveA;uniform float uSwell;uniform float uFlowK;
 float riverZ(float x){return -110.+18.*sin(x*.018+.6)+8.*sin(x*.043+2.1);}
 float riverDZ(float x){return 18.*.018*cos(x*.018+.6)+8.*.043*cos(x*.043+2.1);}
 vec2 flowAt(vec2 p){${XW?'return vec2(0.);':''}float dz=riverDZ(p.x);float c=inversesqrt(1.+dz*dz);float d=abs(p.y-riverZ(p.x))*c;
@@ -713,6 +713,17 @@ vec3 waveHD(vec2 p,float dep){
  vec4 da=vec4(0.,.5,-.62,1.15),lam=vec4(7.5,4.6,3.1,1.9),am=vec4(.16,.09,.05,.025);
  for(int i=0;i<4;i++){vec2 D=vec2(cos(th+da[i]),sin(th+da[i]));float k=6.2832/lam[i];float w=sqrt(9.81*k);float ph=k*dot(D,p)-w*uTime;
   float e=exp(sin(ph)-1.);r.x+=am[i]*A*(e*2.2-1.);r.yz+=am[i]*A*2.2*e*cos(ph)*k*D;}
+ // A grouped secondary swell. The same analytic height and slope move the
+ // water grid, its shading normal, lily pads and ducks together.
+ if(uSwell>0.){
+  vec2 D=mat2(.94,.342,-.342,.94)*uWind.xy;
+  float x=dot(p,D),ph=1.37*x-3.66*uTime;
+  float group=.29*x-.39*uTime;
+  float amp=uSwell*uWaveA*.038*smoothstep(.06,1.3,dep);
+  float env=.68+.32*cos(group);
+  r.x+=amp*env*sin(ph);
+  r.yz+=D*amp*(1.37*env*cos(ph)-.0928*sin(group)*sin(ph));
+ }
  return r;}
 vec3 ripple(vec2 p){vec3 r=vec3(0);
  for(int i=0;i<16;i++){if(i>=uNRip)break;vec4 R=uRip[i];float age=uTime-R.z;if(age<0.||age>5.)continue;
@@ -1354,6 +1365,44 @@ float driftingSurf(vec2 p,vec4 q,vec2 current,float depth,float aa){
 }
 vec2 dn(vec2 p){float c=vnoise(p);return vec2(vnoise(p+vec2(.15,0))-c,vnoise(p+vec2(0,.15))-c)/.15;}
 float linZ(float d){float z=d*2.-1.;return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x));}
+// Trace the resolved opaque scene only. Clip.w equals positive view depth
+// for the engine perspective matrix. Offscreen and disoccluded rays use
+// the existing planar mirror or sky. No history texture or extra draw.
+uniform int uSSRSteps;
+vec4 waterTrace(vec3 origin,vec3 ray,float range){
+ vec4 start=uVP*vec4(origin,1.),delta=uVP*vec4(ray,0.);
+ float last=0.;
+ for(int i=1;i<=18;i++){
+  if(i>uSSRSteps)break;
+  float f=float(i)/float(uSSRSteps);
+  float t=.06+range*f*f;
+  vec4 clip=start+delta*t;
+  if(clip.w<=uNF.x)break;
+  vec2 uv=.5+.5*clip.xy/clip.w;
+  if(any(lessThanEqual(uv,vec2(.001)))||any(greaterThanEqual(uv,vec2(.999))))break;
+  float gap=clip.w-linZ(textureLod(uSceneD,uv,0.).r);
+  if(gap<0.){last=t;continue;}
+  if(last==0.)break;
+  float lo=last,hi=t;
+  for(int j=0;j<5;j++){
+   float mid=.5*(lo+hi);
+   vec4 probe=start+delta*mid;
+   vec2 q=.5+.5*probe.xy/probe.w;
+   float d=linZ(textureLod(uSceneD,q,0.).r);
+   if(probe.w<d)lo=mid;
+   else{hi=mid;uv=q;gap=probe.w-d;}
+  }
+  // A depth discontinuity can bracket a silhouette without intersecting it.
+  float thickness=.075+.006*clip.w;
+  vec2 edge=min(uv,1.-uv);
+  float confidence=(1.-smoothstep(thickness*.3,thickness,gap))*
+    smoothstep(.005,.075,min(edge.x,edge.y))*(1.-smoothstep(.68,1.,hi/range))*
+    smoothstep(.08,.35,hi);
+  vec4 hit=textureLod(uSceneC,uv,0.);
+  return vec4(hit.rgb,confidence*hit.a);
+ }
+ return vec4(0.);
+}
 void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(texture(uSceneD,suv).r);
  vec4 sc0=texture(uSceneC,suv);float plant=1.-sc0.a;
  if(plant>.985){o=vec4(sc0.rgb,1.);return;}
@@ -1454,6 +1503,11 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
    if(uReflOn>.5){vec2 roff=vec2(dot(slope,rightW),dot(slope,upW))*.055*(1.-smoothstep(30.,160.,dist));roff.x*=uScr.y/uScr.x;
      vec4 rf=texture(uRefl,clamp(suv+roff,vec2(.002),vec2(.998)));
      sky=mix(sky,rf.rgb/max(rf.a,.05)*.94,smoothstep(.05,.6,rf.a));}
+   if(uSSRSteps>0&&dist<62.&&fr>.045&&dot(rd,N)<0.&&reflect(rd,N).y>.012&&plant<.01){
+     vec4 hit=waterTrace(vPos+vec3(0.,.035,0.),R,uSSRSteps>10?32.:20.);
+     float weight=hit.a*(1.-smoothstep(30.,62.,dist))*smoothstep(.045,.105,fr);
+     sky=mix(sky,hit.rgb,weight*mix(.72,.91,twn));
+   }
    vec3 col=mix(body,sky,fr*.8);
    float mu=max(dot(R,uL),0.);
    col+=uSunC*(pow(mu,240.)*.74+pow(mu,52.)*.075)*sh;
@@ -1490,6 +1544,17 @@ void main(){vec2 suv=gl_FragCoord.xy/uScr;float lF=linZ(gl_FragCoord.z),lS=linZ(
     float surface=(shore*broken*.96+back*flecks*.30)*(1.-coast.x)+crest*flecks*.34+ringF*flecks*.16
           +coast.x*uShoreLab.y*front*lace*1.52;
     if(uFoamDrift>.5)surface=max(surface,driftingSurf(p,coast,fl,depV,aa)*1.13);
+    // The returning wave leaves a broken secondary line behind the crest.
+    // Depth contours follow the actual bed, including shallow canal edges.
+    if(uSwell>0.&&dist<46.&&restDepth<.9){
+      float retreat=.5+.5*cos(phase);
+      float trail=runup+.095+.085*retreat+.07*(fn-.5);
+      float band=1.-smoothstep(.018,.086,abs(depV-trail));
+      float wash=band*retreat*lace*(1.-smoothstep(.58,.9,restDepth));
+      float rim=contact*(.25+.75*flecks)*(.6+.4*sin(phase+fn*4.));
+      surface=max(surface,(wash*.69+rim*.55)*min(1.,uSwell)*
+        (1.-smoothstep(21.,46.,dist))*(1.-pmN));
+    }
     // Swimming foam ring.
     if(uSwim.w>0.){float sd=distance(p,uSwim.xy);
       float ringS=(1.-smoothstep(.012,.05+aa*.5,abs(sd-uSwim.z)+(fn-.5)*.10))*smoothstep(.38,.60,fn+.12)*.75;
@@ -5317,6 +5382,9 @@ function renderTreeSM(){SM.casters=SM.casters||0;if(!S.treeSM||!SM.fb){SM.on=fal
   SM.on=true;SM.ctr=ctr}
 // ===================== M2 RUNTIME: water / river / interaction / bodies / raft =====================
 const WV=[[0,7.5,.16],[.5,4.6,.09],[-.62,3.1,.05],[1.15,1.9,.025]];
+function waterDetail(){
+  return XXG()&&(qName==='high'||qName==='ultra')&&(!AQ.on||AQ.lvl<2);
+}
 function waveA(){return(.2+1.5*S.wind.s)*S.waveK}
 function waterH(x,z){const dep=-hBase(x,z);/*[XX world] dry abyss outside the real-water regions*/if(XW&&(dep>8||!xwWet(x,z)))return -1e3;if(dep<=0)return 0;const aF=sstep(0,2.2,dep)*lerp(.45,1,sstep(2.6,4.5,dep));const A=waveA()*aF;if(A<=0)return 0;
   let h=0;const th=S.wind.d;for(const[da,lam,am]of WV){const k=6.2832/lam,w=Math.sqrt(9.81*k);const ph=k*(Math.cos(th+da)*x+Math.sin(th+da)*z)-w*time;h+=am*A*(Math.exp(Math.sin(ph)-1)*2.2-1)}return h}
@@ -5732,7 +5800,9 @@ function setCommon(p){let l;const u=n=>p.u(n);
   if(l=u('uCast'))cUv(l,4,casters);if(l=u('uNCast'))cU1i(l,S.shadow?nCast:0);
   if(l=u('uGrassFar'))cU1f(l,S.grass?Q.R[3]:.01);if(l=u('uPlayer'))cU3f(l,S.player.x,S.player.y,S.player.z);
   if(l=u('uSMat'))cUv(l,0,SM.mat);if(l=u('uSMOn'))cU1f(l,SM.on?1:0);if(l=u('uSMTex'))cU2f(l,1/Math.max(SM.size,1),SM.texel||.05);
-  if(l=u('uField0'))cU4f(l,field.origin[0],field.origin[1],FIELD_SIZE,FIELD_RES);if(l=u('uWaveA'))cU1f(l,waveA());if(l=u('uFlowK'))cU1f(l,S.flowK);
+  if(l=u('uField0'))cU4f(l,field.origin[0],field.origin[1],FIELD_SIZE,FIELD_RES);if(l=u('uWaveA'))cU1f(l,waveA());
+  if(l=u('uSwell'))cU1f(l,waterDetail()?(.25+Math.min(1,S.cloud)*.9)*(.5+S.wind.s):0);
+  if(l=u('uFlowK'))cU1f(l,S.flowK);
   if(l=u('uRip'))cUv(l,4,ripU);if(l=u('uNRip'))cU1i(l,RIP.length);if(l=u('uRing'))cUv(l,4,ringU);if(l=u('uNRing'))cU1i(l,nRing);
   if(l=u('uShoreLab'))cU4f(l,shoreLab.swash,shoreLab.foam,shoreLab.wet,shoreLab.clock);if(l=u('uFoamK'))cU1f(l,S.foamK);if(l=u('uFoamDrift'))cU1f(l,shoreLab.drift);
   if(l=u('uRW0'))cU4f(l,RW.ox,RW.oz,RW.size,RW.res);if(l=u('uRWOn'))cU1f(l,RW.on?1:0);if(l=u('uRK'))cU1f(l,S.ripK);if(l=u('uRkToon'))cU1f(l,S.rkToon?1:0);if(l=u('uG5'))cU4f(l,S.g5?1:0,S.g5S,S.g5T,AQ.lvl<3?1:0);if(l=u('uG5R'))cU1f(l,S.g5R);if(l=u('uHits'))cUv(l,4,HIT.u);if(l=u('uNHits'))cU1i(l,HIT.nu);if(l=u('uBroken'))cUv(l,4,HIT.bu);if(l=u('uNBroken'))cU1i(l,HIT.nb);if(l=u('uRkG4'))cU1f(l,S.rkG4?1:0);if(l=u('uG4'))cU4f(l,S.g4E,S.g4C,S.g4A,0);if(l=u('uG4G'))cU2f(l,S.g4G,S.g4F);if(l=u('uRkPaint'))cU1f(l,S.rkPaint?1:0);if(l=u('uRkP'))cU4f(l,S.rpB,S.rpS,S.rpG,S.rpD);if(l=u('uRkLayer'))cU1f(l,S.rpL);if(l=u('uRkHard'))cU1f(l,S.rkHard);if(l=u('uRkBands'))cU1f(l,S.rkBands);if(l=u('uRkCool'))cU1f(l,S.rkCool);if(l=u('uRkWarm'))cU1f(l,S.rkWarm);if(l=u('uRkShade'))cU1f(l,S.rkShade);if(l=u('uCaust'))cU1f(l,S.caust?1:0);if(l=u('uCaustK'))cU1f(l,S.caustK);
@@ -6315,6 +6385,7 @@ function render(dt){if(pausedSkip())return;FRAME_N++;stats.draws=0;/*[XX fsr] ta
   const nr=packRock(), b=rockLab.b;gl.uniform1i(p.u('uNRock'),nr);
   if(nr){gl.uniform3f(p.u('uRockInfo'),b.x,b.z,b.r);gl.uniform4fv(p.u('uRockFoam'),rockData);}
   {const q=rqCur();gl.uniform1i(p.u('uCaustTaps'),q.taps);gl.uniform1i(p.u('uCaustLayers'),q.layers);gl.uniform1f(p.u('uCaustR'),S.caustR);gl.uniform1f(p.u('uCDep'),S.caustDepth);}
+  gl.uniform1i(p.u('uSSRSteps'),waterDetail()&&S.refl&&S.cam.pos[1]>.05?(qName==='ultra'?18:10):0);
   gl.uniform1f(p.u('uReflOn'),S.reflDone?1:0);gl.uniform1f(p.u('uGlint'),S.glint?1:0);
   {const Pl=S.player,sw=Pl.swim&&!Pl.onRaft;gl.uniform4f(p.u('uSwim'),Pl.x,Pl.z,.62+.07*Math.sin(time*3.2),sw?1:0);
    gl.uniform1f(p.u('uSurf'),S.surf?1:0);gl.uniform1f(p.u('uSurfD'),S.surfD);gl.uniform1f(p.u('uZoneDbg'),S.zoneDbg?1:0);gl.uniform1f(p.u('uPadSh'),PM.on?1:0);gl.uniform3f(p.u('uPM0'),PM.cx,PM.cz,PM.E);gl.uniform4f(p.u('uDW0'),DW.x0,DW.z0,DW.w,DW.h);gl.uniform1f(p.u('uDuckR'),Math.max(duckR(),1));
