@@ -142,6 +142,7 @@ A.lamp = 0; A.night = 0;
 // ------------------------------------------------------------------ API
 A.set = function (o) {
   if (!o) return cfg;
+  try { if ('film' in o || 'post' in o || 'enabled' in o) SF.failedHDR = false; } catch (e) { /* [fix] a transient HDR failure is retried when the player touches film/post */ }
   for (const k in o) {
     if (k === 'tod') { const h = +o.tod; if (isFinite(h)) setTod(h); continue; }
     if (!(k in DEF)) continue;
@@ -350,8 +351,10 @@ void main(){float sd=texelFetch(uSceneD,ivec2(gl_FragCoord.xy),0).r;if(gl_FragCo
 
 // ---- post chain
 const P_BRIGHT = `in vec2 vNdc;out vec4 o;uniform sampler2D xaTex;uniform vec4 xaP;   // texel xy, threshold, quality
+// RGBA16F keeps NaN/Inf from a bad fragment; bloom would smear it into a black block.
+vec3 xaSan(vec3 c){if(any(isnan(c))||any(isinf(c)))return vec3(0.);return clamp(c,vec3(0.),vec3(32.));}
 vec3 xaBright(vec3 c){
- float l=max(c.r,max(c.g,c.b));
+ c=xaSan(c);float l=max(c.r,max(c.g,c.b));
  return c*smoothstep(xaP.z-.12,xaP.z+.22,l);
 }
 vec3 xaTap(vec2 uv){return xaBright(texture(xaTex,uv).rgb);}
@@ -424,10 +427,15 @@ float xaCavity(vec2 uv,vec3 src){
 }
 // The palette is display-referred. Approximate linear light before the
 // Narkowicz ACES fit, then re-encode for the SDR canvas and FSR.
+// NaN/Inf guard (RGBA16F keeps them; bloom would smear a single bad fragment into a black block)
+vec3 xaSan(vec3 c){if(any(isnan(c))||any(isinf(c)))return vec3(0.);return clamp(c,vec3(0.),vec3(32.));}
 uniform vec4 xaLens; // focus distance, radius in pixels, film, quality
 vec3 xaFilm(vec3 rgb){
  vec3 x=clamp(rgb,0.,16.);x=x*x*.74;
- return sqrt(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.));
+ vec3 c=sqrt(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.));
+ // [fix] ACES crushes display-referred shade/night and bleaches blues: lift the toe a little and restore saturation
+ c=pow(c,vec3(.93));
+ return mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.12);
 }
 vec3 xaFocus(vec2 uv,vec3 src){
  float z=xaZ(uv),focus=xaLens.x;
@@ -446,14 +454,14 @@ vec3 xaFocus(vec2 uv,vec3 src){
   vec2 q=uv+px*dir*sqrt((float(i)+.5)/float(n));
   float sampleZ=xaZ(q);
   float w=1.-smoothstep(.08,.34,abs(sampleZ-z)/max(z,sampleZ));
-  vec3 tap=textureLod(xaTex,q,0.).rgb;
+  vec3 tap=xaSan(textureLod(xaTex,q,0.).rgb);
   w*=1.+.4*smoothstep(.75,1.35,max(max(tap.r,tap.g),tap.b));
   sum+=w*tap;total+=w;
   dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
  }
  return mix(src,sum/total,smoothstep(.45,1.25,r));
 }
-void main(){vec2 uv=vNdc*.5+.5;vec3 src=texture(xaTex,uv).rgb;
+void main(){vec2 uv=vNdc*.5+.5;vec3 src=xaSan(texture(xaTex,uv).rgb);
  vec3 c=src;
  if(xaLens.y>0.)c=xaFocus(uv,src);
  c*=xaP.z;
@@ -530,7 +538,17 @@ function makeNoiseTex() {
 const SEEDS = { petal: 320, mote: 150, bird: 27, mist: 44 };
 const SPR = { vao: {}, n: {} };
 const FLOCK = new Float32Array(16), FALLS = new Float32Array(16);
-A.wantHDR = () => G.ok && !!G.post && cfg.enabled && cfg.post && cfg.film && A.quality()>=2;
+// [fix] the governor (AQ.lvl 2 drops a tier) must not delete/recreate the MSAA RGBA16F targets on every crossing:
+// a quality-name change applies at once, a governor-driven flip only after it has held for a few seconds.
+const HQ = { v: true, t: 0, q: '' };
+function hdrTierOk() {
+  const raw = A.quality() >= 2, now = performance.now(), q = typeof qName === 'string' ? qName : '';
+  if (q !== HQ.q) { HQ.q = q; HQ.v = raw; HQ.t = now; return raw; }
+  if (raw === HQ.v) { HQ.t = now; return raw; }
+  if (now - HQ.t > (raw ? 3000 : 4000)) { HQ.v = raw; HQ.t = now; }
+  return HQ.v;
+}
+A.wantHDR = () => G.ok && !!G.post && cfg.enabled && cfg.post && cfg.film && hdrTierOk();
 A.isHDR = () => !!SF.hdr;
 function initGL() {
   G.seaA = G.sea = mkProg(FSVS, SEA_FS.replace('@XAVN@', XAVN_ALU), 'xaSea');
@@ -738,7 +756,7 @@ XX.post.push(function atmoPost(w, h) {
   const dof = q>=2 ? clamp(cfg.dof,0,2) : 0;
   const player=S.player,cam=S.cam.pos;
   const focus=Math.hypot(cam[0]-player.x,cam[1]-player.y-eyeH(),cam[2]-player.z);
-  gl.uniform4f(PP.grade.u('xaLens'),Math.max(.5,focus),Math.min(8,h/1080*(dof>1?5.6:2.2*dof)),cfg.film&&q>=2?1:0,q);
+  gl.uniform4f(PP.grade.u('xaLens'),Math.max(.5,focus),Math.min(8,h/1080*(dof>1?5.6:2.2*dof)),cfg.film&&(q>=2||SF.hdr)?1:0,q);
   const depth = q>=2 && SF.dt && SF.ct;
   const contact = depth && cfg.contact > 0;
   gl.uniform2f(PP.grade.u('xaContact'), contact ? clamp(cfg.contact, 0, 1) : 0, q === 3 ? 1 : 0);

@@ -1559,9 +1559,8 @@ function qInfoText() {
     }
   } catch (e) { /* api */ }
   let t = '目前：' + (QLBL[tier] || tier);
-  if (XX.atmo?.isHDR?.()) t += ' · HDR 算繪';
-  if (XX.gpuFx) t += ' · '+XX.gpuFx.status().backend+' 粒子';
   try { const f = XX.fsr && XX.fsr.state(); if (f && f.on) return t + ' · 升頻 ' + (FSL[f.mode] || f.mode) + ' ' + f.w + '×' + f.h + '→' + f.ow + '×' + f.oh; else if (f && f.bad) t += ' · 升頻不可用'; } catch (e) { /* api */ }   // one short line while upscaling (the 解析度/倒影 tail wrapped over the next row)
+  try { if (XX.atmo?.isHDR?.()) t += ' · HDR'; if (XX.gpuFx && XX.gpuFx.status().backend === 'WebGPU') t += ' · WebGPU 粒子'; } catch (e) { /* api */ }   // only on the non-upscaled line (one row high)
   if (scale != null) t += ' · 解析度 ' + Math.round(scale * 100) + '%';
   if (refl != null) t += ' · 倒影 ' + (typeof refl === 'number' ? (refl > 0 ? '1/' + refl : '關') : refl);
   return t;

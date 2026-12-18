@@ -187,3 +187,11 @@ POI cliffEdge. Flat paths: lakeShore, bambooLake, shrineRoad, mapleRoad (rest), 
   the horizon; you may retune `S.gH`, `S.rkCool` and the `grassBase` palette in COMMON.
 - enemies/quests: use `W.zones` (`lv`), `W.randomPoint(zoneId)`, `W.isSafe`, boss arena = zone `swordTomb.arena`.
 - combat: hook `cloudRescue` for a fall penalty if wanted.
+
+## Engine update notes (terrain / rock / water / meadow)
+
+- Terrain, rock and arch shaders sample a shared baked **stone field** (`STONE_FS`; `uStone` tier 0/1/2; never baked on low). Weathered paving (`paver`),
+  moss/loam/litter on terrain, three-plane `stoneSkin` on cliffs. `#dev` pristine mode compiles none of it.
+- Meadow: `uDK` density cull (1.46 med+, 1.12 low), taller plume blades, clump wings (`uClump` 2/3) only on high/ultra near ring.
+- Water: SSR (`uSSRSteps`) blended with the planar reflection, secondary swell `uSwell`, foam; CPU `waterH` does not include the swell (~3 cm).
+

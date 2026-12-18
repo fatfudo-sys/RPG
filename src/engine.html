@@ -816,7 +816,9 @@ function bindStoneField(loc){
 const STONE_FS=`
 uniform sampler2D uMineral;
 uniform float uTexelScale;
+uniform float uStone; // 0 low/starved governor: neutral (no fetch)  1 med: coarse layer only  2 high/ultra: full
 vec4 mineral(vec2 uv,float span){
+ if(uStone<.5)return vec4(.5,.5,.5,1.);
  return textureLod(uMineral,uv,clamp(log2(max(span*uTexelScale,1.)),0.,9.));
 }
 // Project in three planes so sheer walls have the same texel density as ledges.
@@ -831,7 +833,8 @@ void stoneSkin(inout vec3 color,inout vec3 n,vec3 p,float d,float scale){
  vec3 q=p*scale;
  q.y*=.68; q+=vec3(.36,.47,.31)*(vnoise(vec2(q.x+q.z,q.y)*.67)-.5);
  vec4 coarse=rockLayer(q*.067,n,d*scale*.067,b1);
- vec4 fine=rockLayer(q*.39+3.74,n,d*scale*.39,b2);
+ vec4 fine=vec4(.5,.5,.5,1.);b2=vec3(0.);
+ if(uStone>1.5)fine=rockLayer(q*.39+3.74,n,d*scale*.39,b2);
  float grain=coarse.b*.58+fine.b*.42;
  float cavity=1.-coarse.a*fine.a;
  vec3 b=b1*1.08+b2*.86;
@@ -843,7 +846,7 @@ void stoneSkin(inout vec3 color,inout vec3 n,vec3 p,float d,float scale){
  color=mix(color,vec3(.19,.28,.115)*(.56+grain),moss*.80);
 }
 vec3 paver(vec3 base,vec2 p,vec2 cell,vec2 size,float d,inout vec3 n){
- vec4 a=mineral(p*.63,d*.63),b=mineral(p*2.51+7.8,d*2.51);
+ vec4 a=mineral(p*.63,d*.63),b=uStone>1.5?mineral(p*2.51+7.8,d*2.51):vec4(.5,.5,.5,1.);
  vec2 f=fract(cell),m=min(f,1.-f)*size;
  float edge=min(m.x,m.y)+.018*(a.b-.5)+.009*(b.b-.5);
  float aa=min(.04,.001+d*uTexelScale/700.);
@@ -1272,7 +1275,7 @@ void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
  if(vKind>1.5)col*=shTint(mix(1.,sh,.7));
  o=vec4(fog(col,vPos),1.);}`;
 SRC.bladeVS=`
-uniform float uS;uniform int uLv;uniform vec2 uOrig;uniform ivec2 uTile;uniform int uTS;uniform vec4 uR;uniform int uSeg;uniform int uClump;
+uniform float uS;uniform int uLv;uniform vec2 uOrig;uniform ivec2 uTile;uniform int uTS;uniform vec4 uR;uniform int uSeg;uniform int uClump;uniform float uDK;
 uniform float uGH;uniform float uDens;uniform float uBW;uniform vec3 uPlayer;
 out vec3 vPos;out vec3 vN;out float vT;out vec3 vCol;out float vSh;out float vAO;out float vLvl;out float vFar;
 void cullV(){gl_Position=vec4(2.,2.,2.,1.);vPos=vec3(0);vN=vec3(0,1,0);vT=0.;vCol=vec3(0);vSh=1.;vAO=1.;vLvl=0.;vFar=0.;}
@@ -1294,7 +1297,7 @@ void main(){
  float bh=hgt(p);float rw=roadW(bh);float pk=1.,rsd=99.;
  if(rw>.001){rsd=roadSD(p);pk=mix(1.,smoothstep(RHW+.05,RHW+1.5,abs(rsd)+(vnoise(p*.35)-.5)*.7),rw);}
  float dens=M.r*uDens*pk;
- if(r2.x>dens*${XW?'1.46':'1.12'}||pk<.02){cullV();return;}
+ if(r2.x>dens*${XW?'uDK':'1.12'}||pk<.02){cullV();return;}
  float h0=rw>.001?bh+roadProf(rsd)*rw:bh;
  vec4 cl=uVP*vec4(p.x,h0+uGH*.5,p.y,1.);
  float sl=cl.w*1.1+1.2;
@@ -3398,7 +3401,7 @@ function clHairSim(g,dt){if(!HAIRP.on||!CH.md)return;if(HAIRP.md!==CH.md||!HAIRP
   const wd=S.wind||{d:0,s:0},gs=.55+.3*Math.sin(t*1.7)*Math.sin(t*.63+1.3)+.15*Math.sin(t*4.1);
   const ws=(wd.s*2.6+.25)*gs*HAIRP.wind,wv=[Math.cos(wd.d)*ws,Math.sin(t*2.3)*.05*ws,Math.sin(wd.d)*ws];
   const gm=g.mat,cols=[];if(CH.md.hf&&CH.md.hf.col&&gm)for(const c of CH.md.hf.col){if(!c||!c.p||c.b==null||c.b*16+16>gm.length)continue;const p=hfMP(gm.subarray(c.b*16,c.b*16+16),c.p);if(p.every(Number.isFinite))cols.push({c:chToWorld(Mw,p),r:c.r*sc})}
-  let W=gcWorld(g,false);const NSUB=heroFine()?Math.max(2,Math.ceil(dt*180)):3,h=dt/NSUB,G=-9.8;
+  let W=gcWorld(g,false);const NSUB=heroFine()&&(!AQ.on||AQ.lvl<2)?Math.min(6,Math.max(2,Math.ceil(dt*180))):3,h=dt/NSUB,G=-9.8;
   const damping=Math.pow(.968,h*180);
   for(const c of HAIRP.ch){const n=c.b.length;if(c.b.some(j=>!W[j]||!g.R[j]||!g.T[j]))continue;
     // 動畫姿勢：根與各節末端（世界座標）
@@ -6067,7 +6070,10 @@ function cUv(l,k,v){if(!l)return;const n=v.length;let c=l._c,same=!!c&&c.length=
   if(same)return;if(!c||c.length!==n)c=l._c=new Array(n);for(let i=0;i<n;i++)c[i]=v[i];
   if(k===0)gl.uniformMatrix4fv(l,false,v);else if(k===3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v)}
 function setCommon(p){let l;const u=n=>p.u(n);
-  if(l=u('uMineral')){bindStoneField(l);cU1f(u('uTexelScale'),568/Math.max(1,rndH()))}
+  if(l=u('uMineral')){
+    // [XX perf] stone relief is tiered: low (or governor rung>=3) = neutral and the 512 field is never baked; med = coarse layer
+    const sl=!XXG()?2:(qName==='low'||(AQ.on&&AQ.lvl>=3))?0:(qName==='med'||(AQ.on&&AQ.lvl>=2))?1:2;
+    cU1f(u('uStone'),sl);if(sl>0)bindStoneField(l);cU1f(u('uTexelScale'),568/Math.max(1,rndH()))}
   if(l=u('uSurface'))cU1f(l,XXG()&&(qName==='high'||qName==='ultra')&&(!AQ.on||AQ.lvl<2)?1:0);
   if(l=u('uVP'))cUv(l,0,VP);if(l=u('uBrush')){const hv=ED.hover;cU4f(l,hv?hv[0]:0,hv?hv[2]:0,ED.size,ED.on&&hv&&CLIPY<-1e8&&ED.tool!=='obj'?1:0);
     cU1f(u('uBrushIn'),ED.size*(1-Math.min(ED.soft,.97)));const hc=ED_TOOLS[ED.tool][1];cU3f(u('uBrushC'),parseInt(hc.slice(1,3),16)/255,parseInt(hc.slice(3,5),16)/255,parseInt(hc.slice(5,7),16)/255)}if(l=u('uClipY'))cU1f(l,CLIPY);if(l=u('uCam'))cUv(l,3,S.cam.pos);if(l=u('uTime'))cU1f(l,time);
@@ -6424,7 +6430,7 @@ function grassSegments(base,px){
   return base;
 }
 function drawGrass(){if(!S.grass)return;const p=progs.blade;gl.useProgram(p);setCommon(p);
-  gl.uniform1f(p.u('uS'),Q.s);gl.uniform4f(p.u('uR'),...Q.R);gl.uniform1f(p.u('uBW'),Q.bw*S.gW);gl.bindVertexArray(emptyVAO);
+  gl.uniform1f(p.u('uS'),Q.s);{const dk=p.u('uDK');if(dk)gl.uniform1f(dk,qName==='low'?1.12:1.46)}gl.uniform4f(p.u('uR'),...Q.R);gl.uniform1f(p.u('uBW'),Q.bw*S.gW);gl.bindVertexArray(emptyVAO);
   const bladePx=.902*rndH()*.68*S.gH*(AQ.on&&AQ.lvl>=2?.78:1);
   const segU=p.u('uSeg'),clumpU=p.u('uClump');let previousClump=0;
   const cx=S.cam.pos[0],cz=S.cam.pos[2],snap=Q.s*8;stats.inst=0;stats.tiles=0;
@@ -6444,7 +6450,7 @@ function drawGrass(){if(!S.grass)return;const p=progs.blade;gl.useProgram(p);set
       const range=Math.max(1,Math.sqrt(dx*dx+dz*dz+dy*dy));
       const seg=XW?grassSegments(Q.seg[Lv],bladePx/range):Q.seg[Lv];
       if(seg!==priorSeg){gl.uniform1i(segU,seg);priorSeg=seg}
-      const clump=XW&&Lv===0&&range<13&&qName!=='low'&&(!AQ.on||AQ.lvl<2)?(qName==='ultra'?3:2):1;
+      const clump=XW&&Lv===0&&range<13&&(qName==='high'||qName==='ultra')&&(!AQ.on||AQ.lvl<2)?(qName==='ultra'?3:2):1;
       if(previousClump!==clump){gl.uniform1i(clumpU,clump);previousClump=clump}
       gl.uniform2i(tl,ti,tj);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,2*seg+1,TS*TS*clump);stats.draws++;stats.inst+=TS*TS*clump;stats.tiles++}}
   if(S.flowers){const f=progs.flower;gl.useProgram(f);setCommon(f);const FS=.42,FR=Math.min(26,Q.R[1]);const ox=Math.floor((cx+HALF-FR)/FS)*FS,oz=Math.floor((cz+HALF-FR)/FS)*FS,FN=Math.ceil(2*FR/FS)+2;

@@ -65,7 +65,7 @@ Where to add: lock-on already exists (`TGT` 6342, range 9, keep 13, kinds rabbit
 - `fog()` 578-585: extinction `vec3(.62,.90,1.38)*uFogD`, height factor 15-140 m, inscatter `uHor → uHorSun → uZen`; `uFogD=.0021*S.aer` (5373).
 - `skyFS` 873-903: clouds `cloudD`, `uCloud=S.cloud`, `uCloudW=S.cloudOff`, sun disk, stars, moon; below-horizon colour `uHor*.92` at 902 (cloud-sea colour goes here).
 - Knobs in `S`: `tod` 10.5, `cloud` .45, `aer` 1.2, `wind{s:.4,d:200°}`, `todFlow`, `todSp`, `gC` (`uContrast`, grass only). Presets 5992: sunrise 6.25, noon 12, dusk 17.7, night 23. Shadow tint `shTint` 560.
-- No post-processing: the frame ends in a plain blit (5830-5833). Bloom, grading or vignette need a new fullscreen pass sampling `SF.res`, or a CSS overlay.
+- Post-processing now exists (game mode): the atmo module's `XX.post` runs bloom, DoF, contact shading, ACES and grade on the finished frame (RGBA16F `SF.frame` in HDR mode; see XX_API.md addendum "HDR scene"). `#dev` keeps the plain blit.
 
 ## 6. VFX, particles, audio
 
@@ -119,3 +119,10 @@ Data: embed the 24 starter skills (<15 KB) or all 280 as positional arrays (~94 
 ## FSR 1.0 upscaling (`[XX fsr]`, game mode only)
 
 `render()` begins with `fsrBegin()` (targets + `gl.bindFramebuffer(…,null)` redirect to `FSR.fb`) and ends with `fsrPresent()` (EASU → `FSR.mtex`, RCAS → canvas) right after the XX post/grade chain and before the HUD. `rndW()/rndH()` give the internal render size (= canvas size when 關). `fsrResize()` is called first by `resize()`; PX_BUDGET and `AQ.scale` limit the internal size, never above what 關 would render. Details: docs/XX_API.md, addendum "FSR 1.0 spatial upscaling".
+
+## Engine update (951d8c5..48b3f86, game mode only)
+
+- Scene targets are RGBA16F+MSAA at high/ultra (`SF.hdr`, `SF.frame`, `SF.color`; `ensureSceneFB`); the resolve is `SF.res` (`SF.ct`/`SF.dt`); the final grade writes framebuffer 0 (FSR redirects it), so FSR still sees the tonemapped LDR image.
+- New shader libraries in `engine.html`: `STONE_FS` (`mineral()`, `rockLayer`, `stoneSkin`, `paver`; baked 512² field on unit 14; tier uniform `uStone`), `XX_SURFACE_FS` (shared GGX/skin/silk; `uSurface`), water `waterTrace`/`uSSRSteps`/`uSwell`, grass `uDK` (density cull) / `uClump` / `uSeg` (instanced clump wings, projected LOD).
+- Modules: `35-atmo.js` (weather cycle, volumetric clouds + valley bank, film/DoF/contact), `65-gpu-fx.js` (combat motes, optional WebGPU bake), hero hair/garment sim (`clHairSim`, `advanceDrape`, ribbons) gated by `heroFine()`.
+- Texture units 14/15 are shared: stone field (setCommon) vs grade-pass `SF.dt`/`SF.ct`.

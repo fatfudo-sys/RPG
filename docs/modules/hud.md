@@ -134,3 +134,10 @@ No global level is shown anywhere. Enemy plates / target frame / boss bar: 「�
 - Breakthrough card: `c.hint` line under the chance; failure footers mention the gate floor.
 - Banners: a breakthrough-result banner (`衝關失敗|引氣未成|引氣入體` or 突破・…) removes queued result / 修為精進 banners and ends a
   running realm cinematic.
+
+## Pause-menu graphics rows (engine update)
+
+Under 畫質: 天色 (preset), **天氣** (`weather`: 流轉 auto / 晴朗 / 多雲 / 山霧 → `XX.atmo.weather`), 柔光後製 (`post`), **電影色調** (`film`, 開/關),
+**景深** (`dof`: 關/自然/人像). All persisted in the settings object (`weather`, `film`, `dof`; absent = defaults, old saves load unchanged) and
+re-applied in `hudInit`. The `.xh-qinfo` line shows 目前畫質 (+ HDR / WebGPU 粒子 when not upscaling; with 升頻 on it is the short upscale line only).
+

@@ -24,7 +24,7 @@ Files: `src/xx/35-atmo.js` (late module), plus sky / fog / light edits in `src/e
   waterfall bases. Colours and densities follow `XX.zone` (id `maple` / `bamboo`, else kind `safe / scenic / wild /
   boss`). In addition, gold / maple / blossom trees within 46 m of the player shed real leaves through the engine's
   `spawnPart` kind 1 — capped at about 110 live, and skipped when `parts.length > 2300`.
-- **Post** (`XX.post`): `grabScreen` → quarter-res bright pass → separable blur (+ an eighth-res wide level at
+- **Post** (`XX.post`; at high/ultra the scene is RGBA16F and the pass reads `SF.color`, no `grabScreen`; ACES `xaFilm` with a small toe lift/saturation restore, DoF around the player, contact shading, NaN/Inf-sanitised input): `grabScreen` → quarter-res bright pass → separable blur (+ an eighth-res wide level at
   `med`+) → colour grade on the canvas (soft S-curve, lifted teal shadows, warm highlights, saturation, vignette, a
   little dither) → bloom added with a *screen* blend so glows never clip → at `high`+ a sun glow / light-shaft pass
   built from sky visibility in `uSceneD`. Anything brighter than about 0.8 blooms, so lanterns, VFX and water glints
@@ -45,6 +45,8 @@ Files: `src/xx/35-atmo.js` (late module), plus sky / fog / light edits in `src/e
 | `XX.atmo.palette` | palette of the current frame (same fields + `disk`, `night`). Read-only. |
 | `XX.atmo.lamp` | 0..1 "lanterns should be lit" (0 by day, ~0.6 dawn / dusk, 1 at night). For arch / hud. |
 | `XX.atmo.night` | 0..1 engine night factor of the current frame. |
+| `XX.atmo.weather(mode[,snap]) -> bool` | `'auto'` (6-minute cycle: cloud cover ±.29, valley haze) `\| 'clear' \| 'cloudy' \| 'fog'`. |
+| `XX.atmo.wantHDR() / isHDR()` | HDR wanted (post+film+tier≥high, hysteresis on governor flips) / currently active. |
 | `XX.atmo.quality() -> 0..3` | effect tier derived from the engine quality (`low, med, high, ultra`). |
 
 Event: `XX.on('atmoPreset', name => …)`.
@@ -53,7 +55,7 @@ Event: `XX.on('atmoPreset', name => …)`.
 
 `enabled true` (false = engine's analytic sky, no mist, no cloud sea, no post), `sky 1`, `fog 1` (aerial density),
 `mist 1` (height-mist density), `mistFalloff 20` (m), `cloudSea 1`, `wisps .65`, `wispY 30` (m above the cloud top),
-`post true`, `bloom .5`, `bloomThresh .8`, `grade 1`, `sat 1.06`, `exposure 1.04`, `vignette .32`, `shafts .5`,
+`post true`, `bloom .5`, `bloomThresh .8`, `contact .82` (high/ultra), `film true` (ACES + float targets), `dof 1` (0 off / 1 自然 / 2 人像), `grade 1`, `sat 1.06`, `exposure 1.04`, `vignette .32`, `shafts .68`,
 `petals 1`, `motes 1`, `birds 1`, `leaves 1`, `fallMist 1`, `cloud .44` (sky cloud cover → `S.cloud`),
 `cycle false`, `cycleSpeed .25` (game hours per real minute; drives `S.todFlow / S.todSp`).
 
@@ -63,7 +65,7 @@ Event: `XX.on('atmoPreset', name => …)`.
 |-|-|-|-|-|
 | low | 1 parallax step, no normals | 50 % | 1 level | off |
 | med | full | 80 % | 2 levels | off |
-| high / ultra | full | 100 % | 2 levels | on |
+| high / ultra | full + volumetric clouds / valley bank | 100 % | 13-tap, 2 levels | on |
 
 Cost at `high`: 1 fullscreen blended pass (cloud sea), 4 instanced sprite draws (≈ 525 quads), 1 screen copy,
 7–9 quarter / eighth-res passes, 1 fullscreen grade, 2–3 fullscreen blended adds.
