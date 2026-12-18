@@ -1213,7 +1213,7 @@ void main(){
  float tw=(r3.y-.5)*1.2*t;fd=mat2(cos(tw),-sin(tw),sin(tw),cos(tw))*fd;
  vec3 side=vec3(fd.x,0,fd.y);
  float W=uBW*(.58+.65*r2.x)*pow(1.55,lf);
- float prof=mix(.22,1.,smoothstep(0.,.33,t))*pow(max(1.-t,0.),1.35);
+ float prof=uSeg==1?.55:mix(.22,1.,smoothstep(0.,.33,t))*pow(max(1.-t,0.),1.35);
  float sgn=(vid%2==0)?-1.:1.;
  pos+=side*sgn*W*prof*.5*(tip?0.:1.);
  vec3 nf=normalize(cross(side,tg));if(dot(nf,uCam-pos)<0.)nf=-nf;
@@ -5302,13 +5302,28 @@ function drawRocks(p,cull,sm,maxD){if(!S.facet||!ROCK.vars.length)return;gl.useP
 // refl = reflection pass: every ring uses at least the 42 % card LOD (the mirror image is half resolution and wave-distorted).
 const TB={idx:new Int32Array(9*TREE_CAP),cnt:new Int32Array(9)};
 function treeFill(b){const n=TB.cnt[b],I=TB.idx,o0=b*TREE_CAP;for(let j=0;j<n;j++){const t=trees[I[o0+j]],o=j*8;treeBuf[o]=t.x;treeBuf[o+1]=t.y;treeBuf[o+2]=t.z;treeBuf[o+3]=t.s;treeBuf[o+4]=t.rot;treeBuf[o+5]=t.seed;treeBuf[o+6]=t.lx||0;treeBuf[o+7]=t.lz||0}return n}
+// Projected vertical footprint for the 58 degree game camera. Keep hysteresis
+// on the main view only; the mirrored camera must never change main-view LOD.
+function canopyLevel(t,pixels,forest,refl){
+  const prev=refl?-1:t._canopy;
+  const fine=(forest?122:80)*(prev===0?.89:prev>0?1.11:1.);
+  const coarse=(forest?55:30)*(prev===2?1.11:prev>=0?.89:1.);
+  const level=pixels>=fine?0:pixels>=coarse?1:2;
+  if(!refl)t._canopy=level;
+  return refl?Math.max(1,level):level;
+}
 function drawTrees(refl){const p=progs.tree;gl.useProgram(p);setCommon(p);if(XW){const P=S.player;if(!refl&&P&&S.cam.dist>0)gl.uniform4f(p.u('uOccP'),P.x,P.y+1.1,P.z,1);else gl.uniform4f(p.u('uOccP'),0,0,0,0)}/*[XX route] camera-side foliage fade (AD1)*/
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);treeStats.near=treeStats.far=treeStats.cards=0;
-  const cx=S.cam.pos[0],cz=S.cam.pos[2],nearR=qName==='low'?40:90,cnt=TB.cnt,I=TB.idx;cnt.fill(0);
+  const cx=S.cam.pos[0],cz=S.cam.pos[2],pixelsPerUnit=Math.min(rndH(),1440)*.902*(refl?1/Math.max(1,AQ.reflDiv):1)*(AQ.on&&AQ.lvl>=2?.72:1),cnt=TB.cnt,I=TB.idx;cnt.fill(0);
   for(let i=0;i<trees.length;i++){const t=trees[i],ty=t.type;if(ty!==0&&ty!==1&&ty!==2)continue;const dx=t.x-cx,dz=t.z-cz,d=Math.sqrt(dx*dx+dz*dz);   /*[XX world] game mode: third LOD ring (>240 m) with fewer, larger cards*/
     const fo=XW&&t.seed>=4.99&&!t.hero;if(fo&&(refl?d>120:d>150&&(t.seed*7.31)%1<.42))continue;   /*[XX route] distant dark wood: 58 % of the trees carry the mass*/
-    const far=XW?(d>(fo?110:240)?2:d>(fo?nearR*.62:nearR)?1:0):(d>110?1:0),b=ty*3+far;   /*[XX route] forestDark (tint 5) masses: cards from .62·nearR, third ring from 150 m*/if(cnt[b]>=TREE_CAP)continue;
-    const R=5*t.s,Hh=treeMeshes[ty].H*t.s;if(!boxVisible(t.x-R,t.y-1,t.z-R,t.x+R,t.y+Hh+1,t.z+R))continue;I[b*TREE_CAP+cnt[b]++]=i}
+    const R=5*t.s,Hh=treeMeshes[ty].H*t.s;
+    if(!boxVisible(t.x-R,t.y-1,t.z-R,t.x+R,t.y+Hh+1,t.z+R))continue;
+    const dy=t.y+Hh*.5-S.cam.pos[1];
+    const px=Hh*pixelsPerUnit/Math.max(1,Math.sqrt(d*d+dy*dy));
+    const far=XW?canopyLevel(t,px,fo,refl):(d>110?1:0),b=ty*3+far;
+    if(cnt[b]>=TREE_CAP)continue;
+    I[b*TREE_CAP+cnt[b]++]=i}
   for(let ty=0;ty<3;ty++){const m=treeMeshes[ty];let bound=false;
     for(let far=0;far<(XW?3:2);far++){const b=ty*3+far;if(!cnt[b])continue;const n=treeFill(b);
       if(!bound){gl.uniform1i(p.u('uType'),ty);gl.bindVertexArray(m.vao);bound=true}
@@ -6164,13 +6179,23 @@ function ghRange(x0,z0,x1,z1){if(!GH.h){const c=GH.c,n=Math.ceil(2*HALF/c)+1,h=n
   const c=GH.c,n=GH.n,h=GH.h,i0=clamp(Math.floor((x0+HALF)/c),0,n-1),i1=clamp(Math.ceil((x1+HALF)/c),0,n-1),j0=clamp(Math.floor((z0+HALF)/c),0,n-1),j1=clamp(Math.ceil((z1+HALF)/c),0,n-1);
   let mn=1e9,mx=-1e9;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const v=h[j*n+i];if(v<mn)mn=v;if(v>mx)mx=v}
   if(mn>mx){mn=mx=hBase((x0+x1)/2,(z0+z1)/2)}GH.r[0]=mn;GH.r[1]=mx;return GH.r}
+// Reduce subdivisions, never blade seeds or ring radii. The same curve
+// endpoints stay in place as the camera climbs or resolution drops.
+function grassSegments(base,px){
+  if(px<4)return 1;
+  if(px<11)return Math.min(2,base);
+  if(px<23)return Math.min(3,base);
+  return base;
+}
 function drawGrass(){if(!S.grass)return;const p=progs.blade;gl.useProgram(p);setCommon(p);
   gl.uniform1f(p.u('uS'),Q.s);gl.uniform4f(p.u('uR'),...Q.R);gl.uniform1f(p.u('uBW'),Q.bw*S.gW);gl.bindVertexArray(emptyVAO);
+  const bladePx=.902*rndH()*.68*S.gH*(AQ.on&&AQ.lvl>=2?.78:1);
+  const segU=p.u('uSeg');
   const cx=S.cam.pos[0],cz=S.cam.pos[2],snap=Q.s*8;stats.inst=0;stats.tiles=0;
   for(let Lv=0;Lv<4;Lv++){const R=Q.R[Lv],rin=Lv?Q.R[Lv-1]:0,sp=Q.s*(1<<Lv);
     const ox=Math.floor((cx+HALF-R)/snap)*snap,oz=Math.floor((cz+HALF-R)/snap)*snap;
     const GN=Math.ceil(2*R/sp)+3,TS=Math.ceil(GN/TILES),tw=TS*sp;
-    gl.uniform1i(p.u('uLv'),Lv);gl.uniform2f(p.u('uOrig'),ox,oz);gl.uniform1i(p.u('uTS'),TS);gl.uniform1i(p.u('uSeg'),Q.seg[Lv]);
+    gl.uniform1i(p.u('uLv'),Lv);gl.uniform2f(p.u('uOrig'),ox,oz);gl.uniform1i(p.u('uTS'),TS);let priorSeg=0;
     const tl=p.u('uTile');
     for(let tj=0;tj<TILES;tj++)for(let ti=0;ti<TILES;ti++){
       const x0=ox-HALF+ti*tw,z0=oz-HALF+tj*tw,x1=x0+tw,z1=z0+tw;
@@ -6179,7 +6204,11 @@ function drawGrass(){if(!S.grass)return;const p=progs.blade;gl.useProgram(p);set
       let mn=1e9,mx=-1e9;if(XW){const r=ghRange(x0,z0,x1,z1);mn=r[0];mx=r[1]}else for(let a=0;a<=2;a++)for(let b=0;b<=2;b++){const h=hBase(lerp(x0,x1,a/2),lerp(z0,z1,b/2));mn=Math.min(mn,h);mx=Math.max(mx,h)}
       if(!boxVisible(x0,mn-3,z0,x1,mx+3+S.gH*1.6,z1))continue;
       if(gmxEmpty(x0,z0,x1,z1,sp*8+Q.s*8))continue;
-      gl.uniform2i(tl,ti,tj);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,2*Q.seg[Lv]+1,TS*TS);stats.draws++;stats.inst+=TS*TS;stats.tiles++}}
+      const dy=Math.max(mn-S.cam.pos[1],0,S.cam.pos[1]-mx-S.gH);
+      const range=Math.max(1,Math.sqrt(dx*dx+dz*dz+dy*dy));
+      const seg=XW?grassSegments(Q.seg[Lv],bladePx/range):Q.seg[Lv];
+      if(seg!==priorSeg){gl.uniform1i(segU,seg);priorSeg=seg}
+      gl.uniform2i(tl,ti,tj);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,2*seg+1,TS*TS);stats.draws++;stats.inst+=TS*TS;stats.tiles++}}
   if(S.flowers){const f=progs.flower;gl.useProgram(f);setCommon(f);const FS=.42,FR=Math.min(26,Q.R[1]);const ox=Math.floor((cx+HALF-FR)/FS)*FS,oz=Math.floor((cz+HALF-FR)/FS)*FS,FN=Math.ceil(2*FR/FS)+2;
     gl.uniform2f(f.u('uOrig'),ox,oz);gl.uniform1i(f.u('uFN'),FN);gl.uniform1f(f.u('uFS'),FS);gl.uniform1f(f.u('uFR'),FR);
     gl.drawArraysInstanced(gl.TRIANGLES,0,36,FN*FN);stats.draws++}
