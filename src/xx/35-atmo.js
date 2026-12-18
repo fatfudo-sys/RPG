@@ -71,6 +71,28 @@ function palAt(tod) {
   PAL.lamp = a.lamp + (b.lamp - a.lamp) * t; PAL.sat = a.sat + (b.sat - a.sat) * t;
   return PAL;
 }
+// A 6-minute front independent of the day/night clock. Preserve the time preset
+// as the baseline so "mist" and forest lighting still stack with the weather.
+const fronts = { clear: [-.31,-.32], cloudy: [.32,.18], fog: [.12,1.3] };
+const wx = { mode:'auto', clock:0, cover:0, haze:0 };
+function weatherTick(dt, snap) {
+  const dynamic = wx.mode === 'auto';
+  if (dynamic) wx.clock = (wx.clock + dt) % 360;
+  const phase = wx.clock * Math.PI / 180;
+  const front = fronts[wx.mode];
+  const c = dynamic ? .29*Math.sin(phase) : front[0];
+  const h = dynamic ? .85*Math.pow(Math.max(0,-Math.sin(phase*2)),2)+.22*Math.sin(phase) : front[1];
+  const t = snap ? 1 : 1-Math.exp(-dt*.52);
+  wx.cover += (c-wx.cover)*t;
+  wx.haze += (h-wx.haze)*t;
+  S.cloud = clamp(cfg.cloud + wx.cover, 0, 1);
+}
+A.weather = function(mode, snap=false) {
+  if (mode !== 'auto' && !Object.prototype.hasOwnProperty.call(fronts,mode)) return false;
+  wx.mode = mode;
+  weatherTick(0,snap);
+  return true;
+};
 const SUNV = [0, 0, 0];
 function gradeLight(L) {
   const p = palAt(S.tod), sy = L.sunDir[1], night = L.night || 0;
@@ -84,6 +106,10 @@ function gradeLight(L) {
   L.fogK = (L.fogK == null ? 1 : L.fogK) * cfg.fog * p.fogK;
   XA4[0] = CS.y + 3; XA4[1] = .011 * cfg.mist * p.mistK; XA4[2] = 1 / Math.max(4, cfg.mistFalloff); XA4[3] = clamp(cfg.sky, 0, 1);
   L.xa = XA4;
+  const shelter = clamp(wx.cover*1.4 + wx.haze*.16,0,.68);
+  for(let i=0;i<3;i++){ SUNV[i]*=1-shelter; PAL.disk[i]*=1-shelter; }
+  L.fogK *= 1 + .68*wx.haze;
+  XA4[1] *= 1 + wx.haze;
   // [XX route] 青冥林 mood (docs/modules/route.md §6.3): under the canopy the air thickens, the sun dims, the shade turns blue-green
   const fm = FOREST.k;
   if (fm > .002) {
@@ -141,7 +167,7 @@ function setTod(h) {
   try { if (XX.debug && XX.debug.setTod) XX.debug.setTod(h); else S.tod = h; } catch (e) { S.tod = h; }
 }
 function applyCfg() {
-  S.cloud = clamp(cfg.cloud, 0, 1);
+  S.cloud = clamp(cfg.cloud + wx.cover, 0, 1);
   S.todFlow = !!cfg.cycle; if (cfg.cycle) S.todSp = clamp(cfg.cycleSpeed, 0, 30);
 }
 
@@ -166,6 +192,50 @@ float xaF(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*xaVN(p);p=mat2(1.6,1
 float xaH(vec2 p){vec2 w=uWind.xy*xaD.z;float big=xaF(p*.0042+w*.008+1.3);float n=big*.50+xaF(p*.0125-w*.016+3.7)*.32+xaF(p*.043+w*.03+9.1)*.18;
  float h=smoothstep(.24,.74,n);return h*h*(1.6-.6*h)+.10*smoothstep(.55,.8,big);}   // [visual] puffier tops: broad banks with rounded cauliflower heads
 vec3 xaHz(vec3 rd){float sw=pow(clamp(dot(normalize(rd.xz+1e-5),normalize(uSunDir.xz+1e-5))*.5+.5,0.,1.),2.5);return mix(uHor,uHorSun,sw);}
+// World-space slabs. Clip against the opaque scene before marching and integrate
+// front to back with Beer-Lambert transmittance. rgb is premultiplied throughout.
+uniform vec2 xaWeather; // cloud cover, valley haze multiplier
+float xaNoise3(vec3 p){
+ float k=floor(p.y),f=fract(p.y);vec2 q=p.xz+k*vec2(37.,17.);
+ return mix(xaVN(q),xaVN(q+vec2(37.,17.)),f*f*(3.-2.*f));
+}
+float xaDensity(vec3 p,float cover){
+ float profile=smoothstep(0.,.24,p.y)*(1.-smoothstep(.58,1.,p.y));
+ vec3 q=p*vec3(1.,2.1,1.);
+ float n=xaNoise3(q)*.71+xaNoise3(q*2.73+7.2)*.29;
+ return profile*smoothstep(.58-.34*cover,.88-.32*cover,n);
+}
+vec4 xaBank(vec3 rd,float ts,float base,float height,bool high,vec3 hz){
+ float reach=high?1900.:390.;
+ float slope=abs(rd.y)<.00001?.00001:rd.y;
+ vec2 cut=(vec2(base,base+height)-uCam.y)/slope;
+ float lo=max(min(cut.x,cut.y),high?1.:10.);
+ float hi=min(max(cut.x,cut.y),min(ts,reach));
+ if(hi<=lo)return vec4(0.);
+ int count=xaC.w>2.5?12:7;
+ float stride=(hi-lo)/float(count);
+ float jitter=.15+.7*hash12(gl_FragCoord.xy);
+ vec3 scale=vec3(high?.005:.014,1./height,high?.005:.014);
+ vec3 drift=vec3(uWind.x,0.,uWind.y)*xaD.z*(high?.009:.016);
+ float cover=high?xaWeather.x:clamp(.32+.22*xaWeather.y,0.,1.);
+ float k=high?.021*xaWeather.x:.008*xaD.y*xaWeather.y;
+ float forward=pow(max(dot(rd,uL),0.),8.);
+ vec4 sum=vec4(0.);
+ for(int i=0;i<12;i++){
+  if(i>=count||sum.a>.975)break;
+  float t=lo+(float(i)+jitter)*stride;
+  vec3 p=(uCam+rd*t-vec3(0.,base,0.))*scale+drift;
+  float rho=xaDensity(p,cover)*(1.-smoothstep(.65*reach,reach,t));
+  if(rho<.002)continue;
+  float shadow=xaDensity(p+uL*scale*(height*.32),cover);
+  float light=exp(-shadow*1.9);
+  vec3 col=uAmb*(.7+.42*p.y)+uSunC*light*(.44+.45*forward);
+  col=mix(col,high?hz:uXAMist,high?.22:.52);
+  float a=(1.-exp(-k*rho*stride))*(1.-sum.a);
+  sum+=vec4(col,1.)*a;
+ }
+ return sum*xaC.z;
+}
 void main(){vec4 pf=uInvVP*vec4(vNdc,1.,1.);vec3 rd=normalize(pf.xyz/pf.w-uCam);
  float dep=texelFetch(uSceneD,ivec2(gl_FragCoord.xy),0).r;
  float ts=dep>=.99999?1e6:xaLin(dep)/max(dot(rd,xaFwd),.05);
@@ -188,6 +258,15 @@ void main(){vec4 pf=uInvVP*vec4(vNdc,1.,1.);vec3 rd=normalize(pf.xyz/pf.w-uCam);
     acc=vec4(col*a,a)*xaC.z;}}
  }else{ // camera inside / under the layer: everything dissolves
   float a=1.-exp(-min(ts,4000.)*mix(.02,.09,clamp((top-uCam.y)/th,0.,1.)));acc=vec4(uXAMist*a,a)*xaC.z;}
+ if(xaC.w>=2.){
+  // Keep the sea behind the valley layer when looking down from the summit.
+  float limit=ts;
+  if(rd.y<-.0001&&uCam.y>top)limit=min(limit,(top-uCam.y)/rd.y);
+  vec4 valley=xaBank(rd,limit,xaD.x-18.,104.,false,hz);
+  vec4 sky=xaBank(rd,limit,top+288.,118.,true,hz);
+  vec4 banks=rd.y>=0.?valley+sky*(1.-valley.a):sky+valley*(1.-sky.a);
+  acc=banks+acc*(1.-banks.a);
+ }else{
  // drifting mist banks on sparse planes: one low among the terraces / spire feet, one (med+) higher at hall level
  for(int k=0;k<2;k++){if(k==1&&xaC.w<.5)break;
  float y2=xaD.x+float(k)*xaD.w;float dy=y2-uCam.y;
@@ -195,10 +274,11 @@ void main(){vec4 pf=uInvVP*vec4(vNdc,1.,1.);vec3 rd=normalize(pf.xyz/pf.w-uCam);
   if(t2>0.&&t2<ts){vec3 p=uCam+rd*t2;vec2 w=uWind.xy*xaD.z*(1.+.5*float(k));float sd2=11.+float(k)*23.;
    float n=xaF(p.xz*vec2(.0052,.0075)+w*.02+sd2)*.75+xaF(p.xz*.021-w*.01+sd2*.3)*.25;
    float cov=smoothstep(.46-.0*float(k),.76,n)*smoothstep(.0,.25,xaVN(p.xz*.0016+5.+sd2)+.10-.07*float(k));
-   float a=cov*(.66-.22*float(k))*xaD.y*(1.-exp(-(ts-t2)*.035))*smoothstep(16.,64.,t2)*smoothstep(3.,20.,abs(dy))*smoothstep(2600.,700.,t2);
+   float a=cov*(.66-.22*float(k))*xaD.y*(1.-exp(-(ts-t2)*.035))*smoothstep(16.,64.,t2)*smoothstep(3.,20.,abs(dy))*(1.-smoothstep(700.,2600.,t2));
    a=clamp(a,0.,.85);
    vec3 col=mix(uXAMist,vec3(1.),.35)*(uAmb*1.0+uSunC*.46);col=min(col,vec3(1.03));col=mix(col,hz,1.-exp(-t2*.0012));
    if(dy<0.)acc=acc*(1.-a)+vec4(col*a,a);else acc=vec4(col*a+acc.rgb*(1.-a),a+acc.a*(1.-a));}}}
+ }
  if(acc.a<.004)discard;
  o=acc;}`;
 
@@ -497,6 +577,7 @@ function leafTick(dt) {
 }
 
 XX.tick.push(function atmoTick(dt, rawDt) {
+  if (cfg.enabled && XX.state === 'play') weatherTick(dt || 0, false);
   tintTick(rawDt || dt || 0);
   forestTick(rawDt || dt || 0);
   if (XX.state === 'play' || XX.state === 'title') leafTick(dt || 0);
@@ -527,7 +608,8 @@ XX.drawFxLate.push(function atmoSky(dt) {
     }
     gl.uniformMatrix4fv(p.u('uInvVP'), false, invVP);
     gl.uniform4f(p.u('xaC'), CS.y, (CS.thickness || 14) * 1.5, clamp(cfg.cloudSea, 0, 1), q);
-    gl.uniform4f(p.u('xaD'), CS.y + cfg.wispY, cfg.wisps * (q ? 1 : .8), time, 66);   // [XX route] wisp layers 66 m apart (the lower layer no longer cuts through the stairway)
+    gl.uniform4f(p.u('xaD'), CS.y + cfg.wispY, cfg.wisps * (q ? 1 : .8) * (q < 2 ? 1 + .42*wx.haze : 1), time, 66);   // [XX route] wisp layers 66 m apart (the lower layer no longer cuts through the stairway)
+    gl.uniform2f(p.u('xaWeather'), S.cloud, 1 + wx.haze);
     gl.uniform3fv(p.u('xaFwd'), FWD);
     if (p === G.seaT) XX.bindTex(G.nz);
     gl.bindVertexArray(fsVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -585,7 +667,7 @@ XX.post.push(function atmoPost(w, h) {
     }
     // sun glow / light shafts from sky visibility toward the sun (scene depth on unit 9)
     if (q >= 2 && PP.shaft && cfg.shafts > .01 && (A.night || 0) < .5) {
-      const s = sunScreen(), k = s[2] * cfg.shafts * (1 - (A.night || 0) * 2) * sst(-.04, .1, L.sunDir[1]);
+      const s = sunScreen(), k = s[2] * (1 - clamp(wx.cover*1.5 + wx.haze*.32,0,.88)) * cfg.shafts * (1 - (A.night || 0) * 2) * sst(-.04, .1, L.sunDir[1]);
       if (k > .01) {
         gl.viewport(0, 0, b.w, b.h);
         gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb); gl.useProgram(PP.shaft); setCommon(PP.shaft);

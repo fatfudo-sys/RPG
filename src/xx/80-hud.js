@@ -1656,7 +1656,7 @@ const paEl = panel('xhPause', '<div class="xh-ph"><div class="ttl"><span class="
   '<div class="xh-row" data-r="rs"><span>算繪解析度</span></div><div class="xh-qinfo"></div>' +
   '<div class="xh-row" data-r="fps"><span>幀率顯示</span></div><div class="xh-row" data-r="s"><span>音效</span></div><div class="xh-row" data-r="h"><span>指引</span></div>' +
   '<div class="xh-row" data-r="ar"><span>鏡頭回正</span></div><div class="xh-row" data-r="sh"><span>鏡頭震動</span></div><div class="xh-row" data-r="iy"><span>反轉俯仰</span></div>' +
-  '<div class="xh-row" data-r="tod"><span>天色</span></div><div class="xh-row" data-r="pp"><span>柔光後製</span></div>' +
+  '<div class="xh-row" data-r="tod"><span>天色</span></div><div class="xh-row" data-r="weather"><span>天氣</span></div><div class="xh-row" data-r="pp"><span>柔光後製</span></div>' +
   '<button type="button" class="xh-btn wide" data-a="title">回標題</button></div>');
 mkSeg($('[data-r=q]', paEl), QN, curQ, setQ);
 mkSeg($('[data-r=fsr]', paEl), FSN, curF, setF);
@@ -1685,6 +1685,10 @@ mkSeg($('[data-r=sh]', paEl), ONOFF, () => pfSet('camShake'), v => pfPut('camSha
 mkSeg($('[data-r=iy]', paEl), ONOFF, () => pfSet('invertY'), v => pfPut('invertY', v));
 const TODN = [['dawn', '破曉'], ['morning', '晨光'], ['day', '白晝'], ['dusk', '黃昏'], ['night', '月夜'], ['mist', '霧隱']];
 const atmoGet = () => { try { return XX.atmo ? XX.atmo.get() : null; } catch (e) { return null; } };
+mkSeg($('[data-r=weather]', paEl), [['auto','流轉'],['clear','晴朗'],['cloudy','多雲'],['fog','山霧']],
+  () => SET.weather || 'auto', v => {
+    if (XX.atmo && XX.atmo.weather(v)) { SET.weather = v; saveSet(); }
+  });
 mkSeg($('[data-r=tod]', paEl), TODN, () => { const a = atmoGet(); return (a && a.preset) || SET.tod || 'morning'; }, v => { try { if (XX.atmo && XX.atmo.preset(v)) { SET.tod = v; saveSet(); } } catch (e) { XX.logErr('hud.tod', e); } });
 mkSeg($('[data-r=pp]', paEl), ONOFF, () => { const a = atmoGet(); return a ? !!a.post : SET.post !== false; }, v => { try { XX.atmo && XX.atmo.set({ post: !!v }); SET.post = !!v; saveSet(); } catch (e) { XX.logErr('hud.post', e); } });
 M.panels.pause = { el: paEl, open() { syncSegs(); updQInfo(); } };
@@ -2165,7 +2169,7 @@ XX.onReady(function hudInit() {
   try { if (SET.fsr && SET.fsr !== 'off') applyF(SET.fsr); } catch (e) { XX.logErr('hud.fsr', e); }   // applies on software GL too (the FSR path is the same)
   try { fpsEl.classList.toggle('on', !!SET.fps); } catch (e) { /* dom */ }
   try { if (SET.sfx === false) S.sfx = false; } catch (e) { /* engine */ }
-  try { if (XX.atmo) { if (SET.tod && SET.tod !== 'morning') XX.atmo.preset(SET.tod); if (SET.post === false) XX.atmo.set({ post: false }); } } catch (e) { XX.logErr('hud.atmo', e); }
+  try { if (XX.atmo) { if (SET.weather) XX.atmo.weather(SET.weather,true); if (SET.tod && SET.tod !== 'morning') XX.atmo.preset(SET.tod); if (SET.post === false) XX.atmo.set({ post: false }); } } catch (e) { XX.logErr('hud.atmo', e); }
   try { if ('autoRespawn' in C) C.autoRespawn = false; } catch (e) { /* combat missing */ }
   syncSegs(); updSlow();
 }, 'hudInit');
