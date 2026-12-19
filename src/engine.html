@@ -7209,7 +7209,7 @@ function scene(n){if(n===16){rockLab.b=null;S.horse=false;S.legs=[];setSlider('t
     syncBtns()}
 ['sc1','sc2','sc3','sc4','sc5','sc6','sc7','sc8','sc9','sc10','sc11','sc12','sc13','sc14','sc15','sc16'].forEach((id,i)=>$(id).addEventListener('click',()=>scene(i+1)));
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{ED.mouse=[e.clientX,e.clientY];if(ED.on&&e.button===0&&ED.tool==='build'&&!MD.placing){ED.hover=edRay();bStrokeStart(e);canvas.setPointerCapture(e.pointerId);return}if(ED.on&&e.button===0&&(ED.tool==='obj'||MD.placing)){mdPointerDown(e);canvas.setPointerCapture(e.pointerId);return}if(ED.on&&e.button===0){ED.hover=edRay();edStrokeStart();canvas.setPointerCapture(e.pointerId);return}drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),b:e.button};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointerdown',e=>{ED.mouse=[e.clientX,e.clientY];const cap=()=>{try{canvas.setPointerCapture(e.pointerId)}catch(_){}};if(ED.on&&e.button===0&&ED.tool==='build'&&!MD.placing){ED.hover=edRay();bStrokeStart(e);cap();return}if(ED.on&&e.button===0&&(ED.tool==='obj'||MD.placing)){mdPointerDown(e);cap();return}if(ED.on&&e.button===0){ED.hover=edRay();edStrokeStart();cap();return}drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),b:e.button};cap()});
 canvas.addEventListener('pointermove',e=>{ED.mouse=[e.clientX,e.clientY];if(MD.drag){mdPointerMove(e);return}if(!drag)return;S.cam.yaw-=(e.clientX-drag.x)*.0045;S.cam.pitch=clamp(S.cam.pitch-(e.clientY-drag.y)*.0035,-1.35,.45);drag.x=e.clientX;drag.y=e.clientY});
 canvas.addEventListener('pointerleave',()=>{if(!ED.stroke)ED.mouse=null});
 canvas.addEventListener('pointerup',e=>{if(BD.stroke){bStrokeEnd();return}if(MD.drag||MD.down){mdPointerUp(e);return}if(ED.stroke){edStrokeEnd();return}if(drag&&drag.b===0&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6&&performance.now()-drag.t<260)xxAttack(e);drag=null});canvas.addEventListener('pointercancel',()=>{drag=null;if(ED.stroke)edStrokeEnd();if(BD.stroke)bStrokeEnd()});
@@ -7313,7 +7313,7 @@ body.noui #gcCredit{display:block}`;document.head.appendChild(css);
   document.body.appendChild(pad);
   const Z=pad.querySelector('#vjZone'),B=pad.querySelector('#vjBase'),K=pad.querySelector('#vjKnob'),Hn=pad.querySelector('#vjHint'),R=55;let jid=null,cx=0,cy=0;
   const jEnd=()=>{jid=null;VPAD.act=false;VPAD.mx=VPAD.mz=VPAD.m=0;B.style.display='none';Hn.style.display='';K.style.transform=''};
-  Z.addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;Z.setPointerCapture(e.pointerId);const r=Z.getBoundingClientRect();cx=e.clientX;cy=e.clientY;
+  Z.addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;try{Z.setPointerCapture(e.pointerId)}catch(_){}const r=Z.getBoundingClientRect();cx=e.clientX;cy=e.clientY;
     B.style.left=(cx-r.left)+'px';B.style.top=(cy-r.top)+'px';B.style.display='block';Hn.style.display='none';VPAD.act=true;VPAD.mx=VPAD.mz=VPAD.m=0});
   Z.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;e.preventDefault();let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(!isFinite(d))return;if(d>R){dx*=R/d;dy*=R/d}
     K.style.transform=`translate(${dx}px,${dy}px)`;const m=Math.min(1,d/R);const dz=m<.12?0:1;VPAD.mx=dz*dx/R;VPAD.mz=dz*-dy/R;VPAD.m=dz*m});
