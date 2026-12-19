@@ -156,7 +156,15 @@ const ITEMS = {
   eq_wp_12: { name: '神農骨火丹藥杖', kind: 'gear', slot: 'weapon', atk: 22, spellAtkFlat: 38, desc: '百草丹毒谷地品法杖' },
   eq_rb_07: { name: '玄清紫陽八卦天師袍', kind: 'gear', slot: 'robe', hp: 220, pdef: 16, desc: '玄清符陣閣玄品法袍' },
   eq_rb_09: { name: '朱雀玄冰雙紋靈袍', kind: 'gear', slot: 'robe', hp: 320, pdef: 22, desc: '二等上宗晉升賜禮・地品靈袍' },
-  eq_oh_06: { name: '八陣靈樞羅盤', kind: 'gear', slot: 'offhand', spellAtkFlat: 18, cdr: 4, desc: '青州論劍魁首賜寶' }
+  eq_oh_06: { name: '八陣靈樞羅盤', kind: 'gear', slot: 'offhand', spellAtkFlat: 18, cdr: 4, desc: '青州論劍魁首賜寶' },
+  // ---- Crafting (Alchemy & Forging) items ----
+  it_27: { name: '護爐穩火符', kind: 'mat', sell: 24, desc: '煉丹／煉器輔材：成功率 +12%、失敗返還半數材料，強化 +7 以上可防掉階' },
+  pill_41: { name: '聚氣培元丹', kind: 'pill', sell: 28, xp: 60, healMp: 120, desc: '服下增修為 +60 並回復 120 內力' },
+  pill_18: { name: '九轉還魂仙丹', kind: 'pill', sell: 260, healHp: 1800, healMp: 600, xp: 450, desc: '天品聖藥：回滿大量氣血內力並增修為 +450' },
+  eq_wp_02: { name: '玄鐵長劍', kind: 'blade', atk: 42, spellAtk: 25, desc: '二階靈品・外功 +42、法攻 +25' },
+  eq_rb_02: { name: '青竹靈袍', kind: 'robe', hp: 260, pdef: 28, desc: '二階靈品・氣血 +260、外防 +28' },
+  eq_wp_14: { name: '庚金太白誅邪劍', kind: 'gear', slot: 'weapon', atk: 145, spellAtkFlat: 210, crit: 8, desc: '五階天品仙劍・外功 +145、法攻 +210、暴擊 +8%' },
+  eq_rb_14: { name: '星辰玄甲仙袍', kind: 'gear', slot: 'robe', hp: 1180, pdef: 115, desc: '五階天品仙袍・氣血 +1180、外防 +115' }
 };
 // [realms STEP 5] 築基 / 金丹 / 元嬰 pills (T5–T7): data only — no source in this version (debug.give)
 try { const BP = XX.DB && XX.DB.breakPills; if (BP) for (const id of ['pill_05', 'pill_06', 'pill_07', 'pill_08', 'pill_09', 'pill_10']) if (BP[id] && !ITEMS[id]) ITEMS[id] = { name: BP[id].name, kind: 'brk', desc: ({ 5: '衝擊築基期', 6: '衝擊金丹期', 7: '衝擊元嬰期' }[BP[id].T] || '衝關') + '時於角色面板服用' + (BP[id].required ? '（必需）' : '') + '：成功率 +' + BP[id].bonus + '%' }; } catch (e) { /* data */ }
@@ -333,26 +341,53 @@ function has(id) { return ST.bag[id] | 0; }
 function give(id, n) { n = n == null ? 1 : n | 0; if (!ITEMS[id] || n <= 0) return 0; ST.bag[id] = has(id) + n; save(); XX.emit('bagChanged', id, ST.bag[id]); return ST.bag[id]; }
 function take(id, n) { n = n == null ? 1 : n | 0; if (has(id) < n || n <= 0) return false; ST.bag[id] -= n; if (ST.bag[id] <= 0) delete ST.bag[id]; save(); XX.emit('bagChanged', id, has(id)); return true; }
 function pay(n) { if (coins() < n) return false; addCoins(-n, 'pay'); return true; }
-// gear: 佩刀 (blade) / 衣 (robe) as flat mods in combat recalc
+// gear: 佩刀 (blade) / 衣 (robe) / 副手 (offhand) as flat mods in combat recalc
+function gearSlotOf(it) {
+  if (!it) return null;
+  if (it.kind === 'blade') return 'blade';
+  if (it.kind === 'robe') return 'robe';
+  if (it.kind === 'gear') return it.slot === 'robe' ? 'robe' : it.slot === 'offhand' ? 'offhand' : 'blade';
+  return null;
+}
+function craftScale(id) {
+  const cm = XX.craft && XX.craft.gearMeta ? XX.craft.gearMeta(id) : null;
+  const legacyUp = (id === 'eq_wp_01' && ST && ST.up) ? (ST.up.eq_wp_01 | 0) : 0;
+  const up = cm ? Math.max(cm.up | 0, legacyUp) : legacyUp;
+  const qMult = cm && cm.qualMult ? cm.qualMult : 1;
+  const upMult = 1 + up * 0.08;
+  return { up, qMult, mult: qMult * upMult, legacyUp };
+}
 const MODS = {}; let modsDirty = true;
 function gearMods() {
   if (!modsDirty) return MODS; modsDirty = false;
   for (const k in MODS) delete MODS[k];
-  const b = ST.gear.blade, r = ST.gear.robe;
-  if (b && ITEMS[b.id]) {
-    MODS.physAtkFlat = (ITEMS[b.id].atk || 0) + (b.id === 'eq_wp_01' ? 6 * ((ST.up.eq_wp_01 | 0)) : 0);
-    if (ITEMS[b.id].spellAtk) MODS.spellAtkFlat = ITEMS[b.id].spellAtk;
+  const slots = [ST.gear.blade, ST.gear.robe, ST.gear.offhand];
+  for (const g of slots) {
+    if (!g || !ITEMS[g.id]) continue;
+    const it = ITEMS[g.id];
+    const sc = craftScale(g.id);
+    if (it.atk) {
+      const baseAtk = it.atk + (g.id === 'eq_wp_01' ? 6 * sc.legacyUp : 0);
+      const scale = g.id === 'eq_wp_01' && sc.up === sc.legacyUp ? sc.qMult : sc.mult;
+      MODS.physAtkFlat = (MODS.physAtkFlat || 0) + Math.round(baseAtk * scale);
+    }
+    if (it.spellAtk || it.spellAtkFlat) {
+      MODS.spellAtkFlat = (MODS.spellAtkFlat || 0) + Math.round((it.spellAtk || it.spellAtkFlat || 0) * sc.mult);
+    }
+    if (it.hp) MODS.hpFlat = (MODS.hpFlat || 0) + Math.round(it.hp * sc.mult);
+    if (it.pdef) MODS.pdefFlat = (MODS.pdefFlat || 0) + Math.round(it.pdef * sc.mult);
+    if (it.crit) MODS.crit = (MODS.crit || 0) + +(it.crit * sc.qMult).toFixed(1);
+    if (it.cdr) MODS.cdr = (MODS.cdr || 0) + +(it.cdr * sc.qMult).toFixed(1);
   }
-  if (r && ITEMS[r.id]) { MODS.hpFlat = ITEMS[r.id].hp || 0; MODS.pdefFlat = ITEMS[r.id].pdef || 0; }
   for (const k in ST.buffs) { const m = BUFFS[k] && BUFFS[k].mods; if (m) for (const q in m) MODS[q] = (MODS[q] || 0) + m[q]; }
   return MODS;
 }
 function recalc() { modsDirty = true; try { C.recalc && C.recalc(); } catch (e) { XX.logErr('townLife.recalc', e); } }
 if (Array.isArray(C.modSources)) C.modSources.push(function townGearMods() { return ST ? gearMods() : null; });
 function equip(slot, id) {
-  if (slot !== 'blade' && slot !== 'robe') return false;
+  if (slot !== 'blade' && slot !== 'robe' && slot !== 'offhand') return false;
   if (id == null) { ST.gear[slot] = null; save(); recalc(); return true; }
-  const it = ITEMS[id]; if (!it || it.kind !== slot || !has(id)) return false;
+  const it = ITEMS[id]; if (!it || gearSlotOf(it) !== slot || !has(id)) return false;
   ST.gear[slot] = { id, up: id === 'eq_wp_01' ? ST.up.eq_wp_01 | 0 : 0 }; save(); recalc(); XX.emit('equipChanged', 'town.' + slot, id);
   return true;
 }
@@ -377,12 +412,35 @@ C.carriedPill = function () {
 C.carriedUse = function (id) { if (!take(id)) return false; let ok = false; try { ok = !!(C.usePill && C.usePill(id, true)); } catch (e) { ok = false; } if (!ok) give(id); return ok; };
 function useItem(id) {
   const it = ITEMS[id]; if (!it || !has(id)) return '沒有這件東西。';
-  if (it.kind === 'pill') { if (PL.dead) return '……'; if (!take(id)) return ''; let ok = false; try { ok = !!C.usePill(id, true); } catch (e) { ok = false; } if (!ok) { give(id); return '此刻服不下（丹藥尚在調息）。'; } return '服下' + it.name + '。'; }
+  if (it.kind === 'pill') {
+    if (PL.dead) return '……';
+    if (!take(id)) return '';
+    let ok = false;
+    try { ok = !!(C.usePill && C.usePill(id, true)); } catch (e) { ok = false; }
+    if (!ok) {
+      // Fallback for crafted cultivation / recovery pills not in combat DB
+      const parts = [];
+      if (it.healHp) { PL.hp = Math.min(PL.hpMax || PL.hp + it.healHp, (PL.hp || 0) + it.healHp); parts.push('氣血 +' + it.healHp); ok = true; }
+      if (it.healMp) { PL.mp = Math.min(PL.mpMax || PL.mp + it.healMp, (PL.mp || 0) + it.healMp); parts.push('內力 +' + it.healMp); ok = true; }
+      const xpAmt = it.xp || (id === 'pill_45' ? 280 : id === 'pill_47' ? 180 : id === 'pill_16' ? 90 : 0);
+      if (xpAmt > 0) {
+        const r = RLM();
+        if (r && r.gain) { const tr = r.hasImmortal && r.hasImmortal() && r.state && r.state().focus === 'i' ? 'i' : 'm'; r.gain(xpAmt, tr); }
+        parts.push('修為 +' + xpAmt);
+        ok = true;
+      }
+      if (ok) return '服下' + it.name + '（' + parts.join('、') + '）。';
+      give(id);
+      return '此刻服不下（丹藥尚在調息）。';
+    }
+    return '服下' + it.name + '。';
+  }
   if (it.kind === 'treasure') { const r = RLM(); if (!r) return '……'; const o = r.useTreasure(id); if (o.ok) take(id); return o.msg; }     // [realms] 天材地寶
   if (it.kind === 'brk') return it.desc;
   if (it.calm) { const r = RLM(); if (!r || !(r.luan() > 0 || (r.nichong && r.nichong() > 0))) return '內息平穩，用不著線香。'; take(id); r.clearLuan(); return '線香青煙繚繞，紊亂的內息漸漸平復。'; }
   if (it.kind === 'use') { take(id); addBuff(it.buff); return '用了' + it.name + '：' + BUFFS[it.buff].name + '（' + BUFFS[it.buff].desc + '）。'; }
-  if (it.kind === 'blade' || it.kind === 'robe') { equip(it.kind, id); return '換上' + it.name + '。'; }
+  const gSlot = gearSlotOf(it);
+  if (gSlot) { equip(gSlot, id); return '換上' + it.name + '。'; }
   return it.desc || '';
 }
 // sect gate for the skill book: before joining only the four 江湖 factions can be learned
@@ -1073,6 +1131,7 @@ const D = {
     addTaskChoices(d, 'zhou', t => D.zhou(t));
     d.choices.push(buyCh('it_25', PRICE.it_25, t => D.zhou(t)));
     d.choices.push(buyCh('it_43', PRICE.it_43, t => D.zhou(t)));
+    if (XX.craft && XX.craft.open) d.choices.push(ch('借用鍛爐（煉器／淬鍊）', () => { try { XX.ui.talkClose && XX.ui.talkClose(); } catch (e) { /* */ } XX.craft.open('forging'); return null; }, { pri: true, note: '快捷鍵 L' }));
     if (hasBlade && !(ST.gear.blade && ST.gear.blade.id === 'eq_wp_01')) d.choices.push(ch('佩上快意刀', () => { equip('blade', 'eq_wp_01'); return D.zhou('刀已上身。'); }));
     return d;
   },
@@ -1090,6 +1149,7 @@ const D = {
     d.choices.push(buyCh('pill_11', PRICE.pill_11, t => D.ye(t)));
     d.choices.push(buyCh('pill_12', PRICE.pill_12, t => D.ye(t)));
     d.choices.push(buyCh('pill_13', PRICE.pill_13, t => D.ye(t)));
+    if (XX.craft && XX.craft.open) d.choices.push(ch('借用丹爐（煉丹）', () => { try { XX.ui.talkClose && XX.ui.talkClose(); } catch (e) { /* */ } XX.craft.open('alchemy'); return null; }, { pri: true, note: '快捷鍵 L' }));
     d.choices.push(ch('兩株艾草換金創散', () => { if (!take('herb', 2)) return D.ye('艾草不夠兩株。'); give('pill_11'); return D.ye('換給你一份止血金創散。'); }, { note: '艾草 ' + has('herb') + '/2', disabled: has('herb') < 2, reason: '需要兩株艾草' }));
     d.choices.push(ch('兩份石蟾酥換小還丹', () => { if (!take('toadVenom', 2)) return D.ye('石蟾酥不夠兩份。'); give('pill_12'); return D.ye('石蟾酥入藥最好。這顆少林小還丹給你。'); }, { note: '石蟾酥 ' + has('toadVenom') + '/2', disabled: has('toadVenom') < 2, reason: '需要兩份石蟾酥' }));
     return d;
@@ -1214,18 +1274,26 @@ function boardDialog(msg) {
 // bag (行囊)
 function openBag(msg) { try { XX.ui.talk(bagDlg(msg)); } catch (e) { XX.logErr('townLife.bag', e); } return true; }
 function bagDlg(msg) {
-  const b = ST.gear.blade, r = ST.gear.robe;
+  const b = ST.gear.blade, r = ST.gear.robe, o = ST.gear.offhand;
+  const gTag = id => {
+    const sc = craftScale(id);
+    const cm = XX.craft && XX.craft.gearMeta ? XX.craft.gearMeta(id) : null;
+    return (cm && cm.qualLabel && cm.qualTier > 0 ? '[' + cm.qualLabel + ']' : '') + ITEMS[id].name + (sc.up > 0 ? ' +' + sc.up : '');
+  };
   const d = { id: 'bag', bag: true, seal: '囊', name: '行囊', title: '', coins: coins(), stones: PL.stones | 0, choices: [],
-    text: msg || ('佩刀：' + (b ? ITEMS[b.id].name + ((ST.up.eq_wp_01 | 0) && b.id === 'eq_wp_01' ? ' +' + ST.up.eq_wp_01 : '') : '空') + '　衣：' + (r ? ITEMS[r.id].name : '尋常布衣') + (ST.job ? '\n差事：' + (JOBS.find(q => q.id === ST.job.id) || {}).name : '')) };
+    text: msg || ('佩兵：' + (b ? gTag(b.id) : '空') + '　衣：' + (r ? gTag(r.id) : '尋常布衣') + (o ? '　副手：' + gTag(o.id) : '') + (ST.job ? '\n差事：' + (JOBS.find(q => q.id === ST.job.id) || {}).name : '')) };
   const items = [];
   for (const k in ST.bag) {
     const it = ITEMS[k]; if (!it) continue;
-    const eq = (ST.gear.blade && ST.gear.blade.id === k) || (ST.gear.robe && ST.gear.robe.id === k);
-    const verb = it.kind === 'pill' || it.kind === 'treasure' ? '服用' : it.kind === 'use' ? '使用' : (it.kind === 'blade' || it.kind === 'robe') ? (eq ? '已裝備' : '裝備') : '';
-    items.push(ch((verb ? verb + '・' : '') + it.name, () => bagDlg(verb && !eq ? useItem(k) : it.desc || it.name), { note: '×' + has(k), small: it.desc && !verb ? '' : '', disabled: false }));
+    const eq = (b && b.id === k) || (r && r.id === k) || (o && o.id === k);
+    const isGear = !!gearSlotOf(it);
+    const verb = it.kind === 'pill' || it.kind === 'treasure' ? '服用' : it.kind === 'use' ? '使用' : isGear ? (eq ? '已裝備' : '裝備') : '';
+    const label = isGear ? gTag(k) : it.name;
+    items.push(ch((verb ? verb + '・' : '') + label, () => bagDlg(verb && !eq ? useItem(k) : it.desc || it.name), { note: '×' + has(k), small: it.desc && !verb ? '' : '', disabled: false }));
   }
   d.cols = [{ head: '物品', items, none: '行囊空空' }];
-  if (b) d.choices.push(ch('卸下佩刀', () => { equip('blade', null); return bagDlg('收起了佩刀。'); }));
+  if (b) d.choices.push(ch('卸下佩兵', () => { equip('blade', null); return bagDlg('收起了佩兵。'); }));
+  if (o) d.choices.push(ch('卸下副手', () => { equip('offhand', null); return bagDlg('收起了副手。'); }));
   return d;
 }
 
@@ -1351,7 +1419,7 @@ function applyRespawnIfPlaying() { if (XX.state === 'play') applyRespawn(); }
 XX.townLife = {
   get state() { return ST; },
   items: ITEMS, buffs: BUFFS, jobs: JOBS, rumors: RUMORS, main: MAIN, prices: PRICE,
-  coins, addCoins, has, give, take, equip, gearMods, useItem, addBuff, buffList,
+  coins, addCoins, has, give, take, equip, gearMods, gearSlotOf, recalc, useItem, addBuff, buffList,
   quest, setStage, markers, talk, job: () => ST.job, takeJob, dropJob,
   respawnLabel, setRespawn, joined: () => !!ST.sect, joinSect,
   showCoins: () => !ST.sect || !!(WT.isTown && WT.isTown(P.x, P.z)) || (XX.zone && XX.zone.id === 'town'),
