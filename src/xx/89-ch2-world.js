@@ -251,19 +251,29 @@ function harvestNode(nid) {
   const n = NODES[nid || S2.curNode]; if (!n || !n.res.length) { toast('此處無可採收之資源。'); return false; }
   const now = Date.now(), cd = S2.harvestCd[n.id] || 0;
   if (now < cd) { toast('資源尚未再生，請稍候 ' + Math.ceil((cd - now) / 1000) + ' 秒。'); return false; }
-  S2.harvestCd[n.id] = now + 90000;
+  const wg = XX.worldGather;
+  const q = wg && wg.rollQuality ? wg.rollQuality() : null;
+  const cdMs = wg && wg.cdTime ? wg.cdTime(90000) : 90000;
+  S2.harvestCd[n.id] = now + cdMs;
   const got = [];
   if (n.res.indexOf('stone_mine') >= 0) {
     const ape = S2.activeBeast === 'beast_rock_ape' || S2.guards[n.id] === 'beast_rock_ape' ? 1.25 : 1;
-    const st = Math.round((45 + (n.tier === 'upstream' ? 60 : n.tier === 'midstream' ? 30 : 0)) * ape);
+    const sMult = (wg && wg.stoneMult ? wg.stoneMult() : 1) * (q ? q.mult : 1);
+    const st = Math.round((45 + (n.tier === 'upstream' ? 60 : n.tier === 'midstream' ? 30 : 0)) * ape * sMult);
     try { C.addStones ? C.addStones(st) : (XX.player.stones += st); } catch (e) { /* */ }
-    got.push('靈石 +' + st);
+    got.push((q && q.tier > 0 ? q.label : '') + '靈石 +' + st);
   }
   if (n.drops && n.drops.length) {
-    const item = n.drops[0];
-    give(item, 1);
-    got.push((TL.iname ? TL.iname(item) : item) + ' ×1');
+    const rar = wg && wg.rarityMult ? wg.rarityMult() : 1;
+    const rareIdx = (n.drops.length > 1 && Math.random() < Math.min(0.65, 0.22 * rar)) ? Math.min(n.drops.length - 1, 1 + Math.floor(Math.random() * (n.drops.length - 1))) : 0;
+    const item = n.drops[rareIdx];
+    let qty = wg && wg.rollQty ? wg.rollQty(1) : 1;
+    if (q && q.tier === 3) qty += 1;
+    give(item, qty);
+    got.push((q ? q.prefix : '') + (TL.iname ? TL.iname(item) : item) + ' ×' + qty);
   }
+  const gInfo = wg && wg.addXp ? wg.addXp(28, 'qz', { quality: q, node: n }) : null;
+  if (gInfo) got.push('採集 +' + gInfo.gain);
   S2.counts['harvest_' + n.id] = (S2.counts['harvest_' + n.id] | 0) + 1;
   save();
   toast('採收「' + n.name + '」：' + got.join('、'));

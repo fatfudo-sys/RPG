@@ -528,27 +528,39 @@ const GNODES = WT.props.filter(p => p.kind === 'gather').map(p => ({ id: p.id, n
 GNREF = GNODES; if (ST) gatherRestore();
 const GA = { node: null, t: 0, x: 0, z: 0 };
 const RES_N = { wood: '木材', bamboo: '青竹', herb: '花草' };
-function gatherLoot(res) {
+function gatherLoot(res, rar) {
   if (res === 'wood') return 'wood';
   if (res === 'bamboo') return 'bamboo';
-  const r = Math.random(); return r < .05 ? 'tr_01' : FLOWERS[Math.floor(Math.random() * 3) % 3];
+  const r = Math.random(); return r < Math.min(0.25, .05 * (rar || 1)) ? 'tr_01' : FLOWERS[Math.floor(Math.random() * 3) % 3];
 }
 function startGather(n) {
   if (GA.node || XX.time < n.until) return;
   if (XX.state !== 'play' || PL.dead) return;
   GA.node = n; GA.t = 0; GA.x = P.x; GA.z = P.z;
-  try { XX.ui.prompt && XX.ui.prompt('採集中……', false); } catch (e) { /* hud */ }
+  const wg = XX.worldGather, dur = wg && wg.gatherTime ? wg.gatherTime(1.2) : 1.2;
+  GA.dur = dur;
+  try { XX.ui.prompt && XX.ui.prompt('採集中……（' + dur.toFixed(1) + 's）', false); } catch (e) { /* hud */ }
 }
 function gatherTick(dt) {
   if (!GA.node) return;
   const n = GA.node;
   if (XX.state !== 'play' || PL.dead || hyp(P.x - GA.x, P.z - GA.z) > .6) { GA.node = null; promptOff(); if (XX.state === 'play') toast('採集中斷'); return; }
-  GA.t += dt; if (GA.t < 1.2) return;
+  GA.t += dt; if (GA.t < (GA.dur || 1.2)) return;
   GA.node = null; promptOff();
-  const id = gatherLoot(n.res), k = Math.random() < .2 ? 2 : 1;
-  give(id, k); n.until = XX.time + 120; save(); if (n.fig) n.fig.hide = true; if (n.it) n.it.off = true;
-  floatAt(n.x, n.y + 1.4, n.z, iname(id) + (k > 1 ? ' ×' + k : ''), '#cfe8c0', .9);
-  toast('採得 ' + iname(id) + ' ×' + k);
+  const wg = XX.worldGather;
+  const q = wg && wg.rollQuality ? wg.rollQuality() : null;
+  const rar = wg && wg.rarityMult ? wg.rarityMult() : 1;
+  const id = gatherLoot(n.res, rar);
+  let k = wg && wg.rollQty ? wg.rollQty(1) : (Math.random() < .2 ? 2 : 1);
+  if (q && q.tier === 3) k += 1;
+  give(id, k);
+  const cdSec = wg && wg.cdTime ? wg.cdTime(120) : 120;
+  n.until = XX.time + cdSec; save(); if (n.fig) n.fig.hide = true; if (n.it) n.it.off = true;
+  const gInfo = wg && wg.addXp ? wg.addXp(16, 'node', { quality: q, node: n }) : null;
+  const qb = wg && wg.applyQualityBonus && q ? wg.applyQualityBonus(q, 10, n.x, n.y + 1.2, n.z) : null;
+  const nm = (q ? q.prefix : '') + iname(id);
+  floatAt(n.x, n.y + 1.4, n.z, nm + (k > 1 ? ' ×' + k : ''), q && q.tier > 0 ? q.color : '#cfe8c0', .9);
+  toast('採得 ' + nm + ' ×' + k + (gInfo ? '（採集 +' + gInfo.gain + '）' : '') + (qb && qb.bonusXp ? '・' + q.label + '加成修為+' + qb.bonusXp : ''));
   XX.emit('gather', n.res, id, k);
 }
 function gatherInit() {
