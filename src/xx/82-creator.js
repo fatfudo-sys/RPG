@@ -216,8 +216,8 @@ const CR = {
   const _set = XX.save.set;
   XX.save.set = function (k, v) { if (CR.open && CR.mode === 'new') { CR.held = (CR.held | 0) + 1; return; } return _set.apply(this, arguments); };
 }
-const lookOk = () => { try { return typeof CH !== 'undefined' && CH.ok && CH.md && /claris/i.test(CH.md.name || '') && !!CH.md.gc && !!CH.md.hf && !!D.getElementById('clarisGLB'); } catch (e) { return false; } };
-const glbBuilt = () => !!D.getElementById('clarisGLB');
+const lookOk = () => { try { return typeof CH !== 'undefined' && CH.ok && CH.md && /claris/i.test(CH.md.name || '') && !!CH.md.gc && !!CH.md.hf && !!(window.XX_CLARIS_SRC || D.getElementById('clarisGLB')); } catch (e) { return false; } };
+const glbBuilt = () => !!(window.XX_CLARIS_SRC || D.getElementById('clarisGLB'));
 function freshRpg(skip) {
   const r = { sur: skip ? XX.pick(T.SURNAMES) : '沈', given: XX.pick(T.GIVEN_F || T.GIVEN), addr: 'f', origin: 'genglu', rootMode: 'fate', fates: [null, null, null], rolls: 0, aspire: 'qinglian', blade: 'ling', alloc0: {} };
   const rr = HE.rollRoot(); r.roots = rr.roots; r.mut = rr.mut;

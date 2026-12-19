@@ -19,6 +19,9 @@ In this repo the pack lives at `data/` (flattened: `data/README.md`, `data/json/
 - **crafting_recipes.json** 39,792 — `{total_recipes, recipes[60]}`: `{"recipe_id":"rec_01","name":"金創散煉製","craft_type":"alchemy","required_level":1,"required_realm":"後天境","station_or_furnace":"青銅藥王爐","output_id":"pill_11","output_qty":3,"base_success_rate_pct":98,"spirit_cost":10,"craft_time_sec":2.0,"ingredients":[{"item_id":"tr_01","qty":2}],"notes":"..."}`
 - **visual_prompts_all.json** 855,487 — `{style_bible{base_style_en,base_style_zh,negative_prompt,total_prompts:600}, prompts[600]{id,domain,name,art_category,aspect_ratio,suggested_filename,visual_prompt_en,visual_prompt_zh,negative_prompt}}` (pure duplicate of per-record prompts; do not embed).
 - **schema.json** 2,664 — file descriptions + required-field list only.
+- **quests_ch1.json** — Chapter 1 《雲夢問道・從凡入仙》 structured main quest spec (`{metadata, volumes[5], new_npcs[9], new_rivals[5], new_items[13], master_branches[3], quests[30]}`). Companion design bible: `docs/STORY_CH1.md`. Not yet embedded by `tools/gen-data.mjs` (Phase 1 data only).
+- **world_qingzhou.json** — Chapter 2 Qingzhou world map v1.1.0 (`{metadata, nine_provinces[9], barrier_and_travel, spirit_vein_system, biome_3d_templates[6], sect_blueprint_cmf (14 Yunmeng CMF reskins), sects[14], diplomacy_rules, resource_types, spirit_beasts[6], new_enemies[18], nodes[16] with map_details, travel_routes[31]}`). Companion design bible: `docs/STORY_CH2.md`. Not yet embedded by `tools/gen-data.mjs` (Phase 1 data only).
+- **quests_ch2.json** — Chapter 2 《青州問道・萬宗爭鋒》 structured quest spec v1.1.0 (`{metadata, volumes[4], new_npcs[24], new_rivals[12], new_items[12], promotion_branches, quests[20], side_quests[10]}`). Companion design bible: `docs/STORY_CH2.md`. Not yet embedded by `tools/gen-data.mjs` (Phase 1 data only).
 
 ## 2. Realms / levels
 | Lv | tier | realm (sub-realms) | resource |

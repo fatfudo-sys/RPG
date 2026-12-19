@@ -154,7 +154,7 @@ body.xx-game #loading .bar i{border-radius:3px;background:linear-gradient(90deg,
 body.xx-game #loading .msg{color:#6b6558;font-weight:500;letter-spacing:.2em;font-size:13px}
 body.xx-game #toast{font-family:inherit}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
+<script>(function(){if(!navigator.onLine)return;const go=()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap';document.head.appendChild(l)};addEventListener('load',()=>{if(location.hash==='#dev')setTimeout(()=>typeof requestIdleCallback==='function'?requestIdleCallback(go,{timeout:3000}):go(),1500)});})();</script>
 </head>
 <body class="th-island">
 <canvas id="gl"></canvas>
@@ -3809,8 +3809,20 @@ function drawCharge(){const L=CHG.on?CHG.lvl:0,R=CHG.rel;if(L<=0&&R<=0)return;if
 {const _u=chUpdate;chUpdate=function(dt){if(CH.ok&&CH.md&&CH.md.gc){CH.atkOn=S.player.atk>0;try{gcUpdate(dt)}catch(e){reportError('[glTF anim] '+(e.stack||e));CH.md.gc=null}return}return _u(dt)}}
 // ---- 內建 Claris（CC BY-NC 4.0, gacogames）----
 const CLARIS_CREDIT='"Claris - Epic Conquest 2" by gacogames (Sketchfab) · CC BY-NC 4.0 · 已修改：轉為遊戲角色並重新對應動畫';
-async function gcLoadClaris(){const el=document.getElementById('clarisGLB');if(!el){toast('此版本沒有內建 Claris');return}
-  try{chStatus('載入內建 Claris …');const b=atob(el.textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+let _clarisBytesP=null;
+async function gcClarisBytes(){if(_clarisBytesP)return _clarisBytesP;
+  _clarisBytesP=(async()=>{const src=window.XX_CLARIS_SRC;
+    if(src){const r=await fetch(src);if(!r.ok)throw new Error('fetch '+src+' '+r.status);return new Uint8Array(await r.arrayBuffer())}
+    const el=document.getElementById('clarisGLB');if(!el)return null;
+    const b64=el.textContent.trim(),enc=el.dataset&&el.dataset.enc;
+    const res=await fetch('data:application/octet-stream;base64,'+b64);
+    if(enc==='gzip'){if(typeof DecompressionStream==='function')return new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      throw new Error('此瀏覽器不支援 DecompressionStream(gzip)，請使用 --raw-glb 重新建置')}
+    return new Uint8Array(await res.arrayBuffer())})();
+  _clarisBytesP.catch(()=>{_clarisBytesP=null});return _clarisBytesP}
+window.gcClarisBytes=gcClarisBytes;window.gcClarisFree=()=>{_clarisBytesP=null};
+async function gcLoadClaris(){if(!window.XX_CLARIS_SRC&&!document.getElementById('clarisGLB')){toast('此版本沒有內建 Claris');return}
+  try{chStatus('載入內建 Claris …');const u=await gcClarisBytes();if(!u)return;
     try{localStorage.removeItem('skyNoClaris')}catch(e){}
     await chLoadFiles([new File([u],'Claris_EpicConquest2.glb',{type:'model/gltf-binary'})],true)}catch(e){reportError('[claris] '+(e.stack||e))}}
 async function gcAutoClaris(){try{localStorage.removeItem('skyNoClaris')}catch(e){}if(!CH.ok)await gcLoadClaris();const c=$('cChOn');if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change'))}}
@@ -4049,7 +4061,7 @@ function geoFlatten(){const g=ED.geo,polys=g.world.filter(w=>w.f.type==='polygon
   toast('已整平 '+polys.length+' 個區域（Ctrl+Z 復原）')}
 // overlay: draped ribbons for tracks/polygons, poles for points
 const GEO_COL=[[1,.45,.25],[.3,.85,1],[1,.85,.25],[.75,.5,1],[.4,1,.55],[1,.4,.75]];
-function geoBuild(){if(typeof gl==='undefined'||!gl||!progs||!progs.geo)return;const g=ED.geo,V=[];
+function geoBuild(){if(typeof gl==='undefined'||!gl||!progs)return;const g=ED.geo;if(!g.world.length&&!ED.geoN)return;if(!progs.geo)return;const V=[];
   const tri=(a,b,c,col)=>{for(const p of[a,b,c])V.push(p[0],p[1],p[2],col[0],col[1],col[2])};
   if(g.show)g.world.forEach((w,fi)=>{const col=GEO_COL[fi%GEO_COL.length],f=w.f;
     const pole=(x,z,h,cc)=>{const y=hAt(x,z),r=.12;tri([x-r,y,z],[x+r,y,z],[x+r,y+h,z],cc);tri([x-r,y,z],[x+r,y+h,z],[x-r,y+h,z],cc);tri([x,y,z-r],[x,y,z+r],[x,y+h,z+r],cc);tri([x,y,z-r],[x,y+h,z+r],[x,y+h,z-r],cc);
@@ -5629,7 +5641,7 @@ function renderTreeSM(){SM.casters=SM.casters||0;if(!S.treeSM||!SM.fb){SM.on=fal
     gl.drawElementsInstanced(gl.TRIANGLES,m.trunkIdx+Math.floor(m.cardIdx*cf/6)*6,m.itype,0,n);stats.draws++;SM.casters+=n}
   {const pp=progs.propDepth;gl.useProgram(pp);setCommon(pp);const n=buildProps();gl.bindVertexArray(prop.vao);gl.bindBuffer(gl.ARRAY_BUFFER,prop.inst);
    gl.bufferSubData(gl.ARRAY_BUFFER,0,prop.data,0,n*13);gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,n);stats.draws++}
-  drawRocks(progs.rockDepth,false,SM.mat);mdDraw(progs.mdlDepth,false,true);bDraw(progs.bldDepth,null);
+  drawRocks(progs.rockDepth,false,SM.mat);if(MD.inst.length)mdDraw(progs.mdlDepth,false,true);if(BD.set.size||(BD.curves&&BD.curves.length)||BD.cvPrev)bDraw(progs.bldDepth,null);
   drawRaft(progs.meshDepth);
   gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,SM.tex);gl.activeTexture(gl.TEXTURE0);
   SM.on=true;SM.ctr=ctr}
@@ -5949,13 +5961,19 @@ let maskData;const rocks=[],trees=[];let time=0,last=performance.now();
 const stats={draws:0,inst:0,tiles:0};
 
 async function buildWorld(){
-  for(let j=0;j<N;j++){const z=-HALF+j*CELL;for(let i=0;i<N;i++)H[j*N+i]=heightFn(-HALF+i*CELL,z);if(j%32===0){setLoad(.03+.3*j/N,'開闢洞天 …');await nextFrame()}}
-  const ff=new Float32Array(RN*RN);
-  for(let j=0;j<RN;j++){const z=-HALF+j;for(let i=0;i<RN;i++)ff[j*RN+i]=fbm((-HALF+i)*.005+3,z*.005+8,2);if(j%64===0){setLoad(.33+.17*j/RN,'鋪設山徑 …');await nextFrame()}}
-  for(let j=0;j<RN;j++)for(let i=0;i<RN;i++){const i0=Math.max(i-1,0),i1=Math.min(i+1,RN-1),j0=Math.max(j-1,0),j1=Math.min(j+1,RN-1);
-    const gx=(ff[j*RN+i1]-ff[j*RN+i0])/(i1-i0),gz=(ff[j1*RN+i]-ff[j0*RN+i])/(j1-j0);const k=(j*RN+i)*2;RF[k]=ff[j*RN+i];RF[k+1]=Math.hypot(gx,gz)}
+  let ty=performance.now();
+  const maybeYield=async(p,m)=>{if(performance.now()-ty>16){setLoad(p,m);await nextFrame();ty=performance.now()}};
+  setLoad(.03,'開闢洞天 …');
+  for(let j=0;j<N;j++){const z=-HALF+j*CELL;for(let i=0;i<N;i++)H[j*N+i]=heightFn(-HALF+i*CELL,z);if((j&15)===15)await maybeYield(.03+.3*j/N,'開闢洞天 …')}
   /*[XX world] hook 13: XX_roadField(RF,RN) — game paths replace the demo's noise roads. RF[2k] = distance (m) to the nearest path centre band (path where < RHW), RF[2k+1] = 1*/
-  if(XW){for(let k=0;k<RN*RN;k++){RF[k*2]=60;RF[k*2+1]=1}xxCall('XX_roadField',RF,RN,RHW)}
+  if(XW){setLoad(.5,'鋪設山徑 …');for(let k=0;k<RN*RN;k++){RF[k*2]=60;RF[k*2+1]=1}xxCall('XX_roadField',RF,RN,RHW)}
+  else{
+    setLoad(.33,'鋪設山徑 …');
+    const ff=new Float32Array(RN*RN);
+    for(let j=0;j<RN;j++){const z=-HALF+j;for(let i=0;i<RN;i++)ff[j*RN+i]=fbm((-HALF+i)*.005+3,z*.005+8,2);if((j&31)===31)await maybeYield(.33+.17*j/RN,'鋪設山徑 …')}
+    for(let j=0;j<RN;j++)for(let i=0;i<RN;i++){const i0=Math.max(i-1,0),i1=Math.min(i+1,RN-1),j0=Math.max(j-1,0),j1=Math.min(j+1,RN-1);
+      const gx=(ff[j*RN+i1]-ff[j*RN+i0])/(i1-i0),gz=(ff[j1*RN+i]-ff[j0*RN+i])/(j1-j0);const k=(j*RN+i)*2;RF[k]=ff[j*RN+i];RF[k+1]=Math.hypot(gx,gz)}
+  }
   let s=1234;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
   const nearRoad=(x,z,m)=>roadW(hBase(x,z))>.1&&Math.abs(roadSD(x,z))<RHW+m;
   // [XX] hook 2: XX_scatter(ctx) may push its own rocks/trees, change ctx.opt, and return true to skip the default scatter below.
@@ -5975,7 +5993,7 @@ async function buildWorld(){
     if(h<4||nearRoad(x,z,9))continue;const e=3;const sl=Math.hypot(hAt(x+e,z)-hAt(x-e,z),hAt(x,z+e)-hAt(x,z-e))/(2*e);if(sl>.2)continue;
     trees.push({x,z,y:h-.2,s:1.9,seed:.37,rot:1.1,type:0,hero:true});break}
   }
-  setLoad(.55,'靈草仙花 …');
+  setLoad(.55,'靈草仙花 …');ty=performance.now();
   maskData=new Uint8Array(N*N*4);
   for(let j=0;j<N;j++){const z=-HALF+j*CELL;for(let i=0;i<N;i++){const x=-HALF+i*CELL,k=j*N+i,h=H[k];
     const hl=H[j*N+Math.max(i-1,0)],hr=H[j*N+Math.min(i+1,N-1)],hd=H[Math.max(j-1,0)*N+i],hu=H[Math.min(j+1,N-1)*N+i];
@@ -5985,7 +6003,7 @@ async function buildWorld(){
     const fnv=sstep(.05,.4,fbm(x*.018+30,z*.018,2));ED.fn[k]=fnv;let fl=fnv*g;fl=Math.max(fl,sstep(4.5,2.5,h)*g*.9);
     const dry=clamp(fbm(x*.006+90,z*.006-40,2)*.9+.35,0,1);
     const o=k*4;maskData[o]=g*255;maskData[o+1]=fl*255;maskData[o+2]=dry*255;maskData[o+3]=0}
-    if(j%64===0){setLoad(.55+.15*j/N);await nextFrame()}}
+    if((j&31)===31)await maybeYield(.55+.15*j/N)}
   /*[XX world] hook 14: XX_mask({data,N,CELL,HALF,H,gn,fn}) repaints the grass(R)/flower(G)/dry(B) mask before rocks and trees are stamped; keep ED.gn/ED.fn in sync if you change the noise*/
   if(XXG())xxCall('XX_mask',{data:maskData,N,CELL,HALF,H,gn:ED.gn,fn:ED.fn});
   for(const r of rocks){const R=r.r*1.9,ci=(r.x+HALF)/CELL,cj=(r.z+HALF)/CELL,rr=R/CELL;
@@ -6000,7 +6018,17 @@ async function buildWorld(){
 function initGL(){
   setLoad(.75,'凝聚靈氣 …');
   progs={terrain:program(SRC.terrainVS,SRC.terrainFS,'terrain'),sky:program(SRC.fsVS,SRC.skyFS,'sky'),water:program(SRC.waterVS,SRC.waterFS,'water'),
-    prop:program(SRC.propVS,SRC.propFS,'prop'),blade:program(SRC.bladeVS,SRC.bladeFS,'blade'),weed:program(SRC.weedVS,SRC.weedFS,'weed'),tree:program(SRC.treeVS,SRC.treeFS,'tree'),propDepth:program(SRC.propVS,`in vec3 vPos;in vec3 vN;in vec3 vCol;in float vType;in vec3 vLoc;out vec4 o;void main(){o=vec4(1);}`,'propDepth'),treeDepth:program(SRC.treeVS,SRC.treeDepthFS,'treeDepth'),flower:program(SRC.flowerVS,SRC.flowerFS,'flower'),field:program(SRC.fsVS,SRC.fieldFS,'field'),fieldDbg:program(SRC.fsVS,SRC.fieldDbgFS,'fieldDbg'),part:program(SRC.partVS,SRC.partFS,'particle'),wf:program(SRC.wfVS,SRC.wfFS,'waterfall'),pad:program(SRC.padVS,SRC.padFS,'pad'),mdl:program(SRC.mdlVS,SRC.mdlFS,'model'),bld:program(SRC.bldVS,SRC.bldFS,'building'),bldG:program(SRC.bldGVS,SRC.bldGFS,'buildGround'),bldDepth:program(SRC.bldVS,SRC.bldDepthFS,'buildDepth'),mdlDepth:program(SRC.mdlVS,SRC.mdlDepthFS,'modelDepth'),giz:program(SRC.gizVS,SRC.gizFS,'gizmo'),geo:program(SRC.geoVS,SRC.geoFS,'geo'),chr:program(SRC.chrVS,SRC.chrFS,'character'),rock:program(SRC.rockVS,SRC.rockFS,'rock'),capG:program(SRC.capVS,SRC.bladeFS,'capGrass'),rockDepth:program(SRC.rockVS,SRC.rockDepthFS,'rockDepth'),rsim:program(SRC.fsVS,SRC.rsimFS,'rippleSim'),padMask:program(SRC.padVS,SRC.padMaskFS,'padMask'),lily:program(SRC.lilyVS,SRC.lilyFS,'lily'),duck:program(SRC.duckVS,SRC.duckFS,'duck'),mesh:program(SRC.meshVS,SRC.meshFS,'mesh'),meshDepth:program(SRC.meshVS,`in vec3 vPos;in vec3 vN;in vec3 vL;out vec4 o;void main(){o=vec4(1);}`,'meshDepth')};
+    prop:program(SRC.propVS,SRC.propFS,'prop'),blade:program(SRC.bladeVS,SRC.bladeFS,'blade'),weed:program(SRC.weedVS,SRC.weedFS,'weed'),tree:program(SRC.treeVS,SRC.treeFS,'tree'),propDepth:program(SRC.propVS,`in vec3 vPos;in vec3 vN;in vec3 vCol;in float vType;in vec3 vLoc;out vec4 o;void main(){o=vec4(1);}`,'propDepth'),treeDepth:program(SRC.treeVS,SRC.treeDepthFS,'treeDepth'),flower:program(SRC.flowerVS,SRC.flowerFS,'flower'),field:program(SRC.fsVS,SRC.fieldFS,'field'),part:program(SRC.partVS,SRC.partFS,'particle'),wf:program(SRC.wfVS,SRC.wfFS,'waterfall'),pad:program(SRC.padVS,SRC.padFS,'pad'),chr:program(SRC.chrVS,SRC.chrFS,'character'),rock:program(SRC.rockVS,SRC.rockFS,'rock'),capG:program(SRC.capVS,SRC.bladeFS,'capGrass'),rockDepth:program(SRC.rockVS,SRC.rockDepthFS,'rockDepth'),rsim:program(SRC.fsVS,SRC.rsimFS,'rippleSim'),padMask:program(SRC.padVS,SRC.padMaskFS,'padMask'),lily:program(SRC.lilyVS,SRC.lilyFS,'lily'),duck:program(SRC.duckVS,SRC.duckFS,'duck'),mesh:program(SRC.meshVS,SRC.meshFS,'mesh'),meshDepth:program(SRC.meshVS,`in vec3 vPos;in vec3 vN;in vec3 vL;out vec4 o;void main(){o=vec4(1);}`,'meshDepth')};
+  // Editor/debug shaders: compile lazily on first use so game boot skips 8 unused programs.
+  const lazyP=(k,vs,fs,lbl)=>{let v=null;Object.defineProperty(progs,k,{enumerable:true,configurable:true,get(){return v||(v=program(vs,fs,lbl))},set(x){v=x}})};
+  lazyP('fieldDbg',SRC.fsVS,SRC.fieldDbgFS,'fieldDbg');
+  lazyP('mdl',SRC.mdlVS,SRC.mdlFS,'model');
+  lazyP('bld',SRC.bldVS,SRC.bldFS,'building');
+  lazyP('bldG',SRC.bldGVS,SRC.bldGFS,'buildGround');
+  lazyP('bldDepth',SRC.bldVS,SRC.bldDepthFS,'buildDepth');
+  lazyP('mdlDepth',SRC.mdlVS,SRC.mdlDepthFS,'modelDepth');
+  lazyP('giz',SRC.gizVS,SRC.gizFS,'gizmo');
+  lazyP('geo',SRC.geoVS,SRC.geoFS,'geo');
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   hTex=makeTex(N,N,gl.R32F,gl.RED,gl.FLOAT,H,gl.NEAREST);
   maskTex=makeTex(N,N,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,maskData,gl.LINEAR);
@@ -6009,11 +6037,15 @@ function initGL(){
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,roadTex);gl.activeTexture(gl.TEXTURE0);
   fsVAO=gl.createVertexArray();gl.bindVertexArray(fsVAO);attr(0,buf(new Float32Array([-1,-1,3,-1,-1,3])),2);
   emptyVAO=gl.createVertexArray();
-  {const G=384,v=[],idx=[];for(let j=0;j<=G;j++)for(let i=0;i<=G;i++)v.push(i/G*2-1,j/G*2-1);
-   /*[perf] quads emitted centre-outward (Chebyshev ring order): the grid is centred on the camera, so this is front-to-back in every view direction → early-Z for the heavy terrain FS. Same triangles, same count.*/
-   const qd=new Uint32Array(G*G),rk=new Float32Array(G*G);for(let j=0;j<G;j++)for(let i=0;i<G;i++){const q=j*G+i;qd[q]=q;rk[q]=Math.max(Math.abs(i+.5-G/2),Math.abs(j+.5-G/2))+(Math.abs(i+.5-G/2)+Math.abs(j+.5-G/2))*1e-4}
-   qd.sort((x,y)=>rk[x]-rk[y]);for(let k=0;k<qd.length;k++){const j=(qd[k]/G)|0,i=qd[k]-j*G,a=j*(G+1)+i;idx.push(a,a+G+1,a+1,a+1,a+G+1,a+G+2)}
-   terrainVAO=gl.createVertexArray();gl.bindVertexArray(terrainVAO);attr(0,buf(new Float32Array(v)),2);buf(new Uint32Array(idx),gl.ELEMENT_ARRAY_BUFFER);terrainCount=idx.length}
+  {const G=384,HG=G>>1,v=new Float32Array((G+1)*(G+1)*2),idx=new Uint32Array(G*G*6);
+   let vi=0;for(let j=0;j<=G;j++){const z=j/G*2-1;for(let i=0;i<=G;i++){v[vi++]=i/G*2-1;v[vi++]=z}}
+   /*[perf] quads emitted centre-outward in O(G^2) Chebyshev ring order (no 147k sort): front-to-back in every view direction for early-Z.*/
+   let ii=0;const emit=(i,j)=>{const a=j*(G+1)+i;idx[ii++]=a;idx[ii++]=a+G+1;idx[ii++]=a+1;idx[ii++]=a+1;idx[ii++]=a+G+1;idx[ii++]=a+G+2};
+   for(let r=0;r<HG;r++){const i0=HG-1-r,i1=HG+r,j0=HG-1-r,j1=HG+r;
+     for(let i=i0;i<=i1;i++)emit(i,j0);
+     for(let j=j0+1;j<j1;j++){emit(i0,j);emit(i1,j)}
+     for(let i=i0;i<=i1;i++)emit(i,j1)}
+   terrainVAO=gl.createVertexArray();gl.bindVertexArray(terrainVAO);attr(0,buf(v),2);buf(idx,gl.ELEMENT_ARRAY_BUFFER);terrainCount=idx.length}
   {const s=icosphere(2),p=[],n=[],idx=[];for(const v of s.v){p.push(...v);n.push(...v)}for(const f of s.f)idx.push(...f);
    prop={vao:gl.createVertexArray(),count:idx.length,max:900,data:new Float32Array(900*13)};gl.bindVertexArray(prop.vao);
    attr(0,buf(new Float32Array(p)),3);attr(1,buf(new Float32Array(n)),3);prop.inst=buf(prop.data,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);
@@ -6616,7 +6648,7 @@ function renderReflection(w,h,rect){S.reflDone=false;const rd=AQ.reflDiv;if(!S.r
     gl.bindVertexArray(terrainVAO);gl.drawElements(gl.TRIANGLES,terrainCount,gl.UNSIGNED_INT,0);stats.draws++;
     drawTrees(!!XW);
     if(!XW){p=progs.prop;gl.useProgram(p);setCommon(p);gl.bindVertexArray(prop.vao);gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,lastPropN);stats.draws++}
-    drawRocks(progs.rock,true,null,XW?60:0);mdDraw(progs.mdl,false,true);bDraw(progs.bld,progs.bldG);drawRaft(progs.mesh);if(AQ.lvl<2){drawChar(true);drawKid(true);drawRabbits(true)}
+    drawRocks(progs.rock,true,null,XW?60:0);if(MD.inst.length)mdDraw(progs.mdl,false,true);if(BD.set.size||(BD.curves&&BD.curves.length)||BD.cvPrev)bDraw(progs.bld,progs.bldG);drawRaft(progs.mesh);if(AQ.lvl<2){drawChar(true);drawKid(true);drawRabbits(true)}
     /*[XX] hook 4 (reflection pass: VP mirrored about y=0, CLIPY=0, frontFace CW, target RFL.fb)*/xxDraw('XX_drawOpaque',RFL.fb,RFL.w,RFL.h,true);
     if(rect){gl.enable(gl.SCISSOR_TEST)}   /*xxGLReset disables the scissor*/
     drawWaterfall();S.reflDone=true;
@@ -6656,7 +6688,7 @@ function render(dt){if(pausedSkip())return;FRAME_N++;stats.draws=0;/*[XX fsr] ta
   p=progs.prop;gl.useProgram(p);setCommon(p);const n=buildProps();lastPropN=n;gl.bindVertexArray(prop.vao);gl.bindBuffer(gl.ARRAY_BUFFER,prop.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,prop.data,0,n*13);
   gl.drawElementsInstanced(gl.TRIANGLES,prop.count,gl.UNSIGNED_SHORT,0,n);stats.draws++;
   drawRaft(progs.mesh);
-  chUpdate(dt||0);drawChar(false);drawKid(false);drawRabbits(false);drawGeo();mdDraw(progs.mdl,true,false);bDraw(progs.bld,progs.bldG);
+  chUpdate(dt||0);drawChar(false);drawKid(false);drawRabbits(false);drawGeo();if(MD.inst.length)mdDraw(progs.mdl,true,false);if(BD.set.size||(BD.curves&&BD.curves.length)||BD.cvPrev)bDraw(progs.bld,progs.bldG);
   /*[XX] hook 4 (main opaque pass, target SF.ms)*/xxDraw('XX_drawOpaque',SF.ms,w,h,false);
   drawRocks(progs.rock,true);
   drawCapGrass();
@@ -7208,7 +7240,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='r
 addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&!ED.on&&!XXG()&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)))chgStart()});addEventListener('keyup',e=>{S.keys.delete(e.code);if(XXG()){xxKeyUp(e);return}if(e.code==='KeyG')chgRelease()});addEventListener('blur',()=>{S.keys.clear();xxBlur()});
 
 window.__SKY={RAFT,BODY,RIP,field,parts,scene,waterH,flowAt,riverZ,slash,gust,dropBodies,toggleRaft,addCrate,SF,SM,trees,treeStats,goTree,S,stats,setQuality,hAt,roadSD,findPath,goPath,place,shoreLab,CH,parsePMX,chLoadFiles,HIT,attack,rockCollide,rockGeom,AQ,aqApply,SITES,aquaZone,AQP,PM,DW,RW,RQ,rqCur,ROCK,rebuildRocks,buildRockVariant};
-(async()=>{try{await buildWorld();edInit();setLoad(.72,'引泉入澗 …');buildAquatic();initGL();setLoad(1,'道成');setQuality(qName);resetRaft(55);
+(async()=>{try{if(window.XX_CLARIS_SRC||document.getElementById('clarisGLB'))gcClarisBytes().catch(()=>{});await buildWorld();edInit();setLoad(.72,'引泉入澗 …');buildAquatic();initGL();setLoad(1,'道成');setQuality(qName);resetRaft(55);
   /*[XX] hook 3: spawn*/if(XXG()&&typeof window.XX_spawn==='function')xxCall('XX_spawn');else scene(9);chInitUI();chRestore().then(gcAutoClaris);edInitUI();mdInitUI();bInitUI();uiInit();lbInit();$('bMd').addEventListener('click',()=>$('mdPanel').classList.toggle('show'));
   /*[XX] hook 3: ready (GL, progs, world and spawn exist; the character model is still loading asynchronously)*/xxCall('XX_ready');
   $('loading').style.display='none';last=performance.now();requestAnimationFrame(loop)}

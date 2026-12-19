@@ -82,8 +82,9 @@ const BLADE_PAL = {    // cosmetic blade ramps for the 'lingjian' sword entry (A
 // =====================================================================================================
 // 2. model gate, slots
 // =====================================================================================================
+const hasClarisSource = () => !!(window.XX_CLARIS_SRC || D.getElementById('clarisGLB'));
 function gate() {
-  try { return hasCH() && CH.ok && !!CH.md && /claris/i.test(CH.md.name || '') && !!CH.md.gc && !!CH.md.hf && !!CH.md.gcx && !!D.getElementById('clarisGLB'); }
+  try { return hasCH() && CH.ok && !!CH.md && /claris/i.test(CH.md.name || '') && !!CH.md.gc && !!CH.md.hf && !!CH.md.gcx && hasClarisSource(); }
   catch (e) { return false; }
 }
 function slots() {
@@ -111,11 +112,20 @@ function rawImages() {
   if (RAW.img) return Promise.resolve(RAW.img);
   if (RAW.p) return RAW.p;
   RAW.p = (async () => {
-    const t0 = now(), el = D.getElementById('clarisGLB'); if (!el) throw new Error('no #clarisGLB');
-    let s = el.textContent; if (/^\s/.test(s) || /\s$/.test(s)) s = s.trim();
-    const h = b64Slice(s, 0, 20), dv = new DataView(h.buffer);
+    const t0 = now();
+    let bytes = null, s = null, slice;
+    if (typeof window.gcClarisBytes === 'function') bytes = await window.gcClarisBytes();
+    if (bytes) {
+      slice = (off, len) => bytes.subarray(off, off + len);
+    } else {
+      const el = D.getElementById('clarisGLB'); if (!el) throw new Error('no claris GLB source');
+      if (el.dataset && el.dataset.enc === 'gzip') throw new Error('gzip GLB requires gcClarisBytes');
+      s = el.textContent; if (/^\s/.test(s) || /\s$/.test(s)) s = s.trim();
+      slice = (off, len) => b64Slice(s, off, len);
+    }
+    const h = slice(0, 20), dv = new DataView(h.buffer, h.byteOffset, h.byteLength);
     if (dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(16, true) !== 0x4e4f534a) throw new Error('not a GLB');
-    const jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(b64Slice(s, 20, jl))), bin0 = 20 + jl + 8;
+    const jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(slice(20, jl))), bin0 = 20 + jl + 8;
     const mj = (J.materials || []).map(m => m.name || ''), mc = (CH.md.gcx.J.materials || []).map(m => m.name || '');
     if (mj.join('|') !== mc.join('|')) throw new Error('embedded GLB differs from the loaded model');
     RAW.J = J;
@@ -124,10 +134,10 @@ function rawImages() {
       if (mi < 0) return null; const m = J.materials[mi], p = m.pbrMetallicRoughness || {}, df = p.baseColorFactor || [1, 1, 1, 1];
       let ti = p.baseColorTexture && p.baseColorTexture.index; if (m.emissiveTexture && df[0] + df[1] + df[2] < .03 && ti == null) ti = m.emissiveTexture.index;
       const t = ti != null && J.textures[ti], src = t && (t.source != null ? t.source : null), im = src != null && J.images[src]; if (!im || im.bufferView == null) return null;
-      const bv = J.bufferViews[im.bufferView]; return new Blob([b64Slice(s, bin0 + (bv.byteOffset || 0), bv.byteLength)], { type: im.mimeType || 'image/png' });
+      const bv = J.bufferViews[im.bufferView]; return new Blob([slice(bin0 + (bv.byteOffset || 0), bv.byteLength)], { type: im.mimeType || 'image/png' });
     };
     const bh = imgOf(find(/head|face/i)), br = imgOf(find(/hair/i)), bb = imgOf(find(/body/i, /hair|head|face/i));
-    s = null; STATS.extractMs = Math.round((now() - t0) * 10) / 10;
+    s = null; bytes = null; STATS.extractMs = Math.round((now() - t0) * 10) / 10;
     // head / hair like the creator (no conversion); the body like the engine's gcRecolorBlob (default decode)
     const [head, hair, body] = await Promise.all([bh && createImageBitmap(bh, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), br && createImageBitmap(br, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), bb && createImageBitmap(bb)]);
     RAW.img = { head, hair, body }; RAW.t = now();
@@ -965,7 +975,7 @@ function boot() {
 }
 XX.on('charReady', () => { try { boot(); } catch (e) { logE('boot', e); } });
 XX.onReady(function heroLookReady() {
-  try { if (!D.getElementById('clarisGLB')) bootRes(false); else if (hasCH() && CH.ok) boot(); } catch (e) { logE('ready', e); }
+  try { if (!hasClarisSource()) bootRes(false); else if (hasCH() && CH.ok) boot(); } catch (e) { logE('ready', e); }
 }, 'heroLookReady');
 
 const L = HE.look = {

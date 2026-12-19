@@ -71,7 +71,92 @@ const ITEMS = {
   tr_09: { name: '龍血朱果', kind: 'treasure', desc: '體魄永久 +2；天地靈氣亦隨之親近（引氣入體的機緣）' },
   tr_11: { name: '青蓮道心草', kind: 'treasure', desc: '十分鐘內打坐修煉事半功倍（×1.5）' },
   // [realms STEP 5] 仙道 (realms.md §6.1, §6.5, §7.4)
-  lingquan: { name: '靈泉水', kind: 'brk', desc: '寒潭泉眼的靈水：引氣入體時作為機緣（成功率 +15%）' }
+  lingquan: { name: '靈泉水', kind: 'brk', desc: '寒潭泉眼的靈水：引氣入體時作為機緣（成功率 +15%）' },
+  // [ch1] 第一章《雲夢問道》物品與裝備
+  pill_14: { name: '大還丹', kind: 'pill', sell: 85, desc: '立即回復 650 氣血，並在 5 秒內額外恢復 400 氣血' },
+  eq_wp_06: { name: '青竹蜂雲靈劍', kind: 'blade', atk: 95, spellAtk: 170, desc: '靈品佩劍・外功 +95、法攻 +170' },
+  eq_rb_06: { name: '青雲素白鶴氅法衣', kind: 'robe', hp: 720, pdef: 75, desc: '靈品法衣・氣血 +720、外防 +75' },
+  q_jade_pendant: { name: '無名青玉殘佩', kind: 'quest', desc: '父母失蹤前留下的青玉殘佩，刻有斷裂古劍紋，不可丟棄' },
+  q_rogue_note: { name: '破損的散修手札', kind: 'quest', desc: '記載「三日前見黑紅劍氣墜入深林，山君雙目赤紅，切莫靠近虎嘯岩……」' },
+  q_outer_badge: { name: '外門木質腰牌', kind: 'quest', desc: '雲夢外門弟子憑證，可出入藏經塔一層' },
+  q_corrupt_flag: { name: '蝕靈陣旗', kind: 'quest', desc: '幽冥血魔殿用以污染靈脈的邪陣殘旗' },
+  q_maple_core: { name: '熾楓妖核', kind: 'mat', sell: 12, desc: '落霞楓谷赤楓狼體內凝結的燥熱妖核' },
+  q_ember_leaf: { name: '焦紋靈葉', kind: 'mat', sell: 10, desc: '被蝕靈煞氣灼出焦紋的楓葉妖殘葉' },
+  q_jiao_scale: { name: '寒蛟冰鱗', kind: 'mat', sell: 20, desc: '寒潭蛟身上的極寒冰鱗，可調和幽冥毒火' },
+  q_sword_seal_frag: { name: '斷劍殘印', kind: 'mat', sell: 15, desc: '劍傀身上散落的殘印，集齊三枚可拼合鎮魂古劍印' },
+  q_sword_seal: { name: '鎮魂古劍印', kind: 'quest', desc: '雲夢親傳試煉憑證（共需三枚）' },
+  q_secret_order: { name: '血魔密令', kind: 'quest', desc: '韓厲與幽冥血魔殿暗中往來的鐵證' },
+  q_sword_heart_jade: { name: '青冥劍心佩', kind: 'quest', desc: '經殘劍靈尊本源劍氣淨化後的劍心佩，暴擊傷害 +8%、攻擊 +4%' },
+  q_core_token: { name: '內門親傳玉令', kind: 'quest', desc: '雲夢宗內門親傳弟子最高憑證' },
+  q_master_scroll: { name: '師尊賜禮玉簡', kind: 'quest', desc: '峰主親賜的傳承玉簡，記載築基期線索與專屬法門要旨' },
+  // ---- Chapter 2 《青州問道・萬宗爭鋒》 items ----
+  q2_exit_pass: { name: '雲夢出山令', kind: 'quest', desc: '宗主特批破開護山大陣、經傳送陣或飛舟出山之玉令' },
+  q2_array_stone: { name: '陣眼定位靈石', kind: 'mat', sell: 18, desc: '點亮青州據點傳送陣眼，啟用瞬移通道' },
+  q2_boat_core: { name: '飛舟靈核', kind: 'mat', sell: 60, desc: '驅動雲海飛舟升級至鎏金穿雲舟之核心陣珠' },
+  q2_annex_flag: { name: '宗門奪脈陣旗', kind: 'quest', desc: '攻破敵對資源點後插旗宣示吞併並導流靈脈' },
+  q2_beast_talisman: { name: '御獸靈符', kind: 'mat', sell: 20, desc: '於靈獸氣血低於 25% 時施放以契約收服' },
+  q2_vein_map: { name: '青州靈脈輿圖', kind: 'quest', desc: '標註青州上中下游靈脈走向與異常抽靈點' },
+  q2_bixia_key: { name: '碧霞遺府玉鑰', kind: 'quest', desc: '開啟碧霞散人遺府內殿封印之鑰' },
+  q2_t2_invite: { name: '青州附屬大比請帖', kind: 'quest', desc: '突破築基後參加三等升二等宗門大比之憑證' },
+  q2_t2_badge: { name: '二等上宗真傳令牌', kind: 'quest', desc: '正式晉升二等上宗真傳弟子之身份玉牌' },
+  q2_parents_diary: { name: '鎮劍夫婦血書殘卷', kind: 'quest', desc: '記載父母追蹤幽冥血魔殿總壇至「幽州」之遺書' },
+  q2_t1_invite: { name: '仙門論劍大比玉牒', kind: 'quest', desc: '參與青州天道演武島一等大宗晉升大比之資格' },
+  q2_t1_seal: { name: '一等大宗親傳道印', kind: 'quest', desc: '第二章終極憑證，開啟第三章進軍中州與幽州尋親' },
+  // referenced datapack treasures / items / pills / gear
+  tr_05: { name: '九葉還魂靈芝', kind: 'mat', sell: 45, desc: '地品靈草，靈森靈田產出' },
+  tr_06: { name: '紫猴花', kind: 'mat', sell: 40, desc: '煉製天地築基丹主藥之一' },
+  tr_08: { name: '腐骨千蛛毒花', kind: 'mat', sell: 50, desc: '陰煞萬骨洞產出之玄品毒草' },
+  tr_10: { name: '黃龍萬年精芝', kind: 'mat', sell: 65, desc: '上游靈山產出之地品靈芝' },
+  tr_12: { name: '九轉還陽鳳尾草', kind: 'mat', sell: 90, desc: '結丹聖藥，天品靈草' },
+  tr_18: { name: '烏金玄鐵錠', kind: 'mat', sell: 30, desc: '煉器玄鐵礦料' },
+  tr_19: { name: '萬載寒鐵母晶', kind: 'mat', sell: 42, desc: '玄品礦材' },
+  tr_20: { name: '青竹靈玉礦', kind: 'mat', sell: 38, desc: '升級雲海飛舟之靈礦' },
+  tr_21: { name: '雷擊千年桃木心', kind: 'mat', sell: 44, desc: '玄品木系靈材' },
+  tr_22: { name: '赤銅炎晶石', kind: 'mat', sell: 48, desc: '丹霞火峰產出' },
+  tr_23: { name: '空冥空間玄石', kind: 'mat', sell: 85, desc: '升級三階破陣戰舟之稀缺空間礦' },
+  tr_24: { name: '庚金太白神鐵', kind: 'mat', sell: 80, desc: '太古劍修洞府產出之劍材' },
+  tr_25: { name: '天外星辰隕鐵', kind: 'mat', sell: 120, desc: '升級三階破陣戰舟之天品礦' },
+  tr_27: { name: '血海幽冥魔晶', kind: 'mat', sell: 75, desc: '魔道靈脈凝聚之地品魔晶' },
+  tr_33: { name: '赤炎火狐妖丹', kind: 'mat', sell: 40, desc: '火系靈獸內丹' },
+  tr_34: { name: '劇毒蜈蚣千足囊', kind: 'mat', sell: 35, desc: '靈品毒囊' },
+  tr_35: { name: '三階墨蛟龍筋', kind: 'mat', sell: 70, desc: '水系地品靈材' },
+  tr_36: { name: '三階妖虎嗜血丹', kind: 'mat', sell: 68, desc: '地品妖丹' },
+  tr_37: { name: '玄龜萬載背甲片', kind: 'mat', sell: 78, desc: '護身玄甲靈材' },
+  tr_38: { name: '天蠶冰絲靈繭', kind: 'mat', sell: 65, desc: '冰系靈繭' },
+  tr_39: { name: '幽冥血蠶神絲', kind: 'mat', sell: 92, desc: '血魔分壇地品靈絲' },
+  tr_45: { name: '地肺地火火種', kind: 'mat', sell: 55, desc: '煉製天地築基丹火引' },
+  tr_46: { name: '玄陰真水靈液', kind: 'mat', sell: 72, desc: '水系地品真液' },
+  tr_47: { name: '紫霄神雷精魄', kind: 'mat', sell: 110, desc: '天品雷系精魄' },
+  tr_50: { name: '萬年鐘乳靈乳液', kind: 'mat', sell: 60, desc: '煉製天地築基丹靈乳' },
+  tr_53: { name: '九幽冥河鬼水', kind: 'mat', sell: 88, desc: '陰屬性地品精華' },
+  tr_55: { name: '青蓮劍意殘碑拓片', kind: 'mat', sell: 95, desc: '太古劍修傳承拓片' },
+  tr_62: { name: '武道真意石碑晶屑', kind: 'mat', sell: 90, desc: '蘊含武道真意之晶屑' },
+  it_15: { name: '簡易聚靈打坐陣盤', kind: 'mat', sell: 50, desc: '輔助聚靈打坐之陣盤' },
+  it_18: { name: '青雲小劍陣旗組', kind: 'mat', sell: 80, desc: '五支連攜劍陣旗' },
+  it_20: { name: '定點空間傳送符盤', kind: 'mat', sell: 120, desc: '天品傳送陣盤' },
+  it_24: { name: '宗門護山大陣核心鑰', kind: 'quest', desc: '掌控護山大陣啟閉之仙傳鑰' },
+  it_40: { name: '四階靈獸口糧靈丸', kind: 'mat', sell: 25, desc: '餵養契約靈獸提升忠誠與護礦力' },
+  it_41: { name: '古修士洞府尋寶圖', kind: 'mat', sell: 45, desc: '標記古修遺府秘寶位置' },
+  it_42: { name: '定風波玄晶避塵珠', kind: 'mat', sell: 55, desc: '東海航行避風定浪靈珠' },
+  it_50: { name: '下品靈石', kind: 'mat', sell: 10, desc: '修仙界通用靈石貨幣' },
+  it_51: { name: '中品靈石', kind: 'mat', sell: 100, desc: '靈氣充盈之中品靈石' },
+  it_52: { name: '上品靈石', kind: 'mat', sell: 500, desc: '上游主脈所產之上品靈石' },
+  it_56: { name: '青雲劍宗內門劍令', kind: 'quest', desc: '青雲御劍宗一等真傳信物' },
+  it_57: { name: '玄清天師道籙牌', kind: 'quest', desc: '玄清符陣閣一等真傳信物' },
+  it_58: { name: '萬獸谷妖王血牙令', kind: 'quest', desc: '萬獸妖修谷一等真傳信物' },
+  it_59: { name: '幽冥血魔令', kind: 'quest', desc: '幽冥血魔殿分壇鐵證令牌' },
+  it_61: { name: '百草谷藥王青玉牌', kind: 'quest', desc: '百草丹毒谷一等真傳信物' },
+  it_63: { name: '七宗昇仙大比推薦令', kind: 'quest', desc: '青州仙門論劍推薦憑證' },
+  pill_16: { name: '煉氣聚靈丹', kind: 'pill', desc: '靈品回復丹藥' },
+  pill_45: { name: '黃龍築基修為丹', kind: 'pill', desc: '靈品修為丹藥' },
+  pill_47: { name: '聚靈洗脈靈丹', kind: 'pill', desc: '玄品洗脈靈丹' },
+  eq_wp_07: { name: '天師桃木雷符劍', kind: 'gear', slot: 'weapon', atk: 24, spellAtkFlat: 26, desc: '玄清符陣閣玄品法劍' },
+  eq_wp_09: { name: '玄陰離火雙儀扇', kind: 'gear', slot: 'weapon', atk: 28, spellAtkFlat: 34, desc: '二等上宗晉升賜禮・地品法寶' },
+  eq_wp_10: { name: '白虎噬血妖爪套', kind: 'gear', slot: 'weapon', atk: 36, crit: 5, desc: '萬獸妖修谷地品爪套' },
+  eq_wp_12: { name: '神農骨火丹藥杖', kind: 'gear', slot: 'weapon', atk: 22, spellAtkFlat: 38, desc: '百草丹毒谷地品法杖' },
+  eq_rb_07: { name: '玄清紫陽八卦天師袍', kind: 'gear', slot: 'robe', hp: 220, pdef: 16, desc: '玄清符陣閣玄品法袍' },
+  eq_rb_09: { name: '朱雀玄冰雙紋靈袍', kind: 'gear', slot: 'robe', hp: 320, pdef: 22, desc: '二等上宗晉升賜禮・地品靈袍' },
+  eq_oh_06: { name: '八陣靈樞羅盤', kind: 'gear', slot: 'offhand', spellAtkFlat: 18, cdr: 4, desc: '青州論劍魁首賜寶' }
 };
 // [realms STEP 5] 築基 / 金丹 / 元嬰 pills (T5–T7): data only — no source in this version (debug.give)
 try { const BP = XX.DB && XX.DB.breakPills; if (BP) for (const id of ['pill_05', 'pill_06', 'pill_07', 'pill_08', 'pill_09', 'pill_10']) if (BP[id] && !ITEMS[id]) ITEMS[id] = { name: BP[id].name, kind: 'brk', desc: ({ 5: '衝擊築基期', 6: '衝擊金丹期', 7: '衝擊元嬰期' }[BP[id].T] || '衝關') + '時於角色面板服用' + (BP[id].required ? '（必需）' : '') + '：成功率 +' + BP[id].bonus + '%' }; } catch (e) { /* data */ }
@@ -254,7 +339,10 @@ function gearMods() {
   if (!modsDirty) return MODS; modsDirty = false;
   for (const k in MODS) delete MODS[k];
   const b = ST.gear.blade, r = ST.gear.robe;
-  if (b && ITEMS[b.id]) MODS.physAtkFlat = (ITEMS[b.id].atk || 0) + (b.id === 'eq_wp_01' ? 6 * ((ST.up.eq_wp_01 | 0)) : 0);
+  if (b && ITEMS[b.id]) {
+    MODS.physAtkFlat = (ITEMS[b.id].atk || 0) + (b.id === 'eq_wp_01' ? 6 * ((ST.up.eq_wp_01 | 0)) : 0);
+    if (ITEMS[b.id].spellAtk) MODS.spellAtkFlat = ITEMS[b.id].spellAtk;
+  }
   if (r && ITEMS[r.id]) { MODS.hpFlat = ITEMS[r.id].hp || 0; MODS.pdefFlat = ITEMS[r.id].pdef || 0; }
   for (const k in ST.buffs) { const m = BUFFS[k] && BUFFS[k].mods; if (m) for (const q in m) MODS[q] = (MODS[q] || 0) + m[q]; }
   return MODS;
@@ -283,7 +371,7 @@ function buffList() {
 // carried pills for the quick-pill key (combat asks; see 60-combat.js quickPillInfo)
 C.carriedPill = function () {
   let best = null, bv = 0;
-  for (const id of ['pill_12', 'pill_11']) { if (!has(id)) continue; const p = XX.DB && XX.DB.pill && XX.DB.pill[id], f = (p && p.fx) || {}, v = f.heal_hp || 0; if (v > bv) { bv = v; best = id; } }
+  for (const id of ['pill_14', 'pill_12', 'pill_11']) { if (!has(id)) continue; const p = XX.DB && XX.DB.pill && XX.DB.pill[id], f = (p && p.fx) || {}, v = f.heal_hp || 0; if (v > bv) { bv = v; best = id; } }
   return best ? { id: best, name: iname(best), n: has(best) } : null;
 };
 C.carriedUse = function (id) { if (!take(id)) return false; let ok = false; try { ok = !!(C.usePill && C.usePill(id, true)); } catch (e) { ok = false; } if (!ok) give(id); return ok; };
@@ -543,6 +631,7 @@ function quest() {
       const RL = XX.route && XX.route.life; let r = null; try { r = RL && RL.quest ? RL.quest() : null; } catch (e) { r = null; }
       if (r && r.title) { Q.title = r.title; Q.text = r.text; Q.progress = r.progress || null; Q.target = r.k === 'npc' ? targetOf('npc', r.id) : r.k === 'pos' ? (TGT.kind = 'pos', TGT.id = 'route', TGT.x = r.x, TGT.z = r.z, TGT.y = isFinite(r.y) ? r.y : groundAt(r.x, r.z), TGT.h = 3, TGT) : null; }
     }
+    try { if (XX.ch1 && XX.ch1.annotateQuest) XX.ch1.annotateQuest(Q, m); } catch (e) { /* ch1 */ }
     return Q;
   }
   const j = ST.job;
@@ -554,6 +643,21 @@ function quest() {
     Q.text += taskLines();
     return Q;
   }
+  // [ch1] 第一章第 19–30 回主線（外門 → 內門 → 親傳）
+  try {
+    const c1 = XX.ch1 && XX.ch1.quest ? XX.ch1.quest() : null;
+    if (c1 && c1.title) {
+      Q.stage = c1.chapter || 19; Q.kind = 'ch1'; Q.title = c1.title; Q.text = c1.text;
+      Q.progress = c1.progress || null; Q.hidden = !!c1.hidden; Q.markerName = c1.markerName || '';
+      if (c1.target && isFinite(c1.target.x)) {
+        TGT.kind = 'pos'; TGT.id = c1.target.id || 'ch1'; TGT.x = c1.target.x; TGT.z = c1.target.z;
+        TGT.y = isFinite(c1.target.y) ? c1.target.y : groundAt(c1.target.x, c1.target.z);
+        TGT.h = c1.target.h || 2.6; Q.target = TGT;
+      } else Q.target = null;
+      const tl = taskLines(); if (tl) { Q.text += tl; Q.hidden = false; }
+      return Q;
+    }
+  } catch (e) { XX.logErr('townLife.ch1Quest', e); }
   Q.title = '拜入雲夢・' + MAIN[9].t; Q.text = MAIN[9].x; Q.target = null; Q.hidden = !!ST.flags.freeHide;
   const tl = taskLines(); if (tl) { Q.text += tl; Q.hidden = false; }
   return Q;
@@ -588,7 +692,7 @@ const MK = []; let mkT = -1;
 function markers() {
   const now = XX.time; if (now - mkT < .25 && mkT >= 0) return MK; mkT = now;
   MK.length = 0;
-  const q = quest(); if (q && !q.hidden && q.target) MK.push({ kind: 'quest', x: q.target.x, z: q.target.z, name: q.kind === 'job' ? '差事' : MAIN[Math.min(q.stage, 8)].t });
+  const q = quest(); if (q && !q.hidden && q.target) MK.push({ kind: 'quest', x: q.target.x, z: q.target.z, name: q.kind === 'job' ? '差事' : q.kind === 'ch1' ? (q.markerName || '主線') : MAIN[Math.min(q.stage, 8)].t });
   for (const r of RUMORS) if (ST.flags['ru_' + r.id] && !ST.flags['rv_' + r.id]) MK.push({ kind: 'rumor', x: r.x, z: r.z, name: r.name });
   return MK;
 }
@@ -638,10 +742,11 @@ function joinSect() {
   try { PL.skillPts = (PL.skillPts | 0) + 3; if (C.addStones) C.addStones(50); else PL.stones = (PL.stones | 0) + 50; if (C.save) C.save(); } catch (e) { XX.logErr('townLife.join', e); }
   const rl = RLM(), imm = !!(rl && rl.hasImmortal());
   XX.flags.flight = imm;
+  give('q_outer_badge', 1);
   if (!imm) { give('pill_04', 1); try { if (rl) rl.learnXinfa('yinqi'); } catch (e) { XX.logErr('townLife.realmJoin', e); } }
   try { XX.ui.banner('拜入雲夢宗', '自此踏上仙途', 'gold'); } catch (e) { /* hud */ }
   XX.emit('joinSect');
-  if (!imm) { setTimeout(() => toast('長老授你《雲夢引氣訣》，並賜開脈通玄靈丹一枚'), 2600); setTimeout(() => toast('大殿東側有洗靈池——可在角色面板（B）・境界引氣入體'), 5400); }
+  if (!imm) { setTimeout(() => toast('長老授你《雲夢引氣訣》、外門木質腰牌，並賜開脈通玄靈丹一枚'), 2600); setTimeout(() => toast('大殿東側有洗靈池——可在角色面板（B）・境界引氣入體'), 5400); }
   else setTimeout(() => toast('御劍：空中再按 Space 御劍飛行'), 2600);
   try { XX.save.flush(); } catch (e) { /* storage */ }
   return true;
@@ -1134,8 +1239,8 @@ const PROPS = {
     act() {
       if (ST.flags.p_woodshed) { toast('柴房裡只剩柴火了。'); return; }
       if (!ST.sect && (ST.main | 0) < 1) { toast('先去跟沈嬸說一聲吧。'); return; }
-      give('woodSword'); give('pill_11', 2); give('oldIron'); addCoins(12, 'woodshed'); equip('blade', 'woodSword'); takeProp('woodshed');
-      toast('取得 木劍、止血金創散 ×2、舊鐵料、12 文'); toast('木劍已佩上（外功 +4）');
+      give('woodSword'); give('pill_11', 2); give('oldIron'); give('q_jade_pendant'); addCoins(12, 'woodshed'); equip('blade', 'woodSword'); takeProp('woodshed');
+      toast('取得 木劍、無名青玉殘佩、止血金創散 ×2、舊鐵料、12 文'); toast('木劍已佩上（外功 +4）');
       if (ST.main <= 1) { setStage(2); qxp(10); }        // [realms] §3.5 quest 修為: s1 10
     }
   },
@@ -1241,7 +1346,7 @@ XX.townLife = {
   begin, openBag, ferry, startDrill, drill: () => ({ on: DR.on, ok: DR.ok, seq: DR.seq, cue: DR.cue ? +DR.cue.t.toFixed(2) : null }),
   crateMobs: () => CM.slice(), board: () => { try { XX.ui.talk(boardDialog()); return true; } catch (e) { return false; } },
   prop: id => { const A = PROPS[id]; if (!A) return false; XX.emit('townTalk', id); A.act(); syncProps(); return true; },
-  load: loadState, save, bindAll, source: () => regSrc,
+  load: loadState, save, bindAll, source: () => regSrc, refreshMarkers: () => { mkT = -1; }, iname, gear: () => ST.gear,
   // [realms] the mortal stage
   tasks: TASKS, takeTask, handTask, lessons: LESSONS, startLesson, lesson: () => ({ on: LS.on, n: LS.n, left: LS.left, m: LQE.m, r: LQE.r }), lessonsDone,
   gatherNodes: () => GNODES, startGather, gathering: () => !!GA.node, lightMoxa, moxa: () => ({ on: MOXA.on, flee: MOXA.flee }), newDay,

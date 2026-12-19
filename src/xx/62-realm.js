@@ -1080,8 +1080,11 @@ function canImm(out, o, req, com, id) {          // T5–T7 (§6.5): gate level,
   req('靈力將滿（需 90%，目前 ' + Math.floor(spb * 100) + '%）', spb >= .9 - 1e-6);
   out.noPill = !(hv > 0); out.reqPill = { id: rp, name: bp ? bp.name : rp, have: hv };
   const a = 1.5 * (ti.lv - G[1]), r2 = g.pts / 2, c2 = .5 * (com - 10);
+  const lc = lingConc();
+  const auraB = id === 'T5' ? (lc >= 5 ? 12 : lc >= 4 ? 8 : lc >= 3 ? 5 : 0) : 0;
   out.parts.push(['基礎', G[2]], ['等級', a], ['靈根', r2], ['悟性', c2], [bp ? bp.name : '主丹', G[3]]);
-  return G[2] + a + r2 + c2 + G[3];
+  if (auraB) out.parts.push(['靈脈', auraB]);
+  return G[2] + a + r2 + c2 + G[3] + auraB;
 }
 function spendJiyuan(c) {                        // T4: every 機緣 ticked is consumed, success or not (the pill is taken by attempt())
   const t = TL();
@@ -1104,7 +1107,28 @@ function immortalBorn() {                        // T4 success: 雲夢引氣訣 
 // 靈氣 吐納 (§6.2; RC-16 raised ×1.5: need_i/200 instead of /300): immortal 修為 need_i/200 per s × 靈氣濃度 × 靈根 mult (× 1.5 青蓮道心草), applied in 0.5 s batches
 const LQ_DIV = 200;
 const LQ = { acc: 0, t: 0, shown: 0, ft: -9, conc: 1, mult: 1 };
-function lingConc() { if (nearPool(PB())) return 2; const z = XX.zone && XX.zone.id; return z === 'pagodaE' || z === 'coldPool' ? 1.5 : z === 'sect' ? 1.2 : z === 'town' ? .5 : 1; }
+let AURA_OVR = null; // [XX ch2] { mult, name } set by 89-ch2-world.js when inside Qingzhou nodes or with Yunmeng vein feedback
+function setAuraOverride(mult, name) {
+  if (mult == null || !(mult > 0)) AURA_OVR = null;
+  else AURA_OVR = { mult: +mult, name: String(name || '') };
+  LQ.t = 0;
+  return AURA_OVR;
+}
+function getAuraInfo() {
+  if (AURA_OVR) return { mult: lingConc(), name: AURA_OVR.name || '靈脈' };
+  if (nearPool(PB())) return { mult: 2, name: '洗靈池・聚靈陣眼' };
+  const z = XX.zone && XX.zone.id;
+  if (z === 'pagodaE' || z === 'coldPool') return { mult: 1.5, name: z === 'pagodaE' ? '聽濤峰・清靈' : '寒潭・靈脈' };
+  if (z === 'sect') return { mult: 1.2, name: '雲夢宗・下游靈脈' };
+  if (z === 'town') return { mult: .4, name: '煙雨鎮・靈脈末梢' };
+  return { mult: 1, name: '山野靈氣' };
+}
+function lingConc() {
+  if (AURA_OVR) return Math.max(.2, AURA_OVR.mult);
+  if (nearPool(PB())) return 2;
+  const z = XX.zone && XX.zone.id;
+  return z === 'pagodaE' || z === 'coldPool' ? 1.5 : z === 'sect' ? 1.2 : z === 'town' ? .4 : 1;
+}
 function lingRate() { if (!S.i) return 0; return need('i') / LQ_DIV * lingConc() * rootG().mult * (S.flags.medMulT > 0 ? 1.5 : 1); }
 function cultivateLing(dt) {
   const t = S.i; if (!t) return;
@@ -1199,7 +1223,7 @@ Object.assign(R, {
   yi: YI, yiHit, refreshYi, statFlat, wuyiChance, wuyiSites: WUYI, jiyuan: JIYUAN, channel, channeling: () => CHN.on, liquefy,
   // STEP 5
   absorbStones, nichong: () => S.cd.nichong || 0, washCd: () => S.cd.wash || 0, nearPool: () => nearPool(PB()), pool: POOL, spring: SPRING,
-  lingRate, lingConc, rootInfo: rootG, physique, jyNames: { wash: '洗靈池', quan: '靈泉水', fruit: '龍血朱果' }
+  lingRate, lingConc, setAuraOverride, getAuraInfo, rootInfo: rootG, physique, jyNames: { wash: '洗靈池', quan: '靈泉水', fruit: '龍血朱果' }
 });
 XX.realm = R;
 XX.EVENTS && ['realmLevel', 'breakthrough', 'breakAttempt', 'cultivate', 'xinfa', 'yiGained', 'immune', 'immortal'].forEach(n => { if (XX.EVENTS.indexOf(n) < 0) XX.EVENTS.push(n); });

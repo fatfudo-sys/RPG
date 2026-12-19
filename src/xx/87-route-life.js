@@ -358,10 +358,26 @@ function rivalYield(info) {
   try { const r = RLM(), ex = Math.round((r ? r.E(e.p || e.lv) : 10 * Math.pow(e.p || e.lv, 1.5)) * RT.exp * (e.named ? RT.namedExp : 1)); if (ex > 0 && !e.noExp && !(pk && RS.paid[pk])) { const g = r ? r.gain(ex, 'rival') : C.gainExp(ex); if (g > 0) { if (pk) { RS.paid[pk] = 1; rsave(); } floatAt(e.x, e.y + 1.8, e.z, '修為 +' + (r ? g : ex), '#d9c8ff', .85); } } } catch (er) { XX.logErr('routeLife.exp', er); }
   XX.emit('rivalYield', e, info && info.ringOut ? 'ring' : 'hp');
   if (e.rd.yl) bark(e, e.rd.yl, '#ffe7a6');
-  if (DUEL && DUEL.kind === 'land') { if (DUEL.rivals.every(r => r.yielded)) landingWon(DUEL.land); }
+  if (DUEL && DUEL.custom) {
+    if (DUEL.kind === 'ring') customRingWon(e);
+    else if (DUEL.rivals.every(r => r.yielded)) customDuelWon();
+  }
+  else if (DUEL && DUEL.kind === 'land') { if (DUEL.rivals.every(r => r.yielded)) landingWon(DUEL.land); }
   else if (DUEL && DUEL.kind === 'ring') ringWon(e);
   else if (!DUEL && e.land && RS.stage === 'climb' && e.land === nextLanding() && rivalsOf(e.land.id).every(r => r.yielded)) landingWon(e.land);   // beaten outside a duel
   else if (!DUEL && e.land && !e.aside) e.aside = asideSpot(e.land, e.gi | 0);     // [L-3] a lone loser walks off the fighting floor
+}
+function customRingWon(e) {
+  const d = DUEL; DUEL = null;
+  const b = B(); try { b && b.ring && b.ring.active && b.ring.active(false); } catch (er) { /* B */ }
+  banner('比武・勝', e.ringOut ? e.name + '出界' : e.name + '認輸', 'gold');
+  try { d && d.onWin && d.onWin(e); } catch (er) { XX.logErr('routeLife.customRingWon', er); }
+  setTimeout(() => { try { for (const r of (d ? d.rivals : [e])) rmRival(r); } catch (er) { /* */ } }, 2400);
+}
+function customDuelWon() {
+  const d = DUEL; endDuel();
+  try { d && d.onWin && d.onWin(d.rivals); } catch (er) { XX.logErr('routeLife.customDuelWon', er); }
+  setTimeout(() => { try { for (const r of (d ? d.rivals : [])) rmRival(r); } catch (er) { /* */ } }, 2600);
 }
 
 // ---- duel control ----
@@ -411,11 +427,23 @@ function lose() {
   PL.invuln = max(PL.invuln || 0, 2.2);
   for (const e of d.rivals) { cancelStrikes(e); if (!e.yielded) { e.invuln = 3; e.state = 'challenge'; e.stT = -9; e.pose = 'guard'; } }
   const lead = d.rivals.find(e => !e.yielded) || d.rivals[0];
-  XX.emit('rivalWin', d.kind === 'ring' ? 'ring' : d.land.id);
+  XX.emit('rivalWin', d.kind === 'ring' ? 'ring' : d.land ? d.land.id : 'ch1');
   if (lead) bark(lead, lead.named ? WIN_N : lead.rd.win || WIN, '#ffb4a4');
   const mid = () => {
     try {
-      if (d.kind === 'ring') {
+      if (d.custom) {
+        if (d.kind === 'ring') {
+          const rg = PLAZA.ring, a = Math.atan2(PLAZA.elder.x - rg.x, PLAZA.elder.z - rg.z), x = rg.x + sin(a) * (rg.r + 1.6), z = rg.z + cos(a) * (rg.r + 1.6);
+          XX.teleport(x, z, a + PI); toast('玄松長老：「穩住心神，再來。」');
+          const b = B(); try { b && b.ring && b.ring.active && b.ring.active(false); } catch (er) { /* B */ }
+        } else if (d.retreat) {
+          XX.teleport(d.retreat.x, d.retreat.z, d.retreat.yaw || 0);
+          toast('戰局不利，暫退調息……');
+        }
+        for (const r of d.rivals) rmRival(r);
+        endDuel();
+        try { d.onLose && d.onLose(); } catch (er) { XX.logErr('routeLife.customLose', er); }
+      } else if (d.kind === 'ring') {
         const rg = PLAZA.ring, a = Math.atan2(PLAZA.elder.x - rg.x, PLAZA.elder.z - rg.z), x = rg.x + sin(a) * (rg.r + 1.6), z = rg.z + cos(a) * (rg.r + 1.6);
         XX.teleport(x, z, a + PI); toast('玄松長老：「再來。」');
         ringReset(true);
@@ -439,6 +467,7 @@ C.deathGuard = function (o) {
   if (!DUEL || PL.dead) return false;
   if (DUEL.kind === 'land' && !(abs(P.y - DUEL.land.y) < 6 && hyp(P.x - DUEL.land.x, P.z - DUEL.land.z) < 30)) return false;
   if (DUEL.kind === 'ring' && hyp(P.x - PLAZA.ring.x, P.z - PLAZA.ring.z) > PLAZA.ring.r + 8) return false;
+  if (DUEL.kind === 'ch1' && DUEL.arena && hyp(P.x - DUEL.arena.x, P.z - DUEL.arena.z) > (DUEL.arena.r || 24) + 10) return false;
   if (DUEL.losing) return true;
   DUEL.losing = true; return lose();
 };
@@ -499,6 +528,7 @@ function landAt(e, a) {      // effects at the strike moment
 function clampArena(e) {
   if (e.ring) { const rg = PLAZA.ring, dx = e.x - rg.x, dz = e.z - rg.z, d = hyp(dx, dz), r = rg.r - .8; if (d > r && !e.ringOut) { e.x = rg.x + dx / d * r; e.z = rg.z + dz / d * r; } }
   else if (e.land) clampLanding(e.land, e);
+  else if (e.arena) { const ar = e.arena, dx = e.x - ar.x, dz = e.z - ar.z, d = hyp(dx, dz), r = (ar.r || 16) - 1; if (d > r) { e.x = ar.x + dx / d * r; e.z = ar.z + dz / d * r; } }
 }
 function rivalTick(e, dt) {
   const tm = now(); e.stT += dt; e.blockT = max(0, e.blockT - dt); if (e.invuln > 0 && e.invuln < 900) e.invuln = max(0, e.invuln - dt);
@@ -556,12 +586,12 @@ function rivalTick(e, dt) {
   // keep a body's distance from the player and from each other
   if (e.state !== 'yield' && e.state !== 'sit') {
     if (d < .95 && d > 1e-3) { e.x -= dx / d * (.95 - d); e.z -= dz / d * (.95 - d); }
-    for (const o of RIV) { if (o === e || o.land !== e.land) continue; const ox = e.x - o.x, oz = e.z - o.z, od = hyp(ox, oz); if (od < .9 && od > 1e-3) { e.x += ox / od * (.9 - od) * .5; e.z += oz / od * (.9 - od) * .5; } }
+    for (const o of RIV) { if (o === e || o.land !== e.land || o.arena !== e.arena) continue; const ox = e.x - o.x, oz = e.z - o.z, od = hyp(ox, oz); if (od < .9 && od > 1e-3) { e.x += ox / od * (.9 - od) * .5; e.z += oz / od * (.9 - od) * .5; } }
   }
   if (e.ring && !e.yielded && DUEL && DUEL.kind === 'ring') { const rg = PLAZA.ring; if (hyp(e.x - rg.x, e.z - rg.z) > rg.r + .2) { e.ringOut = true; floatAt(e.x, e.y + 2, e.z, '出界', '#ffe7a6', 1.1); rivalYield.call(e, { ringOut: true }); } }
   if (!e.yielded || e.state !== 'sit') clampArena(e);
   e.mv = sp / 3.2; e.ph += dt * sp * 2.4;
-  e.y = e.ring ? gY(e.x, e.z) : e.land ? e.land.y : e.y; e.top = e.y + e.h;
+  e.y = e.ring ? gY(e.x, e.z) : e.land ? e.land.y : e.arena ? gY(e.x, e.z) : e.y; e.top = e.y + e.h;
 }
 function onSkillCast() {
   if (!DUEL) return;
@@ -838,7 +868,7 @@ function mortalLockCheck() {
   XX.emit('routeLockBack', l.id);
   return true;
 }
-function duelTick() {
+function duelTick(dt) {
   if (RS.stage === 'climb' && !DUEL) {
     const l = nextLanding();
     if (l && inLanding(l, P.x, P.z, P.y, -.2)) { const rv = rivalsOf(l.id).filter(e => !e.yielded); if (rv.length && rv.every(e => e.state === 'guard')) startDuel(l); }   // [L-3] a partial win resumes
@@ -846,6 +876,28 @@ function duelTick() {
   if (DUEL && DUEL.kind === 'land' && !DUEL.losing) {
     const l = DUEL.land, far = abs(P.y - l.y) > 6 || hyp(P.x - l.x, P.z - l.z) > (l.arenaR || 8) + 6 + (l.turn ? 2 : 0);
     if (far) { toast('離開了擂台，比試作罷。'); resetRivals(DUEL, false); endDuel(); }
+  }
+  if (DUEL && DUEL.custom && !DUEL.losing) {
+    if (DUEL.kind === 'ring') {
+      const rg = PLAZA.ring;
+      if (hyp(P.x - rg.x, P.z - rg.z) > rg.r + 1 || P.y < (rg.y || PLAZA.y + 1) - .5) {
+        if (!(DUEL.outT > 0)) toast('已在台下——五息之內回到台上，否則比武作罷。');
+        DUEL.outT = (DUEL.outT || 0) + (dt || .016);
+        if (DUEL.outT > 5) {
+          toast('出了擂台，比武作罷。');
+          const d = DUEL; for (const r of d.rivals) rmRival(r); endDuel();
+          const b = B(); try { b && b.ring && b.ring.active && b.ring.active(false); } catch (er) { /* B */ }
+          try { d.onLose && d.onLose(); } catch (er) { XX.logErr('routeLife.customOut', er); }
+        }
+      } else DUEL.outT = 0;
+    } else if (DUEL.arena) {
+      const ar = DUEL.arena, far = abs(P.y - ar.y) > 10 || hyp(P.x - ar.x, P.z - ar.z) > (ar.r || 24) + 10;
+      if (far) {
+        toast('離開了戰圈，敵手已退隱。');
+        const d = DUEL; for (const r of d.rivals) rmRival(r); endDuel();
+        try { d.onLose && d.onLose(); } catch (er) { XX.logErr('routeLife.customArenaOut', er); }
+      }
+    }
   }
 }
 // [realms STEP 5] RC-8 / §6.4: flight needs joined AND 引氣入體 (a 靈力 pool); the 50-player drain reads 靈力
@@ -862,7 +914,7 @@ XX.reg('tick', function routeLifeTick(dt) {
   try {
     flightTick();
     for (let i = RIV.length - 1; i >= 0; i--) rivalTick(RIV[i], dt);
-    duelTick();
+    duelTick(dt);
     if ((slow -= dt) <= 0) { slow = .25; stageTick(); landingTick(); sparManage(); }
     if (SPAR.length) sparAnim(dt);
     plazaTick(dt);
@@ -870,9 +922,53 @@ XX.reg('tick', function routeLifeTick(dt) {
   } catch (e) { XX.logErr('routeLife.tick', e); if (++errs > 50) { DUEL = null; } }
 }, 'routeLifeTick');
 XX.targets.push(function routeRivalTargets() { return RIV.length ? RIV.filter(e => !e.yielded && XX.enemies.indexOf(e) >= 0) : RIV; });
-XX.on('respawn', () => { try { if (DUEL) { resetRivals(DUEL, true); if (DUEL.kind === 'ring') ringReset(true); endDuel(); } } catch (e) { XX.logErr('routeLife.respawn', e); } });
+XX.on('respawn', () => { try { if (DUEL) { if (DUEL.custom) { for (const r of DUEL.rivals) rmRival(r); const b = B(); try { b && b.ring && b.ring.active && b.ring.active(false); } catch (er) { /* B */ } const d = DUEL; endDuel(); try { d.onLose && d.onLose(); } catch (er) { /* */ } } else { resetRivals(DUEL, true); if (DUEL.kind === 'ring') ringReset(true); endDuel(); } } } catch (e) { XX.logErr('routeLife.respawn', e); } });
 XX.on('questStage', n => { try { if (n === 8 && RS.stage === 'none') setStage('forest', true); } catch (e) { XX.logErr('routeLife.questStage', e); } });
 XX.on('state', s => { try { if (s === 'play' && RS.notes.collapse === 1) { RS.notes.collapse = 2; rsave(); setTimeout(() => toast('舊山道已崩塌，須取道青冥林。'), 1200); } } catch (e) { /* */ } });
+
+// ---- custom ring / arena duels (used by 88-ch1-story.js) ----
+function startCustomRing(def, opts) {
+  if (DUEL || !def) return null;
+  opts = opts || {};
+  const rg = PLAZA.ring, ex = rg.x, ez = rg.z + 3, ey = gY(ex, ez);
+  const e = mkRival(def, ex, ez, ey, PI, null, { hpK: opts.hpK || 2.1, atkK: opts.atkK || .95 });
+  e.ring = true; e.noExp = !!opts.noExp; e.elite = true;
+  if (opts.extraKit) e.kit = e.kit.concat(opts.extraKit);
+  XX.teleport(rg.x, rg.z - 3.5, 0);
+  DUEL = { kind: 'ring', land: null, rivals: [e], t0: now(), tokens: 1, custom: true, onWin: opts.onWin, onLose: opts.onLose, outT: 0 };
+  e.state = 'challenge'; e.stT = 0; e.pose = 'bow';
+  const b = B(); try { b && b.ring && b.ring.active && b.ring.active(true); } catch (er) { /* B */ }
+  banner(opts.banner || '內門大比', (def.title ? def.title + '　' : '') + def.name, 'gold');
+  if (def.ch) bark(e, def.ch);
+  XX.emit('duelStart', 'ring', 1);
+  return e;
+}
+function startCustomDuel(defs, opts) {
+  if (DUEL || !Array.isArray(defs) || !defs.length) return null;
+  opts = opts || {};
+  const ar = opts.arena || { x: P.x, y: P.y, z: P.z, r: 22 };
+  const rs = defs.map((d, i) => {
+    const a = (d.offA != null ? d.offA : (i - (defs.length - 1) / 2) * .7), dist = d.dist || 7;
+    const x = ar.x + sin(a) * dist, z = ar.z + cos(a) * dist, y = gY(x, z);
+    const e = mkRival(d, x, z, y, Math.atan2(P.x - x, P.z - z), null, { hpK: d.hpK || 2.2, atkK: d.atkK || 1.0 });
+    e.arena = ar; e.noExp = !!opts.noExp; e.elite = !d.named; e.boss = !!d.named;
+    if (d.extraKit) e.kit = e.kit.concat(d.extraKit);
+    e.state = 'challenge'; e.stT = 0; e.pose = 'bow';
+    return e;
+  });
+  DUEL = { kind: 'ch1', land: null, arena: ar, rivals: rs, t0: now(), tokens: opts.tokens || (rs.length > 1 ? 2 : 1), custom: true, retreat: opts.retreat || null, onWin: opts.onWin, onLose: opts.onLose };
+  if (opts.banner) banner(opts.banner[0], opts.banner[1], 'gold');
+  if (rs[0] && rs[0].rd.ch) bark(rs[0], rs[0].rd.ch);
+  if (rs[0] && rs[0].named) { rs[0].bossOn = true; XX.emit('bossStart', rs[0]); }
+  XX.emit('duelStart', 'ch1', rs.length);
+  return rs;
+}
+function endCustomDuel() {
+  if (!DUEL || !DUEL.custom) return false;
+  const d = DUEL; for (const r of d.rivals) rmRival(r); endDuel();
+  const b = B(); try { b && b.ring && b.ring.active && b.ring.active(false); } catch (er) { /* B */ }
+  return true;
+}
 
 // ---- registration at 問道坪 (called by 85's 雲裳 dialog) ----
 function register() {
@@ -922,9 +1018,10 @@ const API = XX.route.life = {
   stage: () => RS.stage, cleared: id => !!RS.cleared[id], clearedCount, duel: () => DUEL ? { kind: DUEL.kind, land: DUEL.land ? DUEL.land.id : null, rivals: DUEL.rivals.map(e => ({ name: e.name, hp: Math.round(e.hp), hpMax: e.hpMax, state: e.state, yielded: e.yielded })) } : null,
   trial: () => ({ next: RS.stage === 'plaza' ? trialNext() : null, root: RS.root, heart: RS.heart, trials: Object.assign({}, RS.trials) }),
   quest, register, begin, hud, rivals: () => RIV, roster: ROSTER, kits: KITS, tune: RT, setStage, joined, trail: TRAIL, fixPos, validAt,
+  startCustomRing, startCustomDuel, endCustomDuel,
   respawnSpots: { camp: { x: CAMP.x + 2, z: CAMP.z - 2, yaw: Math.atan2(FOOT.x - CAMP.x, FOOT.z - CAMP.z) }, shrine: { x: -176, z: -92, yaw: -2.2 } },
   debugClear(id) { const ids = id === 'all' ? LAND.map(l => l.id) : [id]; for (const k of ids) if (LBY[k]) RS.cleared[k] = 1; rsave(); applyBarriers(false); for (let i = RIV.length - 1; i >= 0; i--) if (RIV[i].land && RS.cleared[RIV[i].land.id]) rmRival(RIV[i]); if (DUEL && DUEL.land && RS.cleared[DUEL.land.id]) endDuel(); return clearedCount(); },
   debugStage(s) { if (s === 'done') { onJoined(); return RS.stage; } RS.stage = s; rsave(); applyBarriers(false); return RS.stage; },
   debugReset() { RS = blankR('none'); rsave(); applyBarriers(true); return RS; },
-  _int: { RIV, FIGS, PZ, OWNB, BOPEN, lose, startDuel, startRing, startRite, ringReset, computeRoot, inLanding }
+  _int: { RIV, FIGS, PZ, OWNB, BOPEN, lose, startDuel, startRing, startRite, ringReset, computeRoot, inLanding, mkFig, rmFig, mkRival, rmRival, KITS, KEL }
 };

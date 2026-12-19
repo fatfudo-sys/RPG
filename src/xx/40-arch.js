@@ -1221,6 +1221,7 @@ const FS = `${XX_SURFACE_FS}
 ${STONE_FS}
 in vec3 vW; in vec3 vN; in vec2 vUV; in vec4 vC; in float vAO; flat in vec3 vM; out vec4 o;
 uniform vec4 xaLamp; uniform highp sampler2D xaTex; uniform vec4 xaP; uniform vec4 xaPl;
+uniform vec4 xaCmfTile; uniform vec4 xaCmfVerm;
 void main(){
   if(vW.y<uClipY)discard;
   float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
@@ -1235,6 +1236,10 @@ void main(){
   bool back=dot(N,Vd)<0.; if(back)N=-N;
   int m=int(vM.x+.5); float p1=vM.y, p2=vM.z;
   vec3 c=vC.rgb; float em=vC.a; float spec=0.; float ao=vAO; vec3 glow=vec3(0.);
+  if(vW.z>-195.){                                                                                   // [XX ch2] live CMF reskin for sect architecture (town stays unchanged)
+    if(m==1&&!back&&xaCmfTile.w>0.){ float lm=max(.18,dot(c,vec3(.299,.587,.114))); c=mix(c,xaCmfTile.rgb*(lm*2.55),xaCmfTile.w); }
+    else if(m==4&&xaCmfVerm.w>0.){ float lm=max(.18,dot(c,vec3(.299,.587,.114))); c=mix(c,xaCmfVerm.rgb*(lm*2.65),xaCmfVerm.w); }
+  }
   float nz=vnoise(vW.xz*.9+vW.y*.7);
   if(m==1){
     if(back){ float r=step(.5,fract(vUV.x*2.2)); c=p2>.5?mix(vec3(.15,.11,.08),vec3(.23,.17,.12),r):mix(vec3(.30,.09,.07),vec3(.44,.13,.09),r); ao*=.62; }   // [XX town] p2: brown rafters
@@ -1611,6 +1616,24 @@ function seeThrough(refl) {   // [XX town] game mode, player in the town: dither
   } catch (e) { on = 0; }
   gl.uniform4f(prog.u('xaPl'), px, py, pz, on);
 }
+const _cmfCache = { id: '', t: [0, 0, 0, 0], v: [0, 0, 0, 0] };
+function _hex3(h) { const v = parseInt(String(h || '#888888').slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; }
+function uploadCmf() {
+  const cmf = XX.ch2Cmf;
+  const id = (cmf && cmf.id && cmf.id !== 'sect_yunmeng') ? cmf.id : '';
+  if (_cmfCache.id !== id) {
+    _cmfCache.id = id;
+    if (!id) { _cmfCache.t = [0, 0, 0, 0]; _cmfCache.v = [0, 0, 0, 0]; }
+    else {
+      const tr = _hex3(cmf.tile), vr = _hex3(cmf.verm);
+      _cmfCache.t = [tr[0], tr[1], tr[2], 0.85];
+      _cmfCache.v = [vr[0], vr[1], vr[2], 0.85];
+    }
+  }
+  const ut = prog.u('xaCmfTile'), uv = prog.u('xaCmfVerm');
+  if (ut) gl.uniform4f(ut, _cmfCache.t[0], _cmfCache.t[1], _cmfCache.t[2], _cmfCache.t[3]);
+  if (uv) gl.uniform4f(uv, _cmfCache.v[0], _cmfCache.v[1], _cmfCache.v[2], _cmfCache.v[3]);
+}
 function archDraw(refl) {
   if (!A.ready || !A.cfg.enabled || !prog) return;
   const cam = S.cam.pos, dd = A.cfg.drawDist * (refl ? .5 : 1), k = lampK(), lowQ = qTier() === 0;
@@ -1627,6 +1650,7 @@ function archDraw(refl) {
       gl.useProgram(prog); setCommon(prog);
       gl.uniform4f(prog.u('xaLamp'), k, 1, A.cfg.lampGain, XX.game && XX.world && XX.world.town ? 1 : 0);   // [XX town] w: town lamplight fill on
       gl.uniform4f(prog.u('xaP'), A.cfg.rim, 0, 0, 0);
+      uploadCmf();
       seeThrough(refl);
       if (tex) { XX.bindTex(tex, 7); gl.uniform1i(prog.u('xaTex'), 7); }
       gl.bindVertexArray(vao);

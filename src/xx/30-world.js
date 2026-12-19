@@ -575,6 +575,22 @@ void main(){xwMain();o.a*=smoothstep(xwFade.x,xwFade.y,vPos.y);}`;
     } else fallT = 0;
   });
 
+  // ---- [XX ch2] 雲夢護山大陣 (outer barrier at r > 360m around Yunmeng territory)
+  let barT = 0;
+  XX.tick.push(function worldGuardBarrier(dt) {
+    if (XX.state !== 'play') return;
+    if (XX.ch2 && XX.ch2.inRealm && XX.ch2.inRealm()) return;
+    const P = S.player; if (!P) return;
+    const d = Math.hypot(P.x, P.z);
+    if (d <= 360) { if (barT > 0) barT = Math.max(0, barT - dt); return; }
+    if (barT > 0) { barT -= dt; return; }
+    barT = 1.2;
+    const k = 348 / d;
+    XX.teleport(P.x * k, P.z * k, P.yaw);
+    XX.emit('ch2BarrierHit', { x: P.x, z: P.z, d });
+    if (XX.ui && XX.ui.toast) XX.ui.toast('護山大陣常年封鎖，凡人與尋常弟子不得進出，須持親傳玉令經傳送陣或飛舟離山。');
+  });
+
   // ---- [XX route] the stair face: the rock between the legs cannot be scaled (jump-spamming up the bilinear cliff); a player
   // who scrambles onto rock above the nearest tread slips back to the last tread / landing they stood on
   if (RT && RT.stair) {

@@ -1,0 +1,2169 @@
+{
+  "metadata": {
+    "chapter_id": "ch2",
+    "title": "青州問道・萬宗爭鋒",
+    "version": "1.1.0",
+    "created_at": "2026-12-19",
+    "total_volumes": 4,
+    "total_main_quests": 20,
+    "total_side_quests": 10,
+    "prereq_chapter": "ch1_30",
+    "world_data": "data/json/world_qingzhou.json",
+    "design_doc": "docs/STORY_CH2.md",
+    "notes": "Phase 1 complete quest data: 4 volumes, 20 main quests, 10 side quests (incl. repeatable bounties/defense), 24 NPCs, 12 rivals/bosses, 12 q2_* items.",
+    "updated_at": "2026-12-19"
+  },
+  "volumes": [
+    {
+      "volume": 1,
+      "title": "破霧出山・初入青州",
+      "chapters": [
+        1,
+        5
+      ],
+      "realm_span": "煉氣 28 → 煉氣 30 圓滿",
+      "rank_target": "雲夢親傳（三等下宗）",
+      "primary_nodes": [
+        "qz_yunmeng",
+        "qz_market",
+        "qz_forest",
+        "qz_mine"
+      ]
+    },
+    {
+      "volume": 2,
+      "title": "尋脈覓丹・道基初成",
+      "chapters": [
+        6,
+        10
+      ],
+      "realm_span": "煉氣圓滿 → 築基 3（T5 突破）",
+      "rank_target": "築基新秀",
+      "primary_nodes": [
+        "qz_lake",
+        "qz_grotto_bixia",
+        "qz_danxia",
+        "qz_beast_valley"
+      ]
+    },
+    {
+      "volume": 3,
+      "title": "附屬大比・晉升上宗",
+      "chapters": [
+        11,
+        15
+      ],
+      "realm_span": "築基 4 → 築基 7",
+      "rank_target": "二等上宗真傳",
+      "primary_nodes": [
+        "qz_qinglan",
+        "qz_bone_cave",
+        "qz_east_sea"
+      ]
+    },
+    {
+      "volume": 4,
+      "title": "血魔噬脈・論劍一等",
+      "chapters": [
+        16,
+        20
+      ],
+      "realm_span": "築基 8 → 築基 10（半步結丹）",
+      "rank_target": "一等大宗真傳",
+      "primary_nodes": [
+        "qz_grotto_sword",
+        "qz_ziyun",
+        "qz_talisman_peak",
+        "qz_blood_altar",
+        "qz_arena_island"
+      ]
+    }
+  ],
+  "new_npcs": [
+    {
+      "npc_id": "stewardShen",
+      "name": "沈千帆",
+      "title": "雲海飛舟執事",
+      "node_id": "qz_yunmeng",
+      "look": "man,indigo,belt,robe",
+      "chapters": [
+        1,
+        2,
+        5,
+        10,
+        15,
+        20
+      ],
+      "role": "駐守雲夢飛舟台，負責操控與升級宗門靈舟出山"
+    },
+    {
+      "npc_id": "brokerBai",
+      "name": "白玉衡",
+      "title": "青溪百曉生",
+      "node_id": "qz_market",
+      "look": "man,scholar,gold,fan",
+      "chapters": [
+        2,
+        3,
+        6
+      ],
+      "role": "掌控青溪散修坊市情報網，售賣御獸靈符與丹方線索"
+    },
+    {
+      "npc_id": "elderCuiwei",
+      "name": "青萍道長",
+      "title": "翠微門主",
+      "node_id": "qz_forest",
+      "look": "man,old,green,beard",
+      "chapters": [
+        3,
+        4
+      ],
+      "role": "友善三等鄰宗門主，委託守護靈森藥圃與抗擊黑煞門"
+    },
+    {
+      "npc_id": "elderDanxia",
+      "name": "赤爐丹師",
+      "title": "碧竹丹宗長老",
+      "node_id": "qz_danxia",
+      "look": "man,big,red,apron",
+      "chapters": [
+        8,
+        9
+      ],
+      "role": "提供地火丹室協助主角煉製天地築基丹"
+    },
+    {
+      "npc_id": "fairyXuanshui",
+      "name": "洛清漪",
+      "title": "玄水宗真傳",
+      "node_id": "qz_lake",
+      "look": "woman,blue,white,sword",
+      "chapters": [
+        6,
+        10,
+        17
+      ],
+      "role": "鏡月靈湖守護者，可被拉攏為正道盟友並開放湖心高靈地"
+    },
+    {
+      "npc_id": "masterYuling",
+      "name": "嘯風獸尊",
+      "title": "御靈門長老",
+      "node_id": "qz_beast_valley",
+      "look": "man,brown,fur,staff",
+      "chapters": [
+        8,
+        17
+      ],
+      "role": "傳授高階御獸契約術與護礦靈獸調度"
+    },
+    {
+      "npc_id": "elderQinglan",
+      "name": "凌霄劍尊",
+      "title": "青嵐劍閣執事長老",
+      "node_id": "qz_qinglan",
+      "look": "man,old,cyan,sword",
+      "chapters": [
+        11,
+        12,
+        13,
+        15
+      ],
+      "role": "負責徵收雲夢宗歲貢並主持三等升二等附屬大比"
+    },
+    {
+      "npc_id": "envoyQingyun",
+      "name": "沈青冥",
+      "title": "青雲御劍宗監察使",
+      "node_id": "qz_ziyun",
+      "look": "man,white,silver,sword",
+      "chapters": [
+        17,
+        19,
+        20
+      ],
+      "role": "一等大宗駐青州監察，協調聯軍圍剿血魔分壇與主持仙門論劍大比"
+    },
+    {
+      "npc_id": "elderXuanqing",
+      "name": "天樞陣師",
+      "title": "玄清符陣閣長老",
+      "node_id": "qz_talisman_peak",
+      "look": "man,purple,topknot,compass",
+      "chapters": [
+        17,
+        18
+      ],
+      "role": "解析幽冥噬靈大陣構造並協助提供破陣陣圖"
+    },
+    {
+      "npc_id": "hermitSea",
+      "name": "滄溟散人",
+      "title": "蓬萊礁隱士",
+      "node_id": "qz_east_sea",
+      "look": "man,old,grey,douli",
+      "chapters": [
+        14,
+        15
+      ],
+      "role": "熟知東海潮汐靈眼與父母當年追查魔修海寇的去向"
+    },
+    {
+      "npc_id": "merchantLin",
+      "name": "林掌櫃",
+      "title": "青溪珍寶閣主",
+      "node_id": "qz_market",
+      "look": "man,middle,brown,hat",
+      "chapters": [
+        2
+      ],
+      "role": "坊市商人，販售靈獸口糧、陣眼靈石與奪脈陣旗"
+    },
+    {
+      "npc_id": "guardChisha",
+      "name": "鐵手阿虎",
+      "title": "赤砂幫哨長",
+      "node_id": "qz_market",
+      "look": "man,big,tan,saber",
+      "chapters": [
+        2
+      ],
+      "role": "把守青溪黑市暗巷，態度隨赤砂幫友好度轉變"
+    },
+    {
+      "npc_id": "herbGirlQing",
+      "name": "青芽",
+      "title": "翠微藥園弟子",
+      "node_id": "qz_forest",
+      "look": "girl,young,green,braid",
+      "chapters": [
+        3
+      ],
+      "role": "管理紫猴靈田並指引青鸞幼雛棲息處"
+    },
+    {
+      "npc_id": "minerOldWu",
+      "name": "老吳頭",
+      "title": "礦脈看守散修",
+      "node_id": "qz_mine",
+      "look": "man,old,grey,pickaxe",
+      "chapters": [
+        4,
+        5
+      ],
+      "role": "曾被黑煞門強徵的礦工，礦洞吞併後轉為我宗礦監"
+    },
+    {
+      "npc_id": "alchemistMei",
+      "name": "梅若璃",
+      "title": "碧竹丹室執事",
+      "node_id": "qz_danxia",
+      "look": "woman,red,gold,hairpin",
+      "chapters": [
+        8,
+        9
+      ],
+      "role": "協助照看地火丹爐，提供丹方與築基丹輔料兌換"
+    },
+    {
+      "npc_id": "discipleLan",
+      "name": "藍汐",
+      "title": "玄水宗外務弟子",
+      "node_id": "qz_lake",
+      "look": "girl,blue,white,ribbon",
+      "chapters": [
+        6,
+        10
+      ],
+      "role": "負責鏡月靈湖引路與水靈龜生態記錄"
+    },
+    {
+      "npc_id": "tamerHu",
+      "name": "胡蠻",
+      "title": "御靈谷馴獸師",
+      "node_id": "qz_beast_valley",
+      "look": "man,rough,fur,whip",
+      "chapters": [
+        8
+      ],
+      "role": "教導低血量靈獸契約技巧與餵養口糧規則"
+    },
+    {
+      "npc_id": "stewardPei",
+      "name": "裴執事",
+      "title": "青嵐歲貢執事",
+      "node_id": "qz_qinglan",
+      "look": "man,cyan,tall,scroll",
+      "chapters": [
+        11,
+        12
+      ],
+      "role": "登記下宗歲貢與核發附屬大比籤位"
+    },
+    {
+      "npc_id": "discipleZhouLan",
+      "name": "周嵐",
+      "title": "青嵐演武司禮",
+      "node_id": "qz_qinglan",
+      "look": "woman,young,cyan,sword",
+      "chapters": [
+        11,
+        12
+      ],
+      "role": "負責宣讀青嵐演武台對戰規則與獎勵"
+    },
+    {
+      "npc_id": "elderSwordCloud",
+      "name": "凌虛道長",
+      "title": "青雲內門執法長老",
+      "node_id": "qz_ziyun",
+      "look": "man,old,white,beard,sword",
+      "chapters": [
+        17,
+        20
+      ],
+      "role": "紫雲主脈長老，掌管一等劍修傳承考核"
+    },
+    {
+      "npc_id": "stewardJin",
+      "name": "金管事",
+      "title": "紫雲靈礦監事",
+      "node_id": "qz_ziyun",
+      "look": "man,gold,white,robe",
+      "chapters": [
+        17
+      ],
+      "role": "統籌青州上品靈石礦交換與聯軍軍資"
+    },
+    {
+      "npc_id": "elderBaicao",
+      "name": "藥王長老",
+      "title": "百草丹毒谷谷主",
+      "node_id": "qz_talisman_peak",
+      "look": "man,old,green,gourd",
+      "chapters": [
+        17,
+        19
+      ],
+      "role": "一等丹毒宗門首座，可於論劍大比後拜入"
+    },
+    {
+      "npc_id": "apprenticeFu",
+      "name": "符小默",
+      "title": "玄清陣閣學徒",
+      "node_id": "qz_talisman_peak",
+      "look": "boy,purple,compass",
+      "chapters": [
+        17
+      ],
+      "role": "協助校驗跨區傳送陣眼與破陣陣圖"
+    },
+    {
+      "npc_id": "elderWanshou",
+      "name": "蒼莽妖尊",
+      "title": "萬獸妖修谷長老",
+      "node_id": "qz_beast_valley",
+      "look": "man,big,gold,cape",
+      "chapters": [
+        17,
+        20
+      ],
+      "role": "一等妖修宗門代表，重強者為尊，論劍後可拜入"
+    }
+  ],
+  "new_rivals": [
+    {
+      "rival_id": "rival_heisha_chief",
+      "name": "屠烈",
+      "title": "黑煞門主",
+      "p": 17.5,
+      "kit": "mu",
+      "node_id": "qz_mine",
+      "sect_id": "sect_heisha",
+      "drops": [
+        "it_51",
+        "q2_boat_core"
+      ]
+    },
+    {
+      "rival_id": "rival_chisha_boss",
+      "name": "沙無忌",
+      "title": "赤砂幫主",
+      "p": 19.2,
+      "kit": "mu",
+      "node_id": "qz_grotto_bixia",
+      "sect_id": "sect_chisha",
+      "drops": [
+        "q2_bixia_key",
+        "it_41"
+      ]
+    },
+    {
+      "rival_id": "rival_t2_cuiwei",
+      "name": "柳青霜",
+      "title": "翠微門首席",
+      "p": 21,
+      "kit": "sw",
+      "node_id": "qz_qinglan",
+      "sect_id": "sect_cuiwei",
+      "drops": []
+    },
+    {
+      "rival_id": "rival_t2_stone",
+      "name": "石破天",
+      "title": "鐵劍門築基體修",
+      "p": 22.4,
+      "kit": "jn",
+      "node_id": "qz_qinglan",
+      "sect_id": "sect_chisha",
+      "drops": []
+    },
+    {
+      "rival_id": "rival_t2_qinglan",
+      "name": "葉驚鴻",
+      "title": "青嵐劍閣少主",
+      "p": 24,
+      "kit": "sw",
+      "node_id": "qz_qinglan",
+      "sect_id": "sect_qinglan",
+      "drops": [
+        "q2_t2_badge"
+      ]
+    },
+    {
+      "rival_id": "boss_yinsha_lord",
+      "name": "厲無魂",
+      "title": "陰煞谷主",
+      "p": 26.5,
+      "kit": "mu",
+      "node_id": "qz_bone_cave",
+      "sect_id": "sect_yinsha",
+      "drops": [
+        "tr_27",
+        "it_52"
+      ]
+    },
+    {
+      "rival_id": "boss_blood_elder",
+      "name": "血煞真人",
+      "title": "幽冥血魔殿青州分壇長老",
+      "p": 30,
+      "kit": "mu",
+      "node_id": "qz_blood_altar",
+      "sect_id": "sect_xuemo",
+      "drops": [
+        "q2_parents_diary",
+        "it_59",
+        "tr_53"
+      ]
+    },
+    {
+      "rival_id": "rival_t1_final",
+      "name": "陸星河",
+      "title": "青州天道論劍總魁對手",
+      "p": 31.8,
+      "kit": "sw",
+      "node_id": "qz_arena_island",
+      "sect_id": "sect_qingyun",
+      "drops": [
+        "q2_t1_seal"
+      ]
+    },
+    {
+      "rival_id": "rival_mine_warden",
+      "name": "黑石",
+      "title": "黑風礦洞監軍",
+      "p": 16.5,
+      "kit": "mu",
+      "node_id": "qz_mine",
+      "sect_id": "sect_heisha",
+      "drops": [
+        "it_50",
+        "tr_20"
+      ]
+    },
+    {
+      "rival_id": "rival_sea_captain",
+      "name": "陳橫浪",
+      "title": "陰煞海寇頭目",
+      "p": 25,
+      "kit": "mu",
+      "node_id": "qz_east_sea",
+      "sect_id": "sect_yinsha",
+      "drops": [
+        "it_51",
+        "tr_46"
+      ]
+    },
+    {
+      "rival_id": "rival_blood_deputy",
+      "name": "赤煉使",
+      "title": "血魔分壇副使",
+      "p": 28.2,
+      "kit": "mu",
+      "node_id": "qz_blood_altar",
+      "sect_id": "sect_xuemo",
+      "drops": [
+        "tr_27",
+        "tr_39"
+      ]
+    },
+    {
+      "rival_id": "rival_t1_semi",
+      "name": "溫知白",
+      "title": "玄清符陣天驕",
+      "p": 30.8,
+      "kit": "jn",
+      "node_id": "qz_arena_island",
+      "sect_id": "sect_xuanqing",
+      "drops": []
+    }
+  ],
+  "new_items": [
+    {
+      "item_id": "q2_exit_pass",
+      "name": "雲夢出山令",
+      "kind": "quest",
+      "desc": "宗主特批破開護山大陣出山歷練之通行玉令",
+      "source": "ch2_01：雲嵐真人與沈千帆授予"
+    },
+    {
+      "item_id": "q2_array_stone",
+      "name": "陣眼定位靈石",
+      "kind": "mat",
+      "desc": "用以點亮青州各據點傳送陣眼，啟用瞬移通道",
+      "source": "ch2_01 初始贈予，或於青溪坊市購得"
+    },
+    {
+      "item_id": "q2_boat_core",
+      "name": "飛舟靈核",
+      "kind": "mat",
+      "desc": "驅動雲海飛舟升級至鎏金穿雲舟之核心陣珠",
+      "source": "ch2_05：擊敗黑煞門主屠烈掉落"
+    },
+    {
+      "item_id": "q2_annex_flag",
+      "name": "宗門奪脈陣旗",
+      "kind": "quest",
+      "desc": "攻破敵對資源點後插旗宣示吞併並導流靈脈",
+      "source": "ch2_04：玄松／雲嵐授予，亦可於坊市補充"
+    },
+    {
+      "item_id": "q2_beast_talisman",
+      "name": "御獸靈符",
+      "kind": "consumable",
+      "desc": "於靈獸氣血低於 25% 時施放以契約收服",
+      "source": "ch2_03：翠微門贈予，或於青溪坊市購得"
+    },
+    {
+      "item_id": "q2_vein_map",
+      "name": "青州靈脈輿圖",
+      "kind": "quest",
+      "desc": "標註青州上中下游靈脈走向與異常抽靈點",
+      "source": "ch2_06：洛清漪協助繪製授予"
+    },
+    {
+      "item_id": "q2_bixia_key",
+      "name": "碧霞遺府玉鑰",
+      "kind": "quest",
+      "desc": "開啟碧霞散人遺府內殿封印之鑰",
+      "source": "ch2_07：擊敗赤砂幫主沙無忌奪得"
+    },
+    {
+      "item_id": "q2_t2_invite",
+      "name": "青州附屬大比請帖",
+      "kind": "quest",
+      "desc": "突破築基後參加三等升二等宗門大比之憑證",
+      "source": "ch2_10：突破 T5 築基期後自動寄達"
+    },
+    {
+      "item_id": "q2_t2_badge",
+      "name": "二等上宗真傳令牌",
+      "kind": "quest",
+      "desc": "正式晉升二等上宗真傳弟子之身份玉牌",
+      "source": "ch2_12：青州附屬大比奪魁後授予"
+    },
+    {
+      "item_id": "q2_parents_diary",
+      "name": "鎮劍夫婦血書殘卷",
+      "kind": "quest",
+      "desc": "記載父母追蹤幽冥血魔殿總壇至「幽州」之遺書",
+      "source": "ch2_18：擊敗血煞真人於分壇秘室尋獲"
+    },
+    {
+      "item_id": "q2_t1_invite",
+      "name": "仙門論劍大比玉牒",
+      "kind": "quest",
+      "desc": "參與青州天道演武島一等大宗晉升大比之資格",
+      "source": "ch2_19：破除噬靈大陣後由四大一等宗門聯合頒發"
+    },
+    {
+      "item_id": "q2_t1_seal",
+      "name": "一等大宗親傳道印",
+      "kind": "quest",
+      "desc": "第二章終極憑證，開啟第三章進軍九州中州與幽州尋親",
+      "source": "ch2_20：青州仙門論劍奪魁並擇宗拜入後授予"
+    }
+  ],
+  "promotion_branches": {
+    "tier2_options": [
+      {
+        "sect_id": "sect_qinglan",
+        "req_rep": 0,
+        "default": true,
+        "reward_bonus": "劍意暴傷 +10%、青嵐劍閣內庫通行"
+      },
+      {
+        "sect_id": "sect_xuanshui",
+        "req_rep": 30,
+        "default": false,
+        "reward_bonus": "靈力上限 +12%、鏡月靈湖免費打坐"
+      },
+      {
+        "sect_id": "sect_bizhu",
+        "req_rep": 30,
+        "default": false,
+        "reward_bonus": "煉丹成功率 +10%、丹霞地火常駐使用"
+      },
+      {
+        "sect_id": "sect_yuling",
+        "req_rep": 30,
+        "default": false,
+        "reward_bonus": "靈獸護礦力 +25%、獲贈四階靈獸口糧"
+      }
+    ],
+    "tier1_options": [
+      {
+        "sect_id": "sect_qingyun",
+        "faction_id": "sect_sword",
+        "req_rep": 30,
+        "reward_items": [
+          "it_56",
+          "q2_t1_seal"
+        ]
+      },
+      {
+        "sect_id": "sect_xuanqing",
+        "faction_id": "sect_talisman_array",
+        "req_rep": 30,
+        "reward_items": [
+          "it_57",
+          "eq_wp_07",
+          "eq_rb_07",
+          "q2_t1_seal"
+        ]
+      },
+      {
+        "sect_id": "sect_baicao",
+        "faction_id": "sect_alchemy_poison",
+        "req_rep": 30,
+        "reward_items": [
+          "it_61",
+          "eq_wp_12",
+          "q2_t1_seal"
+        ]
+      },
+      {
+        "sect_id": "sect_wanshou",
+        "faction_id": "sect_yaoxiu",
+        "req_rep": 30,
+        "reward_items": [
+          "it_58",
+          "eq_wp_10",
+          "q2_t1_seal"
+        ]
+      }
+    ]
+  },
+  "quests": [
+    {
+      "quest_id": "ch2_01",
+      "volume": 1,
+      "chapter": 1,
+      "title": "護山陣啟，出山試航",
+      "prereq": "ch1_30",
+      "realm_target": "煉氣 28",
+      "node_id": "qz_yunmeng",
+      "sect_involved": [
+        "sect_yunmeng"
+      ],
+      "npcs": [
+        "masterYunlan",
+        "stewardShen"
+      ],
+      "enemies": [],
+      "objectives": [
+        {
+          "type": "barrier_check",
+          "target": "yunmeng_guard_array",
+          "note": "觸發護山大陣結界提示，確認尋常弟子無法步行進出"
+        },
+        {
+          "type": "talk",
+          "target": "masterYunlan",
+          "grant": [
+            "q2_exit_pass",
+            "q2_array_stone"
+          ]
+        },
+        {
+          "type": "interact",
+          "target": "yunmeng_teleport_pad",
+          "note": "啟動宗門西側雲夢傳送陣"
+        },
+        {
+          "type": "talk",
+          "target": "stewardShen",
+          "note": "於雲海飛舟台啟航進入青州大地圖"
+        }
+      ],
+      "diplomacy_effects": {},
+      "rewards": {
+        "items": [
+          "q2_exit_pass",
+          "q2_array_stone",
+          "it_50"
+        ],
+        "stones": 80,
+        "exp": 3200
+      },
+      "sub_zone": "雲夢廣場／雲海飛舟台",
+      "dialogue_hook": "雲嵐真人：「護山陣護得住百年安寧，卻護不出金丹大道。」"
+    },
+    {
+      "quest_id": "ch2_02",
+      "volume": 1,
+      "chapter": 2,
+      "title": "青溪坊市，初窺九州",
+      "prereq": "ch2_01",
+      "realm_target": "煉氣 28→29",
+      "node_id": "qz_market",
+      "sect_involved": [
+        "sect_chisha"
+      ],
+      "npcs": [
+        "brokerBai",
+        "stewardShen"
+      ],
+      "enemies": [],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_market"
+        },
+        {
+          "type": "activate_array",
+          "target": "qz_market",
+          "consume": [
+            "q2_array_stone"
+          ]
+        },
+        {
+          "type": "talk",
+          "target": "brokerBai"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_chisha": 10
+      },
+      "rewards": {
+        "items": [
+          "q2_beast_talisman",
+          "it_40",
+          "pill_16"
+        ],
+        "stones": 60,
+        "exp": 3500
+      },
+      "sub_zone": "坊市正街／茶樓情報閣",
+      "dialogue_hook": "白玉衡：「青州靈脈西高東低，雲夢宗坐在尾巴上，自然吃不飽。」"
+    },
+    {
+      "quest_id": "ch2_03",
+      "volume": 1,
+      "chapter": 3,
+      "title": "萬年靈森，藥圃遇襲",
+      "prereq": "ch2_02",
+      "realm_target": "煉氣 29",
+      "node_id": "qz_forest",
+      "sect_involved": [
+        "sect_cuiwei",
+        "sect_heisha"
+      ],
+      "npcs": [
+        "elderCuiwei"
+      ],
+      "enemies": [
+        "zhuling",
+        "qinghu",
+        "beast_qingluan",
+        "qingya_wolf",
+        "moss_treant"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_forest"
+        },
+        {
+          "type": "kill",
+          "target": "qinghu",
+          "count": 4
+        },
+        {
+          "type": "harvest",
+          "target": "spirit_field",
+          "item": "tr_06",
+          "count": 2
+        },
+        {
+          "type": "tame_or_defeat",
+          "target": "beast_qingluan",
+          "grant_if_tame": "beast_qingluan"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_cuiwei": 20,
+        "sect_heisha": -10
+      },
+      "rewards": {
+        "items": [
+          "tr_06",
+          "tr_05",
+          "q2_beast_talisman"
+        ],
+        "stones": 100,
+        "exp": 4200
+      },
+      "sub_zone": "紫猴靈田／青鸞林巢",
+      "dialogue_hook": "青萍道長：「若連這片紫猴靈田也丟了，東南兩宗今年就交不出上宗歲貢！」"
+    },
+    {
+      "quest_id": "ch2_04",
+      "volume": 1,
+      "chapter": 4,
+      "title": "黑風礦洞，奪旗先聲",
+      "prereq": "ch2_03",
+      "realm_target": "煉氣 29→30",
+      "node_id": "qz_mine",
+      "sect_involved": [
+        "sect_heisha",
+        "sect_cuiwei"
+      ],
+      "npcs": [
+        "elderCuiwei"
+      ],
+      "enemies": [
+        "shichan",
+        "huilang",
+        "beast_rock_ape",
+        "heisha_thug",
+        "ore_spider",
+        "rival_mine_warden"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "elderCuiwei",
+          "grant": [
+            "q2_annex_flag"
+          ]
+        },
+        {
+          "type": "voyage",
+          "target": "qz_mine"
+        },
+        {
+          "type": "destroy_flags",
+          "target": "corrupt_flag",
+          "count": 3
+        },
+        {
+          "type": "kill",
+          "target": "shichan",
+          "count": 4
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_heisha": -20
+      },
+      "rewards": {
+        "items": [
+          "q2_annex_flag",
+          "it_50",
+          "tr_20"
+        ],
+        "stones": 120,
+        "exp": 4800
+      },
+      "sub_zone": "蝕靈外陣／下品晶脈道",
+      "dialogue_hook": "老吳頭：「這座礦洞本是無主靈脈，黑煞門硬插血旗搶去！」"
+    },
+    {
+      "quest_id": "ch2_05",
+      "volume": 1,
+      "chapter": 5,
+      "title": "首破敵脈，反哺雲夢",
+      "prereq": "ch2_04",
+      "realm_target": "煉氣 30 圓滿",
+      "node_id": "qz_mine",
+      "sect_involved": [
+        "sect_heisha",
+        "sect_yunmeng"
+      ],
+      "npcs": [
+        "stewardShen"
+      ],
+      "enemies": [
+        "rival_heisha_chief",
+        "iron_boar"
+      ],
+      "objectives": [
+        {
+          "type": "duel",
+          "target": "rival_heisha_chief"
+        },
+        {
+          "type": "annex_node",
+          "target": "qz_mine",
+          "consume": [
+            "q2_annex_flag"
+          ]
+        },
+        {
+          "type": "return_check",
+          "target": "qz_yunmeng",
+          "note": "確認雲夢宗基礎靈氣受吞併靈脈反哺提升至 1.0×，並解鎖飛舟升級"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_heisha": -35,
+        "sect_yinsha": -15,
+        "sect_cuiwei": 15
+      },
+      "rewards": {
+        "items": [
+          "q2_boat_core",
+          "it_51",
+          "pill_45"
+        ],
+        "stones": 220,
+        "exp": 6000
+      },
+      "sub_zone": "礦心主洞",
+      "dialogue_hook": "屠烈：「陰煞谷與血魔殿不會放過你們這群下游螞蟻！」"
+    },
+    {
+      "quest_id": "ch2_06",
+      "volume": 2,
+      "chapter": 6,
+      "title": "鏡月靈湖，下游枯竭之謎",
+      "prereq": "ch2_05",
+      "realm_target": "煉氣 30 圓滿",
+      "node_id": "qz_lake",
+      "sect_involved": [
+        "sect_xuanshui"
+      ],
+      "npcs": [
+        "fairyXuanshui",
+        "brokerBai"
+      ],
+      "enemies": [
+        "hanjiao",
+        "beast_jade_turtle",
+        "lake_serpent",
+        "frost_spirit"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_lake"
+        },
+        {
+          "type": "kill",
+          "target": "hanjiao",
+          "count": 3
+        },
+        {
+          "type": "harvest",
+          "target": "spirit_field",
+          "item": "tr_50",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "target": "fairyXuanshui",
+          "grant": [
+            "q2_vein_map"
+          ]
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_xuanshui": 20
+      },
+      "rewards": {
+        "items": [
+          "q2_vein_map",
+          "tr_50",
+          "tr_46"
+        ],
+        "stones": 180,
+        "exp": 6200
+      },
+      "sub_zone": "湖心聚靈亭／鐘乳水洞",
+      "dialogue_hook": "洛清漪：「不是下游天生枯竭，而是上游有人硬生生截走了半條主脈。」"
+    },
+    {
+      "quest_id": "ch2_07",
+      "volume": 2,
+      "chapter": 7,
+      "title": "碧霞遺府，赤砂奪鑰",
+      "prereq": "ch2_06",
+      "realm_target": "煉氣 30 圓滿",
+      "node_id": "qz_grotto_bixia",
+      "sect_involved": [
+        "sect_chisha"
+      ],
+      "npcs": [],
+      "enemies": [
+        "rival_chisha_boss",
+        "shikui",
+        "bixia_guard"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_grotto_bixia"
+        },
+        {
+          "type": "duel",
+          "target": "rival_chisha_boss"
+        },
+        {
+          "type": "loot_relic",
+          "target": "relic_chest",
+          "grant": [
+            "tr_07",
+            "pill_06"
+          ]
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_chisha": -25
+      },
+      "rewards": {
+        "items": [
+          "q2_bixia_key",
+          "tr_07",
+          "pill_06",
+          "it_41"
+        ],
+        "stones": 200,
+        "exp": 6800
+      },
+      "sub_zone": "機關偏殿／碧霞藏寶室",
+      "dialogue_hook": "沙無忌：「寶物有能者居之，憑你也想跟我赤砂幫爭？」"
+    },
+    {
+      "quest_id": "ch2_08",
+      "volume": 2,
+      "chapter": 8,
+      "title": "丹霞地火，萬獸尋引",
+      "prereq": "ch2_07",
+      "realm_target": "煉氣 30 圓滿",
+      "node_id": "qz_danxia",
+      "sect_involved": [
+        "sect_bizhu",
+        "sect_yuling"
+      ],
+      "npcs": [
+        "elderDanxia",
+        "masterYuling"
+      ],
+      "enemies": [
+        "chilang",
+        "beast_flame_fox",
+        "lava_toad",
+        "ember_fox"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_danxia"
+        },
+        {
+          "type": "harvest",
+          "target": "spirit_field",
+          "item": "tr_45",
+          "count": 1
+        },
+        {
+          "type": "tame_or_defeat",
+          "target": "beast_flame_fox",
+          "grant_if_tame": "beast_flame_fox"
+        },
+        {
+          "type": "talk",
+          "target": "elderDanxia"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_bizhu": 20,
+        "sect_yuling": 15
+      },
+      "rewards": {
+        "items": [
+          "tr_45",
+          "tr_22",
+          "it_40"
+        ],
+        "stones": 180,
+        "exp": 7000
+      },
+      "sub_zone": "地火丹室／火狐岩穴",
+      "dialogue_hook": "赤爐丹師：「地肺火候差一分則焦，多一分則散，穩住心神！」"
+    },
+    {
+      "quest_id": "ch2_09",
+      "volume": 2,
+      "chapter": 9,
+      "title": "地火凝丹，天地築基",
+      "prereq": "ch2_08",
+      "realm_target": "煉氣 30 圓滿",
+      "node_id": "qz_danxia",
+      "sect_involved": [
+        "sect_bizhu"
+      ],
+      "npcs": [
+        "elderDanxia"
+      ],
+      "enemies": [],
+      "objectives": [
+        {
+          "type": "craft",
+          "target": "rec_18",
+          "output": "pill_05",
+          "note": "集齊紫猴花 tr_06×2、玉髓天靈果 tr_07×2、萬年鐘乳 tr_50×1、地肺火種 tr_45×1 煉製天地築基丹"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_bizhu": 10
+      },
+      "rewards": {
+        "items": [
+          "pill_05",
+          "pill_47"
+        ],
+        "stones": 150,
+        "exp": 7500
+      },
+      "sub_zone": "九轉地火爐",
+      "dialogue_hook": "丹成之刻，赤霞沖霄，地火爐內靜躺著一枚圓潤的天地築基丹。"
+    },
+    {
+      "quest_id": "ch2_10",
+      "volume": 2,
+      "chapter": 10,
+      "title": "靈湖聚氣，道基初成",
+      "prereq": "ch2_09",
+      "realm_target": "突破 T5 築基 1",
+      "node_id": "qz_lake",
+      "sect_involved": [
+        "sect_xuanshui",
+        "sect_qinglan"
+      ],
+      "npcs": [
+        "fairyXuanshui",
+        "stewardShen"
+      ],
+      "enemies": [],
+      "objectives": [
+        {
+          "type": "meditate_at",
+          "target": "qz_grotto_bixia",
+          "min_aura": 3
+        },
+        {
+          "type": "breakthrough",
+          "target": "T5",
+          "pill": "pill_05"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qinglan": 15
+      },
+      "rewards": {
+        "items": [
+          "q2_t2_invite",
+          "pill_14",
+          "it_51"
+        ],
+        "stones": 300,
+        "exp": 12000
+      },
+      "sub_zone": "湖心聚靈亭／碧霞悟道台",
+      "dialogue_hook": "天地靈氣如潮灌體，築基已成——青州大地真正向你敞開。"
+    },
+    {
+      "quest_id": "ch2_11",
+      "volume": 3,
+      "chapter": 11,
+      "title": "青嵐召令，附屬齊聚",
+      "prereq": "ch2_10",
+      "realm_target": "築基 2→4",
+      "node_id": "qz_qinglan",
+      "sect_involved": [
+        "sect_qinglan",
+        "sect_cuiwei"
+      ],
+      "npcs": [
+        "elderQinglan"
+      ],
+      "enemies": [
+        "rival_t2_cuiwei",
+        "rival_t2_stone"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_qinglan"
+        },
+        {
+          "type": "activate_array",
+          "target": "qz_qinglan",
+          "consume": [
+            "q2_array_stone"
+          ]
+        },
+        {
+          "type": "duel",
+          "target": "rival_t2_cuiwei"
+        },
+        {
+          "type": "duel",
+          "target": "rival_t2_stone"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qinglan": 15,
+        "sect_cuiwei": 10
+      },
+      "rewards": {
+        "items": [
+          "it_51",
+          "pill_45"
+        ],
+        "stones": 260,
+        "exp": 14000
+      },
+      "sub_zone": "青嵐演武台",
+      "dialogue_hook": "裴執事：「此戰決定東南五個三等小宗未來十年的靈地配額！」"
+    },
+    {
+      "quest_id": "ch2_12",
+      "volume": 3,
+      "chapter": 12,
+      "title": "上宗大比，晉升二等",
+      "prereq": "ch2_11",
+      "realm_target": "築基 4→5",
+      "node_id": "qz_qinglan",
+      "sect_involved": [
+        "sect_qinglan",
+        "sect_xuanshui",
+        "sect_bizhu",
+        "sect_yuling"
+      ],
+      "npcs": [
+        "elderQinglan"
+      ],
+      "enemies": [
+        "rival_t2_qinglan"
+      ],
+      "objectives": [
+        {
+          "type": "duel",
+          "target": "rival_t2_qinglan"
+        },
+        {
+          "type": "choose_tier2_sect",
+          "target": "tier2_options",
+          "grant": [
+            "q2_t2_badge"
+          ]
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qinglan": 25
+      },
+      "rewards": {
+        "items": [
+          "q2_t2_badge",
+          "eq_wp_09",
+          "eq_rb_09"
+        ],
+        "stones": 400,
+        "exp": 18000
+      },
+      "sub_zone": "萬丈劍碑／主擂台",
+      "dialogue_hook": "葉驚鴻：「好快的一劍！這二等上宗真傳之位，你當之無愧。」"
+    },
+    {
+      "quest_id": "ch2_13",
+      "volume": 3,
+      "chapter": 13,
+      "title": "奉命清剿，陰煞萬骨洞",
+      "prereq": "ch2_12",
+      "realm_target": "築基 5→6",
+      "node_id": "qz_bone_cave",
+      "sect_involved": [
+        "sect_yinsha"
+      ],
+      "npcs": [
+        "elderQinglan"
+      ],
+      "enemies": [
+        "mozhu",
+        "gumu",
+        "boss_yinsha_lord",
+        "bone_puppet",
+        "corpse_spider"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_bone_cave"
+        },
+        {
+          "type": "destroy_flags",
+          "target": "corrupt_flag",
+          "count": 4
+        },
+        {
+          "type": "duel",
+          "target": "boss_yinsha_lord"
+        },
+        {
+          "type": "annex_node",
+          "target": "qz_bone_cave",
+          "consume": [
+            "q2_annex_flag"
+          ]
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_yinsha": -40,
+        "sect_xuemo": -20,
+        "sect_qinglan": 20
+      },
+      "rewards": {
+        "items": [
+          "tr_27",
+          "tr_08",
+          "it_52"
+        ],
+        "stones": 450,
+        "exp": 22000
+      },
+      "sub_zone": "蝕靈四陣位／谷主祭殿",
+      "dialogue_hook": "厲無魂：「奪了黑風礦洞還不夠？今日叫你葬身萬骨！」"
+    },
+    {
+      "quest_id": "ch2_14",
+      "volume": 3,
+      "chapter": 14,
+      "title": "遠航東海，潮汐蓬萊",
+      "prereq": "ch2_13",
+      "realm_target": "築基 6→7",
+      "node_id": "qz_east_sea",
+      "sect_involved": [
+        "sect_yinsha"
+      ],
+      "npcs": [
+        "hermitSea"
+      ],
+      "enemies": [
+        "bingpo",
+        "hanjiao",
+        "beast_tide_jiao",
+        "sea_pirate",
+        "reef_jiao",
+        "rival_sea_captain"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_east_sea"
+        },
+        {
+          "type": "kill",
+          "target": "bingpo",
+          "count": 4
+        },
+        {
+          "type": "tame_or_defeat",
+          "target": "beast_tide_jiao",
+          "grant_if_tame": "beast_tide_jiao"
+        },
+        {
+          "type": "annex_node",
+          "target": "qz_east_sea",
+          "consume": [
+            "q2_annex_flag"
+          ]
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_yinsha": -30
+      },
+      "rewards": {
+        "items": [
+          "tr_46",
+          "tr_25",
+          "it_42"
+        ],
+        "stones": 500,
+        "exp": 24000
+      },
+      "sub_zone": "蓬萊潮汐陣／歸墟蛟窟",
+      "dialogue_hook": "陳橫浪：「東海歸墟的靈石，豈容陸地劍修染指！」"
+    },
+    {
+      "quest_id": "ch2_15",
+      "volume": 3,
+      "chapter": 15,
+      "title": "海寇殘圖，直指上游",
+      "prereq": "ch2_14",
+      "realm_target": "築基 7",
+      "node_id": "qz_east_sea",
+      "sect_involved": [
+        "sect_xuemo",
+        "sect_qingyun"
+      ],
+      "npcs": [
+        "hermitSea",
+        "stewardShen",
+        "elderQinglan"
+      ],
+      "enemies": [],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "hermitSea",
+          "note": "獲悉血魔殿在上游暗設噬靈大陣，且鎮劍夫婦曾現身紫雲西嶺"
+        },
+        {
+          "type": "upgrade_boat",
+          "target": "yunmeng_sky_boat",
+          "min_tier": 2
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qingyun": 15
+      },
+      "rewards": {
+        "items": [
+          "tr_23",
+          "it_52"
+        ],
+        "stones": 400,
+        "exp": 20000
+      },
+      "sub_zone": "沉船淺灘",
+      "dialogue_hook": "滄溟散人：「那對鎮劍夫婦十多年前便是搭著重甲靈舟西進紫雲的。」"
+    },
+    {
+      "quest_id": "ch2_16",
+      "volume": 4,
+      "chapter": 16,
+      "title": "太古遺府，劍心共鳴",
+      "prereq": "ch2_15",
+      "realm_target": "築基 7→8",
+      "node_id": "qz_grotto_sword",
+      "sect_involved": [],
+      "npcs": [
+        "elderMo"
+      ],
+      "enemies": [
+        "jiankui",
+        "canjian",
+        "ancient_sword"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_grotto_sword"
+        },
+        {
+          "type": "kill",
+          "target": "jiankui",
+          "count": 6
+        },
+        {
+          "type": "interact",
+          "target": "stone_stele",
+          "note": "以 q_sword_heart_jade 引發殘劍靈尊同源劍碑二階共鳴"
+        }
+      ],
+      "diplomacy_effects": {},
+      "rewards": {
+        "items": [
+          "tr_55",
+          "tr_62",
+          "tr_24"
+        ],
+        "stones": 500,
+        "exp": 28000
+      },
+      "sub_zone": "鎮劍殘碑殿",
+      "dialogue_hook": "墨長老（震撼）：「此碑劍紋與你懷中青冥劍心佩同源——他們竟真是上古鎮劍傳人！」"
+    },
+    {
+      "quest_id": "ch2_17",
+      "volume": 4,
+      "chapter": 17,
+      "title": "紫雲合盟，籌備伐魔",
+      "prereq": "ch2_16",
+      "realm_target": "築基 8→9",
+      "node_id": "qz_ziyun",
+      "sect_involved": [
+        "sect_qingyun",
+        "sect_xuanqing",
+        "sect_baicao",
+        "sect_wanshou"
+      ],
+      "npcs": [
+        "envoyQingyun",
+        "elderXuanqing",
+        "fairyXuanshui",
+        "masterYuling"
+      ],
+      "enemies": [],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_ziyun"
+        },
+        {
+          "type": "activate_array",
+          "target": "qz_ziyun",
+          "consume": [
+            "q2_array_stone"
+          ]
+        },
+        {
+          "type": "talk",
+          "target": "envoyQingyun"
+        },
+        {
+          "type": "talk",
+          "target": "elderXuanqing",
+          "note": "獲得破除血魔噬靈大陣之聯軍陣圖與玄清百草通道"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qingyun": 20,
+        "sect_xuanqing": 20,
+        "sect_baicao": 15,
+        "sect_wanshou": 15
+      },
+      "rewards": {
+        "items": [
+          "it_18",
+          "it_20",
+          "it_15"
+        ],
+        "stones": 600,
+        "exp": 30000
+      },
+      "sub_zone": "監察大殿／八卦天樞盤",
+      "dialogue_hook": "沈青冥：「四大一等宗門已立伐魔盟約，破陣尖鋒，非你莫屬。」"
+    },
+    {
+      "quest_id": "ch2_18",
+      "volume": 4,
+      "chapter": 18,
+      "title": "血魔分壇，斷陣奪脈",
+      "prereq": "ch2_17",
+      "realm_target": "築基 9",
+      "node_id": "qz_blood_altar",
+      "sect_involved": [
+        "sect_xuemo",
+        "sect_qingyun"
+      ],
+      "npcs": [
+        "envoyQingyun",
+        "elderXuanqing"
+      ],
+      "enemies": [
+        "shikui",
+        "boss_blood_elder",
+        "blood_cultist",
+        "blood_golem",
+        "rival_blood_deputy"
+      ],
+      "objectives": [
+        {
+          "type": "voyage",
+          "target": "qz_blood_altar"
+        },
+        {
+          "type": "destroy_flags",
+          "target": "corrupt_flag",
+          "count": 5
+        },
+        {
+          "type": "duel",
+          "target": "boss_blood_elder"
+        },
+        {
+          "type": "annex_node",
+          "target": "qz_blood_altar",
+          "consume": [
+            "q2_annex_flag"
+          ]
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_xuemo": -100,
+        "sect_qingyun": 25,
+        "sect_xuanqing": 20
+      },
+      "rewards": {
+        "items": [
+          "q2_parents_diary",
+          "it_59",
+          "tr_53",
+          "tr_39",
+          "it_52"
+        ],
+        "stones": 900,
+        "exp": 42000
+      },
+      "sub_zone": "五方噬靈陣／血煞主壇",
+      "dialogue_hook": "血煞真人：「想要找你爹娘？先問過這座抽乾半州靈脈的噬靈大陣！」"
+    },
+    {
+      "quest_id": "ch2_19",
+      "volume": 4,
+      "chapter": 19,
+      "title": "青州歸流，論劍啟幕",
+      "prereq": "ch2_18",
+      "realm_target": "築基 9→10",
+      "node_id": "qz_arena_island",
+      "sect_involved": [
+        "sect_qingyun",
+        "sect_xuanqing",
+        "sect_baicao",
+        "sect_wanshou"
+      ],
+      "npcs": [
+        "envoyQingyun",
+        "masterYunlan",
+        "masterXuanshuang",
+        "masterChiyang"
+      ],
+      "enemies": [],
+      "objectives": [
+        {
+          "type": "return_check",
+          "target": "qz_yunmeng",
+          "note": "解讀父母血書殘卷並見證青州上游靈氣回歸"
+        },
+        {
+          "type": "voyage",
+          "target": "qz_arena_island"
+        },
+        {
+          "type": "activate_array",
+          "target": "qz_arena_island",
+          "consume": [
+            "q2_array_stone"
+          ]
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qingyun": 15
+      },
+      "rewards": {
+        "items": [
+          "q2_t1_invite",
+          "it_63",
+          "pill_14"
+        ],
+        "stones": 500,
+        "exp": 32000
+      },
+      "sub_zone": "雲夢廣場／天道演武場",
+      "dialogue_hook": "血書殘卷揭示雙親已赴幽州，而青州靈脈終得奔流東歸。"
+    },
+    {
+      "quest_id": "ch2_20",
+      "volume": 4,
+      "chapter": 20,
+      "title": "天道奪魁，一等真傳",
+      "prereq": "ch2_19",
+      "realm_target": "築基 10（半步結丹）",
+      "node_id": "qz_arena_island",
+      "sect_involved": [
+        "sect_qingyun",
+        "sect_xuanqing",
+        "sect_baicao",
+        "sect_wanshou"
+      ],
+      "npcs": [
+        "envoyQingyun",
+        "elderXuanqing",
+        "stewardShen"
+      ],
+      "enemies": [
+        "rival_t1_final",
+        "rival_t1_semi"
+      ],
+      "objectives": [
+        {
+          "type": "duel",
+          "target": "rival_t1_final"
+        },
+        {
+          "type": "choose_tier1_sect",
+          "target": "tier1_options",
+          "grant": [
+            "q2_t1_seal"
+          ]
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qingyun": 30
+      },
+      "rewards": {
+        "items": [
+          "q2_t1_seal",
+          "eq_oh_06",
+          "it_52"
+        ],
+        "stones": 1200,
+        "exp": 50000
+      },
+      "sub_zone": "決賽主擂台／四宗授印殿",
+      "dialogue_hook": "陸星河：「接我一劍星河倒懸——勝者，執青州築基第一之名！」"
+    }
+  ],
+  "side_quests": [
+    {
+      "quest_id": "ch2_s01",
+      "title": "赤砂黑市，靈符易寶",
+      "prereq": "ch2_02",
+      "node_id": "qz_market",
+      "sect_involved": [
+        "sect_chisha"
+      ],
+      "npcs": [
+        "brokerBai"
+      ],
+      "enemies": [],
+      "summary": "協助青溪坊市調和散修與赤砂幫矛盾，可選擇拉攏赤砂幫轉中立偏友好並廉價採購御獸靈符。",
+      "diplomacy_effects": {
+        "sect_chisha": 25
+      },
+      "rewards": {
+        "items": [
+          "q2_beast_talisman",
+          "it_50"
+        ],
+        "stones": 120,
+        "exp": 3500
+      },
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "merchantLin"
+        },
+        {
+          "type": "talk",
+          "target": "guardChisha"
+        },
+        {
+          "type": "talk",
+          "target": "brokerBai"
+        }
+      ]
+    },
+    {
+      "quest_id": "ch2_s02",
+      "title": "玄水護湖，氷蛟為患",
+      "prereq": "ch2_06",
+      "node_id": "qz_lake",
+      "sect_involved": [
+        "sect_xuanshui"
+      ],
+      "npcs": [
+        "fairyXuanshui"
+      ],
+      "enemies": [
+        "hanjiao",
+        "beast_jade_turtle"
+      ],
+      "summary": "替玄水宗清除鏡月靈湖暗湧妖獸並收服玄水靈龜，友好度升至 ≥ +30 後可開放湖心修煉與二等轉投資格。",
+      "diplomacy_effects": {
+        "sect_xuanshui": 25
+      },
+      "rewards": {
+        "items": [
+          "tr_37",
+          "tr_46"
+        ],
+        "stones": 220,
+        "exp": 8500
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "lake_serpent",
+          "count": 4
+        },
+        {
+          "type": "tame_or_defeat",
+          "target": "beast_jade_turtle"
+        }
+      ]
+    },
+    {
+      "quest_id": "ch2_s03",
+      "title": "百獸契約，雷麟擇主",
+      "prereq": "ch2_08",
+      "node_id": "qz_beast_valley",
+      "sect_involved": [
+        "sect_yuling",
+        "sect_wanshou"
+      ],
+      "npcs": [
+        "masterYuling"
+      ],
+      "enemies": [
+        "shanjun",
+        "beast_thunder_qilin"
+      ],
+      "summary": "赴百獸幽林谷通過御靈試煉，獲得契約稀有紫霄幼麟的機會並結交萬獸妖修谷。",
+      "diplomacy_effects": {
+        "sect_yuling": 25,
+        "sect_wanshou": 20
+      },
+      "rewards": {
+        "items": [
+          "it_40",
+          "tr_47"
+        ],
+        "stones": 300,
+        "exp": 12000
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "valley_tiger",
+          "count": 2
+        },
+        {
+          "type": "tame_or_defeat",
+          "target": "beast_thunder_qilin"
+        }
+      ]
+    },
+    {
+      "quest_id": "ch2_s04",
+      "title": "魔修反撲，固守礦脈",
+      "prereq": "ch2_05",
+      "node_id": "qz_mine",
+      "sect_involved": [
+        "sect_heisha",
+        "sect_yinsha",
+        "sect_cuiwei"
+      ],
+      "npcs": [
+        "elderCuiwei"
+      ],
+      "enemies": [
+        "yezhu",
+        "shichan",
+        "huilang"
+      ],
+      "summary": "已吞併之黑風礦洞反撲值達 60 時觸發，可派遣契約靈獸或聯手翠微門擊退魔修襲擾並保住靈石產出。",
+      "diplomacy_effects": {
+        "sect_cuiwei": 15
+      },
+      "rewards": {
+        "items": [
+          "it_51",
+          "tr_20"
+        ],
+        "stones": 280,
+        "exp": 10000
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "heisha_thug",
+          "count": 5
+        },
+        {
+          "type": "kill",
+          "target": "ore_spider",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "quest_id": "ch2_s05",
+      "title": "雙峰調停，丹陣同盟",
+      "prereq": "ch2_12",
+      "node_id": "qz_talisman_peak",
+      "sect_involved": [
+        "sect_xuanqing",
+        "sect_baicao",
+        "sect_bizhu"
+      ],
+      "npcs": [
+        "elderXuanqing",
+        "elderDanxia"
+      ],
+      "enemies": [
+        "fengyao",
+        "chilang"
+      ],
+      "summary": "護送碧竹丹宗靈草至雙靈峰協助修復古陣，大幅提升玄清符陣閣與百草丹毒谷友好度。",
+      "diplomacy_effects": {
+        "sect_xuanqing": 25,
+        "sect_baicao": 25
+      },
+      "rewards": {
+        "items": [
+          "tr_12",
+          "it_15"
+        ],
+        "stones": 350,
+        "exp": 16000
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "qingya_wolf",
+          "count": 4
+        },
+        {
+          "type": "talk",
+          "target": "elderBaicao"
+        },
+        {
+          "type": "talk",
+          "target": "elderXuanqing"
+        }
+      ]
+    },
+    {
+      "quest_id": "ch2_s06",
+      "title": "歸墟沉船，古海尋寶",
+      "prereq": "ch2_14",
+      "node_id": "qz_east_sea",
+      "sect_involved": [],
+      "npcs": [
+        "hermitSea"
+      ],
+      "enemies": [
+        "bingpo",
+        "hanjiao"
+      ],
+      "summary": "於東海歸墟礁夜間退潮時探索沉船遺跡，獲得升級紫霄破陣戰舟所需的稀缺材料。",
+      "diplomacy_effects": {},
+      "rewards": {
+        "items": [
+          "tr_25",
+          "tr_23",
+          "it_52"
+        ],
+        "stones": 420,
+        "exp": 18000
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "sea_pirate",
+          "count": 4
+        },
+        {
+          "type": "kill",
+          "target": "reef_jiao",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "quest_id": "ch2_s07",
+      "title": "靈森除祟，懸賞樹妖",
+      "prereq": "ch2_03",
+      "repeatable": true,
+      "node_id": "qz_forest",
+      "sect_involved": [
+        "sect_cuiwei"
+      ],
+      "npcs": [
+        "herbGirlQing"
+      ],
+      "enemies": [
+        "moss_treant",
+        "qingya_wolf"
+      ],
+      "summary": "可重複接取的宗門懸賞：清除侵擾翠微藥圃的千年樹妖與青嵐風狼，穩定靈田產出。",
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "moss_treant",
+          "count": 2
+        },
+        {
+          "type": "kill",
+          "target": "qingya_wolf",
+          "count": 4
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_cuiwei": 10
+      },
+      "rewards": {
+        "items": [
+          "tr_06",
+          "it_50"
+        ],
+        "stones": 150,
+        "exp": 5500
+      }
+    },
+    {
+      "quest_id": "ch2_s08",
+      "title": "丹霞獵炎，地火懸賞",
+      "prereq": "ch2_08",
+      "repeatable": true,
+      "node_id": "qz_danxia",
+      "sect_involved": [
+        "sect_bizhu"
+      ],
+      "npcs": [
+        "alchemistMei"
+      ],
+      "enemies": [
+        "lava_toad",
+        "ember_fox"
+      ],
+      "summary": "替碧竹丹宗清理地火岩穴周邊的熔岩赤蟾與赤霞靈狐，換取地火煉丹輔料。",
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "lava_toad",
+          "count": 3
+        },
+        {
+          "type": "kill",
+          "target": "ember_fox",
+          "count": 3
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_bizhu": 12
+      },
+      "rewards": {
+        "items": [
+          "tr_45",
+          "tr_33"
+        ],
+        "stones": 210,
+        "exp": 7800
+      }
+    },
+    {
+      "quest_id": "ch2_s09",
+      "title": "萬骨暗哨，截殺骨傀",
+      "prereq": "ch2_13",
+      "repeatable": true,
+      "node_id": "qz_bone_cave",
+      "sect_involved": [
+        "sect_yinsha",
+        "sect_qinglan"
+      ],
+      "npcs": [
+        "elderQinglan"
+      ],
+      "enemies": [
+        "bone_puppet",
+        "corpse_spider"
+      ],
+      "summary": "陰煞谷殘黨試圖重啟萬骨洞血旗，定期清剿可壓低魔道反撲值（-20）並採收血晶礦。",
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "bone_puppet",
+          "count": 4
+        },
+        {
+          "type": "kill",
+          "target": "corpse_spider",
+          "count": 3
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qinglan": 10,
+        "sect_yinsha": -10
+      },
+      "rewards": {
+        "items": [
+          "tr_27",
+          "it_51"
+        ],
+        "stones": 320,
+        "exp": 13500
+      }
+    },
+    {
+      "quest_id": "ch2_s10",
+      "title": "四宗會盟，紫霄論道",
+      "prereq": "ch2_17",
+      "repeatable": false,
+      "node_id": "qz_ziyun",
+      "sect_involved": [
+        "sect_qingyun",
+        "sect_xuanqing",
+        "sect_baicao",
+        "sect_wanshou"
+      ],
+      "npcs": [
+        "envoyQingyun",
+        "elderSwordCloud",
+        "stewardJin"
+      ],
+      "enemies": [
+        "rival_t1_semi"
+      ],
+      "summary": "伐魔前夕於紫雲悟道台與玄清符陣閣天驕溫知白切磋印證，提前為仙門論劍大比熱身。",
+      "objectives": [
+        {
+          "type": "duel",
+          "target": "rival_t1_semi"
+        },
+        {
+          "type": "talk",
+          "target": "stewardJin"
+        }
+      ],
+      "diplomacy_effects": {
+        "sect_qingyun": 15,
+        "sect_xuanqing": 15
+      },
+      "rewards": {
+        "items": [
+          "it_52",
+          "tr_47"
+        ],
+        "stones": 480,
+        "exp": 22000
+      }
+    }
+  ]
+}
