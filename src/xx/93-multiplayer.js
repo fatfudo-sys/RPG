@@ -47,7 +47,7 @@ function normBaseUrl(raw) {
 function loadCfg() {
   try {
     const raw = JSON.parse(localStorage.getItem(LS_CFG) || '{}') || {};
-    MP.url = normBaseUrl(window.XX_MP_URL || raw.url || '');
+    MP.url = normBaseUrl(window.XX_MP_URL || raw.url || 'https://rpg.fatfudo.workers.dev');
     MP.name = String(raw.name || (XX.player && XX.player.name) || '').trim();
     MP.room = String(raw.room || 'global').trim() || 'global';
   } catch (e) { /* storage */ }
