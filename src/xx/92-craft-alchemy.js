@@ -691,6 +691,39 @@ function togglePanel(tab) {
   return panelOpen;
 }
 
+// ---- 常駐快捷按鈕（僅在遊玩狀態顯示，避免遮擋標題畫面） ----
+let hudBtnEl = null;
+function ensureHudBtn() {
+  if (hudBtnEl || typeof document === 'undefined' || !document.body) return hudBtnEl;
+  const st = document.createElement('style');
+  st.textContent =
+    '#xxCraftBtn{position:fixed;right:16px;bottom:24px;z-index:44;padding:6px 12px;border-radius:9px;' +
+    'background:rgba(20,24,22,.84);border:1px solid rgba(226,198,131,.48);color:#f3dfb0;' +
+    'font-family:"Noto Serif TC","Songti TC",sans-serif;font-size:12px;letter-spacing:.08em;cursor:pointer;' +
+    'box-shadow:0 4px 14px rgba(0,0,0,.38);backdrop-filter:blur(4px);display:none;align-items:center;gap:6px;' +
+    'transition:background .18s ease,border-color .18s ease,transform .15s ease}' +
+    '#xxCraftBtn:hover{background:rgba(196,170,118,.26);border-color:#ffd86b;transform:translateY(-1px)}' +
+    '#xxCraftBtn.on{display:inline-flex}' +
+    '#xxCraftBtn .cb-k{font-size:10px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.1);color:#e2dcd0}';
+  document.head.appendChild(st);
+  hudBtnEl = document.createElement('button');
+  hudBtnEl.id = 'xxCraftBtn';
+  hudBtnEl.type = 'button';
+  hudBtnEl.title = '開啟煉丹・煉器閣 (L)';
+  hudBtnEl.innerHTML = '<span>煉丹・煉器</span><span class="cb-k">L</span>';
+  hudBtnEl.addEventListener('click', () => togglePanel());
+  document.body.appendChild(hudBtnEl);
+  return hudBtnEl;
+}
+function syncHudBtn() {
+  const b = ensureHudBtn();
+  if (!b) return;
+  b.classList.toggle('on', XX.state === 'play');
+}
+if (typeof XX.on === 'function') XX.on('state', syncHudBtn);
+if (typeof XX.onReady === 'function') XX.onReady(syncHudBtn, 'craftHudBtn');
+setTimeout(syncHudBtn, 400);
+
 if (typeof addEventListener === 'function') {
   addEventListener('keydown', e => {
     if (e.repeat) return;
