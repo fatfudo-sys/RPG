@@ -5167,11 +5167,13 @@ function rbNextHop(r,threat){let dx=r.tgt[0]-r.x,dz=r.tgt[1]-r.z,d=Math.hypot(dx
   if(d<.2){r.st='idle';r.wait=.5+Math.random()*2;return}const st=Math.min(L,d),nx=r.x+dx/d*st,nz=r.z+dz/d*st;
   if(!r.fast&&!rbFlower(nx,nz)){r.st='idle';r.wait=1;return}if(waterH(nx,nz)-hAt(nx,nz)>-.05||xxCall('XX_noRabbit',nx,nz)===true/*[XX town]*/){r.st='idle';r.wait=.4;return}
   r.yaw=Math.atan2(dx,dz);r.from=[r.x,r.z];r.to=[nx,nz];r.hop=0;r.hopT=r.fast?.3:.38;r.st='hop';r.earV-=6}
-function rbHit(){const P=S.player,fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);let best=null,bd=2.1;
-  for(const r of RB.list){if(r.dead)continue;const dx=r.x-P.x,dz=r.z-P.z,d=Math.hypot(dx,dz);if(d>bd||Math.abs(r.y-P.y)>1.2)continue;if(d>.4&&(dx*fx+dz*fz)/d<.25)continue;bd=d;best=r}
+function rbHit(){const P=S.player,fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);let best=null,bd=2.8;
+  for(const r of RB.list){if(r.dead)continue;const dx=r.x-P.x,dz=r.z-P.z,d=Math.hypot(dx,dz);if(d>bd||Math.abs(r.y-P.y)>2.0)continue;if(d>.65&&(dx*fx+dz*fz)/d<.15)continue;bd=d;best=r}
   if(!best)return false;const r=best,ux=(r.x-P.x)/(bd||1),uz=(r.z-P.z)/(bd||1);r.hp--;r.flash=1;HIT.stop=.05;HIT.shake=.18;sfx('hit',1.4);
-  if(r.hp<=0){r.dead=true;r.respawn=time+20+Math.random()*10;burst(r.x,r.y+.2,r.z,ux,uz,[.98,.97,.95],true);puff(r.x,r.y,r.z,10,1);KID.sadT=time+2.4;if(!RB.told){RB.told=1;toast('兔子跑掉了…20 秒後會再出現')}}
+  const dead=r.hp<=0;
+  if(dead){r.dead=true;r.respawn=time+20+Math.random()*10;burst(r.x,r.y+.2,r.z,ux,uz,[.98,.97,.95],true);puff(r.x,r.y,r.z,10,1);KID.sadT=time+2.4;if(!RB.told&&typeof window.XX_onRabbitHit!=='function'){RB.told=1;toast('兔子跑掉了…20 秒後會再出現')}}
   else{r.vx=ux*4;r.vz=uz*4;r.stun=.9;r.st='idle';r.wait=.9;burst(r.x,r.y+.2,r.z,ux,uz,[.98,.97,.95],false)}
+  if(typeof window.XX_onRabbitHit==='function'){try{window.XX_onRabbitHit(r,dead)}catch(e){}}
   return true}
 function rbMats(r){const t=time,s=r.sc,root=kM.m(kM.T(r.x,r.y,r.z),kM.Y(r.yaw),kM.S(s,s,s));let lift=0,pitch=0,sx=1,sy=1,earA=r.ear,headP=0,headY=r.look*.6,roll=0;
   if(r.st==='hop'){const u=Math.min(1,r.hop);lift=(r.fast?.3:.22)*Math.sin(Math.PI*u);pitch=-.45*Math.cos(Math.PI*u);const sq=u<.18?1-u/.18:u>.82?(u-.82)/.18:0;sx=1+.12*sq-.06*(1-sq);sy=1-.15*sq+.12*(1-sq);earA+=-.9*Math.sin(Math.PI*u)}

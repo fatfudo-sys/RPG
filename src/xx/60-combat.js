@@ -784,6 +784,7 @@ XX.onPlayerHit = info => {
   if (yf) { try { yiBasic(i, list, any, Y); } catch (e) { XX.logErr('combat.yi', e); } }
   if (any) XX.emit('basicHit', i, list);                // [XX town] combo index of a landed basic swing (dojo drill)
   if (any) { restoreMp(B.gain[i]); HIT.stop = Math.max(HIT.stop, i === 2 ? T.hitStopHeavy : T.hitStop); HIT.shake = Math.max(HIT.shake, i === 2 ? .3 : .16); sfx('hit', i === 2 ? 1 : .8); }
+  XX.emit('playerSwing', { x: P.x, y: P.y, z: P.z, yaw: P.yaw, range: B.range, coneDeg: B.coneDeg, hitAny: any, combo: i });
   return any;                          // false: the engine may still chip rocks
 };
 // [realms STEP 4] 意 on the basic combo (§5.2): stacks per landed hit; the 3rd swing releases 劍氣 (line, pierce) /
