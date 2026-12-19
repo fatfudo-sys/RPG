@@ -1,0 +1,197 @@
+[
+  {
+    "set_id": "set_01",
+    "name": "飛燕遊俠套裝",
+    "realm_stage": "Lv.5–12 後天/先天",
+    "faction_affinity": "jianghu_weapons",
+    "bonus_2pc": "外功物理攻擊 +12%，移動速度 +8%。",
+    "bonus_4pc": "施放近戰突進或暗器時，暴擊率 +15% 並附加流血；與 [weapon] 技能共振 +10%。",
+    "synergy_tags": [
+      "weapon",
+      "mobility"
+    ]
+  },
+  {
+    "set_id": "set_02",
+    "name": "羅漢金剛伏魔套",
+    "realm_stage": "Lv.6–15 先天/宗師",
+    "faction_affinity": "martial_orthodox",
+    "bonus_2pc": "氣血上限 +15%，物理與法術防禦 +14%。",
+    "bonus_4pc": "霸體等級 +1，受擊時反彈 25% 傷害並有 20% 機率觸發短暫護盾。",
+    "synergy_tags": [
+      "orthodox",
+      "defense"
+    ]
+  },
+  {
+    "set_id": "set_03",
+    "name": "鬼影五毒夜行套",
+    "realm_stage": "Lv.10–18 先天/宗師",
+    "faction_affinity": "martial_unorthodox",
+    "bonus_2pc": "身法 +14%，毒屬性與流血傷害 +18%。",
+    "bonus_4pc": "破隱一擊或背刺必定暴擊，並立即為目標疊加 2 層劇毒與破甲。",
+    "synergy_tags": [
+      "stealth_burst",
+      "poison_tag"
+    ]
+  },
+  {
+    "set_id": "set_04",
+    "name": "武道宗師氣海套",
+    "realm_stage": "Lv.16–22 宗師/開脈",
+    "faction_affinity": "jianghu_neigong",
+    "bonus_2pc": "內力／靈力上限 +18%，技能回復效率 +20%。",
+    "bonus_4pc": "完美激發「以武入道」：所有 1–20 級武學於 Lv.21 後獲得額外 +25% 靈力灌注增傷。",
+    "synergy_tags": [
+      "neigong",
+      "martial_origin"
+    ]
+  },
+  {
+    "set_id": "set_05",
+    "name": "青雲御劍行雲套",
+    "realm_stage": "Lv.20–30 煉氣期",
+    "faction_affinity": "sect_sword",
+    "bonus_2pc": "神識 +14%，劍系與飛劍傷害 +15%。",
+    "bonus_4pc": "每次施放近戰或遠程劍訣，自動追加 1 道追蹤小飛劍（65% 法傷）並疊加劍創。",
+    "synergy_tags": [
+      "sword_intent",
+      "armor_pierce"
+    ]
+  },
+  {
+    "set_id": "set_06",
+    "name": "玄清天師符陣套",
+    "realm_stage": "Lv.22–32 煉氣/築基",
+    "faction_affinity": "sect_talisman_array",
+    "bonus_2pc": "法術攻擊 +15%，地面陣法持續時間 +20%。",
+    "bonus_4pc": "所有符籙與法陣範圍 +20%，站立己方陣內冷卻縮減 +15%。",
+    "synergy_tags": [
+      "talisman",
+      "array_zone"
+    ]
+  },
+  {
+    "set_id": "set_07",
+    "name": "五行生生輪轉套",
+    "realm_stage": "Lv.24–35 煉氣/築基",
+    "faction_affinity": "wuxing_gwe",
+    "bonus_2pc": "金木水火土全五行抗性 +20%，最大靈力 +15%。",
+    "bonus_4pc": "觸發五行相生連攜時，下一招法術靈力消耗 -35% 且傷害 +25%。",
+    "synergy_tags": [
+      "wuxing",
+      "sustain_heal"
+    ]
+  },
+  {
+    "set_id": "set_08",
+    "name": "離火玄冰天象套",
+    "realm_stage": "Lv.26–38 煉氣/築基",
+    "faction_affinity": "wuxing_wfle",
+    "bonus_2pc": "火、冰、天雷屬性傷害 +18%。",
+    "bonus_4pc": "敵人身上每有 1 種元素異常，你對其法術暴擊率 +8%（最高 +32%）。",
+    "synergy_tags": [
+      "fire_tag",
+      "ice_tag",
+      "lightning_tag"
+    ]
+  },
+  {
+    "set_id": "set_09",
+    "name": "四聖荒古妖血套",
+    "realm_stage": "Lv.28–40 築基期",
+    "faction_affinity": "sect_yaoxiu",
+    "bonus_2pc": "體魄 +18%，氣血上限 +20%。",
+    "bonus_4pc": "Buff 變身期間全傷害 +28%、近戰吸血 +12%，普攻附帶氣血百分比震盪。",
+    "synergy_tags": [
+      "yaoxiu_blood",
+      "berserk_style"
+    ]
+  },
+  {
+    "set_id": "set_10",
+    "name": "幽冥修羅血海套",
+    "realm_stage": "Lv.30–42 築基/金丹",
+    "faction_affinity": "sect_demon",
+    "bonus_2pc": "魔陰屬性傷害 +18%，所有吸血效果 +15%。",
+    "bonus_4pc": "耗血技能生命消耗減半，溢出治療自動轉為 30% 最大生命的血魔護盾。",
+    "synergy_tags": [
+      "blood_magic",
+      "lifesteal"
+    ]
+  },
+  {
+    "set_id": "set_11",
+    "name": "百草神農丹毒套",
+    "realm_stage": "Lv.30–42 築基/金丹",
+    "faction_affinity": "sect_alchemy_poison",
+    "bonus_2pc": "劇毒、灼燒與蠱蝕傷害 +22%。",
+    "bonus_4pc": "丹毒累積速度降低 30%，且火系攻擊命中中毒敵人時引發大範圍毒爆。",
+    "synergy_tags": [
+      "alchemy_poison",
+      "alchemy_fire"
+    ]
+  },
+  {
+    "set_id": "set_12",
+    "name": "大雷音金剛佛光套",
+    "realm_stage": "Lv.34–46 築基/金丹",
+    "faction_affinity": "sect_buddhist",
+    "bonus_2pc": "全減傷 +12%，佛光與因果業火傷害 +20%。",
+    "bonus_4pc": "免疫心魔與沉默，受擊時 25% 機率釋放慈悲淨化光環震退敵人。",
+    "synergy_tags": [
+      "zen_holy",
+      "defense"
+    ]
+  },
+  {
+    "set_id": "set_13",
+    "name": "白鹿浩然文聖套",
+    "realm_stage": "Lv.34–46 築基/金丹",
+    "faction_affinity": "sect_confucian",
+    "bonus_2pc": "悟性 +18%，冷卻縮減 +10%。",
+    "bonus_4pc": "控制技能持續時間 +30%，對浩然鎮壓目標造成 +25% 額外真傷。",
+    "synergy_tags": [
+      "confucian_qi",
+      "cdr_focus"
+    ]
+  },
+  {
+    "set_id": "set_14",
+    "name": "青蓮萬劍仙尊套",
+    "realm_stage": "Lv.42–50 金丹期",
+    "faction_affinity": "sect_sword",
+    "bonus_2pc": "全劍系技能暴傷 +35%，施法前搖 -20%。",
+    "bonus_4pc": "萬劍歸宗與劍氣技能無視目標 30% 全抗，擊殺或暴擊時自動刷新飛劍齊射。",
+    "synergy_tags": [
+      "sword_intent",
+      "realm_pinnacle"
+    ]
+  },
+  {
+    "set_id": "set_15",
+    "name": "以武入道・破虛套",
+    "realm_stage": "Lv.36–50 築基/金丹",
+    "faction_affinity": "jianghu_neigong",
+    "bonus_2pc": "力量與靈力雙屬性各 +16%。",
+    "bonus_4pc": "外功與法術攻擊互相提供 25% 轉化加成，完美橋接江湖神兵與仙門金丹大道。",
+    "synergy_tags": [
+      "martial_origin",
+      "immortal_core",
+      "realm_pinnacle"
+    ]
+  },
+  {
+    "set_id": "set_16",
+    "name": "九轉混元太初道套",
+    "realm_stage": "Lv.45–50 金丹圓滿",
+    "faction_affinity": "immortal_neidan",
+    "bonus_2pc": "六維全屬性 +12%，四槽位共振羈絆倍率 +25%。",
+    "bonus_4pc": "開大 Buff 期間每秒重置主動技 0.6s 冷卻，並獲得一次「金丹涅槃」免死護盾。",
+    "synergy_tags": [
+      "immortal_core",
+      "wuxing",
+      "realm_pinnacle"
+    ]
+  }
+]

@@ -1,0 +1,399 @@
+[
+  {
+    "preset_id": "bd_lv10_sword_xia",
+    "name": "先天快劍遊俠",
+    "target_level": 10,
+    "realm": "先天境",
+    "playstyle": "高機動近戰突進 + 遠程劍氣壓制，操作流暢爽快",
+    "stat_allocation": {
+      "strength": 35,
+      "agility": 40,
+      "vitality": 15,
+      "spirit": 10,
+      "perception": 0,
+      "comprehension": 0
+    },
+    "equipped_skills": {
+      "melee": "jw_m_02",
+      "ranged": "jw_r_02",
+      "passive": "jn_p_02",
+      "buff": "jn_b_02"
+    },
+    "expected_synergies": [
+      "syn_01",
+      "syn_03"
+    ]
+  },
+  {
+    "preset_id": "bd_lv10_shaolin_tank",
+    "name": "少林金剛伏魔僧",
+    "target_level": 10,
+    "realm": "先天境",
+    "playstyle": "站樁硬扛霸體對拼，兼具範圍震暈與穩健回氣",
+    "stat_allocation": {
+      "vitality": 45,
+      "strength": 35,
+      "comprehension": 10,
+      "spirit": 10,
+      "agility": 0,
+      "perception": 0
+    },
+    "equipped_skills": {
+      "melee": "mo_m_01",
+      "ranged": "mo_r_01",
+      "passive": "mo_p_01",
+      "buff": "mo_b_01"
+    },
+    "expected_synergies": [
+      "syn_04"
+    ]
+  },
+  {
+    "preset_id": "bd_lv14_venom_assassin",
+    "name": "暗夜五毒刺客",
+    "target_level": 14,
+    "realm": "先天境圓滿",
+    "playstyle": "隱身繞背高暴擊破甲，並用淬毒飛鏢持續耗血",
+    "stat_allocation": {
+      "agility": 45,
+      "strength": 30,
+      "perception": 15,
+      "vitality": 10,
+      "spirit": 0,
+      "comprehension": 0
+    },
+    "equipped_skills": {
+      "melee": "mu_m_03",
+      "ranged": "mu_r_03",
+      "passive": "mu_p_02",
+      "buff": "mu_b_02"
+    },
+    "expected_synergies": [
+      "syn_05"
+    ]
+  },
+  {
+    "preset_id": "bd_lv20_martial_grandmaster",
+    "name": "江湖武道大宗師",
+    "target_level": 20,
+    "realm": "武道宗師",
+    "playstyle": "凡塵武道極致，雙修名門剛猛掌劍與無上內功",
+    "stat_allocation": {
+      "strength": 35,
+      "vitality": 30,
+      "agility": 20,
+      "spirit": 10,
+      "comprehension": 5,
+      "perception": 0
+    },
+    "equipped_skills": {
+      "melee": "mo_m_04",
+      "ranged": "jw_r_04",
+      "passive": "jn_p_04",
+      "buff": "mo_b_04"
+    },
+    "expected_synergies": [
+      "syn_03",
+      "syn_04"
+    ]
+  },
+  {
+    "preset_id": "bd_lv20_sword_initiate",
+    "name": "青雲開脈劍修",
+    "target_level": 20,
+    "realm": "武道宗師（踏仙門）",
+    "playstyle": "剛踏入修仙門檻的劍修，以神識御劍疊加劍創",
+    "stat_allocation": {
+      "perception": 35,
+      "agility": 30,
+      "spirit": 25,
+      "vitality": 10,
+      "strength": 0,
+      "comprehension": 0
+    },
+    "equipped_skills": {
+      "melee": "sw_m_02",
+      "ranged": "sw_r_02",
+      "passive": "sw_p_02",
+      "buff": "nd_b_01"
+    },
+    "expected_synergies": [
+      "syn_12",
+      "syn_29"
+    ]
+  },
+  {
+    "preset_id": "bd_lv25_wuxing_fire_wood",
+    "name": "五行焚林尊者",
+    "target_level": 25,
+    "realm": "煉氣中期",
+    "playstyle": "木生火相生連攜，定身纏繞後接離火連環焚燒",
+    "stat_allocation": {
+      "spirit": 45,
+      "perception": 25,
+      "vitality": 15,
+      "comprehension": 15,
+      "strength": 0,
+      "agility": 0
+    },
+    "equipped_skills": {
+      "melee": "wf_m_02",
+      "ranged": "wg_r_02",
+      "passive": "wg_p_02",
+      "buff": "wf_b_02"
+    },
+    "expected_synergies": [
+      "syn_06",
+      "syn_11"
+    ]
+  },
+  {
+    "preset_id": "bd_lv28_talisman_thunder",
+    "name": "天師五雷符陣師",
+    "target_level": 28,
+    "realm": "煉氣後期",
+    "playstyle": "戰場鋪陣感電麻痺，高頻引爆五雷符彈幕",
+    "stat_allocation": {
+      "spirit": 40,
+      "perception": 35,
+      "comprehension": 15,
+      "vitality": 10,
+      "strength": 0,
+      "agility": 0
+    },
+    "equipped_skills": {
+      "melee": "ta_m_03",
+      "ranged": "ta_r_03",
+      "passive": "wf_p_03",
+      "buff": "ta_b_02"
+    },
+    "expected_synergies": [
+      "syn_15"
+    ]
+  },
+  {
+    "preset_id": "bd_lv30_martial_to_immortal",
+    "name": "以武入道・破虛劍罡",
+    "target_level": 30,
+    "realm": "煉氣圓滿",
+    "playstyle": "完美體現「武轉仙」特色：保留宗師兵器招式並以仙門內丹靈力灌注爆發",
+    "stat_allocation": {
+      "strength": 30,
+      "spirit": 30,
+      "agility": 20,
+      "perception": 10,
+      "vitality": 10,
+      "comprehension": 0
+    },
+    "equipped_skills": {
+      "melee": "jw_m_05",
+      "ranged": "sw_r_03",
+      "passive": "jn_p_05",
+      "buff": "nd_b_03"
+    },
+    "expected_synergies": [
+      "syn_02",
+      "syn_13"
+    ]
+  },
+  {
+    "preset_id": "bd_lv34_yaoxiu_beast",
+    "name": "四聖血脈・白虎狂戰",
+    "target_level": 34,
+    "realm": "築基中期",
+    "playstyle": "極致近身狂戰肉搏，越戰越勇、高速撕裂敵陣",
+    "stat_allocation": {
+      "vitality": 40,
+      "strength": 35,
+      "agility": 20,
+      "spirit": 5,
+      "perception": 0,
+      "comprehension": 0
+    },
+    "equipped_skills": {
+      "melee": "yx_m_03",
+      "ranged": "yx_r_03",
+      "passive": "yx_p_03",
+      "buff": "yx_b_03"
+    },
+    "expected_synergies": [
+      "syn_17",
+      "syn_18"
+    ]
+  },
+  {
+    "preset_id": "bd_lv36_blood_demon",
+    "name": "幽冥血海修羅王",
+    "target_level": 36,
+    "realm": "築基中期",
+    "playstyle": "高風險高報酬燃血輸出，以戰養戰極限吸血",
+    "stat_allocation": {
+      "spirit": 35,
+      "vitality": 30,
+      "strength": 20,
+      "agility": 15,
+      "perception": 0,
+      "comprehension": 0
+    },
+    "equipped_skills": {
+      "melee": "dm_m_04",
+      "ranged": "dm_r_03",
+      "passive": "dm_p_03",
+      "buff": "dm_b_03"
+    },
+    "expected_synergies": [
+      "syn_19",
+      "syn_20"
+    ]
+  },
+  {
+    "preset_id": "bd_lv38_alchemy_gu",
+    "name": "百草異火毒爆師",
+    "target_level": 38,
+    "realm": "築基後期",
+    "playstyle": "遠程疊滿劇毒與蠱蝕，再以丹火瞬爆清屏",
+    "stat_allocation": {
+      "spirit": 45,
+      "comprehension": 25,
+      "perception": 20,
+      "vitality": 10,
+      "strength": 0,
+      "agility": 0
+    },
+    "equipped_skills": {
+      "melee": "ap_m_04",
+      "ranged": "ap_r_04",
+      "passive": "ap_p_04",
+      "buff": "ap_b_03"
+    },
+    "expected_synergies": [
+      "syn_24",
+      "syn_25"
+    ]
+  },
+  {
+    "preset_id": "bd_lv42_buddha_demon",
+    "name": "佛魔一念・紅蓮業火",
+    "target_level": 42,
+    "realm": "金丹初期",
+    "playstyle": "大雷音金身與幽冥咒術跨派混搭，業火 DoT 極大化",
+    "stat_allocation": {
+      "vitality": 35,
+      "spirit": 40,
+      "comprehension": 20,
+      "perception": 5,
+      "strength": 0,
+      "agility": 0
+    },
+    "equipped_skills": {
+      "melee": "bd_m_04",
+      "ranged": "dm_r_04",
+      "passive": "bd_p_04",
+      "buff": "bd_b_04"
+    },
+    "expected_synergies": [
+      "syn_21",
+      "syn_22"
+    ]
+  },
+  {
+    "preset_id": "bd_lv45_confucian_sage",
+    "name": "白鹿文聖・言出法隨",
+    "target_level": 45,
+    "realm": "金丹中期",
+    "playstyle": "極致悟性與冷卻縮減，全場定身敕令與文氣重砲",
+    "stat_allocation": {
+      "comprehension": 40,
+      "spirit": 35,
+      "perception": 20,
+      "vitality": 5,
+      "strength": 0,
+      "agility": 0
+    },
+    "equipped_skills": {
+      "melee": "cf_m_04",
+      "ranged": "cf_r_05",
+      "passive": "cf_p_04",
+      "buff": "cf_b_04"
+    },
+    "expected_synergies": [
+      "syn_26"
+    ]
+  },
+  {
+    "preset_id": "bd_lv48_wuxing_gwe_metal",
+    "name": "庚金破滅飛劍陣",
+    "target_level": 48,
+    "realm": "金丹後期",
+    "playstyle": "庚金穿甲專武流，極致暴傷與飛劍穿透打穿高防 BOSS",
+    "stat_allocation": {
+      "spirit": 35,
+      "perception": 35,
+      "agility": 20,
+      "strength": 10,
+      "vitality": 0,
+      "comprehension": 0
+    },
+    "equipped_skills": {
+      "melee": "wg_m_05",
+      "ranged": "sw_r_04",
+      "passive": "wg_p_04",
+      "buff": "nd_b_04"
+    },
+    "expected_synergies": [
+      "syn_13",
+      "syn_29"
+    ]
+  },
+  {
+    "preset_id": "bd_lv50_sword_immortal",
+    "name": "青蓮萬劍・金丹劍仙",
+    "target_level": 50,
+    "realm": "金丹圓滿",
+    "playstyle": "青雲御劍宗終極型態，萬劍歸宗齊射與青蓮劍域主宰全場",
+    "stat_allocation": {
+      "perception": 35,
+      "spirit": 30,
+      "agility": 25,
+      "vitality": 10,
+      "strength": 0,
+      "comprehension": 0
+    },
+    "equipped_skills": {
+      "melee": "sw_m_05",
+      "ranged": "sw_r_05",
+      "passive": "sw_p_05",
+      "buff": "sw_b_05"
+    },
+    "expected_synergies": [
+      "syn_12",
+      "syn_32"
+    ]
+  },
+  {
+    "preset_id": "bd_lv50_wuxing_grand_dao",
+    "name": "五行歸一・混元道尊",
+    "target_level": 50,
+    "realm": "金丹圓滿",
+    "playstyle": "天劫級別純法師配置，五行元素共鳴配九轉金丹法相",
+    "stat_allocation": {
+      "spirit": 40,
+      "perception": 30,
+      "comprehension": 20,
+      "vitality": 10,
+      "strength": 0,
+      "agility": 0
+    },
+    "equipped_skills": {
+      "melee": "wf_m_05",
+      "ranged": "ta_r_05",
+      "passive": "nd_p_05",
+      "buff": "nd_b_05"
+    },
+    "expected_synergies": [
+      "syn_11",
+      "syn_29",
+      "syn_32"
+    ]
+  }
+]

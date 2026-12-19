@@ -1,0 +1,15 @@
+﻿faction_id,code,name,category,novel_archetype,primary_elements,recommended_stats,unlock_level_min,core_mechanic,description
+jianghu_weapons,jw,江湖外功・兵器百解,江湖武學,古龍兵器譜 / 金庸外家功夫,physical,strength|agility|vitality,1,剛猛連擊、兵器架勢切換、流血破甲與豪俠輕功突進；Lv.21 後可靈力灌注化為罡氣兵刃。,凡塵武者的根基，囊括快刀、長劍、霸槍、暗器與梯雲輕身術，招式大開大闔、零門檻上手。
+jianghu_neigong,jn,江湖內功・經脈心法,江湖武學,九陽九陰 / 吸星 / 易筋鍛骨,physical,vitality|spirit|comprehension,1,氣血內力循環、卸力反彈、隔空拳勁與「以武入道」的靈氣轉化樞紐。,專注奇經八脈修煉，兼具續航、護盾與高階無屬性內勁外放，是武者跨越先天並銜接仙途的橋樑。
+martial_orthodox,mo,正統名門・佛道武林,江湖武學,少林金剛 / 武當太極 / 丐幫降龍 / 峨眉清霜,physical|holy_zen|ice,vitality|strength|comprehension,1,剛柔並濟，兼備少林護體霸體、武當太極圓轉卸力與剛猛掌風遠程壓制。,武林泰山北斗諸派精華，前期紮實抗壓、中期控制出色，後期可無縫對接佛宗與劍修體系。
+martial_unorthodox,mu,邪派奇門・毒影刺殺,江湖武學,唐門機關 / 血刀門 / 五毒教 / 錦衣殺手,physical|poison_yin,agility|strength|perception,1,隱匿破隱暴擊、淬毒飛鏢與機關暗器網、流血與劇毒雙重疊層。,行走暗夜的邪道奇門，擅長高速遊走、背刺秒殺與毒傷風箏，在混戰與單挑 BOSS 皆極具威脅。
+wuxing_gwe,wg,五行仙法・金木土,通用仙法,凡人修仙傳基礎五行道法,metal|wood|earth,spirit|vitality|perception,18,庚金銳利穿甲、乙木回春纏繞控場、戊土厚盾重力鎮壓，攻守控三位一體。,修仙界最正統的靈根大道前半篇，以金主殺伐、木主生息、土主厚重，為各類法修打下萬丈高樓。
+wuxing_wfle,wf,五行仙法・水火雷冰,通用仙法,韓立青元神通 / 紫霄神雷 / 玄陰冰焰,fire|water|ice|lightning,spirit|perception|agility,18,極致元素爆發與異常連鎖：離火灼燒、玄冰凍結碎冰、九霄天雷彈跳感電。,主打高速彈道轟炸與大範圍元素天象，配合神識減 CD 可傾瀉毀天滅地的仙法彈幕。
+immortal_neidan,nd,大道內丹・本源心法,通用仙法,道家內丹 / 煉氣築基金丹根本法,holy_zen|metal|fire,spirit|perception|comprehension,15,全屬性根基增幅、靈力潮汐回復、神識鎖敵與金丹虛影領域，所有仙修的萬用中樞。,不偏一門之私的太上大道功法，專精提升修為速度、法術貫通與四槽位連攜倍率。
+sect_sword,sw,青雲御劍宗,仙門七宗,蜀山劍俠 / 誅仙 / 劍來本命飛劍,metal|lightning|physical,perception|agility|spirit,12,疊加「劍創」並消耗劍意觸發飛劍自動齊射、御劍穿梭與萬劍歸宗領域。,一劍破萬法！前期以江湖快劍奠基，築基後分化萬千本命飛劍，兼具極高機動性與單體／群體斬殺線。
+sect_talisman_array,ta,玄清符陣閣,仙門七宗,天師符籙 / 周天星斗大陣 / 奇門遁甲,lightning|fire|earth,spirit|perception|comprehension,15,地面持續法陣、符籙延時引爆、縮地瞬移拉扯與陣眼屬性強化。,一符定乾坤，一陣鎖山河。擅長在俯視角戰場鋪設多層陣圖，讓敵人在控制與天雷火海中寸步難行。
+sect_yaoxiu,yx,萬獸妖修谷,仙門七宗,妖修煉體 / 四聖血脈 / 荒古聖體,physical|fire|lightning,vitality|strength|agility,12,青龍、白虎、朱雀、玄武四聖化形，近身狂暴撕咬配合獸魂衝撞與妖丹狂化。,棄繁就簡、以力證道的狂野體修宗門，血越厚打得越狠，金丹期更可短暫化身太古妖皇真身。
+sect_demon,dm,幽冥血魔殿,仙門七宗,血神經 / 萬魂幡 / 魔道巨擘,poison_yin|fire,spirit|vitality|strength,15,耗血換傷、血契汲取吸血、召喚怨魂鎖敵與天魔解體極限爆發。,「我不入地獄誰入地獄？」以鮮血與神魂為柴薪的禁忌魔道，操作刀尖起舞但擁有全遊戲最強吸血換血能力。
+sect_buddhist,bd,大雷音佛宗,仙門七宗,西遊如來神掌 / 降龍羅漢 / 慈悲金身,holy_zen|physical,vitality|spirit|comprehension,15,丈六金身霸體減傷、佛印大範圍鎮壓、因果業火灼燒與團隊淨化反傷。,外顯怒目金剛、內蘊慈悲佛性，不僅是銅牆鐵壁的近戰堡壘，更能以梵音業火淨化群魔。
+sect_alchemy_poison,ap,百草丹毒谷,仙門七宗,藥老骨靈冷火 / 南疆苗蠱 / 醫毒雙絕,poison_yin|fire|wood,spirit|comprehension|vitality,15,煉丹靈火、疊加劇毒與蠱蝕，以引爆毒層瞬間結算巨額傷害並反哺自身回春。,救人一念、屠城亦一念。融合丹道異火與萬蠱奇術，擅長打持久消耗戰與連環毒爆清場。
+sect_confucian,cf,白鹿儒宗・浩然書院,仙門七宗,儒道至聖 / 大道朝天 / 浩然正氣,holy_zen|earth,comprehension|perception|spirit,15,「言出法隨」敕令、文氣墨筆揮斬、畫地為牢硬控與對魔妖目標高額特攻。,為天地立心，為生民立命。悟性越高威力越強，能以詩詞文印改寫戰場規則，是頂級控制與法師宗門。

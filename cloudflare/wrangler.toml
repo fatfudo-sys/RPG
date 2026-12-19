@@ -1,0 +1,13 @@
+name = "rpg"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+
+[durable_objects]
+bindings = [
+  { name = "WORLD_ROOM", class_name = "WorldRoom" },
+  { name = "PLAYER_RECORD", class_name = "PlayerRecord" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WorldRoom", "PlayerRecord"]

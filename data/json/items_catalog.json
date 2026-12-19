@@ -1,0 +1,1299 @@
+{
+  "total_items": 64,
+  "items": [
+    {
+      "item_id": "it_01",
+      "name": "烈火爆裂符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 10,
+      "rarity": "凡品",
+      "stack_limit": 99,
+      "usable_in_combat": true,
+      "cooldown_sec": 5.0,
+      "effect_summary": "朝目標擲出爆裂符造成 240 點火屬性範圍傷害並附加灼燒。",
+      "effect_params": {
+        "dmg": 240,
+        "element": "fire",
+        "radius_m": 3.0
+      },
+      "sell_price_spirit_stones": 15,
+      "lore_note": "修仙界最廉價的攻擊消耗符，煉氣新手打妖獸利器。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of yellow paper talisman drawn with fierce red exploding fire runes, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【烈火爆裂符】，繪有赤紅爆裂火篆的黃色烈火攻擊符籙；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_02",
+      "name": "初階神行符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 8,
+      "rarity": "凡品",
+      "stack_limit": 99,
+      "usable_in_combat": true,
+      "cooldown_sec": 20.0,
+      "effect_summary": "貼於雙腿後 15 秒內移動速度 +35%。",
+      "effect_params": {
+        "move_speed_pct": 35,
+        "duration_sec": 15
+      },
+      "sell_price_spirit_stones": 18,
+      "lore_note": "逃跑追擊兩相宜的散修必備神符。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of lightweight sky-blue talisman painted with swift wind-wing calligraphy, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【初階神行符】，繪有迅捷神風雙翼篆紋的初階神行符；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_03",
+      "name": "金剛護體靈符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 15,
+      "rarity": "靈品",
+      "stack_limit": 99,
+      "usable_in_combat": true,
+      "cooldown_sec": 25.0,
+      "effect_summary": "生成一個吸收 650 點傷害的金色光罩持續 12 秒。",
+      "effect_params": {
+        "shield_hp": 650,
+        "duration_sec": 12
+      },
+      "sell_price_spirit_stones": 38,
+      "lore_note": "被突襲時瞬間保命的標準護身符籙。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of golden-bordered talisman paper glowing with sturdy square shield sigils, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【金剛護體靈符】，閃爍金甲盾紋的金剛護體靈符；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_04",
+      "name": "寒冰凍結符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 18,
+      "rarity": "靈品",
+      "stack_limit": 99,
+      "usable_in_combat": true,
+      "cooldown_sec": 12.0,
+      "effect_summary": "射出冰寒符箭凍結目標區域 2.0 秒並造成 420 冰傷。",
+      "effect_params": {
+        "dmg": 420,
+        "freeze_sec": 2.0
+      },
+      "sell_price_spirit_stones": 52,
+      "lore_note": "定住高速突臉刺客或妖獸的控場符。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of pale-blue frost-ink talisman covered in sharp ice-crystal runes, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【寒冰凍結符】，寒氣逼人的玄冰符文寒冰凍結符；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_05",
+      "name": "五雷轟頂紫符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 24,
+      "rarity": "玄品",
+      "stack_limit": 50,
+      "usable_in_combat": true,
+      "cooldown_sec": 14.0,
+      "effect_summary": "召下一道紫色神雷轟擊單體並彈跳 2 人，造成 1,100 天雷傷與感電。",
+      "effect_params": {
+        "dmg": 1100,
+        "element": "lightning"
+      },
+      "sell_price_spirit_stones": 120,
+      "lore_note": "對妖魔陰鬼具雙倍破壞力的正宗天師雷符。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of prestigious deep-violet paper talisman stamped with golden thunder master seals, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【五雷轟頂紫符】，紫金尊貴繪有五雷轟頂篆文的五雷紫符；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_06",
+      "name": "千里隨機遁空符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 20,
+      "rarity": "地品",
+      "stack_limit": 20,
+      "usable_in_combat": true,
+      "cooldown_sec": 60.0,
+      "effect_summary": "緊急脫險！瞬移至安全點或強制脫離當前非 BOSS 戰鬥。",
+      "effect_params": {
+        "escape_teleport": true
+      },
+      "sell_price_spirit_stones": 320,
+      "lore_note": "打不過金丹老怪時扯碎即逃的救命符寶。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of shimmering silver-lined spatial void talisman flickering with portal sparks, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【千里隨機遁空符】，閃爍銀色空間裂隙波紋的千里隨機遁空符；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_07",
+      "name": "劍氣符寶（殘頁）",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 28,
+      "rarity": "天品",
+      "stack_limit": 10,
+      "usable_in_combat": true,
+      "cooldown_sec": 45.0,
+      "effect_summary": "激發昔日金丹劍修封存於內的劍意，劈出一道 3,600 傷害貫穿劍氣。",
+      "effect_params": {
+        "dmg": 3600,
+        "element": "metal"
+      },
+      "sell_price_spirit_stones": 950,
+      "lore_note": "消耗型一次大殺器，煉氣期憑此可反殺築基！",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of aged tattered golden talisman-treasure fragment sealing a terrifying cyan sword shadow, warm mystical spirit rim glow, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【劍氣符寶（殘頁）】，封存金丹劍修一縷無匹劍意的殘頁劍氣符寶；溫潤靈光勾邊，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_08",
+      "name": "隱息斂氣符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 16,
+      "rarity": "靈品",
+      "stack_limit": 50,
+      "usable_in_combat": true,
+      "cooldown_sec": 30.0,
+      "effect_summary": "收斂全身境界波動並隱形 12 秒，降低敵方索敵距離 70%。",
+      "effect_params": {
+        "stealth_sec": 12
+      },
+      "sell_price_spirit_stones": 65,
+      "lore_note": "潛入秘境採藥或躲避強敵巡邏必帶。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of smoky grey paper talisman fading softly into misty stealth smoke, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【隱息斂氣符】，散發朦朧隱霧氣息的隱息斂氣潛行符；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_09",
+      "name": "破陣穿界金符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 25,
+      "rarity": "玄品",
+      "stack_limit": 30,
+      "usable_in_combat": true,
+      "cooldown_sec": 15.0,
+      "effect_summary": "直接擊碎敵方護盾與低階封鎖陣法。",
+      "effect_params": {
+        "break_shield": true
+      },
+      "sell_price_spirit_stones": 140,
+      "lore_note": "攻打敵對洞府與破除禁制的萬用工具符。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of sharp golden spear-sigil talisman designed to shatter formation barriers, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【破陣穿界金符】，專門擊碎護盾與封鎖陣法的破陣穿界金符；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_10",
+      "name": "木甲傀儡召請符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 22,
+      "rarity": "玄品",
+      "stack_limit": 20,
+      "usable_in_combat": true,
+      "cooldown_sec": 40.0,
+      "effect_summary": "召喚一具持續 20 秒的曲魂式木甲戰偶協助嘲諷與扛傷。",
+      "effect_params": {
+        "summon_puppet_sec": 20
+      },
+      "sell_price_spirit_stones": 210,
+      "lore_note": "替單人散修分擔 BOSS 壓力的貼心機關符。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of brown talisman rolled beside a miniature articulated wooden combat puppet, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【木甲傀儡召請符】，一旁立著小型木甲機關戰偶的傀儡召請符；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_11",
+      "name": "替身稻草傀儡符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 30,
+      "rarity": "天品",
+      "stack_limit": 5,
+      "usable_in_combat": true,
+      "cooldown_sec": 180.0,
+      "effect_summary": "攜帶於背包即可生效：受到致命傷時替死並將玩家彈至 6 公尺外滿血 30%。",
+      "effect_params": {
+        "auto_substitute_death": true
+      },
+      "sell_price_spirit_stones": 1800,
+      "lore_note": "真正意義上的第二條命，歷代主角背包常備神物。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of hand-woven straw puppet doll wrapped in red protective Daoist paper charm, warm mystical spirit rim glow, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【替身稻草傀儡符】，貼有紅色保命護符的替身稻草傀儡草人符；溫潤靈光勾邊，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_12",
+      "name": "淨化驅邪聖光符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 20,
+      "rarity": "靈品",
+      "stack_limit": 99,
+      "usable_in_combat": true,
+      "cooldown_sec": 10.0,
+      "effect_summary": "瞬間清除自身所有控制與負面狀態。",
+      "effect_params": {
+        "dispel_all": true
+      },
+      "sell_price_spirit_stones": 75,
+      "lore_note": "對抗五毒門與幽冥殿控制技之良方。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of pure radiant white-gold talisman dispersing dark toxic smoke cleanly, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【淨化驅邪聖光符】，散發聖潔白金淨光驅散異常的淨化驅邪符；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_13",
+      "name": "天劫祭煉保護符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 15,
+      "rarity": "地品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "裝備祭煉 (+9 至 +15) 時放入可防止失敗降級或碎裂！",
+      "effect_params": {
+        "upgrade_protect": true
+      },
+      "sell_price_spirit_stones": 450,
+      "lore_note": "強化神兵至 +15 過程中傾家蕩產也要買的保底神符。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of auspicious crimson-gold protective charm preventing weapon shattering at +15, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【天劫祭煉保護符】，裝備祭煉防止失敗降級的天劫祭煉保護符；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_14",
+      "name": "靈光聚寶幸運符",
+      "category": "talisman_consumable",
+      "category_zh": "戰鬥消耗符籙",
+      "required_level": 15,
+      "rarity": "玄品",
+      "stack_limit": 50,
+      "usable_in_combat": true,
+      "cooldown_sec": 0.0,
+      "effect_summary": "使用後 300 秒內打怪掉落極品裝備與天材地寶機率 +30%。",
+      "effect_params": {
+        "drop_luck_pct": 30,
+        "duration_sec": 300
+      },
+      "sell_price_spirit_stones": 260,
+      "lore_note": "刷秘境尾王前必貼一張祈福。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of gleaming golden-coin patterned lucky talisman radiating treasure attraction aura, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【靈光聚寶幸運符】，印有聚寶金紋的靈光聚寶幸運符；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_15",
+      "name": "簡易聚靈打坐陣盤",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 18,
+      "rarity": "靈品",
+      "stack_limit": 10,
+      "usable_in_combat": false,
+      "cooldown_sec": 30.0,
+      "effect_summary": "置於地面形成 4 公尺聚靈圈 60 秒，打坐修為速度 +40%、回藍翻倍。",
+      "effect_params": {
+        "exp_rate_pct": 40,
+        "duration_sec": 60
+      },
+      "sell_price_spirit_stones": 320,
+      "lore_note": "野外臨時開闢修煉點的小型陣器。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of small round jade meditation array disc glowing with gentle spirit gathering rings, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【簡易聚靈打坐陣盤】，置於地面散發聚靈光環的簡易聚靈打坐陣盤；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_16",
+      "name": "迷蹤幻陣盤",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 22,
+      "rarity": "玄品",
+      "stack_limit": 10,
+      "usable_in_combat": true,
+      "cooldown_sec": 45.0,
+      "effect_summary": "佈下直徑 8 公尺迷霧困住外圍小怪並阻擋敵方遠程視線 15 秒。",
+      "effect_params": {
+        "fog_zone_sec": 15
+      },
+      "sell_price_spirit_stones": 480,
+      "lore_note": "臨時掩護撤退或分割戰場的經典奇門陣盤。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of hexagonal misty jade illusion array disc projecting swirling battle fog, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【迷蹤幻陣盤】，展開迷霧分割戰場的六角迷蹤幻陣盤；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_17",
+      "name": "五行顛倒反擊陣盤",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 32,
+      "rarity": "地品",
+      "stack_limit": 5,
+      "usable_in_combat": true,
+      "cooldown_sec": 60.0,
+      "effect_summary": "展開 20 秒防禦大陣，反彈 40% 來自陣外的遠程法術攻擊。",
+      "effect_params": {
+        "reflect_ranged_pct": 40
+      },
+      "sell_price_spirit_stones": 1600,
+      "lore_note": "玄清閣高階弟子鎮守據點之利器。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of five-colored ornate metal array disc spinning counter-clockwise to reflect spells, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【五行顛倒反擊陣盤】，五色流轉反彈遠程法術的五行顛倒反擊陣盤；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_18",
+      "name": "青雲小劍陣旗組（五支）",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 28,
+      "rarity": "地品",
+      "stack_limit": 10,
+      "usable_in_combat": true,
+      "cooldown_sec": 40.0,
+      "effect_summary": "插旗形成劍氣領域 15 秒，自動掃射入陣敵人。",
+      "effect_params": {
+        "sword_turret_sec": 15
+      },
+      "sell_price_spirit_stones": 1250,
+      "lore_note": "非劍修亦能體驗劍陣之威的便捷陣旗套組。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of bundle of five miniature cyan sword-shaped formation flags bound with cord, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【青雲小劍陣旗組（五支）】，五支青玉小劍造型陣旗組成的青雲小劍陣旗組；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_19",
+      "name": "玄門傳送回城令盤",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 5,
+      "rarity": "凡品",
+      "stack_limit": 50,
+      "usable_in_combat": false,
+      "cooldown_sec": 10.0,
+      "effect_summary": "引導 3 秒後傳送回最近主城或安全宗門廣場。",
+      "effect_params": {
+        "return_town": true
+      },
+      "sell_price_spirit_stones": 20,
+      "lore_note": "滿載戰利品回城清包的必備道具。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of sturdy bronze town-return command disc etched with safe-harbor teleport runes, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【玄門傳送回城令盤】，刻有安全傳送城鎮符印的玄門傳送回城令盤；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_20",
+      "name": "定點空間傳送符盤",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 30,
+      "rarity": "天品",
+      "stack_limit": 10,
+      "usable_in_combat": false,
+      "cooldown_sec": 30.0,
+      "effect_summary": "記錄一個野外秘境座標並可直接瞬移往返（可重複使用 3 次）。",
+      "effect_params": {
+        "waypoint_teleport": true
+      },
+      "sell_price_spirit_stones": 2200,
+      "lore_note": "極省跑圖時間的高階空間法器。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of silver spatial coordinate disc holding a glowing starry anchor mark, warm mystical spirit rim glow, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【定點空間傳送符盤】，記錄秘境座標可瞬移往返的定點空間傳送符盤；溫潤靈光勾邊，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_21",
+      "name": "九幽鎖魂困魔陣旗",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 34,
+      "rarity": "地品",
+      "stack_limit": 10,
+      "usable_in_combat": true,
+      "cooldown_sec": 45.0,
+      "effect_summary": "強制將一名精英或 BOSS 鎖在半徑 6 公尺內 8 秒無法遠遁。",
+      "effect_params": {
+        "arena_lock_sec": 8
+      },
+      "sell_price_spirit_stones": 1450,
+      "lore_note": "專門防止高機動 BOSS 脫戰回血的封鎖旗。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of four dark-iron demon-locking array flags radiating crimson arena chains, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【九幽鎖魂困魔陣旗】，四支釋放鎖鏈封鎖 BOSS 退路的九幽困魔陣旗；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_22",
+      "name": "天雷引導避雷陣樁",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 40,
+      "rarity": "天品",
+      "stack_limit": 10,
+      "usable_in_combat": false,
+      "cooldown_sec": 120.0,
+      "effect_summary": "結丹渡劫時插於周圍，吸收前 3 道天劫 45% 雷威！",
+      "effect_params": {
+        "tribulation_absorb_pct": 45
+      },
+      "sell_price_spirit_stones": 3400,
+      "lore_note": "大幅提高金丹突破存活率的外物陣樁。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of set of copper-gold lightning-rod formation stakes grounding violet bolts, warm mystical spirit rim glow, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【天雷引導避雷陣樁】，吸收結丹天劫雷威的紫銅天雷避雷陣樁；溫潤靈光勾邊，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_23",
+      "name": "妖獸引誘靈香盤",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 12,
+      "rarity": "靈品",
+      "stack_limit": 50,
+      "usable_in_combat": false,
+      "cooldown_sec": 10.0,
+      "effect_summary": "吸引周圍怪物主動匯聚並加快刷新速度 120 秒（刷怪練等專用）。",
+      "effect_params": {
+        "mob_spawn_boost": true
+      },
+      "sell_price_spirit_stones": 85,
+      "lore_note": "渴望快速清怪衝等或刷材料時的絕佳道具。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of carved bronze incense plate releasing rich alluring beast-attracting purple smoke, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【妖獸引誘靈香盤】，飄出濃郁誘獸紫煙的妖獸引誘靈香盤；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_24",
+      "name": "宗門護山大陣核心鑰",
+      "category": "array_tool",
+      "category_zh": "隨身陣盤陣旗",
+      "required_level": 45,
+      "rarity": "仙傳",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 300.0,
+      "effect_summary": "在幫派或洞府激活最強結界，免疫金丹以下一切入侵。",
+      "effect_params": {
+        "sanctuary_shield": true
+      },
+      "sell_price_spirit_stones": 8500,
+      "lore_note": "宗門長老方能持有的至高陣法控制鑰匙。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of ornate golden dragon-key controlling an entire sect guardian mountain formation, warm mystical spirit rim glow, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【宗門護山大陣核心鑰】，執掌宗門至高防護結界的護山大陣核心金鑰；溫潤靈光勾邊，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_25",
+      "name": "精鐵淬火石",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 1,
+      "rarity": "凡品",
+      "stack_limit": 999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "裝備 +0 至 +5 強化祭煉必備基礎礦石。",
+      "effect_params": {
+        "upgrade_tier": 1
+      },
+      "sell_price_spirit_stones": 18,
+      "lore_note": "凡間鐵匠與低階器修常用的磨刀淬火石。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of rough sparkling whetstone shard glowing faintly with hot tempering sparks, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【精鐵淬火石】，裝備初階強化必備的精鐵淬火石；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_26",
+      "name": "靈元淬煉砂",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 20,
+      "rarity": "玄品",
+      "stack_limit": 999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "裝備 +6 至 +10 強化祭煉專用靈砂。",
+      "effect_params": {
+        "upgrade_tier": 2
+      },
+      "sell_price_spirit_stones": 95,
+      "lore_note": "篩自靈河河床的細密銀沙，可穩定法寶靈紋。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of glass jar brimming with glowing silver-blue spiritual refinement sand, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【靈元淬煉砂】，玻璃瓶裝盛的閃耀銀藍靈元淬煉細砂；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_27",
+      "name": "天劫補天石",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 38,
+      "rarity": "天品",
+      "stack_limit": 999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "裝備 +11 至 +15 頂級祭煉必備神石，亦可修復損毀法寶。",
+      "effect_params": {
+        "upgrade_tier": 3
+      },
+      "sell_price_spirit_stones": 580,
+      "lore_note": "傳說女媧補天遺落塵世之五彩靈石碎屑。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of radiant five-colored mythic heaven-mending stone shard pulsing with high-tier power, warm mystical spirit rim glow, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【天劫補天石】，五彩斑斕高級祭煉與修寶專用天劫補天石；溫潤靈光勾邊，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_28",
+      "name": "初階青銅藥王爐",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 10,
+      "rarity": "凡品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "隨身攜帶可隨時開爐煉製凡品／靈品丹藥（成功率 +5%）。",
+      "effect_params": {
+        "alchemy_station": 1
+      },
+      "sell_price_spirit_stones": 180,
+      "lore_note": "沈重古樸的三足青銅小鼎，煉丹入門爐具。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of heavy antique three-legged bronze alchemy cauldron etched with flame reliefs, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【初階青銅藥王爐】，三足古樸浮雕火紋的初階青銅藥王煉丹爐；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_29",
+      "name": "地火紫陽玉髓鼎",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 28,
+      "rarity": "地品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "中高級煉丹鼎：煉製玄／地／天品丹藥成功率 +15%，丹紋機率 +10%。",
+      "effect_params": {
+        "alchemy_station": 2
+      },
+      "sell_price_spirit_stones": 2400,
+      "lore_note": "以炎晶與靈玉雕就，自帶控溫聚火陣法。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of ornate purple-jade and red-copper dragon alchemy furnace glowing with steady earth fire, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【地火紫陽玉髓鼎】，紫玉炎晶雕琢的中高階地火紫陽玉髓丹鼎；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_30",
+      "name": "九龍神農混沌仙鼎",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 45,
+      "rarity": "仙傳",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "最高階煉丹鼎：全丹藥煉成率 +30%，極高機率產出「丹紋仙品」神丹！",
+      "effect_params": {
+        "alchemy_station": 3
+      },
+      "sell_price_spirit_stones": 11000,
+      "lore_note": "丹聖級存在夢寐以求之傳說級煉丹神鼎。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of magnificent legendary nine-dragon chaotic golden alchemy cauldron hovering serenely, warm mystical spirit rim glow, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【九龍神農混沌仙鼎】，九龍盤繞鼎耳散發仙光的神農混沌煉丹仙鼎；溫潤靈光勾邊，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_31",
+      "name": "赤磷朱砂靈墨",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 12,
+      "rarity": "靈品",
+      "stack_limit": 999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "繪製各類戰鬥符籙與縫製法衣符紋必用耗材。",
+      "effect_params": {
+        "craft_ink": true
+      },
+      "sell_price_spirit_stones": 22,
+      "lore_note": "妖血混合天然丹砂磨製而成的靈性紅墨。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of stone inkwell filled with glowing vermilion cinnabar spirit ink, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【赤磷朱砂靈墨】，石硯內盛滿流光赤紅的赤磷朱砂靈墨；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_32",
+      "name": "萬年靈脈妖獸皮紙",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 15,
+      "rarity": "靈品",
+      "stack_limit": 999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "承載高階天雷符與劍氣符寶的特製符紙。",
+      "effect_params": {
+        "craft_paper": true
+      },
+      "sell_price_spirit_stones": 28,
+      "lore_note": "普通黃紙無法承受靈力，必用靈獸柔皮製紙。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of neatly stacked blank golden-yellow monster-hide talisman paper sheets, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【萬年靈脈妖獸皮紙】，整齊疊放承受高階靈力的萬年靈脈妖獸皮符紙；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_33",
+      "name": "無根天火木炭",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 18,
+      "rarity": "玄品",
+      "stack_limit": 999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "煉器與煉丹提供穩定高溫爐火的優質燃料。",
+      "effect_params": {
+        "craft_fuel": true
+      },
+      "sell_price_spirit_stones": 45,
+      "lore_note": "火靈木燒製，無煙無灰且火力持久。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of pile of glowing ember-red smokeless fire-spirit charcoal pieces, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【無根天火木炭】，燃燒無煙火力持久的無根天火木炭；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_34",
+      "name": "洗鍊重鑄靈晶",
+      "category": "crafting_material",
+      "category_zh": "煉丹煉器輔材",
+      "required_level": 25,
+      "rarity": "地品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "可隨機重置一件裝備上的 40 種前綴／後綴詞條數值！",
+      "effect_params": {
+        "reroll_affixes": true
+      },
+      "sell_price_spirit_stones": 420,
+      "lore_note": "ARPG 刷裝畢業詞條不可或缺的洗裝備神器。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of prismatic multifaceted crystal rerolling glowing equipment affix runes, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【洗鍊重鑄靈晶】，多面稜鏡閃爍洗鍊裝備詞條的洗鍊重鑄靈晶；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_35",
+      "name": "粗布江湖行囊",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 1,
+      "rarity": "凡品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "擴充 8 格隨身背包格子。",
+      "effect_params": {
+        "bag_slots": 8
+      },
+      "sell_price_spirit_stones": 25,
+      "lore_note": "初入江湖時背在肩上的防雨布包。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of simple sturdy hemp-cloth adventurer shoulder pouch tied with leather straps, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【粗布江湖行囊】，粗布縫製耐磨實用的江湖行囊背包；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_36",
+      "name": "百寶乾坤布袋",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 15,
+      "rarity": "靈品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "煉氣初期常用的低階儲物袋，提供 18 格空間。",
+      "effect_params": {
+        "bag_slots": 18
+      },
+      "sell_price_spirit_stones": 220,
+      "lore_note": "布袋雖小，內裡卻有半間屋子大小。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of ornate gold-trimmed blue silk Qiankun spatial storage pouch, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【百寶乾坤布袋】，藍緞金邊紋飾擴容空間的百寶乾坤布袋；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_37",
+      "name": "傳功悟道白玉簡",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 10,
+      "rarity": "玄品",
+      "stack_limit": 50,
+      "usable_in_combat": false,
+      "cooldown_sec": 5.0,
+      "effect_summary": "閱讀後立即獲得 1 點自由技能點（限使用 5 次）。",
+      "effect_params": {
+        "skill_point_gain": 1
+      },
+      "sell_price_spirit_stones": 1200,
+      "lore_note": "前輩高人神識刻錄修煉心得的玉片。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of smooth glowing white jade inheritance slip radiating floating golden skill glyphs, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【傳功悟道白玉簡】，神識刻錄修煉心得的傳功悟道白玉簡；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_38",
+      "name": "武林秘籍殘頁",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 5,
+      "rarity": "靈品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "集齊一定數量可在門派藏經閣兌換高階技能書或升階素材。",
+      "effect_params": {
+        "exchange_token": "skill"
+      },
+      "sell_price_spirit_stones": 60,
+      "lore_note": "泛黃殘破的線裝古頁，藏著失傳絕學線索。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of weathered ancient martial arts manual pages torn from a forgotten scroll, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【武林秘籍殘頁】，泛黃殘破寫有古拳劍圖譜的武林秘籍殘頁；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_39",
+      "name": "無名劍修悟劍蒲團",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 20,
+      "rarity": "地品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 10.0,
+      "effect_summary": "打坐時置於身下，神識與修為獲取速率額外 +25%。",
+      "effect_params": {
+        "meditate_bonus_pct": 25
+      },
+      "sell_price_spirit_stones": 1500,
+      "lore_note": "青雲劍尊曾坐過百年的古藤編蒲團，餘韻猶存。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of aged woven rattan meditation cushion surrounded by faint sword-intent ripples, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【無名劍修悟劍蒲團】，散發微弱劍意餘韻的古藤悟劍蒲團；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_40",
+      "name": "四階靈獸口糧靈丸",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 15,
+      "rarity": "靈品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 5.0,
+      "effect_summary": "餵食伴隨靈獸或坐騎，加速其忠誠與協戰冷卻回復。",
+      "effect_params": {
+        "pet_food": true
+      },
+      "sell_price_spirit_stones": 35,
+      "lore_note": "妖血混合靈穀製成的小肉丸。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of bowl of round reddish-brown spirit beast meat-and-grain feeding pellets, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【四階靈獸口糧靈丸】，蘊含靈氣與妖血的圓潤四階靈獸口糧靈丸；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_41",
+      "name": "古修士洞府尋寶圖",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 20,
+      "rarity": "地品",
+      "stack_limit": 10,
+      "usable_in_combat": false,
+      "cooldown_sec": 5.0,
+      "effect_summary": "標記一處隱藏遺跡座標，前往挖掘必定產出天材地寶或玄品法寶。",
+      "effect_params": {
+        "treasure_map": true
+      },
+      "sell_price_spirit_stones": 900,
+      "lore_note": "羊皮卷上繪有詭秘山川走勢與禁制缺口。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of aged parchment treasure map marked with a glowing red X over mystic mountains, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【古修士洞府尋寶圖】，繪有古修士洞府山川與禁制記號的羊皮尋寶圖；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_42",
+      "name": "定風波玄晶避塵珠",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 25,
+      "rarity": "玄品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "置於背包即自動驅散沼澤毒霧視野模糊與風沙減速。",
+      "effect_params": {
+        "env_immunity": true
+      },
+      "sell_price_spirit_stones": 650,
+      "lore_note": "極大改善探索惡劣秘境地形手感的貼心小法器。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of crystalline translucent wind-and-dust repelling pearl keeping toxic mist away, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【定風波玄晶避塵珠】，透明無瑕自動吹散瘴氣風沙的定風波避塵珠；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_43",
+      "name": "磨劍淬鋒磨刀石",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 5,
+      "rarity": "凡品",
+      "stack_limit": 50,
+      "usable_in_combat": true,
+      "cooldown_sec": 30.0,
+      "effect_summary": "暫時磨亮武器 180 秒內外功物理攻擊 +10%。",
+      "effect_params": {
+        "phys_atk_pct": 10,
+        "duration_sec": 180
+      },
+      "sell_price_spirit_stones": 28,
+      "lore_note": "刀客劍俠開戰前習慣性的動作。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of fine grey rectangular blade sharpening stone dripping oil sheen, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【磨劍淬鋒磨刀石】，磨亮武器臨時提升外攻的磨劍淬鋒石；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_44",
+      "name": "安神靜氣紫檀線香",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 15,
+      "rarity": "靈品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 15.0,
+      "effect_summary": "點燃後消除負面心魔狀態，並略微降低丹毒累積。",
+      "effect_params": {
+        "clear_heart_demon": true
+      },
+      "sell_price_spirit_stones": 45,
+      "lore_note": "書院與佛宗打坐閉關時常燃的名貴線香。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of bundle of fragrant purple sandalwood incense sticks trailing calm white smoke, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【安神靜氣紫檀線香】，點燃飄出寧靜白煙驅散心魔的紫檀線香；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_45",
+      "name": "仙門百草圖鑑玉冊",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 10,
+      "rarity": "靈品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "攜帶時採集草藥與礦石暴擊雙倍產出機率 +20%。",
+      "effect_params": {
+        "gather_double_pct": 20
+      },
+      "sell_price_spirit_stones": 450,
+      "lore_note": "詳載九州五域萬千奇花異石辨識之法。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of bound green jade-tablet herbal encyclopedia illustrated with glowing herbs, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【仙門百草圖鑑玉冊】，詳載九州奇花異石的仙門百草圖鑑玉冊；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_46",
+      "name": "化形易容千面紗",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 18,
+      "rarity": "玄品",
+      "stack_limit": 5,
+      "usable_in_combat": true,
+      "cooldown_sec": 60.0,
+      "effect_summary": "改變外貌與幫派敵對識別標記 180 秒，自由進出對立門派坊市。",
+      "effect_params": {
+        "disguise_sec": 180
+      },
+      "sell_price_spirit_stones": 600,
+      "lore_note": "魔修偷逛正道拍賣會的必備偽裝神器。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of gossamer translucent silk face veil shifting softly between illusory features, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【化形易容千面紗】，變幻莫測掩飾面容與氣息的化形易容千面紗；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_47",
+      "name": "千里傳音靈玉符",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 10,
+      "rarity": "凡品",
+      "stack_limit": 99,
+      "usable_in_combat": true,
+      "cooldown_sec": 5.0,
+      "effect_summary": "召喚 NPC 商隊或隊友快速支援／遠端交易賣垃圾清空背包。",
+      "effect_params": {
+        "remote_merchant": true
+      },
+      "sell_price_spirit_stones": 50,
+      "lore_note": "刷深層地城滿包時的極品生活便利道具。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of flashing white-jade voice-transmission talisman summoning remote merchant caravan, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【千里傳音靈玉符】，閃耀光紋的千里傳音召喚商隊靈玉符；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_48",
+      "name": "造化雙修合歡玉佩",
+      "category": "utility_scroll",
+      "category_zh": "秘籍雜物儲物",
+      "required_level": 22,
+      "rarity": "地品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "組隊或道侶共修時雙方修為獲取 +25% 並共享部分 Buff。",
+      "effect_params": {
+        "party_exp_pct": 25
+      },
+      "sell_price_spirit_stones": 1800,
+      "lore_note": "印有比翼雙飛紋的粉玉，在仙俠情緣劇本中極為珍貴。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of delicate rose-pink twin-mandarin-duck jade pendant glowing with harmonious dual qi, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【造化雙修合歡玉佩】，刻有比翼雙飛紋的造化雙修合歡粉玉佩；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_49",
+      "name": "江湖碎銀錠",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 1,
+      "rarity": "凡品",
+      "stack_limit": 999999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "Lv.1–20 凡塵武林城鎮通用貨幣，購買酒水草藥與凡鐵兵器。",
+      "effect_params": {
+        "currency": "silver"
+      },
+      "sell_price_spirit_stones": 1,
+      "lore_note": "沉甸甸的白銀塊，世俗富貴象徵。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of pile of heavy gleaming boat-shaped silver ingots for mortal martial trade, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【江湖碎銀錠】，沉甸甸的白銀元寶碎銀錠江湖通貨；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_50",
+      "name": "下品靈石",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 15,
+      "rarity": "凡品",
+      "stack_limit": 999999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "修仙界硬通貨基礎單位！亦可直接吸收微量靈力回藍。",
+      "effect_params": {
+        "currency": "spirit_stone",
+        "value": 1
+      },
+      "sell_price_spirit_stones": 1,
+      "lore_note": "蘊含一絲天地靈氣的灰白透明晶石。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of clusters of pale translucent grey-white low-grade spirit stones, warm mystical spirit rim glow, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【下品靈石】，蘊含微薄天地靈氣的灰白透明下品靈石；溫潤靈光勾邊，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_51",
+      "name": "中品靈石",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 25,
+      "rarity": "靈品",
+      "stack_limit": 99999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "等同 100 顆下品靈石，築基修士日常交易與驅動中型法陣用。",
+      "effect_params": {
+        "currency": "spirit_stone_mid",
+        "value": 100
+      },
+      "sell_price_spirit_stones": 100,
+      "lore_note": "靈氣濃郁十倍的碧綠晶石。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of luminous vibrant emerald-green mid-grade spirit stone crystals, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【中品靈石】，靈氣濃郁十倍的碧綠晶瑩中品靈石；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_52",
+      "name": "上品靈石",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 35,
+      "rarity": "地品",
+      "stack_limit": 9999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "等同 10,000 顆下品靈石，高階拍賣會結算與大型傳送陣能源。",
+      "effect_params": {
+        "currency": "spirit_stone_high",
+        "value": 10000
+      },
+      "sell_price_spirit_stones": 10000,
+      "lore_note": "散發耀眼純淨光芒的無瑕仙石。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of brilliant spotless azure-gold high-grade spirit stone crystals radiating pure aura, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【上品靈石】，散發耀眼純淨光芒的無瑕上品靈石；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_53",
+      "name": "極品靈石",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 45,
+      "rarity": "仙傳",
+      "stack_limit": 999,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "蘊含天地法則微粒，不僅是頂級貨幣，更是金丹圓滿突破與仙器充能之源！",
+      "effect_params": {
+        "currency": "spirit_stone_top",
+        "value": 100000
+      },
+      "sell_price_spirit_stones": 100000,
+      "lore_note": "已接近靈脈結晶核心，萬金難求。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of transcendent rainbow-halo top-grade spirit crystal housing visible law specks, warm mystical spirit rim glow, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【極品靈石】，流淌天地法則微粒的絕世極品靈石；溫潤靈光勾邊，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_54",
+      "name": "武林盟英雄帖",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 5,
+      "rarity": "靈品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "兌換江湖正道名門武學與神兵圖紙的聲望憑證。",
+      "effect_params": {
+        "faction_token": "martial_orthodox"
+      },
+      "sell_price_spirit_stones": 50,
+      "lore_note": "金漆紅帖，見帖如見盟主令。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of gilded crimson invitation scroll stamped with the Martial Alliance Chief seal, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【武林盟英雄帖】，金漆紅帖印有武林盟主大印的英雄帖；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_55",
+      "name": "暗夜懸賞血殺令",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 8,
+      "rarity": "靈品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "於黑市換取邪派奇門毒功與暗器機簧的憑證。",
+      "effect_params": {
+        "faction_token": "martial_unorthodox"
+      },
+      "sell_price_spirit_stones": 55,
+      "lore_note": "刻著血色骷髏的玄鐵殺令。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of heavy dark-iron bounty token engraved with a crimson assassin skull, warm mystical spirit rim glow, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【暗夜懸賞血殺令】，刻著血色骷髏的玄鐵暗夜懸賞血殺令；溫潤靈光勾邊，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_56",
+      "name": "青雲劍宗內門劍令",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 20,
+      "rarity": "玄品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "進入青雲劍塚與兌換本命飛劍胚胎的宗門貢獻令牌。",
+      "effect_params": {
+        "faction_token": "sect_sword"
+      },
+      "sell_price_spirit_stones": 180,
+      "lore_note": "青玉小劍造型令牌，刻有持令者神識印記。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of cyan jade miniature sword sect token etched with Qingyun inner-disciple mark, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【青雲劍宗內門劍令】，青玉小劍造型青雲劍宗內門劍令；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_57",
+      "name": "玄清天師道籙牌",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 20,
+      "rarity": "玄品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "兌換高級符紙圖譜與古陣法盤的玄清閣信物。",
+      "effect_params": {
+        "faction_token": "sect_talisman_array"
+      },
+      "sell_price_spirit_stones": 180,
+      "lore_note": "雕有八卦雷紋的紫銅腰牌。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of purple-bronze octagonal waist plaque engraved with Xuanqing thunder trigrams, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【玄清天師道籙牌】，雕有八卦雷紋的紫銅玄清天師道籙牌；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_58",
+      "name": "萬獸谷妖王血牙令",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 20,
+      "rarity": "玄品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "兌換四聖體修功法與高級妖核的萬獸谷信物。",
+      "effect_params": {
+        "faction_token": "sect_yaoxiu"
+      },
+      "sell_price_spirit_stones": 180,
+      "lore_note": "以四階虎牙穿繩製成的野性令牌。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of savage beast-fang necklace token bound in crimson cord for Yaoxiu sect, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【萬獸谷妖王血牙令】，四階虎牙穿繩而成的萬獸谷妖王血牙令；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_59",
+      "name": "幽冥血魔令",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 20,
+      "rarity": "玄品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "開啟血海禁地與購買禁忌魔功的通行血牌。",
+      "effect_params": {
+        "faction_token": "sect_demon"
+      },
+      "sell_price_spirit_stones": 180,
+      "lore_note": "觸手陰寒刺骨的血玉鬼牌。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of chilling blood-jade ghostly plaque radiating sinister Blood Demon Sect aura, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【幽冥血魔令】，觸手陰寒的幽冥血魔殿血玉通行鬼牌；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_60",
+      "name": "大雷音寺院度牒",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 20,
+      "rarity": "玄品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "佛宗弟子領取舍利資源與經卷的憑證。",
+      "effect_params": {
+        "faction_token": "sect_buddhist"
+      },
+      "sell_price_spirit_stones": 180,
+      "lore_note": "織金錦緞製成的神聖佛門文書。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of gold-woven brocade Buddhist temple ordination certificate scroll, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【大雷音寺院度牒】，織金錦緞製成的大雷音寺院神聖度牒；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_61",
+      "name": "百草谷藥王青玉牌",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 20,
+      "rarity": "玄品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "以低價購買稀有丹方與藥鼎的丹道信物。",
+      "effect_params": {
+        "faction_token": "sect_alchemy_poison"
+      },
+      "sell_price_spirit_stones": 180,
+      "lore_note": "透出淡淡藥香的翡翠牌。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of fragrant emerald jade medicine plaque inscribed with Alchemy Valley crest, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【百草谷藥王青玉牌】，透出淡淡藥香的百草谷藥王青玉牌；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_62",
+      "name": "白鹿書院文林玉牒",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 20,
+      "rarity": "玄品",
+      "stack_limit": 99,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "進入浩然藏書閣借閱聖賢殘頁的文人信物。",
+      "effect_params": {
+        "faction_token": "sect_confucian"
+      },
+      "sell_price_spirit_stones": 180,
+      "lore_note": "正面繪白鹿、背面書院訓誡之象牙玉牌。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of elegant ivory scholar plaque embossed with a running white deer, warm mystical spirit rim glow, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【白鹿書院文林玉牒】，正面繪有白鹿奔馳的白鹿書院文林玉牒；溫潤靈光勾邊，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_63",
+      "name": "七宗昇仙大比推薦令",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 19,
+      "rarity": "地品",
+      "stack_limit": 1,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "Lv.20 從江湖武者拜入七大仙門的關鍵入門推薦令！",
+      "effect_params": {
+        "ascension_ticket": true
+      },
+      "sell_price_spirit_stones": 1000,
+      "lore_note": "十年一度仙凡交界大會之珍貴資格令。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of prestigious golden immortal-ascension tournament invitation token glowing brightly, warm mystical spirit rim glow, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【七宗昇仙大比推薦令】，仙凡交界昇仙大比之璀璨金色推薦令；溫潤靈光勾邊，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "it_64",
+      "name": "太古金丹秘境通行鑰",
+      "category": "currency_token",
+      "category_zh": "貨幣靈石憑證",
+      "required_level": 40,
+      "rarity": "仙傳",
+      "stack_limit": 5,
+      "usable_in_combat": false,
+      "cooldown_sec": 0.0,
+      "effect_summary": "開啟終局 Lv.45–50 混沌古府與仙傳套裝掉落副本的鑰匙。",
+      "effect_params": {
+        "endgame_dungeon_key": true
+      },
+      "sell_price_spirit_stones": 4500,
+      "lore_note": "刻有上古仙文「太初」二字的殘缺金鑰。",
+      "visual_prompt_en": "Square RPG inventory item icon, isolated cleanly centered object of ancient partially fractured golden key inscribed with primordial Taichu runes, warm mystical spirit rim glow, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形修仙物品圖示【太古金丹秘境通行鑰】，刻有太初仙文的殘缺太古金丹秘境通行金鑰；溫潤靈光勾邊，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    }
+  ]
+}

@@ -1,0 +1,3364 @@
+{
+  "metadata": {
+    "world_id": "qingzhou",
+    "chapter_id": "ch2",
+    "title": "九州修仙大陸・青州篇",
+    "version": "1.1.0",
+    "created_at": "2026-12-19",
+    "design_doc": "docs/STORY_CH2.md",
+    "map_architecture": "dual_layer_ink_map_plus_3d_realm_templates",
+    "tier_convention": "1=最高（一等大宗），2=中階（二等上宗），3=最低（三等下宗）",
+    "notes": "Phase 1 complete data: 9 provinces, 14 sects with Yunmeng CMF reskin blueprint, 16 detailed nodes, travel routes, 6 3D biome templates, 6 capturable spirit beasts, and 18 new Qingzhou monsters reusing existing 3D models.",
+    "updated_at": "2026-12-19"
+  },
+  "nine_provinces": [
+    {
+      "province_id": "zhongzhou",
+      "name": "中州",
+      "group": "上三州",
+      "vein_rank": "靈脈源心",
+      "aura_span": [
+        6,
+        8
+      ],
+      "playable": false,
+      "unlock_hint": "第三章以後（金丹／元嬰篇）",
+      "summary": "九州中央祖脈所在，化神老祖與古修聖地雲集，萬宗朝宗之處。"
+    },
+    {
+      "province_id": "yunzhou",
+      "name": "雲州",
+      "group": "上三州",
+      "vein_rank": "上等仙脈",
+      "aura_span": [
+        5.5,
+        6.5
+      ],
+      "playable": false,
+      "unlock_hint": "後續章節開放",
+      "summary": "浮空仙島與太虛雲宮林立，擅長遁術與雲霄劍陣。"
+    },
+    {
+      "province_id": "xuanzhou",
+      "name": "玄州",
+      "group": "上三州",
+      "vein_rank": "上等仙脈",
+      "aura_span": [
+        5,
+        6
+      ],
+      "playable": false,
+      "unlock_hint": "後續章節開放",
+      "summary": "上古道門與天機推演之鄉，陣道與符籙傳承最盛。"
+    },
+    {
+      "province_id": "lizhou",
+      "name": "離州",
+      "group": "中三州",
+      "vein_rank": "中上靈脈",
+      "aura_span": [
+        3.5,
+        4.5
+      ],
+      "playable": false,
+      "unlock_hint": "後續章節開放",
+      "summary": "地火炎脈綿延，丹宗與煉器豪門聚集。"
+    },
+    {
+      "province_id": "kunzhou",
+      "name": "坤州",
+      "group": "中三州",
+      "vein_rank": "中上靈脈",
+      "aura_span": [
+        3.2,
+        4.2
+      ],
+      "playable": false,
+      "unlock_hint": "後續章節開放",
+      "summary": "厚土山嶽廣袤，體修、礦脈與凡俗王朝興盛。"
+    },
+    {
+      "province_id": "cangzhou",
+      "name": "滄州",
+      "group": "中三州",
+      "vein_rank": "中上靈脈",
+      "aura_span": [
+        3,
+        4
+      ],
+      "playable": false,
+      "unlock_hint": "後續章節開放",
+      "summary": "萬里靈河與澤國相連，水修與商盟帆船穿梭不息。"
+    },
+    {
+      "province_id": "qingzhou",
+      "name": "青州",
+      "group": "中下游",
+      "vein_rank": "中下游靈脈（西高東低・下游雲夢）",
+      "aura_span": [
+        0.4,
+        5.5
+      ],
+      "playable": true,
+      "unlock_hint": "第二章主舞台（完成第一章第 30 回後出山開啟）",
+      "summary": "東臨歸墟東海，西接紫雲主脈；雲夢宗位於青州最東側靈脈下游，資源匱乏，須憑傳送陣與飛舟西進爭鋒。"
+    },
+    {
+      "province_id": "youzhou",
+      "name": "幽州",
+      "group": "邊荒二州",
+      "vein_rank": "煞氣陰脈",
+      "aura_span": [
+        1.5,
+        2.5
+      ],
+      "playable": false,
+      "unlock_hint": "後續章節開放",
+      "summary": "終年黑霧籠罩，幽冥血魔殿總壇疑似盤踞於此，為尋親終局線索之地。"
+    },
+    {
+      "province_id": "huangzhou",
+      "name": "荒州",
+      "group": "邊荒二州",
+      "vein_rank": "荒古蠻脈",
+      "aura_span": [
+        1,
+        2
+      ],
+      "playable": false,
+      "unlock_hint": "後續章節開放",
+      "summary": "太古妖獸橫行，人跡罕至，藏有無數古修遺府與蠻荒獸血。"
+    }
+  ],
+  "barrier_and_travel": {
+    "protective_barrier": {
+      "barrier_id": "yunmeng_guard_array",
+      "name": "雲夢護山大陣",
+      "covers_zones": [
+        "town",
+        "sect"
+      ],
+      "boundary_radius_m": 360,
+      "default_state": "sealed",
+      "allow_free_walk_exit": false,
+      "pass_items": [
+        "q_core_token",
+        "q2_exit_pass"
+      ],
+      "master_key_item": "it_24",
+      "block_toast": "護山大陣常年封鎖，凡人與尋常弟子不得進出，須持親傳玉令經傳送陣或飛舟離山。",
+      "lore": "上古雲夢先祖布下的護宗大陣，連煙雨鎮一併籠罩在靈霧結界之內，數百年來抵禦外界妖獸與邪修侵擾，但也使領地與青州腹地隔絕。"
+    },
+    "teleport_array": {
+      "array_id": "yunmeng_teleport_pad",
+      "name": "雲夢傳送陣",
+      "site_anchor": "terrace",
+      "pos": [
+        -34,
+        40,
+        4
+      ],
+      "unlock_quest": "ch2_01",
+      "required_items": [
+        "q_core_token",
+        "q2_exit_pass"
+      ],
+      "activation_item": "q2_array_stone",
+      "cost_item": "it_50",
+      "cost_by_vein_tier": {
+        "downstream": 15,
+        "midstream": 30,
+        "upstream": 50
+      },
+      "rule": "僅能瞬移至已探索並點亮陣眼的青州據點、坊市或友好宗門；對立勢力陣眼需先破陣吞併後方可使用。"
+    },
+    "flying_boat": {
+      "boat_id": "yunmeng_sky_boat",
+      "name": "雲海飛舟台",
+      "site_anchor": "terrace",
+      "pos": [
+        32,
+        40,
+        -32
+      ],
+      "steward_npc": "stewardShen",
+      "unlock_quest": "ch2_01",
+      "required_items": [
+        "q2_exit_pass"
+      ],
+      "rule": "可穿過護山大陣自由飛往青州大地圖任何節點（含未探索荒野、洞府、湖海與敵宗資源點）；飛行期間可能觸發宗門遭遇戰或空中機緣。",
+      "upgrades": [
+        {
+          "tier": 1,
+          "name": "青木靈舟",
+          "speed_mult": 1,
+          "ambush_avoid_pct": 0,
+          "cost_stones": 0,
+          "cost_items": []
+        },
+        {
+          "tier": 2,
+          "name": "鎏金穿雲舟",
+          "speed_mult": 1.5,
+          "ambush_avoid_pct": 25,
+          "cost_stones": 300,
+          "cost_items": [
+            {
+              "item_id": "q2_boat_core",
+              "qty": 1
+            },
+            {
+              "item_id": "tr_20",
+              "qty": 3
+            }
+          ]
+        },
+        {
+          "tier": 3,
+          "name": "紫霄破陣戰舟",
+          "speed_mult": 2.2,
+          "ambush_avoid_pct": 50,
+          "siege_bonus_pct": 20,
+          "cost_stones": 800,
+          "cost_items": [
+            {
+              "item_id": "tr_23",
+              "qty": 2
+            },
+            {
+              "item_id": "tr_25",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "spirit_vein_system": {
+    "realm_hook": "XX.realm.setAuraOverride(mult, veinName)",
+    "formulas": {
+      "cultivation_speed_mult": "node_aura_mult + (node_id === 'qz_yunmeng' ? min(2.0, annexed_vein_count * 0.2) : 0)",
+      "mana_regen_bonus_pct": "clamp(round((effective_aura - 1.0) * 20), -20, 100)",
+      "t5_breakthrough_bonus_pct": "effective_aura >= 5.0 ? 12 : effective_aura >= 4.0 ? 8 : effective_aura >= 3.0 ? 5 : 0"
+    },
+    "local_yunmeng_overrides": {
+      "town": {
+        "name": "煙雨鎮・靈脈末梢",
+        "aura_mult": 0.4
+      },
+      "sect": {
+        "name": "雲夢宗・下游靈脈",
+        "aura_mult": 0.8
+      },
+      "wash_pool": {
+        "name": "洗靈池・聚靈陣眼",
+        "aura_mult": 1.5
+      }
+    },
+    "sect_feedback_rule": {
+      "per_annexed_vein_bonus": 0.2,
+      "max_bonus": 2,
+      "lore": "每成功吞併一條敵對靈脈，便以引靈陣導流一成靈氣反哺雲夢仙山，逐步改善下游靈氣貧瘠的困境。"
+    },
+    "vein_tiers": [
+      {
+        "tier_id": "downstream",
+        "name": "靈脈下游",
+        "aura_range": [
+          0.4,
+          2.2
+        ],
+        "target_realm": "凡人 → 煉氣圓滿"
+      },
+      {
+        "tier_id": "midstream",
+        "name": "靈脈中游",
+        "aura_range": [
+          2.5,
+          3.8
+        ],
+        "target_realm": "煉氣圓滿 → 築基中期"
+      },
+      {
+        "tier_id": "upstream",
+        "name": "靈脈上游",
+        "aura_range": [
+          4.5,
+          5.5
+        ],
+        "target_realm": "築基後期 → 半步結丹"
+      }
+    ]
+  },
+  "biome_3d_templates": [
+    {
+      "template_id": "tpl_forest",
+      "name": "靈森密林",
+      "terrain_profile": "rolling_grove",
+      "water_level": -4,
+      "fog_tint": "#c7d8c2",
+      "sky_tod": 10.5,
+      "props": [
+        "spirit_field_plot",
+        "ancient_tree",
+        "beast_nest",
+        "sect_banner"
+      ],
+      "description": "古木參天、林霧氤氳的靈森秘境，設有靈田藥圃與靈獸棲息巢穴。"
+    },
+    {
+      "template_id": "tpl_cavern",
+      "name": "溶洞礦脈",
+      "terrain_profile": "basin_crater_rim",
+      "water_level": -2,
+      "fog_tint": "#6e657a",
+      "sky_tod": 20.5,
+      "props": [
+        "stone_mine_vein",
+        "corrupt_flag",
+        "lantern_braziers",
+        "altar_ring"
+      ],
+      "description": "幽暗潮濕的地下靈石溶洞與魔道據點，岩壁嵌滿發光靈石礦脈與護礦陣旗。"
+    },
+    {
+      "template_id": "tpl_grotto",
+      "name": "古修洞府",
+      "terrain_profile": "terraced_sanctum",
+      "water_level": -6,
+      "fog_tint": "#d8cfbd",
+      "sky_tod": 16,
+      "props": [
+        "stone_stele",
+        "seal_gate",
+        "relic_chest",
+        "meditation_mat"
+      ],
+      "description": "前人坐化遺留的隱世洞府，設有禁制石碑、悟道蒲團與一次性傳承秘寶。"
+    },
+    {
+      "template_id": "tpl_lake",
+      "name": "靈湖水榭",
+      "terrain_profile": "central_lake_islands",
+      "water_level": 0,
+      "fog_tint": "#b8d5e3",
+      "sky_tod": 13.5,
+      "props": [
+        "lake_pavilion",
+        "water_lotus",
+        "spirit_field_plot",
+        "beast_nest"
+      ],
+      "description": "鏡面靈湖環繞中心水榭，水汽凝成極高純度靈氣，適合水系靈獸棲息與靜心突破。"
+    },
+    {
+      "template_id": "tpl_sea",
+      "name": "東海礁島",
+      "terrain_profile": "archipelago_atoll",
+      "water_level": 0,
+      "fog_tint": "#9cbcd4",
+      "sky_tod": 18,
+      "props": [
+        "tide_array_pillar",
+        "arena_platform",
+        "stone_mine_vein",
+        "wreck_chest"
+      ],
+      "description": "波濤萬頃的外海礁島與天道演武浮台，潮汐漲落帶來額外靈氣波動。"
+    },
+    {
+      "template_id": "tpl_mountain",
+      "name": "仙山演武峰",
+      "terrain_profile": "steep_peak_plateau",
+      "water_level": -14,
+      "fog_tint": "#d9e0e5",
+      "sky_tod": 9,
+      "props": [
+        "sect_gate",
+        "arena_platform",
+        "teleport_pillar",
+        "furnace_pad"
+      ],
+      "description": "雲海環繞的陡峭仙山峰頂平台，適合宗門駐地、地火丹室與各大擂台大比。"
+    }
+  ],
+  "sects": [
+    {
+      "sect_id": "sect_yunmeng",
+      "name": "雲夢宗",
+      "tier": 3,
+      "alignment": "righteous",
+      "parent_sect": "sect_qinglan",
+      "vassals": [],
+      "home_node": "qz_yunmeng",
+      "faction_id": null,
+      "init_rep": 100,
+      "relation": "self",
+      "leader": "雲嵐真人",
+      "promotion_eligible": false,
+      "token_item": "q_core_token",
+      "specialty": "煙雨劍意・雙修根基",
+      "summary": "位於青州最東端靈脈下游的三等下宗，底蘊薄弱但護山大陣穩固，為主角出身宗門。"
+    },
+    {
+      "sect_id": "sect_cuiwei",
+      "name": "翠微門",
+      "tier": 3,
+      "alignment": "righteous",
+      "parent_sect": "sect_qinglan",
+      "vassals": [],
+      "home_node": "qz_forest",
+      "faction_id": null,
+      "init_rep": 45,
+      "relation": "friendly",
+      "leader": "青萍道長",
+      "promotion_eligible": false,
+      "token_item": null,
+      "specialty": "靈草培育・木系陣護",
+      "summary": "與雲夢宗同屬青嵐劍閣旗下的三等鄰宗，掌管萬年古木靈森外圍藥圃，常受黑煞門侵擾。"
+    },
+    {
+      "sect_id": "sect_heisha",
+      "name": "黑煞門",
+      "tier": 3,
+      "alignment": "demonic",
+      "parent_sect": "sect_yinsha",
+      "vassals": [],
+      "home_node": "qz_mine",
+      "faction_id": null,
+      "init_rep": -60,
+      "relation": "hostile",
+      "leader": "屠烈",
+      "promotion_eligible": false,
+      "token_item": null,
+      "specialty": "陰毒礦煞・掠奪劫修",
+      "summary": "依附陰煞谷的三等魔宗，霸佔黑風礦洞並頻頻騷擾下游正道靈田，為主角首個吞併目標。"
+    },
+    {
+      "sect_id": "sect_chisha",
+      "name": "赤砂幫",
+      "tier": 3,
+      "alignment": "neutral",
+      "parent_sect": null,
+      "vassals": [],
+      "home_node": "qz_market",
+      "faction_id": null,
+      "init_rep": -10,
+      "relation": "neutral",
+      "leader": "沙無忌",
+      "promotion_eligible": false,
+      "token_item": null,
+      "specialty": "黑市走私・散修情報",
+      "summary": "獨立於正邪附屬體系之外的散修武盟，控管青溪坊市黑市，唯利是圖，可拉攏亦可反目。"
+    },
+    {
+      "sect_id": "sect_qinglan",
+      "name": "青嵐劍閣",
+      "tier": 2,
+      "alignment": "righteous",
+      "parent_sect": "sect_qingyun",
+      "vassals": [
+        "sect_yunmeng",
+        "sect_cuiwei"
+      ],
+      "home_node": "qz_qinglan",
+      "faction_id": null,
+      "init_rep": 40,
+      "relation": "friendly",
+      "leader": "凌霄劍尊",
+      "promotion_eligible": true,
+      "token_item": "q2_t2_badge",
+      "specialty": "快劍御風・護閣劍陣",
+      "summary": "雲夢宗的頂頭二等上宗，管轄東南數個三等小宗歲貢，並主持築基後的附屬宗門晉升大比。"
+    },
+    {
+      "sect_id": "sect_xuanshui",
+      "name": "玄水宗",
+      "tier": 2,
+      "alignment": "righteous",
+      "parent_sect": "sect_xuanqing",
+      "vassals": [],
+      "home_node": "qz_lake",
+      "faction_id": null,
+      "init_rep": 10,
+      "relation": "neutral",
+      "leader": "洛清漪（代閣主）",
+      "promotion_eligible": true,
+      "token_item": null,
+      "specialty": "冰水靈法・聚靈水陣",
+      "summary": "盤踞鏡月靈湖的正道二等宗門，態度謹慎中立；友好度 ≥ +30 後可開放湖心修煉與轉投。"
+    },
+    {
+      "sect_id": "sect_bizhu",
+      "name": "碧竹丹宗",
+      "tier": 2,
+      "alignment": "neutral",
+      "parent_sect": "sect_baicao",
+      "vassals": [],
+      "home_node": "qz_danxia",
+      "faction_id": null,
+      "init_rep": 15,
+      "relation": "neutral",
+      "leader": "赤爐丹師",
+      "promotion_eligible": true,
+      "token_item": null,
+      "specialty": "地火煉丹・築基丹方",
+      "summary": "坐落丹霞赤焰山的中立丹修二等宗門，握有穩定煉製天地築基丹的地火丹室。"
+    },
+    {
+      "sect_id": "sect_yuling",
+      "name": "御靈門",
+      "tier": 2,
+      "alignment": "neutral",
+      "parent_sect": "sect_wanshou",
+      "vassals": [],
+      "home_node": "qz_beast_valley",
+      "faction_id": null,
+      "init_rep": 5,
+      "relation": "neutral",
+      "leader": "嘯風獸尊",
+      "promotion_eligible": true,
+      "token_item": null,
+      "specialty": "契約御獸・獸血煉體",
+      "summary": "鎮守百獸幽林谷的中立御獸宗門，掌握高階御獸靈符與護礦靈獸訓練之術。"
+    },
+    {
+      "sect_id": "sect_yinsha",
+      "name": "陰煞谷",
+      "tier": 2,
+      "alignment": "demonic",
+      "parent_sect": "sect_xuemo",
+      "vassals": [
+        "sect_heisha"
+      ],
+      "home_node": "qz_bone_cave",
+      "faction_id": null,
+      "init_rep": -75,
+      "relation": "hostile",
+      "leader": "厲無魂",
+      "promotion_eligible": false,
+      "token_item": null,
+      "specialty": "毒煞噬靈・骨幡煉屍",
+      "summary": "幽冥血魔殿在青州中游的鷹犬，暗中佈置奪靈支陣並控制萬骨洞與東海海寇。"
+    },
+    {
+      "sect_id": "sect_qingyun",
+      "name": "青雲御劍宗",
+      "tier": 1,
+      "alignment": "righteous",
+      "parent_sect": null,
+      "vassals": [
+        "sect_qinglan"
+      ],
+      "home_node": "qz_ziyun",
+      "faction_id": "sect_sword",
+      "init_rep": 35,
+      "relation": "friendly",
+      "leader": "沈青冥（青州監察）",
+      "promotion_eligible": true,
+      "token_item": "it_56",
+      "specialty": "萬劍歸宗・飛劍斬殺",
+      "summary": "青州正道魁首之一，佔據紫雲主脈仙山靈脈上游，對應技能派系「青雲御劍宗」。"
+    },
+    {
+      "sect_id": "sect_xuanqing",
+      "name": "玄清符陣閣",
+      "tier": 1,
+      "alignment": "righteous",
+      "parent_sect": null,
+      "vassals": [
+        "sect_xuanshui"
+      ],
+      "home_node": "qz_talisman_peak",
+      "faction_id": "sect_talisman_array",
+      "init_rep": 15,
+      "relation": "neutral",
+      "leader": "天樞陣師",
+      "promotion_eligible": true,
+      "token_item": "it_57",
+      "specialty": "天雷符陣・空間傳送",
+      "summary": "掌握青州跨區傳送大陣修復與破陣核心秘術的一等正道大宗。"
+    },
+    {
+      "sect_id": "sect_baicao",
+      "name": "百草丹毒谷",
+      "tier": 1,
+      "alignment": "neutral",
+      "parent_sect": null,
+      "vassals": [
+        "sect_bizhu"
+      ],
+      "home_node": "qz_talisman_peak",
+      "faction_id": "sect_alchemy_poison",
+      "init_rep": 10,
+      "relation": "neutral",
+      "leader": "藥王長老",
+      "promotion_eligible": true,
+      "token_item": "it_61",
+      "specialty": "異火煉丹・萬蠱毒術",
+      "summary": "亦正亦邪的丹毒巨擘，掌控青州過半高品破境丹藥與解毒秘方。"
+    },
+    {
+      "sect_id": "sect_wanshou",
+      "name": "萬獸妖修谷",
+      "tier": 1,
+      "alignment": "neutral",
+      "parent_sect": null,
+      "vassals": [
+        "sect_yuling"
+      ],
+      "home_node": "qz_beast_valley",
+      "faction_id": "sect_yaoxiu",
+      "init_rep": 0,
+      "relation": "neutral",
+      "leader": "蒼莽妖尊",
+      "promotion_eligible": true,
+      "token_item": "it_58",
+      "specialty": "狂化體修・妖皇真身",
+      "summary": "盤踞西嶺靈脈上游的妖修大宗，重強者為尊，勝過試煉即可獲得認可。"
+    },
+    {
+      "sect_id": "sect_xuemo",
+      "name": "幽冥血魔殿・青州分壇",
+      "tier": 1,
+      "alignment": "demonic",
+      "parent_sect": null,
+      "vassals": [
+        "sect_yinsha"
+      ],
+      "home_node": "qz_blood_altar",
+      "faction_id": "sect_demon",
+      "init_rep": -100,
+      "relation": "hostile",
+      "leader": "血煞真人",
+      "promotion_eligible": false,
+      "token_item": "it_59",
+      "specialty": "血祭噬靈・奪脈大陣",
+      "summary": "青州下游靈氣枯竭與主角父母失蹤的幕後黑手，在青州上游暗設噬靈大陣抽取靈脈本源。"
+    }
+  ],
+  "diplomacy_rules": {
+    "rep_min": -100,
+    "rep_max": 100,
+    "relation_thresholds": {
+      "friendly": {
+        "min": 30,
+        "label": "友好",
+        "color": "#4ea87b",
+        "teleport_access": true,
+        "meditate_access": true,
+        "can_reinforce": true
+      },
+      "neutral": {
+        "min": -29,
+        "max": 29,
+        "label": "中立",
+        "color": "#d4a84f",
+        "teleport_access": false,
+        "meditate_access": false,
+        "can_trade": true,
+        "can_commission": true
+      },
+      "hostile": {
+        "max": -30,
+        "label": "對立",
+        "color": "#c94a3c",
+        "teleport_access": false,
+        "can_raid": true,
+        "can_annex": true,
+        "ambush_enabled": true
+      }
+    },
+    "alignment_matrix": {
+      "righteous_vs_righteous": "預設偏友好，可簽訂共同防禦與聯軍圍剿魔宗",
+      "righteous_vs_neutral": "預設中立，可藉委託、交易或贈禮拉攏轉友好；強奪資源立刻轉對立",
+      "righteous_vs_demonic": "天然對立，遭遇必戰；開放掠奪資源與破陣奪脈（吞併）",
+      "neutral_vs_demonic": "視利益搖擺，可說服中立宗門倒向正道共同牽制陰煞谷與血魔殿"
+    },
+    "actions": [
+      {
+        "action_id": "trade",
+        "name": "坊市易物",
+        "req_relation": [
+          "friendly",
+          "neutral"
+        ],
+        "effect": "以靈石與多餘材料換取丹方、御獸符或破陣材料"
+      },
+      {
+        "action_id": "commission",
+        "name": "宗門委託",
+        "req_relation": [
+          "friendly",
+          "neutral"
+        ],
+        "effect": "完成巡查／除妖／採集委託，提升該宗友好度 +15～+25"
+      },
+      {
+        "action_id": "alliance_reinforce",
+        "name": "盟軍馳援",
+        "req_relation": [
+          "friendly"
+        ],
+        "effect": "抵禦魔道反撲或圍攻上游血魔分壇時召喚友軍助戰"
+      },
+      {
+        "action_id": "raid",
+        "name": "掠奪資源",
+        "req_relation": [
+          "hostile",
+          "neutral"
+        ],
+        "effect": "破陣擊敗守將後立刻奪取大量靈石／靈草；對象宗門好感 -35、反撲值 +20"
+      },
+      {
+        "action_id": "annex",
+        "name": "破陣奪脈（吞併）",
+        "req_relation": [
+          "hostile"
+        ],
+        "req_item": "q2_annex_flag",
+        "effect": "改插己宗陣旗，據點併入版圖並持續產出資源，且雲夢宗基礎靈氣 +0.2×（反撲值 +35）"
+      }
+    ],
+    "counterattack_meter": {
+      "max": 100,
+      "trigger_threshold": 60,
+      "effect": "觸發魔宗反撲事件：需在限時內親自回防或派遣契約靈獸／盟軍駐守已吞併據點。"
+    }
+  },
+  "resource_types": {
+    "spirit_field": {
+      "name": "靈田",
+      "harvest_cooldown_sec": 180,
+      "annex_cycle_yield": {
+        "items": [
+          "tr_05",
+          "tr_06"
+        ],
+        "qty_range": [
+          1,
+          2
+        ]
+      },
+      "description": "靈氣滋潤的藥圃，可定期採摘築基與高階煉丹主藥。"
+    },
+    "stone_mine": {
+      "name": "靈石礦脈",
+      "harvest_cooldown_sec": 180,
+      "annex_cycle_yield": {
+        "stones_range": [
+          40,
+          120
+        ],
+        "items": [
+          "it_50",
+          "it_51"
+        ]
+      },
+      "description": "地底結晶的靈石礦洞，為傳送陣、飛舟升級與直接吸納修為的核心經濟來源。"
+    },
+    "spirit_beast": {
+      "name": "靈獸巢穴",
+      "harvest_cooldown_sec": 240,
+      "tame_hp_threshold_pct": 25,
+      "tame_item": "q2_beast_talisman",
+      "feed_item": "it_40",
+      "description": "可選擇討伐取妖丹，或在靈獸血量低於 25% 時施放御獸靈符收服為護礦／隨行靈獸。"
+    }
+  },
+  "spirit_beasts": [
+    {
+      "beast_id": "beast_qingluan",
+      "name": "青鸞幼雛",
+      "element": "wood",
+      "realm_tier": 4,
+      "node_ids": [
+        "qz_forest"
+      ],
+      "tame_item": "q2_beast_talisman",
+      "feed_item": "it_40",
+      "combat_drop": "tr_21",
+      "passive_bonus": {
+        "meditate_aura_pct": 15
+      },
+      "guard_power": 30,
+      "desc": "性情溫馴的木系靈禽，隨行時提升打坐吐納靈氣效率 +15%。"
+    },
+    {
+      "beast_id": "beast_rock_ape",
+      "name": "玄鐵礦猿",
+      "element": "earth",
+      "realm_tier": 4,
+      "node_ids": [
+        "qz_mine"
+      ],
+      "tame_item": "q2_beast_talisman",
+      "feed_item": "it_40",
+      "combat_drop": "tr_18",
+      "passive_bonus": {
+        "mine_yield_pct": 25
+      },
+      "guard_power": 45,
+      "desc": "天生擅尋靈脈晶核的土系靈獸，隨行或駐守時靈石礦產出 +25%。"
+    },
+    {
+      "beast_id": "beast_flame_fox",
+      "name": "赤炎火狐",
+      "element": "fire",
+      "realm_tier": 4,
+      "node_ids": [
+        "qz_danxia"
+      ],
+      "tame_item": "q2_beast_talisman",
+      "feed_item": "it_40",
+      "combat_drop": "tr_33",
+      "passive_bonus": {
+        "fire_dmg_pct": 12,
+        "alchemy_rate_pct": 8
+      },
+      "guard_power": 40,
+      "desc": "棲於地火岩穴的靈狐，可助控火煉丹並強化火系法術傷害。"
+    },
+    {
+      "beast_id": "beast_jade_turtle",
+      "name": "玄水靈龜",
+      "element": "water",
+      "realm_tier": 5,
+      "node_ids": [
+        "qz_lake"
+      ],
+      "tame_item": "q2_beast_talisman",
+      "feed_item": "it_40",
+      "combat_drop": "tr_37",
+      "passive_bonus": {
+        "hp_max_pct": 10
+      },
+      "guard_power": 75,
+      "desc": "龜甲蘊含玄水禁制的護山靈獸，駐守據點可大幅降低魔道偷襲損失。"
+    },
+    {
+      "beast_id": "beast_tide_jiao",
+      "name": "歸墟潮蛟",
+      "element": "water_thunder",
+      "realm_tier": 5,
+      "node_ids": [
+        "qz_east_sea"
+      ],
+      "tame_item": "q2_beast_talisman",
+      "feed_item": "it_40",
+      "combat_drop": "tr_35",
+      "passive_bonus": {
+        "boat_speed_pct": 25,
+        "siege_dmg_pct": 15
+      },
+      "guard_power": 80,
+      "desc": "乘風破浪的東海蛟種，隨行時飛舟航速與破陣傷害顯著提升。"
+    },
+    {
+      "beast_id": "beast_thunder_qilin",
+      "name": "紫霄幼麟",
+      "element": "thunder_metal",
+      "realm_tier": 5,
+      "node_ids": [
+        "qz_beast_valley",
+        "qz_ziyun"
+      ],
+      "tame_item": "q2_beast_talisman",
+      "feed_item": "it_40",
+      "combat_drop": "tr_47",
+      "passive_bonus": {
+        "all_stat_pct": 5,
+        "comprehension_flat": 3
+      },
+      "guard_power": 95,
+      "desc": "極罕見的雷霆瑞獸，契約後小幅提高全屬性與破境悟性。"
+    }
+  ],
+  "nodes": [
+    {
+      "node_id": "qz_yunmeng",
+      "name": "雲夢仙山",
+      "map_pos": [
+        860,
+        740
+      ],
+      "biome": "sect",
+      "vein_tier": "downstream",
+      "aura_mult": 0.8,
+      "owner_sect": "sect_yunmeng",
+      "teleport_pad": true,
+      "discovered_default": true,
+      "annexable": false,
+      "template_3d": null,
+      "resources": [],
+      "drops": [],
+      "neighbors": [
+        "qz_market",
+        "qz_forest",
+        "qz_mine"
+      ],
+      "summary": "主角出身宗門與煙雨鎮所在，位於青州靈脈最下游，受護山大陣保護；可藉吞併外部靈脈導流提升靈氣。",
+      "map_details": {
+        "region": "東南末梢",
+        "elevation_m": 150,
+        "danger_level": 1,
+        "sub_zones": [
+          "煙雨鎮",
+          "青冥林",
+          "雲夢廣場",
+          "雲夢傳送陣",
+          "雲海飛舟台",
+          "摘星樓"
+        ],
+        "landmarks": [
+          "護山大陣邊界",
+          "洗靈池",
+          "藏經塔"
+        ],
+        "entry_spawn": [
+          0,
+          150,
+          -28
+        ],
+        "teleport_pad_pos": [
+          -34,
+          40,
+          4
+        ],
+        "boat_dock_pos": [
+          32,
+          40,
+          -32
+        ],
+        "spirit_vein_flow": "末端匯聚（受噬靈陣截流）",
+        "enemy_mix": [],
+        "ambient_npcs": [
+          "masterYunlan",
+          "stewardShen",
+          "elderMo"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_market",
+      "name": "青溪散修坊市",
+      "map_pos": [
+        760,
+        620
+      ],
+      "biome": "market",
+      "vein_tier": "downstream",
+      "aura_mult": 1.2,
+      "owner_sect": "sect_chisha",
+      "teleport_pad": true,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_mountain",
+      "resources": [],
+      "drops": [
+        "it_50",
+        "q2_beast_talisman"
+      ],
+      "neighbors": [
+        "qz_yunmeng",
+        "qz_forest",
+        "qz_mine",
+        "qz_danxia",
+        "qz_qinglan"
+      ],
+      "summary": "下游散修聚集交易之地，可購得御獸符、築基丹方線索與青州各派情報。",
+      "map_details": {
+        "region": "東南商道",
+        "elevation_m": 80,
+        "danger_level": 1,
+        "sub_zones": [
+          "坊市正街",
+          "赤砂黑市",
+          "散修傳送台",
+          "茶樓情報閣"
+        ],
+        "landmarks": [
+          "青溪牌坊",
+          "黑市暗巷",
+          "懸賞榜"
+        ],
+        "entry_spawn": [
+          0,
+          40,
+          -24
+        ],
+        "teleport_pad_pos": [
+          -22,
+          40,
+          6
+        ],
+        "boat_dock_pos": [
+          24,
+          40,
+          -20
+        ],
+        "spirit_vein_flow": "支脈細流",
+        "enemy_mix": [],
+        "ambient_npcs": [
+          "brokerBai",
+          "merchantLin",
+          "guardChisha"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_forest",
+      "name": "萬年古木靈森",
+      "map_pos": [
+        700,
+        790
+      ],
+      "biome": "forest",
+      "vein_tier": "downstream",
+      "aura_mult": 2.2,
+      "owner_sect": "sect_cuiwei",
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_forest",
+      "resources": [
+        "spirit_field",
+        "spirit_beast"
+      ],
+      "drops": [
+        "tr_06",
+        "tr_05",
+        "tr_21"
+      ],
+      "beasts": [
+        "beast_qingluan"
+      ],
+      "neighbors": [
+        "qz_yunmeng",
+        "qz_market",
+        "qz_lake",
+        "qz_beast_valley"
+      ],
+      "summary": "靈氣遠勝下游的蒼翠靈森，盛產紫猴花與靈芝，並棲息青鸞幼雛。",
+      "map_details": {
+        "region": "南嶺密林",
+        "elevation_m": 65,
+        "danger_level": 2,
+        "sub_zones": [
+          "翠微門前坪",
+          "紫猴靈田",
+          "古木深林",
+          "青鸞林巢"
+        ],
+        "landmarks": [
+          "藥圃靈泉",
+          "護林木碑"
+        ],
+        "entry_spawn": [
+          0,
+          32,
+          -26
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          28,
+          32,
+          -22
+        ],
+        "spirit_vein_flow": "木脈滋養",
+        "enemy_mix": [
+          "qingya_wolf",
+          "iron_boar",
+          "moss_treant"
+        ],
+        "ambient_npcs": [
+          "elderCuiwei",
+          "herbGirlQing"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_mine",
+      "name": "黑風礦洞",
+      "map_pos": [
+        830,
+        500
+      ],
+      "biome": "cavern",
+      "vein_tier": "downstream",
+      "aura_mult": 1.8,
+      "owner_sect": "sect_heisha",
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": true,
+      "template_3d": "tpl_cavern",
+      "resources": [
+        "stone_mine",
+        "spirit_beast"
+      ],
+      "drops": [
+        "it_50",
+        "it_51",
+        "tr_20",
+        "tr_50"
+      ],
+      "beasts": [
+        "beast_rock_ape"
+      ],
+      "neighbors": [
+        "qz_yunmeng",
+        "qz_market",
+        "qz_qinglan",
+        "qz_bone_cave"
+      ],
+      "summary": "黑煞門強佔的靈石古洞，為第二章首個可掠奪並破陣奪脈吞併的敵對資源點。",
+      "map_details": {
+        "region": "東麓礦區",
+        "elevation_m": 35,
+        "danger_level": 2,
+        "sub_zones": [
+          "黑風礦口",
+          "蝕靈外陣",
+          "下品晶脈道",
+          "礦心主洞"
+        ],
+        "landmarks": [
+          "黑煞門陣旗×3",
+          "礦猿岩窟"
+        ],
+        "entry_spawn": [
+          0,
+          22,
+          -30
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          30,
+          28,
+          -28
+        ],
+        "spirit_vein_flow": "礦脈蘊靈（可奪脈反哺）",
+        "enemy_mix": [
+          "heisha_thug",
+          "iron_boar",
+          "ore_spider"
+        ],
+        "ambient_npcs": [
+          "minerOldWu"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_danxia",
+      "name": "丹霞赤焰山",
+      "map_pos": [
+        590,
+        540
+      ],
+      "biome": "mountain",
+      "vein_tier": "midstream",
+      "aura_mult": 2.6,
+      "owner_sect": "sect_bizhu",
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_mountain",
+      "resources": [
+        "spirit_field",
+        "spirit_beast"
+      ],
+      "drops": [
+        "tr_45",
+        "tr_22",
+        "tr_33"
+      ],
+      "beasts": [
+        "beast_flame_fox"
+      ],
+      "neighbors": [
+        "qz_market",
+        "qz_grotto_bixia",
+        "qz_qinglan",
+        "qz_lake"
+      ],
+      "summary": "碧竹丹宗坐落之地，地肺火脈豐沛，提供煉製天地築基丹必須的火種與丹室加成。",
+      "map_details": {
+        "region": "中南火峰",
+        "elevation_m": 140,
+        "danger_level": 3,
+        "sub_zones": [
+          "碧竹丹門",
+          "地火丹室",
+          "炎晶藥坡",
+          "火狐岩穴"
+        ],
+        "landmarks": [
+          "九轉地火爐",
+          "赤焰懸崖"
+        ],
+        "entry_spawn": [
+          0,
+          60,
+          -24
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          26,
+          60,
+          -24
+        ],
+        "spirit_vein_flow": "地火雙脈",
+        "enemy_mix": [
+          "lava_toad",
+          "ember_fox"
+        ],
+        "ambient_npcs": [
+          "elderDanxia",
+          "alchemistMei"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_lake",
+      "name": "鏡月靈湖",
+      "map_pos": [
+        560,
+        740
+      ],
+      "biome": "lake",
+      "vein_tier": "midstream",
+      "aura_mult": 2.8,
+      "owner_sect": "sect_xuanshui",
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_lake",
+      "resources": [
+        "spirit_beast",
+        "spirit_field"
+      ],
+      "drops": [
+        "tr_50",
+        "tr_35",
+        "tr_37",
+        "tr_46"
+      ],
+      "beasts": [
+        "beast_jade_turtle"
+      ],
+      "neighbors": [
+        "qz_forest",
+        "qz_danxia",
+        "qz_grotto_bixia",
+        "qz_beast_valley"
+      ],
+      "summary": "玄水宗守護的中游聖湖，水氣凝珠可採萬年鐘乳靈乳液，並棲有玄水靈龜。",
+      "map_details": {
+        "region": "中南澤國",
+        "elevation_m": 18,
+        "danger_level": 3,
+        "sub_zones": [
+          "鏡月湖岸",
+          "湖心聚靈亭",
+          "鐘乳水洞",
+          "玄龜淺灣"
+        ],
+        "landmarks": [
+          "玄水定瀾柱",
+          "水蓮靈田"
+        ],
+        "entry_spawn": [
+          0,
+          12,
+          -32
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          32,
+          12,
+          -20
+        ],
+        "spirit_vein_flow": "水脈匯聚（聚靈穩定）",
+        "enemy_mix": [
+          "lake_serpent",
+          "frost_spirit"
+        ],
+        "ambient_npcs": [
+          "fairyXuanshui",
+          "discipleLan"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_grotto_bixia",
+      "name": "碧霞散人遺府",
+      "map_pos": [
+        470,
+        620
+      ],
+      "biome": "grotto",
+      "vein_tier": "midstream",
+      "aura_mult": 3,
+      "owner_sect": null,
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_grotto",
+      "resources": [
+        "spirit_field",
+        "stone_mine"
+      ],
+      "drops": [
+        "tr_07",
+        "it_41",
+        "pill_06"
+      ],
+      "neighbors": [
+        "qz_danxia",
+        "qz_lake",
+        "qz_qinglan",
+        "qz_ziyun",
+        "qz_grotto_sword"
+      ],
+      "summary": "中游無主古修洞府，內含機關試煉與玉髓天靈果、定心降塵丹等築基關鍵機緣。",
+      "map_details": {
+        "region": "中部荒谷",
+        "elevation_m": 95,
+        "danger_level": 3,
+        "sub_zones": [
+          "遺府石階",
+          "機關偏殿",
+          "碧霞藏寶室",
+          "悟道蒲團台"
+        ],
+        "landmarks": [
+          "封印玉門",
+          "古修石碑"
+        ],
+        "entry_spawn": [
+          0,
+          38,
+          -26
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          24,
+          38,
+          -24
+        ],
+        "spirit_vein_flow": "隱蔽古脈（3.0×）",
+        "enemy_mix": [
+          "bixia_guard"
+        ],
+        "ambient_npcs": []
+      }
+    },
+    {
+      "node_id": "qz_beast_valley",
+      "name": "百獸幽林谷",
+      "map_pos": [
+        430,
+        820
+      ],
+      "biome": "forest",
+      "vein_tier": "midstream",
+      "aura_mult": 2.5,
+      "owner_sect": "sect_yuling",
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_forest",
+      "resources": [
+        "spirit_beast"
+      ],
+      "drops": [
+        "it_40",
+        "tr_36",
+        "tr_38"
+      ],
+      "beasts": [
+        "beast_thunder_qilin"
+      ],
+      "neighbors": [
+        "qz_forest",
+        "qz_lake",
+        "qz_ziyun"
+      ],
+      "summary": "御靈門與萬獸妖修谷共管之靈獸谷地，盛產靈獸口糧與稀有高階獸寵。",
+      "map_details": {
+        "region": "西南靈谷",
+        "elevation_m": 72,
+        "danger_level": 3,
+        "sub_zones": [
+          "御靈山門",
+          "百獸馴場",
+          "幽林深谷",
+          "雷麟巢穴"
+        ],
+        "landmarks": [
+          "御獸祭壇",
+          "馴獸石籠"
+        ],
+        "entry_spawn": [
+          0,
+          34,
+          -28
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          28,
+          34,
+          -26
+        ],
+        "spirit_vein_flow": "妖氣與木土靈脈並存",
+        "enemy_mix": [
+          "qingya_wolf",
+          "valley_tiger"
+        ],
+        "ambient_npcs": [
+          "masterYuling",
+          "tamerHu"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_bone_cave",
+      "name": "陰煞萬骨洞",
+      "map_pos": [
+        680,
+        340
+      ],
+      "biome": "cavern",
+      "vein_tier": "midstream",
+      "aura_mult": 3.2,
+      "owner_sect": "sect_yinsha",
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": true,
+      "template_3d": "tpl_cavern",
+      "resources": [
+        "stone_mine",
+        "spirit_field"
+      ],
+      "drops": [
+        "it_51",
+        "tr_08",
+        "tr_27"
+      ],
+      "neighbors": [
+        "qz_mine",
+        "qz_qinglan",
+        "qz_east_sea",
+        "qz_blood_altar"
+      ],
+      "summary": "陰煞谷老巢與中游魔道礦洞，吞併後可大幅削減魔道對下游的騷擾並獲得豐厚靈石。",
+      "map_details": {
+        "region": "中北陰嶺",
+        "elevation_m": 28,
+        "danger_level": 4,
+        "sub_zones": [
+          "白骨洞口",
+          "萬骨血礦",
+          "蝕靈四陣位",
+          "谷主祭殿"
+        ],
+        "landmarks": [
+          "陰煞骨旗×4",
+          "腐骨藥田"
+        ],
+        "entry_spawn": [
+          0,
+          18,
+          -32
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          30,
+          26,
+          -30
+        ],
+        "spirit_vein_flow": "被魔煞污染之中游礦脈",
+        "enemy_mix": [
+          "bone_puppet",
+          "corpse_spider",
+          "ore_spider"
+        ],
+        "ambient_npcs": []
+      }
+    },
+    {
+      "node_id": "qz_qinglan",
+      "name": "青嵐劍閣",
+      "map_pos": [
+        620,
+        440
+      ],
+      "biome": "sect",
+      "vein_tier": "midstream",
+      "aura_mult": 3,
+      "owner_sect": "sect_qinglan",
+      "teleport_pad": true,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_mountain",
+      "resources": [],
+      "drops": [
+        "q2_t2_badge"
+      ],
+      "neighbors": [
+        "qz_market",
+        "qz_mine",
+        "qz_danxia",
+        "qz_grotto_bixia",
+        "qz_bone_cave",
+        "qz_ziyun"
+      ],
+      "summary": "雲夢宗頂頭二等上宗，負責徵收歲貢與舉辦築基期「青州附屬宗門晉升大比」。",
+      "map_details": {
+        "region": "中樞高嶺",
+        "elevation_m": 190,
+        "danger_level": 3,
+        "sub_zones": [
+          "青嵐山門",
+          "歲貢偏殿",
+          "青嵐演武台",
+          "上宗傳送陣"
+        ],
+        "landmarks": [
+          "萬丈劍碑",
+          "附屬大比擂台"
+        ],
+        "entry_spawn": [
+          0,
+          70,
+          -28
+        ],
+        "teleport_pad_pos": [
+          -26,
+          70,
+          6
+        ],
+        "boat_dock_pos": [
+          30,
+          70,
+          -26
+        ],
+        "spirit_vein_flow": "中游主支脈（3.0×）",
+        "enemy_mix": [],
+        "ambient_npcs": [
+          "elderQinglan",
+          "stewardPei",
+          "discipleZhouLan"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_east_sea",
+      "name": "東海歸墟・蓬萊礁",
+      "map_pos": [
+        900,
+        260
+      ],
+      "biome": "sea",
+      "vein_tier": "midstream",
+      "aura_mult": 3.8,
+      "owner_sect": "sect_yinsha",
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": true,
+      "template_3d": "tpl_sea",
+      "resources": [
+        "spirit_field",
+        "spirit_beast",
+        "stone_mine"
+      ],
+      "drops": [
+        "tr_46",
+        "tr_25",
+        "it_42",
+        "it_51"
+      ],
+      "beasts": [
+        "beast_tide_jiao"
+      ],
+      "neighbors": [
+        "qz_bone_cave",
+        "qz_arena_island"
+      ],
+      "summary": "青州東北外海靈島，夜間潮汐靈眼額外 +1.0× 靈氣；陰煞谷海寇盤踞此處搜刮海靈資源。",
+      "map_details": {
+        "region": "東北外海",
+        "elevation_m": 5,
+        "danger_level": 4,
+        "sub_zones": [
+          "海寇碼頭",
+          "蓬萊潮汐陣",
+          "沉船淺灘",
+          "歸墟蛟窟"
+        ],
+        "landmarks": [
+          "潮汐靈眼（夜 +1.0×）",
+          "海靈田"
+        ],
+        "entry_spawn": [
+          0,
+          8,
+          -30
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          28,
+          8,
+          -28
+        ],
+        "spirit_vein_flow": "外海潮汐靈脈",
+        "enemy_mix": [
+          "sea_pirate",
+          "frost_spirit",
+          "reef_jiao"
+        ],
+        "ambient_npcs": [
+          "hermitSea"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_ziyun",
+      "name": "紫雲主脈仙山",
+      "map_pos": [
+        300,
+        510
+      ],
+      "biome": "mountain",
+      "vein_tier": "upstream",
+      "aura_mult": 4.5,
+      "owner_sect": "sect_qingyun",
+      "teleport_pad": true,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_mountain",
+      "resources": [
+        "stone_mine",
+        "spirit_field"
+      ],
+      "drops": [
+        "it_52",
+        "tr_10",
+        "tr_11",
+        "tr_47"
+      ],
+      "beasts": [
+        "beast_thunder_qilin"
+      ],
+      "neighbors": [
+        "qz_qinglan",
+        "qz_grotto_bixia",
+        "qz_beast_valley",
+        "qz_grotto_sword",
+        "qz_talisman_peak",
+        "qz_blood_altar"
+      ],
+      "summary": "青州靈脈西端上游龍頭所在，青雲御劍宗駐地，靈氣濃度為下游雲夢宗的五倍以上。",
+      "map_details": {
+        "region": "西嶺龍頭",
+        "elevation_m": 260,
+        "danger_level": 4,
+        "sub_zones": [
+          "青雲山門",
+          "監察大殿",
+          "上品靈礦坡",
+          "紫霄悟道台"
+        ],
+        "landmarks": [
+          "紫雲巨碑",
+          "主脈傳送陣"
+        ],
+        "entry_spawn": [
+          0,
+          92,
+          -30
+        ],
+        "teleport_pad_pos": [
+          -28,
+          92,
+          6
+        ],
+        "boat_dock_pos": [
+          32,
+          92,
+          -28
+        ],
+        "spirit_vein_flow": "青州上游龍頭（4.5×）",
+        "enemy_mix": [],
+        "ambient_npcs": [
+          "envoyQingyun",
+          "elderSwordCloud",
+          "stewardJin"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_grotto_sword",
+      "name": "太古劍修洞府",
+      "map_pos": [
+        260,
+        690
+      ],
+      "biome": "grotto",
+      "vein_tier": "upstream",
+      "aura_mult": 5,
+      "owner_sect": null,
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_grotto",
+      "resources": [
+        "spirit_field"
+      ],
+      "drops": [
+        "tr_55",
+        "tr_62",
+        "tr_24"
+      ],
+      "neighbors": [
+        "qz_grotto_bixia",
+        "qz_ziyun"
+      ],
+      "summary": "限築基期方可破禁進入的上古劍修秘境，內藏與殘劍靈尊同源的劍碑與劍心佩二階共鳴。",
+      "map_details": {
+        "region": "西南絕壁",
+        "elevation_m": 210,
+        "danger_level": 5,
+        "sub_zones": [
+          "古劍斷橋",
+          "試劍石林",
+          "鎮劍殘碑殿",
+          "劍意悟室"
+        ],
+        "landmarks": [
+          "同源古劍碑",
+          "劍心共鳴台"
+        ],
+        "entry_spawn": [
+          0,
+          75,
+          -26
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          26,
+          75,
+          -26
+        ],
+        "spirit_vein_flow": "上游劍意靈脈（5.0×）",
+        "enemy_mix": [
+          "ancient_sword"
+        ],
+        "ambient_npcs": [
+          "elderMo"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_talisman_peak",
+      "name": "玄清百草雙靈峰",
+      "map_pos": [
+        230,
+        320
+      ],
+      "biome": "sect",
+      "vein_tier": "upstream",
+      "aura_mult": 4.8,
+      "owner_sect": "sect_xuanqing",
+      "teleport_pad": true,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_mountain",
+      "resources": [
+        "spirit_field"
+      ],
+      "drops": [
+        "it_15",
+        "it_20",
+        "tr_12"
+      ],
+      "neighbors": [
+        "qz_ziyun",
+        "qz_blood_altar",
+        "qz_arena_island"
+      ],
+      "summary": "玄清符陣閣與百草丹毒谷毗鄰的雙峰上游聖地，可藉外交結盟獲得破陣符與高階靈丹。",
+      "map_details": {
+        "region": "西北雙峰",
+        "elevation_m": 245,
+        "danger_level": 4,
+        "sub_zones": [
+          "玄清陣峰",
+          "百草丹谷",
+          "雙峰虹橋",
+          "傳送核心殿"
+        ],
+        "landmarks": [
+          "八卦天樞盤",
+          "異火百草園"
+        ],
+        "entry_spawn": [
+          0,
+          86,
+          -28
+        ],
+        "teleport_pad_pos": [
+          -26,
+          86,
+          4
+        ],
+        "boat_dock_pos": [
+          30,
+          86,
+          -24
+        ],
+        "spirit_vein_flow": "上游雙靈主脈（4.8×）",
+        "enemy_mix": [],
+        "ambient_npcs": [
+          "elderXuanqing",
+          "elderBaicao",
+          "apprenticeFu"
+        ]
+      }
+    },
+    {
+      "node_id": "qz_blood_altar",
+      "name": "幽冥血魔殿・青州分壇",
+      "map_pos": [
+        450,
+        190
+      ],
+      "biome": "cavern",
+      "vein_tier": "upstream",
+      "aura_mult": 4.5,
+      "owner_sect": "sect_xuemo",
+      "teleport_pad": false,
+      "discovered_default": false,
+      "annexable": true,
+      "template_3d": "tpl_cavern",
+      "resources": [
+        "stone_mine",
+        "spirit_field"
+      ],
+      "drops": [
+        "it_52",
+        "it_59",
+        "tr_27",
+        "tr_39",
+        "tr_53"
+      ],
+      "neighbors": [
+        "qz_bone_cave",
+        "qz_ziyun",
+        "qz_talisman_peak",
+        "qz_arena_island"
+      ],
+      "summary": "暗中鋪設噬靈大陣抽乾青州下游靈脈的魔道分壇，亦保存著主角雙親鎮劍夫婦的線索血書。",
+      "map_details": {
+        "region": "北嶺絕淵",
+        "elevation_m": 120,
+        "danger_level": 5,
+        "sub_zones": [
+          "血霧關隘",
+          "五方噬靈陣",
+          "血晶礦室",
+          "血煞主壇"
+        ],
+        "landmarks": [
+          "噬靈陣眼×5",
+          "密室暗格"
+        ],
+        "entry_spawn": [
+          0,
+          48,
+          -34
+        ],
+        "teleport_pad_pos": null,
+        "boat_dock_pos": [
+          34,
+          54,
+          -30
+        ],
+        "spirit_vein_flow": "遭截流之青州主脈源眼",
+        "enemy_mix": [
+          "blood_cultist",
+          "blood_golem",
+          "corpse_spider"
+        ],
+        "ambient_npcs": []
+      }
+    },
+    {
+      "node_id": "qz_arena_island",
+      "name": "青州天道演武島",
+      "map_pos": [
+        680,
+        120
+      ],
+      "biome": "sea",
+      "vein_tier": "upstream",
+      "aura_mult": 5.5,
+      "owner_sect": "sect_qingyun",
+      "teleport_pad": true,
+      "discovered_default": false,
+      "annexable": false,
+      "template_3d": "tpl_sea",
+      "resources": [],
+      "drops": [
+        "it_63",
+        "q2_t1_seal"
+      ],
+      "neighbors": [
+        "qz_east_sea",
+        "qz_talisman_peak",
+        "qz_blood_altar"
+      ],
+      "summary": "青州最高靈氣聚點之一，由四大正中一等大宗共同主持「青州仙門論劍大比」，勝者晉升一等真傳。",
+      "map_details": {
+        "region": "北海天島",
+        "elevation_m": 165,
+        "danger_level": 5,
+        "sub_zones": [
+          "觀禮浮台",
+          "天道演武場",
+          "四宗授印殿",
+          "天島傳送陣"
+        ],
+        "landmarks": [
+          "青州仙盟碑",
+          "決賽主擂台"
+        ],
+        "entry_spawn": [
+          0,
+          62,
+          -28
+        ],
+        "teleport_pad_pos": [
+          -24,
+          62,
+          6
+        ],
+        "boat_dock_pos": [
+          32,
+          62,
+          -26
+        ],
+        "spirit_vein_flow": "全州靈氣極點（5.5×）",
+        "enemy_mix": [],
+        "ambient_npcs": [
+          "envoyQingyun",
+          "elderXuanqing",
+          "elderBaicao",
+          "elderQinglan"
+        ]
+      }
+    }
+  ],
+  "sect_blueprint_cmf": {
+    "base_sect_id": "sect_yunmeng",
+    "source_module": "src/xx/40-arch.js",
+    "strategy": "geometry_reuse_cmf_swap",
+    "description": "所有其他 13 宗門建築皆以「雲夢宗」現有 3D 建築幾何（大殿、山門、長廊、藏經塔、望雲台、演武台、結界門、匾額與旗幟）為唯一藍本；切換宗門場景時僅替換 C 調色盤、匾額／旗幟文字（plaqueSt 2D Canvas 圖集）、材質表面質感（roughness/metalness/emissive）與氛圍霧色／燈火色，不新增多餘 3D 幾何網格。",
+    "reusable_slots": [
+      "hall",
+      "gate",
+      "corridor",
+      "pagodaE",
+      "pagodaW",
+      "tower",
+      "arena",
+      "barrier",
+      "plaque",
+      "banner"
+    ],
+    "swappable_channels": [
+      "tile",
+      "tileDk",
+      "verm",
+      "wood",
+      "beam",
+      "gold",
+      "stone",
+      "lantern",
+      "plaque_bg",
+      "plaque_fg",
+      "banner_text",
+      "finish",
+      "vfx_tint"
+    ],
+    "estimated_savings": {
+      "geometry_duplication_pct": 0,
+      "draw_call_overhead": "與單一雲夢宗相同（零額外頂點緩衝與著色器編譯）",
+      "asset_size_added": "< 2 KB JSON 調色盤／宗門設定"
+    },
+    "sect_overrides": {
+      "sect_yunmeng": {
+        "plaque": "雲夢仙宗",
+        "banner_text": "雲夢",
+        "tile": [
+          0.3,
+          0.4,
+          0.42
+        ],
+        "tileDk": [
+          0.19,
+          0.27,
+          0.3
+        ],
+        "verm": [
+          0.57,
+          0.16,
+          0.12
+        ],
+        "wood": [
+          0.3,
+          0.15,
+          0.1
+        ],
+        "beam": [
+          0.1,
+          0.29,
+          0.31
+        ],
+        "gold": [
+          0.84,
+          0.64,
+          0.26
+        ],
+        "stone": [
+          0.6,
+          0.59,
+          0.56
+        ],
+        "lantern": [
+          0.96,
+          0.3,
+          0.12
+        ],
+        "plaque_bg": "#1c2b2e",
+        "plaque_fg": "#f2d98a",
+        "finish": "aged_timber_matte",
+        "vfx_tint": "#8ee6d8"
+      },
+      "sect_cuiwei": {
+        "plaque": "翠微仙門",
+        "banner_text": "翠微",
+        "tile": [
+          0.22,
+          0.44,
+          0.3
+        ],
+        "tileDk": [
+          0.14,
+          0.3,
+          0.2
+        ],
+        "verm": [
+          0.46,
+          0.28,
+          0.14
+        ],
+        "wood": [
+          0.34,
+          0.21,
+          0.12
+        ],
+        "beam": [
+          0.16,
+          0.36,
+          0.22
+        ],
+        "gold": [
+          0.78,
+          0.72,
+          0.36
+        ],
+        "stone": [
+          0.56,
+          0.58,
+          0.52
+        ],
+        "lantern": [
+          0.72,
+          0.92,
+          0.46
+        ],
+        "plaque_bg": "#1f3626",
+        "plaque_fg": "#dcecb0",
+        "finish": "moss_bamboo_satin",
+        "vfx_tint": "#7ee08a"
+      },
+      "sect_heisha": {
+        "plaque": "黑煞魔門",
+        "banner_text": "黑煞",
+        "tile": [
+          0.15,
+          0.13,
+          0.17
+        ],
+        "tileDk": [
+          0.09,
+          0.08,
+          0.11
+        ],
+        "verm": [
+          0.38,
+          0.08,
+          0.09
+        ],
+        "wood": [
+          0.18,
+          0.12,
+          0.11
+        ],
+        "beam": [
+          0.2,
+          0.1,
+          0.12
+        ],
+        "gold": [
+          0.58,
+          0.42,
+          0.26
+        ],
+        "stone": [
+          0.3,
+          0.28,
+          0.3
+        ],
+        "lantern": [
+          0.95,
+          0.22,
+          0.16
+        ],
+        "plaque_bg": "#1a0e10",
+        "plaque_fg": "#ff7a66",
+        "finish": "charred_obsidian_rough",
+        "vfx_tint": "#c94a3c"
+      },
+      "sect_chisha": {
+        "plaque": "赤砂散盟",
+        "banner_text": "赤砂",
+        "tile": [
+          0.54,
+          0.32,
+          0.2
+        ],
+        "tileDk": [
+          0.38,
+          0.2,
+          0.12
+        ],
+        "verm": [
+          0.64,
+          0.28,
+          0.12
+        ],
+        "wood": [
+          0.36,
+          0.22,
+          0.14
+        ],
+        "beam": [
+          0.4,
+          0.24,
+          0.14
+        ],
+        "gold": [
+          0.88,
+          0.66,
+          0.3
+        ],
+        "stone": [
+          0.66,
+          0.56,
+          0.46
+        ],
+        "lantern": [
+          1,
+          0.54,
+          0.18
+        ],
+        "plaque_bg": "#382012",
+        "plaque_fg": "#ffd28a",
+        "finish": "sandstone_weathered",
+        "vfx_tint": "#f2a65a"
+      },
+      "sect_qinglan": {
+        "plaque": "青嵐劍閣",
+        "banner_text": "青嵐",
+        "tile": [
+          0.2,
+          0.36,
+          0.48
+        ],
+        "tileDk": [
+          0.12,
+          0.24,
+          0.34
+        ],
+        "verm": [
+          0.48,
+          0.18,
+          0.16
+        ],
+        "wood": [
+          0.28,
+          0.18,
+          0.14
+        ],
+        "beam": [
+          0.14,
+          0.26,
+          0.38
+        ],
+        "gold": [
+          0.86,
+          0.72,
+          0.34
+        ],
+        "stone": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "lantern": [
+          0.54,
+          0.82,
+          1
+        ],
+        "plaque_bg": "#162838",
+        "plaque_fg": "#e4f0ff",
+        "finish": "glazed_celadon_gloss",
+        "vfx_tint": "#7ec8ff"
+      },
+      "sect_xuanshui": {
+        "plaque": "玄水靈宗",
+        "banner_text": "玄水",
+        "tile": [
+          0.16,
+          0.28,
+          0.46
+        ],
+        "tileDk": [
+          0.1,
+          0.18,
+          0.32
+        ],
+        "verm": [
+          0.26,
+          0.36,
+          0.5
+        ],
+        "wood": [
+          0.22,
+          0.2,
+          0.24
+        ],
+        "beam": [
+          0.12,
+          0.22,
+          0.38
+        ],
+        "gold": [
+          0.76,
+          0.84,
+          0.92
+        ],
+        "stone": [
+          0.6,
+          0.66,
+          0.72
+        ],
+        "lantern": [
+          0.48,
+          0.88,
+          0.98
+        ],
+        "plaque_bg": "#122238",
+        "plaque_fg": "#b8eeff",
+        "finish": "lacquered_frost_jade",
+        "vfx_tint": "#66d9ff"
+      },
+      "sect_bizhu": {
+        "plaque": "碧竹丹宗",
+        "banner_text": "碧竹",
+        "tile": [
+          0.48,
+          0.24,
+          0.18
+        ],
+        "tileDk": [
+          0.32,
+          0.14,
+          0.1
+        ],
+        "verm": [
+          0.68,
+          0.22,
+          0.12
+        ],
+        "wood": [
+          0.3,
+          0.18,
+          0.12
+        ],
+        "beam": [
+          0.22,
+          0.34,
+          0.24
+        ],
+        "gold": [
+          0.9,
+          0.64,
+          0.24
+        ],
+        "stone": [
+          0.58,
+          0.5,
+          0.46
+        ],
+        "lantern": [
+          1,
+          0.5,
+          0.16
+        ],
+        "plaque_bg": "#341612",
+        "plaque_fg": "#ffd480",
+        "finish": "copper_vermilion_satin",
+        "vfx_tint": "#ff8a4c"
+      },
+      "sect_yuling": {
+        "plaque": "御靈獸門",
+        "banner_text": "御靈",
+        "tile": [
+          0.36,
+          0.3,
+          0.2
+        ],
+        "tileDk": [
+          0.24,
+          0.19,
+          0.12
+        ],
+        "verm": [
+          0.52,
+          0.26,
+          0.14
+        ],
+        "wood": [
+          0.32,
+          0.2,
+          0.12
+        ],
+        "beam": [
+          0.28,
+          0.22,
+          0.14
+        ],
+        "gold": [
+          0.8,
+          0.6,
+          0.26
+        ],
+        "stone": [
+          0.54,
+          0.5,
+          0.44
+        ],
+        "lantern": [
+          0.96,
+          0.74,
+          0.3
+        ],
+        "plaque_bg": "#2c2012",
+        "plaque_fg": "#f5dca0",
+        "finish": "raw_cedar_matte",
+        "vfx_tint": "#e0b868"
+      },
+      "sect_yinsha": {
+        "plaque": "陰煞魔谷",
+        "banner_text": "陰煞",
+        "tile": [
+          0.16,
+          0.12,
+          0.22
+        ],
+        "tileDk": [
+          0.09,
+          0.06,
+          0.14
+        ],
+        "verm": [
+          0.3,
+          0.1,
+          0.26
+        ],
+        "wood": [
+          0.16,
+          0.12,
+          0.16
+        ],
+        "beam": [
+          0.18,
+          0.1,
+          0.24
+        ],
+        "gold": [
+          0.52,
+          0.44,
+          0.58
+        ],
+        "stone": [
+          0.32,
+          0.3,
+          0.36
+        ],
+        "lantern": [
+          0.74,
+          0.34,
+          0.96
+        ],
+        "plaque_bg": "#1c1028",
+        "plaque_fg": "#d9a3ff",
+        "finish": "bone_slate_matte",
+        "vfx_tint": "#a864e6"
+      },
+      "sect_qingyun": {
+        "plaque": "青雲劍宗",
+        "banner_text": "青雲",
+        "tile": [
+          0.24,
+          0.38,
+          0.46
+        ],
+        "tileDk": [
+          0.15,
+          0.26,
+          0.34
+        ],
+        "verm": [
+          0.68,
+          0.66,
+          0.64
+        ],
+        "wood": [
+          0.34,
+          0.28,
+          0.22
+        ],
+        "beam": [
+          0.18,
+          0.34,
+          0.44
+        ],
+        "gold": [
+          0.94,
+          0.78,
+          0.36
+        ],
+        "stone": [
+          0.74,
+          0.74,
+          0.72
+        ],
+        "lantern": [
+          0.86,
+          0.94,
+          1
+        ],
+        "plaque_bg": "#183040",
+        "plaque_fg": "#fff2b8",
+        "finish": "white_jade_gilded",
+        "vfx_tint": "#b8e8ff"
+      },
+      "sect_xuanqing": {
+        "plaque": "玄清符閣",
+        "banner_text": "玄清",
+        "tile": [
+          0.28,
+          0.22,
+          0.44
+        ],
+        "tileDk": [
+          0.18,
+          0.14,
+          0.3
+        ],
+        "verm": [
+          0.46,
+          0.24,
+          0.42
+        ],
+        "wood": [
+          0.26,
+          0.18,
+          0.22
+        ],
+        "beam": [
+          0.24,
+          0.18,
+          0.38
+        ],
+        "gold": [
+          0.9,
+          0.76,
+          0.34
+        ],
+        "stone": [
+          0.64,
+          0.62,
+          0.66
+        ],
+        "lantern": [
+          0.78,
+          0.62,
+          1
+        ],
+        "plaque_bg": "#22183a",
+        "plaque_fg": "#f2d9ff",
+        "finish": "amethyst_lacquer_gloss",
+        "vfx_tint": "#b894ff"
+      },
+      "sect_baicao": {
+        "plaque": "百草丹谷",
+        "banner_text": "百草",
+        "tile": [
+          0.2,
+          0.42,
+          0.34
+        ],
+        "tileDk": [
+          0.12,
+          0.28,
+          0.22
+        ],
+        "verm": [
+          0.42,
+          0.3,
+          0.22
+        ],
+        "wood": [
+          0.28,
+          0.2,
+          0.14
+        ],
+        "beam": [
+          0.18,
+          0.36,
+          0.28
+        ],
+        "gold": [
+          0.82,
+          0.7,
+          0.32
+        ],
+        "stone": [
+          0.58,
+          0.6,
+          0.54
+        ],
+        "lantern": [
+          0.54,
+          0.96,
+          0.68
+        ],
+        "plaque_bg": "#143024",
+        "plaque_fg": "#c4f7d0",
+        "finish": "jade_herbal_satin",
+        "vfx_tint": "#66e09c"
+      },
+      "sect_wanshou": {
+        "plaque": "萬獸妖谷",
+        "banner_text": "萬獸",
+        "tile": [
+          0.34,
+          0.24,
+          0.18
+        ],
+        "tileDk": [
+          0.22,
+          0.15,
+          0.1
+        ],
+        "verm": [
+          0.58,
+          0.2,
+          0.1
+        ],
+        "wood": [
+          0.3,
+          0.18,
+          0.1
+        ],
+        "beam": [
+          0.28,
+          0.16,
+          0.1
+        ],
+        "gold": [
+          0.88,
+          0.58,
+          0.2
+        ],
+        "stone": [
+          0.48,
+          0.44,
+          0.4
+        ],
+        "lantern": [
+          1,
+          0.64,
+          0.2
+        ],
+        "plaque_bg": "#2a180e",
+        "plaque_fg": "#ffc878",
+        "finish": "bronze_basalt_rough",
+        "vfx_tint": "#f2b84b"
+      },
+      "sect_xuemo": {
+        "plaque": "血魔分壇",
+        "banner_text": "血魔",
+        "tile": [
+          0.22,
+          0.06,
+          0.08
+        ],
+        "tileDk": [
+          0.12,
+          0.03,
+          0.04
+        ],
+        "verm": [
+          0.56,
+          0.06,
+          0.08
+        ],
+        "wood": [
+          0.14,
+          0.06,
+          0.06
+        ],
+        "beam": [
+          0.26,
+          0.05,
+          0.07
+        ],
+        "gold": [
+          0.7,
+          0.22,
+          0.18
+        ],
+        "stone": [
+          0.24,
+          0.2,
+          0.22
+        ],
+        "lantern": [
+          1,
+          0.16,
+          0.18
+        ],
+        "plaque_bg": "#240608",
+        "plaque_fg": "#ff6666",
+        "finish": "blood_iron_metallic",
+        "vfx_tint": "#ff4242"
+      }
+    }
+  },
+  "new_enemies": [
+    {
+      "enemy_id": "qingya_wolf",
+      "name": "青嵐風狼",
+      "element": "wood",
+      "p_range": [
+        14,
+        17
+      ],
+      "model": "greywolf",
+      "tint": "#5da678",
+      "scale": 1.08,
+      "tier": "common",
+      "hp": 1.15,
+      "atk": 1.05,
+      "speed": 7,
+      "drops": [
+        "tr_06",
+        "it_50"
+      ],
+      "spawn_nodes": [
+        "qz_forest",
+        "qz_beast_valley"
+      ],
+      "mechanic": "風刃撲擊，群居呼喚同類"
+    },
+    {
+      "enemy_id": "iron_boar",
+      "name": "鐵甲山豬",
+      "element": "earth",
+      "p_range": [
+        15,
+        18
+      ],
+      "model": "boar",
+      "tint": "#7c7672",
+      "scale": 1.15,
+      "tier": "common",
+      "hp": 1.45,
+      "atk": 1.15,
+      "speed": 4.8,
+      "drops": [
+        "tr_18",
+        "it_50"
+      ],
+      "spawn_nodes": [
+        "qz_forest",
+        "qz_mine"
+      ],
+      "mechanic": "霸體衝撞，高物理防禦"
+    },
+    {
+      "enemy_id": "moss_treant",
+      "name": "千年樹妖",
+      "element": "wood",
+      "p_range": [
+        16,
+        19
+      ],
+      "model": "treant",
+      "tint": "#3c6e45",
+      "scale": 1.25,
+      "tier": "elite",
+      "hp": 2.8,
+      "atk": 1.2,
+      "speed": 2.6,
+      "drops": [
+        "tr_05",
+        "tr_21"
+      ],
+      "spawn_nodes": [
+        "qz_forest"
+      ],
+      "mechanic": "纏繞藤蔓定身＋陽光回血"
+    },
+    {
+      "enemy_id": "heisha_thug",
+      "name": "黑煞礦奴頭目",
+      "element": "poison_yin",
+      "p_range": [
+        15,
+        18
+      ],
+      "model": "puppet",
+      "tint": "#3f3246",
+      "scale": 1.05,
+      "tier": "common",
+      "hp": 1.2,
+      "atk": 1.1,
+      "speed": 4.9,
+      "drops": [
+        "it_50",
+        "tr_20"
+      ],
+      "spawn_nodes": [
+        "qz_mine"
+      ],
+      "mechanic": "毒煞重斧橫掃，守衛礦脈陣旗"
+    },
+    {
+      "enemy_id": "ore_spider",
+      "name": "玄鐵噬礦蛛",
+      "element": "earth",
+      "p_range": [
+        15,
+        19
+      ],
+      "model": "spider",
+      "tint": "#5d5952",
+      "scale": 1.12,
+      "tier": "common",
+      "hp": 1,
+      "atk": 1.1,
+      "speed": 5.2,
+      "drops": [
+        "tr_20",
+        "tr_34"
+      ],
+      "spawn_nodes": [
+        "qz_mine",
+        "qz_bone_cave"
+      ],
+      "mechanic": "噴吐礦膠減速＋毒咬"
+    },
+    {
+      "enemy_id": "lava_toad",
+      "name": "熔岩赤蟾",
+      "element": "fire",
+      "p_range": [
+        17,
+        21
+      ],
+      "model": "toad",
+      "tint": "#c44b2c",
+      "scale": 1.2,
+      "tier": "common",
+      "hp": 1.5,
+      "atk": 1.2,
+      "speed": 2.7,
+      "drops": [
+        "tr_22",
+        "tr_45"
+      ],
+      "spawn_nodes": [
+        "qz_danxia"
+      ],
+      "mechanic": "噴射地火炎球，落點灼燒"
+    },
+    {
+      "enemy_id": "ember_fox",
+      "name": "赤霞靈狐",
+      "element": "fire",
+      "p_range": [
+        17,
+        21
+      ],
+      "model": "fox",
+      "tint": "#e06338",
+      "scale": 1.1,
+      "tier": "common",
+      "hp": 1,
+      "atk": 1.2,
+      "speed": 7.2,
+      "drops": [
+        "tr_33",
+        "tr_45"
+      ],
+      "spawn_nodes": [
+        "qz_danxia"
+      ],
+      "mechanic": "高速繞背連抓＋狐火干擾"
+    },
+    {
+      "enemy_id": "lake_serpent",
+      "name": "碧鱗水蟒",
+      "element": "water",
+      "p_range": [
+        18,
+        22
+      ],
+      "model": "serpent",
+      "tint": "#2e88a6",
+      "scale": 1.18,
+      "tier": "common",
+      "hp": 1.65,
+      "atk": 1.2,
+      "speed": 4.8,
+      "drops": [
+        "tr_35",
+        "tr_50"
+      ],
+      "spawn_nodes": [
+        "qz_lake"
+      ],
+      "mechanic": "水浪橫掃＋毒霧吐息"
+    },
+    {
+      "enemy_id": "frost_spirit",
+      "name": "寒鏡水靈",
+      "element": "ice",
+      "p_range": [
+        18,
+        22
+      ],
+      "model": "icewisp",
+      "tint": "#8cd8f5",
+      "scale": 1.15,
+      "tier": "common",
+      "hp": 0.95,
+      "atk": 1.25,
+      "speed": 4,
+      "drops": [
+        "tr_46",
+        "tr_38"
+      ],
+      "spawn_nodes": [
+        "qz_lake",
+        "qz_east_sea"
+      ],
+      "mechanic": "遠程冰錐齊射，高法術防禦"
+    },
+    {
+      "enemy_id": "bixia_guard",
+      "name": "遺府青銅傀",
+      "element": "metal",
+      "p_range": [
+        19,
+        23
+      ],
+      "model": "golem",
+      "tint": "#52786a",
+      "scale": 1.15,
+      "tier": "elite",
+      "hp": 2.1,
+      "atk": 1.3,
+      "speed": 3.1,
+      "drops": [
+        "tr_19",
+        "tr_07"
+      ],
+      "spawn_nodes": [
+        "qz_grotto_bixia"
+      ],
+      "mechanic": "霸體震地波＋護府石拳"
+    },
+    {
+      "enemy_id": "valley_tiger",
+      "name": "斑紋鐵虎",
+      "element": "earth",
+      "p_range": [
+        19,
+        24
+      ],
+      "model": "tiger",
+      "tint": "#8b6f4e",
+      "scale": 0.92,
+      "tier": "elite",
+      "hp": 2.4,
+      "atk": 1.3,
+      "speed": 6.4,
+      "drops": [
+        "tr_36",
+        "it_40"
+      ],
+      "spawn_nodes": [
+        "qz_beast_valley"
+      ],
+      "mechanic": "虎嘯減速＋猛撲撕裂"
+    },
+    {
+      "enemy_id": "bone_puppet",
+      "name": "陰煞骨傀",
+      "element": "poison_yin",
+      "p_range": [
+        22,
+        26
+      ],
+      "model": "puppet",
+      "tint": "#c9c2b8",
+      "scale": 1.12,
+      "tier": "common",
+      "hp": 1.35,
+      "atk": 1.25,
+      "speed": 5,
+      "drops": [
+        "tr_08",
+        "tr_27"
+      ],
+      "spawn_nodes": [
+        "qz_bone_cave"
+      ],
+      "mechanic": "死亡炸開陰煞毒霧"
+    },
+    {
+      "enemy_id": "corpse_spider",
+      "name": "腐骨血蛛",
+      "element": "poison_yin",
+      "p_range": [
+        22,
+        26
+      ],
+      "model": "spider",
+      "tint": "#7a2c48",
+      "scale": 1.22,
+      "tier": "common",
+      "hp": 1.15,
+      "atk": 1.3,
+      "speed": 5.5,
+      "drops": [
+        "tr_08",
+        "tr_39"
+      ],
+      "spawn_nodes": [
+        "qz_bone_cave",
+        "qz_blood_altar"
+      ],
+      "mechanic": "血絲纏足＋吸血撕咬"
+    },
+    {
+      "enemy_id": "sea_pirate",
+      "name": "陰煞海寇",
+      "element": "water",
+      "p_range": [
+        23,
+        27
+      ],
+      "model": "human",
+      "tint": "#2d3b4e",
+      "scale": 1.05,
+      "tier": "common",
+      "hp": 1.3,
+      "atk": 1.25,
+      "speed": 5.4,
+      "drops": [
+        "it_51",
+        "tr_46"
+      ],
+      "spawn_nodes": [
+        "qz_east_sea"
+      ],
+      "mechanic": "水雷雙修遠程符彈與跳斬"
+    },
+    {
+      "enemy_id": "reef_jiao",
+      "name": "歸墟巨蛟",
+      "element": "water",
+      "p_range": [
+        24,
+        28
+      ],
+      "model": "serpent",
+      "tint": "#1e5070",
+      "scale": 1.45,
+      "tier": "elite",
+      "hp": 2.9,
+      "atk": 1.4,
+      "speed": 5,
+      "drops": [
+        "tr_35",
+        "tr_25"
+      ],
+      "spawn_nodes": [
+        "qz_east_sea"
+      ],
+      "mechanic": "雙段潮汐衝擊波，守護蓬萊礁礦脈"
+    },
+    {
+      "enemy_id": "ancient_sword",
+      "name": "太古劍魂",
+      "element": "metal",
+      "p_range": [
+        25,
+        29
+      ],
+      "model": "leafwisp",
+      "tint": "#e6dca8",
+      "scale": 1.3,
+      "tier": "elite",
+      "hp": 2.2,
+      "atk": 1.45,
+      "speed": 4.5,
+      "drops": [
+        "tr_55",
+        "tr_24"
+      ],
+      "spawn_nodes": [
+        "qz_grotto_sword"
+      ],
+      "mechanic": "懸浮劍陣彈幕＋穿刺劍氣"
+    },
+    {
+      "enemy_id": "blood_cultist",
+      "name": "血魔執事",
+      "element": "poison_yin",
+      "p_range": [
+        26,
+        30
+      ],
+      "model": "human",
+      "tint": "#59161a",
+      "scale": 1.08,
+      "tier": "elite",
+      "hp": 1.9,
+      "atk": 1.45,
+      "speed": 5.6,
+      "drops": [
+        "tr_27",
+        "tr_39"
+      ],
+      "spawn_nodes": [
+        "qz_blood_altar"
+      ],
+      "mechanic": "血盾護體＋嗜血飛刀連射"
+    },
+    {
+      "enemy_id": "blood_golem",
+      "name": "血晶鎮壇傀",
+      "element": "poison_yin",
+      "p_range": [
+        27,
+        31
+      ],
+      "model": "golem",
+      "tint": "#6e1e26",
+      "scale": 1.35,
+      "tier": "elite",
+      "hp": 3.1,
+      "atk": 1.5,
+      "speed": 3.2,
+      "drops": [
+        "tr_53",
+        "it_52"
+      ],
+      "spawn_nodes": [
+        "qz_blood_altar"
+      ],
+      "mechanic": "引爆血脈陣柱，需先擊碎陣旗削弱護甲"
+    }
+  ],
+  "travel_routes": [
+    {
+      "from": "qz_yunmeng",
+      "to": "qz_market",
+      "distance_li": 187,
+      "flight_sec_lv1": 4.2,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_yunmeng",
+      "to": "qz_forest",
+      "distance_li": 201,
+      "flight_sec_lv1": 4.5,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_yunmeng",
+      "to": "qz_mine",
+      "distance_li": 290,
+      "flight_sec_lv1": 6.4,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_market",
+      "to": "qz_forest",
+      "distance_li": 216,
+      "flight_sec_lv1": 4.8,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_market",
+      "to": "qz_mine",
+      "distance_li": 167,
+      "flight_sec_lv1": 3.7,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_market",
+      "to": "qz_danxia",
+      "distance_li": 225,
+      "flight_sec_lv1": 5,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_market",
+      "to": "qz_qinglan",
+      "distance_li": 274,
+      "flight_sec_lv1": 6.1,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_forest",
+      "to": "qz_lake",
+      "distance_li": 178,
+      "flight_sec_lv1": 4,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_forest",
+      "to": "qz_beast_valley",
+      "distance_li": 326,
+      "flight_sec_lv1": 7.2,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_mine",
+      "to": "qz_qinglan",
+      "distance_li": 262,
+      "flight_sec_lv1": 5.8,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_mine",
+      "to": "qz_bone_cave",
+      "distance_li": 263,
+      "flight_sec_lv1": 5.8,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_danxia",
+      "to": "qz_grotto_bixia",
+      "distance_li": 173,
+      "flight_sec_lv1": 3.8,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_danxia",
+      "to": "qz_qinglan",
+      "distance_li": 125,
+      "flight_sec_lv1": 2.8,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_danxia",
+      "to": "qz_lake",
+      "distance_li": 243,
+      "flight_sec_lv1": 5.4,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_lake",
+      "to": "qz_grotto_bixia",
+      "distance_li": 180,
+      "flight_sec_lv1": 4,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_lake",
+      "to": "qz_beast_valley",
+      "distance_li": 183,
+      "flight_sec_lv1": 4.1,
+      "ambush_chance_pct": 10,
+      "vein_direction": "downstream"
+    },
+    {
+      "from": "qz_grotto_bixia",
+      "to": "qz_qinglan",
+      "distance_li": 281,
+      "flight_sec_lv1": 6.2,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_grotto_bixia",
+      "to": "qz_ziyun",
+      "distance_li": 243,
+      "flight_sec_lv1": 5.4,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_grotto_bixia",
+      "to": "qz_grotto_sword",
+      "distance_li": 266,
+      "flight_sec_lv1": 5.9,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_beast_valley",
+      "to": "qz_ziyun",
+      "distance_li": 403,
+      "flight_sec_lv1": 9,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_bone_cave",
+      "to": "qz_qinglan",
+      "distance_li": 140,
+      "flight_sec_lv1": 3.1,
+      "ambush_chance_pct": 35,
+      "vein_direction": "downstream"
+    },
+    {
+      "from": "qz_bone_cave",
+      "to": "qz_east_sea",
+      "distance_li": 281,
+      "flight_sec_lv1": 6.2,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_bone_cave",
+      "to": "qz_blood_altar",
+      "distance_li": 330,
+      "flight_sec_lv1": 7.3,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_qinglan",
+      "to": "qz_ziyun",
+      "distance_li": 393,
+      "flight_sec_lv1": 8.7,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_east_sea",
+      "to": "qz_arena_island",
+      "distance_li": 313,
+      "flight_sec_lv1": 7,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_ziyun",
+      "to": "qz_grotto_sword",
+      "distance_li": 221,
+      "flight_sec_lv1": 4.9,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_ziyun",
+      "to": "qz_talisman_peak",
+      "distance_li": 243,
+      "flight_sec_lv1": 5.4,
+      "ambush_chance_pct": 10,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_ziyun",
+      "to": "qz_blood_altar",
+      "distance_li": 424,
+      "flight_sec_lv1": 9.4,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_talisman_peak",
+      "to": "qz_blood_altar",
+      "distance_li": 307,
+      "flight_sec_lv1": 6.8,
+      "ambush_chance_pct": 35,
+      "vein_direction": "downstream"
+    },
+    {
+      "from": "qz_talisman_peak",
+      "to": "qz_arena_island",
+      "distance_li": 591,
+      "flight_sec_lv1": 13.1,
+      "ambush_chance_pct": 25,
+      "vein_direction": "upstream"
+    },
+    {
+      "from": "qz_blood_altar",
+      "to": "qz_arena_island",
+      "distance_li": 288,
+      "flight_sec_lv1": 6.4,
+      "ambush_chance_pct": 35,
+      "vein_direction": "upstream"
+    }
+  ]
+}
