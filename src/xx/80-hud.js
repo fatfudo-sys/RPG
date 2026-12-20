@@ -47,7 +47,7 @@ const ELM = {
 };
 const elm = id => ELM[id] || ELM.physical;
 const RAR = ['#8d8474', '#5fae86', '#4f8fd8', '#9a6fe0', '#e0b548', '#d8573f'];
-const SLOTS = ['melee', 'ranged', 'buff', 'passive'];
+const SLOTS = ['melee', 'ranged', 'buff'];
 const SLOT = {
   melee: { n: '近戰', act: 'melee' }, ranged: { n: '遠程', act: 'ranged' }, buff: { n: '增益', act: 'buff' }, passive: { n: '被動', act: null }, pill: { n: '丹藥', act: 'pill' }
 };
@@ -1124,7 +1124,7 @@ const dg = mkSlot('dodge', 'dg'); dg.ic.textContent = '閃'; dg.ky.textContent =
 h('div', 'sep', null, sbEl);
 for (const slot of ['melee', 'ranged', 'buff']) { const s = mkSlot(slot); s.ky.textContent = keyName(slot); SL.push(s); }
 h('div', 'sep', null, sbEl);
-{ const s = mkSlot('passive', 'pas'); s.ky.textContent = '被動'; SL.push(s); }
+// passive skills now activate automatically on learn (no passive equip slot in UI)
 const plS = mkSlot('pill', 'pl'); plS.ic.textContent = '丹'; plS.ky.textContent = keyName('pill'); plS.pid = null;
 function setCd(s, left, total) {
   const f = total > 0 ? left / total : 0, q = f > 0 ? Math.min(100, Math.ceil(f * 100)) : 0;
@@ -1952,7 +1952,7 @@ onTap($('.xh-x', bkEl), () => closeModal());
 const rankOf = id => (PL.learned && PL.learned[id]) | 0;
 const facOf = id => { const f = XX.DB && XX.DB.faction; return typeof f === 'function' ? f(id) : (f && f[id]) || (XX.DB.factions || []).find(x => x.id === id) || null; };
 function skState(sk) {
-  if (rankOf(sk.id)) return PL.equipped && PL.equipped[sk.slot] === sk.id ? 'lrn eq' : 'lrn';
+  if (rankOf(sk.id)) return (sk.slot === 'passive' || (PL.equipped && PL.equipped[sk.slot] === sk.id)) ? 'lrn eq' : 'lrn';
   let ok = false; try { ok = C.canLearn ? C.canLearn(sk.id).ok : false; } catch (e) { ok = false; }
   return ok ? 'can' : 'lock';
 }
@@ -2034,7 +2034,7 @@ function bookDetail() {
     if (XX.mastery && XX.mastery.forSkill) {
       const ms = XX.mastery.forSkill(id, r);
       if (ms && ms.entries.length) {
-        html += '<div class="bk-mas"><div class="mh"><span>習得常駐</span><small>未裝備亦生效</small></div>' +
+        html += '<div class="bk-mas"><div class="mh"><span>習得常駐</span><small>含法術・未裝備亦生效</small></div>' +
           ms.entries.map(en => {
             const cur = r > 0 ? XX.mastery.fmtPct(en.value) : XX.mastery.fmtPct(en.base);
             const cd = en.cond ? '<span class="cd' + (en.active ? '' : ' off') + '">' + (en.active ? '✓ ' : '') + esc(en.condText) + (en.active ? '中' : '') + '</span>' : '<span class="cd">常駐</span>';
@@ -2048,7 +2048,8 @@ function bookDetail() {
     if (!r) { acts += '<button type="button" class="xh-btn pri" data-a="learn"' + (info.canLearn && info.canLearn.ok ? '' : ' disabled') + '>學習（' + lc + ' 點）</button>'; if (info.canLearn && !info.canLearn.ok) why = info.canLearn.reason; }
     else {
       if (r < (sk.maxRank || 5)) { acts += '<button type="button" class="xh-btn gold" data-a="rank"' + (info.canRankUp && info.canRankUp.ok ? '' : ' disabled') + '>升階（' + rc + ' 點）</button>'; if (info.canRankUp && !info.canRankUp.ok) why = info.canRankUp.reason; }
-      acts += info.equipped ? '<button type="button" class="xh-btn" data-a="unequip">卸下</button>' : '<button type="button" class="xh-btn pri" data-a="equip">裝備</button>';
+      if (sk.slot === 'passive') acts += '<span class="xh-btn" style="cursor:default;background:rgba(47,125,112,.14);border-color:rgba(47,125,112,.45);color:#1f5c52;letter-spacing:.1em;text-indent:0">✓ 學習即常駐生效</span>';
+      else acts += info.equipped ? '<button type="button" class="xh-btn" data-a="unequip">卸下</button>' : '<button type="button" class="xh-btn pri" data-a="equip">裝備</button>';
     }
     html = html.replace('@@ACTS@@', '<div class="acts">' + acts + '</div>' + (why ? '<div class="why">' + esc(why) + '</div>' : ''));
   }
@@ -2060,7 +2061,7 @@ function bookDetail() {
   let syn = []; try { syn = C.synergies ? C.synergies() : []; } catch (e) { syn = []; }
   const act = syn.filter(s => s.active), show = BK.all ? syn : act;
   html += '<div class="bk-syn"><div class="h"><span>流派共鳴　' + act.length + ' / ' + syn.length + '</span>' + (syn.length ? '<button type="button" data-a="syn">' + (BK.all ? '只看已啟動' : '顯示全部') + '</button>' : '') + '</div>' +
-    (show.length ? show.map(s => '<div class="sy' + (s.active ? ' on' : '') + '"><b>' + esc(s.name) + '</b>' + (s.active ? '' : esc(s.condition) + '：') + esc(s.effect) + '</div>').join('') : '<div class="none">尚無共鳴。裝備同流派、同屬性或相生的功法即可啟動。</div>') + '</div>';
+    (show.length ? show.map(s => '<div class="sy' + (s.active ? ' on' : '') + '"><b>' + esc(s.name) + '</b>' + (s.active ? '' : esc(s.condition) + '：') + esc(s.effect) + '</div>').join('') : '<div class="none">尚無共鳴。裝備主動技能或習得被動功法即可啟動。</div>') + '</div>';
   const top0 = BK.det.scrollTop; BK.det.innerHTML = html; BK.det.scrollTop = top0;
   const detMas = BK.det.querySelector('.bk-mas-sum'); if (detMas) detMas.addEventListener('toggle', () => { BK.masOpen = detMas.open; });
 }
@@ -2070,7 +2071,7 @@ BK.det.addEventListener('click', guard(e => {
   const a = b.dataset.a, id = BK.sel, sk = XX.DB && XX.DB.skill(id);
   if (a === 'syn') { BK.all = !BK.all; bookDetail(); return; }
   if (!sk) return;
-  if (a === 'learn') { if (C.learn && C.learn(id)) { const mt = XX.mastery && XX.mastery.toastText ? XX.mastery.toastText(id, 1) : ''; uiToast('習得「' + sk.name + '」' + (mt ? '・' + mt : '')); if (PL.equipped && !PL.equipped[sk.slot] && C.equip) C.equip(sk.slot, id); } }
+  if (a === 'learn') { if (C.learn && C.learn(id)) { const mt = XX.mastery && XX.mastery.toastText ? XX.mastery.toastText(id, 1) : ''; uiToast('習得「' + sk.name + '」' + (mt ? '・' + mt : '')); if (sk.slot !== 'passive' && PL.equipped && !PL.equipped[sk.slot] && C.equip) C.equip(sk.slot, id); } }
   else if (a === 'rank') { if (C.rankUp && C.rankUp(id)) { const r = rankOf(id), mt = XX.mastery && XX.mastery.toastText ? XX.mastery.toastText(id, r) : ''; uiToast('「' + sk.name + '」精進至' + (RANK_N[r] || '') + (mt ? '・' + mt : '')); } }
   else if (a === 'equip') { if (!(C.equip && C.equip(sk.slot, id))) uiToast(XX.realm && XX.realm.ready && sk.req && !XX.realm.meets(sk.req) ? '境界未至：需' + XX.realm.reqText(sk.req) : '施展中，無法更換功法'); }   // [realms]
   else if (a === 'unequip') { if (!(C.equip && C.equip(sk.slot, null))) uiToast('施展中，無法更換功法'); }

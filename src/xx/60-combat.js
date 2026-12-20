@@ -105,9 +105,14 @@ function recalc() {
   PL.tier = L.tier; PL.realm = L.realm; PL.sub = L.sub; PL.resName = L.resName;
   MODS = MOD0(); for (const k in HOOKS) HOOKS[k].length = 0;
   for (const k in FLAGS) if (k[0] !== '_') delete FLAGS[k]; for (const k in STACK_BONUS) delete STACK_BONUS[k];
-  // passive
-  const pid = PL.equipped.passive, psk = pid && DB.skill(pid);
-  if (psk) { const r = rankOf(pid), k = 1 + psk.rank.stat / 100 * (r - 1), def = effectOf(psk); addMods(def.mods, k); bindHooks(def, k, psk.rank.proc / 100 * (r - 1)); }
+  // passives: ALL learned passive skills activate automatically without equipping
+  for (const pid in PL.learned) {
+    const r = PL.learned[pid] | 0; if (r <= 0) continue;
+    const psk = DB.skill(pid); if (!psk || psk.slot !== 'passive') continue;
+    if (RL ? !RL.meets(psk.req) : PL.lv < psk.lv) continue;
+    const k = 1 + psk.rank.stat / 100 * (r - 1), def = effectOf(psk);
+    addMods(def.mods, k); bindHooks(def, k, psk.rank.proc / 100 * (r - 1));
+  }
   // buffs
   for (const b of PL.buffs) { addMods(b.mods, 1); if (b.def) bindHooks(b.def, b.k, 0); }
   // [XX town] extra flat / percentage sources (town gear 佩刀・衣 and town buffs, 85-town-life.js): functions returning a mods object
@@ -1437,7 +1442,21 @@ function bindHooks(def, k, proc) {
 const ACTIVE_SYN = [], GEN_EL = {};
 const WUXING = { metal: 1, wood: 1, water: 1, fire: 1, earth: 1 };
 const elEq = (a, b) => a === b || (b === 'water' && a === 'ice');
-function equippedSkills() { const a = []; for (const s of DB.slots) { const sk = PL.equipped[s] && DB.skill(PL.equipped[s]); if (sk) a.push(sk); } return a; }
+function equippedSkills() {
+  const a = [], seen = Object.create(null);
+  const RL = RLM();
+  for (const s of DB.slots) {
+    if (s === 'passive') continue;
+    const id = PL.equipped[s], sk = id && DB.skill(id);
+    if (sk && !seen[id]) { seen[id] = 1; a.push(sk); }
+  }
+  for (const id in PL.learned) {
+    if (!(PL.learned[id] > 0) || seen[id]) continue;
+    const sk = DB.skill(id);
+    if (sk && sk.slot === 'passive' && (RL ? RL.meets(sk.req) : PL.lv >= sk.lv)) { seen[id] = 1; a.push(sk); }
+  }
+  return a;
+}
 function synActive(sy) {
   const eq = equippedSkills();
   if (sy.id === 'syn_02') { const RL = RLM(); if (RL ? !(RL.state().m.r >= 2 && RL.hasImmortal()) : PL.lv < 20) return false; }   // [realms] 先天+ and 煉氣
