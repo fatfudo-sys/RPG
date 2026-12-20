@@ -429,6 +429,7 @@ function prospectRock(rk) {
     floatAt(rk.x, ry + 0.6, rk.z, '修為 +' + xp + '・採集 +' + gInfo.gain, '#d0d6d8', .8);
     toast(label + '（修為 +' + xp + '・採集 +' + gInfo.gain + '）');
   }
+  try { if (XX.xvfx && XX.xvfx.gatherFx) XX.xvfx.gatherFx({ x: rk.x, y: ry, z: rk.z }, 'mine'); } catch (e) { /* fx */ }
   XX.emit('rockProspect', rk, { xp, gatherXp: gInfo.gain, lv: st.lv, quality: q.id, dropId, qty, stones, cd });
   return { ok: true, xp, gatherXp: gInfo.gain, lv: st.lv, quality: q.id, dropId, qty, stones, cd };
 }
@@ -442,6 +443,7 @@ function trainTree(tr) {
   const cd = cdTime(TREE_CD_MS);
   TREE_CD.set(tr, now + cd);
   const ty = (tr.y || 0) + 1.35;
+  try { if (XX.xvfx && XX.xvfx.gatherFx) XX.xvfx.gatherFx({ x: tr.x, y: ty, z: tr.z }, 'wood'); } catch (e) { /* fx */ }
   spawnSparks(tr.x, ty, tr.z, [0.46, 0.78, 0.36], 10, 1.3);
   try { if (typeof HIT !== 'undefined') { HIT.stop = Math.max(HIT.stop, 0.03); HIT.shake = Math.max(HIT.shake, 0.12); } if (typeof sfx === 'function') sfx('hit', 0.92); } catch (e) { /* fx */ }
 
@@ -538,6 +540,7 @@ function gatherEcoNode(n) {
   const gInfo = addGatherXp(n.kind === 'ore' ? 18 : 16, n.kind === 'ore' ? 'rock' : 'node', { quality: q, x: n.x, z: n.z });
   if (n.drop && TL && TL.give) give(n.drop, qty);
   if (n.stones) addStones(Math.round(n.stones * stoneMult() * q.mult));
+  try { if (XX.xvfx && XX.xvfx.gatherFx) XX.xvfx.gatherFx(n, n.kind === 'ore' ? 'mine' : 'herb'); } catch (e) { /* fx */ }
   floatAt(n.x, n.y + 1.1, n.z, q.prefix + n.name + (qty > 1 ? ' ×' + qty : ''), q.color, .95);
   toast('採集「' + n.name + '」：' + q.prefix + iname(n.drop) + ' ×' + qty + '・修為 +' + xp + '・採集 +' + gInfo.gain);
   return { ok: true, id: n.id, drop: n.drop, qty, quality: q.id, xp, gatherXp: gInfo.gain };

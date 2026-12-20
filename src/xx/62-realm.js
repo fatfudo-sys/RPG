@@ -296,8 +296,11 @@ function showBreak(id, ok, info) {
   const d = T_OF[id]; if (!d) return;
   if (ok) {
     const Rn = RT[S[d[0]].r];
-    try { if (C.fxLevelUp) C.fxLevelUp(true); } catch (e) { XX.logErr('realm.fx', e); }
-    try { const PB = XX.body; if (PB && XX.fx && XX.fx.pillar) XX.fx.pillar({ follow: PB, r: 1.4, taper: 1, h: 14, style: 2, element: 'holy_zen', dur: 2.4, a: .85 }); } catch (e) { /* fx */ }
+    try {
+      const big = id === 'T4' || id === 'T5' || id === 'T6' || id === 'T7';
+      if (XX.xvfx && XX.xvfx.tribulation && (big || id === 'T2' || id === 'T3')) XX.xvfx.tribulation(XX.body || null, big);
+      else if (C.fxLevelUp) C.fxLevelUp(true);
+    } catch (e) { XX.logErr('realm.fx', e); }
     banner(id === 'T4' ? '引氣入體' : '突破・' + Rn.name, BRK_SUB[id] || (Rn.name + '一級・' + Rn.bands[0].name), 'gold');
   } else {
     const tr = d[0] !== 'i' || S.i ? S[d[0]] : null, R0 = tr ? RT[tr.r] : null, lost = info ? info.lost | 0 : 0;
@@ -630,7 +633,7 @@ function cultivateN(dt) {
   if (S.N >= cap) { if (!MED.capNote) { MED.capNote = true; toast(cap > 0 ? '內力已至此境上限，當勤修境界' : '凡人境十級後方能運轉心法'); } return; }
   const n0 = S.N; S.N = Math.min(cap, S.N + rateN() * dt);
   if (Math.floor(S.N) > Math.floor(n0)) {
-    const b = PB(); if (b && XX.time - MED.ft > .95) { MED.ft = XX.time; try { XX.ui.floatText(b.x, b.y + 2.1, b.z, '內力 +1', '#9fd8ff', .8); } catch (e) { /* hud */ } }
+    const b = PB(); if (b && XX.time - MED.ft > .95) { MED.ft = XX.time; try { XX.ui.floatText(b.x, b.y + 2.1, b.z, '內力 +1', '#9fd8ff', .8); if (XX.xvfx && XX.xvfx.meditationPulse) { const am = (XX.wuxing && XX.wuxing.getAuraAt) ? XX.wuxing.getAuraAt(b.x, b.z).mult : 1; XX.xvfx.meditationPulse(b, am); } } catch (e) { /* hud */ } }
     XX.emit('cultivate', 'neili', Math.floor(S.N));
     if (S.m.r > 0) { try { C.recalc(); } catch (e) { XX.logErr('realm.recalc', e); } }
     if (n0 < 10 && S.N >= 10) firstKou();

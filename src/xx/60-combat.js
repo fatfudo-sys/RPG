@@ -1536,7 +1536,7 @@ function swordBurst(e) {              // sw_p_02: full sword-wound stacks -> sma
 //   mode 0 arc (crescent sector)  1 ground disc (陣法 / telegraph / shock ring, follows the terrain)  2 billboard
 //   3 beam (camera-facing streak A→B)  4 cylinder (pillar / aura / burst wall)  5 sphere (shield bubble)
 //   6 ribbon (projectile trails, dynamic)  7 blade mesh (flying sword)  8 lotus mesh
-const PRIMS = [], MAXP = 160;
+const PRIMS = [], MAXP = 240;
 let PROG = null, G1 = null, G2 = null, BLADE = null, LOTUS = null, RIB = null, fxReady = false, shieldFlash = 0;
 const M16 = new Float32Array(16), CR = [1, 0, 0], CU = [0, 1, 0];
 const pq = () => (qName === 'low' ? .5 : qName === 'med' ? .8 : qName === 'high' ? 1 : 1.2) * (typeof AQ !== 'undefined' && AQ.lvl >= 2 ? .6 : 1);
@@ -1557,7 +1557,7 @@ void main(){
   vUV=uv; vW=w; vN=n; gl_Position=uVP*vec4(w,1.);
 }`;
 const FX_FS = `in vec2 vUV; in vec3 vW; in vec3 vN; out vec4 o;
-uniform int xfMode; uniform int xfStyle; uniform vec4 xfA; uniform vec4 xfB; uniform vec3 xfC1; uniform vec3 xfC2; uniform vec3 xfC3; uniform float xfOp; uniform float xfSoft; uniform float xfR;
+uniform int xfMode; uniform int xfStyle; uniform vec4 xfA; uniform vec4 xfB; uniform vec3 xfC1; uniform vec3 xfC2; uniform vec3 xfC3; uniform float xfOp; uniform float xfSoft; uniform float xfR; uniform float xfHdr; uniform float xfInk;
 uniform highp sampler2D uSceneD;
 float xfLin(float d){return 2.*.08*5000./(5000.08-(d*2.-1.)*4999.92);}
 float xfLine(float x,float c,float w){return smoothstep(w,0.,abs(x-c));}
@@ -1573,15 +1573,15 @@ void main(){
     float edge=pow(vv,1.5); float rim=smoothstep(.70,.93,vv)*smoothstep(1.,.95,vv);
     float n=fbm(vec2(u*6.-age*1.2, v*3.+seed)); float n2=vnoise(vec2(u*44.+seed, v*5.-age*7.));
     if(xfStyle==1){                       // flying crescent (projectile): steady, flowing
-      float fl=.4+.6*xfLine(fract(vv*3.+n*.8),.5,.16); a=(edge*(.35+.6*n2)*fl+rim*1.15)*step(inner,v)*smoothstep(0.,.25,n*.9+vv*.6);
-      col=mix(xfC2,xfC1,clamp(rim*1.3+edge*.3,0.,1.))+xfC3*(1.-vv)*.35;
+      float fl=.4+.6*xfLine(fract(vv*3.+n*.8),.5,.16); a=(edge*(.35+.6*n2)*fl+rim*1.25)*step(inner,v)*smoothstep(0.,.25,n*.9+vv*.6);
+      col=mix(xfC2,xfC1,clamp(rim*1.35+edge*.3,0.,1.))+xfC3*(1.-vv)*.35;
     }else{
       float head=clamp(t/max(xfB.y,.01),0.,1.); head=1.-(1.-head)*(1.-head);
       float lead=smoothstep(head+.03, head-.05, uu); float tail=smoothstep(head-1.1, head-.2, uu);
       float er=smoothstep(.22,1.,t)*1.15;
       float mask=smoothstep(er-.28, er+.08, n*.85+vv*.4+(1.-er)*.25);
-      float fl=.35+.65*xfLine(fract(vv*3.+n*.9),.5,.16); a=(edge*edge*(.42+.6*n2)*fl+rim*1.15)*lead*tail*mask*step(inner,v)*(1.-smoothstep(.62,1.,t));
-      col=mix(xfC2,xfC1,clamp(rim*1.25+edge*.35,0.,1.))+xfC3*(1.-mask*.8)*(1.-vv)*.7;
+      float fl=.35+.65*xfLine(fract(vv*3.+n*.9),.5,.16); a=(edge*edge*(.42+.6*n2)*fl+rim*1.35)*lead*tail*mask*step(inner,v)*(1.-smoothstep(.62,1.,t));
+      col=mix(xfC2,xfC1,clamp(rim*1.35+edge*.35,0.,1.))+xfC3*(1.-mask*.8)*(1.-vv)*.7;
     }
   }else if(xfMode==1){
     vec2 q=uv*2.-1.; float r=length(q); if(r>1.)discard; float th=atan(q.x,q.y);
@@ -1606,8 +1606,8 @@ void main(){
           float fill=smoothstep(pet,pet-.3,rr)*.16+smoothstep(pet2,pet2-.2,rr)*.1;
           float sp=xfLine(abs(fract((th-rot*.6)/6.28318*n)-.5),0.,.012/max(rr,.2))*step(.44,rr)*step(rr,.62)*.45;
           float glow=exp(-rr*rr*3.)*.22+smoothstep(1.,.55,rr)*.05;
-          a=(L*1.25+g*.95+poly+petL+sp+fill+glow)*(.86+.14*sin(age*8.+rr*18.));
-          col=mix(xfC2,xfC1,clamp(L+petL*.7+poly*.4,0.,1.)*.45); col=mix(col,xfC3,clamp(g*.65+fill*2.,0.,1.));
+          a=(L*1.3+g*.95+poly+petL+sp+fill+glow)*(.86+.14*sin(age*8.+rr*18.));
+          col=mix(xfC2,xfC1,clamp(L+petL*.7+poly*.4,0.,1.)*.5); col=mix(col,xfC3,clamp(g*.65+fill*2.,0.,1.));
         }
       }
       a*=fout;
@@ -1624,7 +1624,7 @@ void main(){
       a=smoothstep(1.,.55,r)*(.16+.42*n*n+c*.35)*fin*fout; col=mix(xfC2,xfC3,n)+xfC1*c*.5;
     }else if(xfStyle==4){                 // shock ring
       float e=1.-(1.-t)*(1.-t); float n=vnoise(vec2(th*6.+seed,age*5.));
-      a=(xfLine(r,e*.96,.07)*(.8+.6*n)+xfLine(r,e*.8,.22)*.22+smoothstep(e,0.,r)*.08)*(1.-t)*(1.-t)*1.6; col=mix(xfC2,xfC1,xfLine(r,e*.96,.03));
+      a=(xfLine(r,e*.96,.07)*(.8+.6*n)+xfLine(r,e*.8,.22)*.22+smoothstep(e,0.,r)*.08)*(1.-t)*(1.-t)*1.65; col=mix(xfC2,xfC1,xfLine(r,e*.96,.03));
     }else{                                // 6: flat lotus glow
       float k=xfB.y; float I=0.;
       for(int i=0;i<3;i++){float fi=float(i); float pa=abs(fract((th+age*(.15-.1*fi))/6.28318*k+fi*.5)-.5)*2.; float R=(.95-.27*fi)*(1.-pa*pa*.6); float rr=r/max(fin,1e-3);
@@ -1633,33 +1633,42 @@ void main(){
     }
   }else if(xfMode==2){
     vec2 q=uv*2.-1.; float r=length(q); float g=exp(-r*r*5.5);
-    if(xfStyle==1){float rays=exp(-abs(q.x)*38.)*exp(-abs(q.y)*2.6)+exp(-abs(q.y)*38.)*exp(-abs(q.x)*2.6); a=g*.55+rays*.6+exp(-r*r*40.)*.9;}
-    else if(xfStyle==2){float e=.25+.7*(1.-(1.-t)*(1.-t)); a=xfLine(r,e,.09)*1.2+g*.2;}
-    else a=g*.7+exp(-r*r*30.)*.65;
+    if(xfStyle==1){float rays=exp(-abs(q.x)*38.)*exp(-abs(q.y)*2.6)+exp(-abs(q.y)*38.)*exp(-abs(q.x)*2.6); a=g*.55+rays*.75+exp(-r*r*40.)*1.05;}
+    else if(xfStyle==2){float e=.25+.7*(1.-(1.-t)*(1.-t)); a=xfLine(r,e,.09)*1.25+g*.2;}
+    else a=g*.7+exp(-r*r*30.)*.75;
     a*=smoothstep(1.,.7,r)*(xfB.x>0.?fin*fout:(1.-t)*(1.-t)); col=mix(xfC2,xfC1,clamp(a*.7,0.,1.));
   }else if(xfMode==3){
     float u=uv.x; float y=abs(uv.y-.5)*2.;
-    if(xfStyle==1){                       // lightning
-      float off=(fbm(vec2(u*5.+seed, floor(age*24.)*.37))-.5)*1.5*sin(u*3.14159); float yy=abs((uv.y-.5)*2.-off);
-      float off2=(fbm(vec2(u*9.+seed*2., floor(age*24.)*.61))-.5)*1.8*sin(u*3.14159); float y2=abs((uv.y-.5)*2.-off2);
-      a=(exp(-yy*yy*160.)*1.8+exp(-yy*yy*10.)*.4+exp(-y2*y2*260.)*.7)*(1.-t); col=mix(xfC2,xfC1,exp(-yy*yy*160.));
+    if(xfStyle==1){                       // 3-branch fractal lightning
+      float st=floor(age*28.);
+      float off=(fbm(vec2(u*5.5+seed, st*.37))-.5)*1.45*sin(u*3.14159);
+      float yy=abs((uv.y-.5)*2.-off);
+      float off2=(fbm(vec2(u*11.+seed*2.1, st*.61))-.5)*1.85*sin(u*3.14159);
+      float y2=abs((uv.y-.5)*2.-off2);
+      float br=step(.28,u)*step(u,.82);
+      float off3=off+(.45+.35*sin(seed))*((u-.28)*1.8)+(vnoise(vec2(u*16.+seed,st*.43))-.5)*.35;
+      float y3=abs((uv.y-.5)*2.-off3);
+      float mainCore=exp(-yy*yy*190.)*2.2+exp(-yy*yy*12.)*.48;
+      float fork=exp(-y2*y2*280.)*.85+exp(-y3*y3*320.)*.65*br;
+      a=(mainCore+fork)*(1.-t*t);
+      col=mix(xfC2,xfC1,clamp(exp(-yy*yy*150.)+exp(-y2*y2*220.)*.5,0.,1.));
     }else if(xfStyle==3){                 // upright afterimage silhouette
       float body=exp(-y*y*2.6)*smoothstep(0.,.12,u)*smoothstep(1.,.72,u); float n=vnoise(vec2(u*9.-age*3.,seed));
       a=body*(.45+.55*n)*(1.-t)*fin*1.1; col=mix(xfC2,xfC1,exp(-y*y*14.)*.6)+xfC3*(1.-u)*.25;
     }else if(xfStyle==2){                 // falling streak (rain of blades / needles): symmetric taper, bright head at u=1
       float tp=smoothstep(0.,.75,u)*(1.-smoothstep(.96,1.,u)); float head=clamp(t/max(xfB.x,.01),0.,1.);
       float core=exp(-y*y/(.004+.05*tp*tp)); float halo=exp(-y*y*4.)*tp;
-      a=(core*1.6*tp+halo*.45)*smoothstep(head+.02,head-.3,u)*smoothstep(head-.9,head-.35,u)*(1.-smoothstep(.75,1.,t)); a*=step(u,head+.02); col=mix(xfC2,xfC1,core);
+      a=(core*1.7*tp+halo*.45)*smoothstep(head+.02,head-.3,u)*smoothstep(head-.9,head-.35,u)*(1.-smoothstep(.75,1.,t)); a*=step(u,head+.02); col=mix(xfC2,xfC1,core);
     }else if(xfStyle==4){                 // energy beam (line_pierce): even width, flowing streaks, soft ends
       float head=clamp(t/max(xfB.x,.01),0.,1.); float ends=smoothstep(0.,.05,u)*smoothstep(head+.01,head-.1,u);
       float n=fbm(vec2(u*14.-age*9., uv.y*3.+seed)); float n2=vnoise(vec2(u*46.-age*30., uv.y*9.+seed));
       float yy=y/(1.-.3*n); float core=exp(-yy*yy*24.); float body=exp(-yy*yy*3.4)*(.3+1.1*n2*n); float eg=xfLine(yy,.6+.12*n,.09)*.55;
-      a=(core*1.3+body+eg)*ends*(1.-smoothstep(.55,1.,t)); col=mix(xfC2,xfC1,clamp(core*1.2,0.,1.))+xfC3*eg;
+      a=(core*1.45+body+eg)*ends*(1.-smoothstep(.55,1.,t)); col=mix(xfC2,xfC1,clamp(core*1.2,0.,1.))+xfC3*eg;
     }else{                                // 0: thrust / sword-qi streak — thin tail, bright head
       float head=clamp(t/max(xfB.x,.01),0.,1.); head=1.-(1.-head)*(1.-head);
       float tp=pow(u,1.4)*(1.-smoothstep(.94,1.,u)); float core=exp(-y*y/(.003+.09*tp*tp)); float halo=exp(-y*y*3.2)*tp;
       float n=vnoise(vec2(u*26.-age*30., uv.y*5.+seed));
-      a=(core*1.5*tp+halo*.55*(.5+.8*n))*step(u,head)*smoothstep(0.,.35,u+ (1.-t)*.6-.5*t)*(1.-smoothstep(.5,1.,t)); col=mix(xfC2,xfC1,clamp(core*1.1,0.,1.))+xfC3*halo*.3;
+      a=(core*1.6*tp+halo*.55*(.5+.8*n))*step(u,head)*smoothstep(0.,.35,u+ (1.-t)*.6-.5*t)*(1.-smoothstep(.5,1.,t)); col=mix(xfC2,xfC1,clamp(core*1.1,0.,1.))+xfC3*halo*.3;
     }
   }else if(xfMode==4){
     float u=uv.x, v=uv.y; vec3 V=normalize(uCam-vW); float fr=abs(dot(normalize(vN),V));
@@ -1667,30 +1676,38 @@ void main(){
       float ln=xfLine(fract(v*2.5-age*1.1),.5,.09); float st=vnoise(vec2(u*36.+seed, v*2.-age*2.5));
       a=(ln*.7+st*st*.6+.12)*pow(1.-v,1.6)*fin*fout; col=mix(xfC2,xfC1,ln*.6)+xfC3*st*.3;
     }else if(xfStyle==2){                 // burst wall
-      float st=vnoise(vec2(u*40.+seed, v*3.-age*6.)); a=pow(1.-v,2.)*(.4+.9*st)*(1.-t)*(1.-t)*1.3; col=mix(xfC2,xfC1,pow(1.-v,4.));
+      float st=vnoise(vec2(u*40.+seed, v*3.-age*6.)); a=pow(1.-v,2.)*(.4+.9*st)*(1.-t)*(1.-t)*1.35; col=mix(xfC2,xfC1,pow(1.-v,4.));
     }else if(xfStyle==3){                 // flame / wind swirl
-      float st=fbm(vec2(u*9.+v*3.-age*2.2+seed, v*4.-age*3.)); a=smoothstep(.35,.8,st+(1.-v)*.35)*pow(1.-v,1.3)*fin*fout*.9; col=mix(xfC2,xfC1,smoothstep(.6,.95,st)*(1.-v))+xfC3*v*.4;
+      float st=fbm(vec2(u*9.+v*3.-age*2.2+seed, v*4.-age*3.)); a=smoothstep(.35,.8,st+(1.-v)*.35)*pow(1.-v,1.3)*fin*fout*.95; col=mix(xfC2,xfC1,smoothstep(.6,.95,st)*(1.-v))+xfC3*v*.4;
     }else{                                // 0: pillar of light
       float st=vnoise(vec2(u*28.+seed, v*2.5-age*5.)); float st2=vnoise(vec2(u*9.-seed, v*1.5-age*2.));
-      a=(pow(1.-v,1.5)*(.10+.5*st*st+.16*st2)+pow(1.-v,7.)*.35)*fin*fout; col=mix(xfC2,xfC1,clamp(st*st*.8+pow(1.-v,5.),0.,1.)*.7);
+      a=(pow(1.-v,1.5)*(.10+.5*st*st+.16*st2)+pow(1.-v,7.)*.38)*fin*fout; col=mix(xfC2,xfC1,clamp(st*st*.8+pow(1.-v,5.),0.,1.)*.75);
     }
     a*=xfStyle==2 ? .55+.45*(1.-fr) : smoothstep(0.,.75,fr)*(.5+.5*fr);
   }else if(xfMode==5){
     vec3 V=normalize(uCam-vW); float fr=pow(1.-abs(dot(normalize(vN),V)),2.4);
     vec2 hc=uv*vec2(16.,8.); hc.x+=step(1.,mod(floor(hc.y),2.))*.5; vec2 hf=abs(fract(hc)-.5); float hex=smoothstep(.36,.5,max(hf.x,hf.y));
     float sw=xfLine(fract(uv.y*3.-age*.35),.5,.05);
-    a=(fr*1.3+hex*(.10+fr*.5)+sw*.18+.04+xfB.x*(.35+.6*hex))*fin*fout; col=mix(xfC2,xfC1,clamp(fr+xfB.x,0.,1.))+xfC3*hex*.3;
+    a=(fr*1.35+hex*(.10+fr*.55)+sw*.18+.04+xfB.x*(.35+.6*hex))*fin*fout; col=mix(xfC2,xfC1,clamp(fr+xfB.x,0.,1.))+xfC3*hex*.3;
   }else if(xfMode==6){
     float u=uv.x; float y=abs(uv.y-.5)*2.; float k=1.-u; float n=vnoise(vec2(u*10.-age*9., seed));
-    a=(exp(-y*y*5.)*k*k*.9*(.6+.6*n)+exp(-y*y*70.)*k*1.6); col=mix(xfC2,xfC1,exp(-y*y*22.)*k)+xfC3*u*.3;
+    a=(exp(-y*y*5.)*k*k*.9*(.6+.6*n)+exp(-y*y*70.)*k*1.75); col=mix(xfC2,xfC1,exp(-y*y*22.)*k)+xfC3*u*.3;
   }else if(xfMode==7){
     float u=uv.x; float y=abs(uv.y-.5)*2.; float ridge=exp(-y*y*26.); float edge=smoothstep(.5,1.,y);
-    col=mix(xfC2*.85,xfC1,clamp(ridge*.85+edge*.7,0.,1.))*1.25; if(u<.2)col=mix(xfC3,xfC1,.25)*.9; a=1.;
+    col=mix(xfC2*.85,xfC1,clamp(ridge*.85+edge*.7,0.,1.))*1.4; if(u<.2)col=mix(xfC3,xfC1,.25)*.9; a=1.;
   }else{
     float y=abs(uv.x-.5)*2.; float v=uv.y; float vein=xfLine(fract(y*3.5),.5,.14)*.3*(1.-v); float rim=smoothstep(.55,1.,y)+smoothstep(.7,1.,v)*.7;
     col=mix(xfC3,xfC2,clamp(v*.9,0.,1.)); col=mix(col,xfC1,clamp(rim*.7+vein,0.,1.)); a=(.34+.5*rim+.2*v+vein)*fin*fout;
   }
-  a*=xfA.z*vis; float aa=xfMode>=7?clamp(a,0.,1.):min(1.-exp(-a*1.3),.9); col=min(col,vec3(1.02)); if(xfMode<7)col=mix(col,xfC2,.22*aa); o=vec4(col*aa, aa*xfOp);
+  a*=xfA.z*vis;
+  float aa=xfMode>=7?clamp(a,0.,1.):min(1.-exp(-a*1.35),.94);
+  float core=smoothstep(.48,1.25,a);
+  float inkFringe=xfInk*smoothstep(.04,.26,a)*(1.-smoothstep(.24,.62,a));
+  vec3 outCol=mix(col,col*xfHdr+vec3(.28)*core*xfHdr,core);
+  if(xfMode<7)outCol=mix(outCol,xfC2,.16*aa);
+  outCol=mix(outCol,vec3(.025,.02,.035),clamp(inkFringe*.75,0.,.72));
+  outCol=min(outCol,vec3(5.5));
+  o=vec4(outCol*aa, clamp(aa*xfOp+inkFringe*.48,0.,.96));
 }`;
 
 function gridMesh(nu, nv) {
@@ -1773,11 +1790,17 @@ function drawPrim(p, age, t) {
   if (p.vy) y += p.vy * age;
   let g = 1; if (p.g1 != null) { const e = 1 - Math.pow(1 - t, p.gk || 2.5); g = p.g0 + (p.g1 - p.g0) * e; }
   const yaw = (p.yaw || 0) + (p.spin || 0) * age;
+  const qv = (XX.atmo && XX.atmo.quality) ? XX.atmo.quality() : (qName === 'low' ? 0 : qName === 'med' ? 1 : qName === 'high' ? 2 : 3);
+  const hdrQ = [1.35, 2.0, 2.8, 3.5][qv] || 2.2;
+  const baseHdr = p.hdr != null ? p.hdr : (p.mode === 3 && p.style === 1 ? 1.55 : p.mode === 0 ? 1.25 : p.mode === 4 ? 1.2 : 1.05);
+  const defInk = qv >= 1 ? (p.mode === 0 ? .72 : (p.mode === 1 && (p.style || 0) === 0) ? .5 : p.mode === 4 ? .42 : 0) : 0;
+  const ink = p.ink != null ? (qv >= 1 ? p.ink : 0) : defInk;
   gl.uniform1i(U('xfMode'), p.mode); gl.uniform1i(U('xfStyle'), p.style || 0);
   gl.uniform4f(U('xfA'), t, p.seed, p.a * (p.af ? p.af(t) : 1), age);
   gl.uniform4f(U('xfB'), p.b0 || 0, p.b1 || 0, p.b2 || 0, p.b3 || 0); gl.uniform1f(U('xfBv'), p.cone || 0);
   gl.uniform3fv(U('xfC1'), p.c1); gl.uniform3fv(U('xfC2'), p.c2); gl.uniform3fv(U('xfC3'), p.c3);
   gl.uniform1f(U('xfOp'), p.op != null ? p.op : .7); gl.uniform1f(U('xfSoft'), p.soft != null ? p.soft : .5);
+  gl.uniform1f(U('xfHdr'), hdrQ * baseHdr); gl.uniform1f(U('xfInk'), ink);
   let mesh = G1;
   switch (p.mode) {
     case 0: gl.uniformMatrix4fv(U('xfM'), false, setArcM(x, y, z, yaw, p.tilt)); gl.uniform4f(U('xfG'), p.span, p.r0 * g, p.r1 * g, p.bulge || 0); break;
@@ -1798,20 +1821,21 @@ function drawProj(p) {
   if (p.tn > 2 && p.rib != null) {
     gl.uniform1i(U('xfMode'), 6); gl.uniform4f(U('xfA'), 0, p.seed, p.dead ? Math.max(0, p.fade / .18) : 1, age); gl.uniform3fv(U('xfC1'), P3.c1); gl.uniform3fv(U('xfC2'), P3.c2); gl.uniform3fv(U('xfC3'), P3.c3);
     gl.uniform1f(U('xfOp'), .6); gl.uniform1f(U('xfSoft'), .5);
+    gl.uniform1f(U('xfHdr'), 1.65); gl.uniform1f(U('xfInk'), .25);
     gl.bindVertexArray(RIB.vao); gl.drawArrays(gl.TRIANGLES, p.rib * RIB_V, (p.tn - 1) * 6);
   }
   if (p.dead) return;
-  const d = PD; d.c1 = P3.c1; d.c2 = P3.c2; d.c3 = P3.c3; d.seed = p.seed; d.x = p.x; d.y = p.y; d.z = p.z; d.op = .7; d.soft = .5; d.a = 1; d.b0 = 1; d.style = 0;
+  const d = PD; d.c1 = P3.c1; d.c2 = P3.c2; d.c3 = P3.c3; d.seed = p.seed; d.x = p.x; d.y = p.y; d.z = p.z; d.op = .7; d.soft = .5; d.a = 1; d.b0 = 1; d.style = 0; d.hdr = 1.25; d.ink = null;
   if (p.style === 'sword') {
     d.mode = 2; d.style = 1; d.r1 = d.r0 = 1.0 * sz; d.a = .8; drawPrim(d, age, .3);
-    d.mode = 7; d.op = .95; d.r1 = 1.9 * sz; d.dx = p.dx; d.dy = p.dy; d.dz = p.dz; d.x = p.x - p.dx * .7 * sz; d.y = p.y - p.dy * .7 * sz; d.z = p.z - p.dz * .7 * sz; d.a = 1; drawPrim(d, age, .3);
+    d.mode = 7; d.op = .95; d.r1 = 1.9 * sz; d.dx = p.dx; d.dy = p.dy; d.dz = p.dz; d.x = p.x - p.dx * .7 * sz; d.y = p.y - p.dy * .7 * sz; d.z = p.z - p.dz * .7 * sz; d.a = 1; d.hdr = 1.6; drawPrim(d, age, .3);
   } else if (p.style === 'crescent') {
-    d.mode = 0; d.style = 1; d.r1 = (p.w * .5 + .35) * sz; d.r0 = d.r1 * .35; d.span = 2.3; d.yaw = Math.atan2(p.dx, p.dz); d.tilt = (p.idx % 2 ? -1 : 1) * (.25 + (p.idx || 0) * .22); d.b0 = 1; d.b2 = .8; d.bulge = 0; d.x = p.x - p.dx * d.r1 * .8; d.z = p.z - p.dz * d.r1 * .8; d.a = 1.1; drawPrim(d, age, .3);
+    d.mode = 0; d.style = 1; d.r1 = (p.w * .5 + .35) * sz; d.r0 = d.r1 * .35; d.span = 2.3; d.yaw = Math.atan2(p.dx, p.dz); d.tilt = (p.idx % 2 ? -1 : 1) * (.25 + (p.idx || 0) * .22); d.b0 = 1; d.b2 = .8; d.bulge = 0; d.x = p.x - p.dx * d.r1 * .8; d.z = p.z - p.dz * d.r1 * .8; d.a = 1.1; d.hdr = 1.5; drawPrim(d, age, .3);
   } else if (p.style === 'dart') {
     d.mode = 3; d.style = 0; d.b0 = .01; d.w = .34 * sz; d.x = p.x - p.dx * 1.5; d.y = p.y - p.dy * 1.5; d.z = p.z - p.dz * 1.5; d.x1 = p.x + p.dx * .25; d.y1 = p.y + p.dy * .25; d.z1 = p.z + p.dz * .25; d.a = 1.3; drawPrim(d, age, .2);
   } else if (p.style === 'bolt') {
     const tr = p.trail, k = (Math.min(p.tn, TRN) - 1) * 3;
-    d.mode = 3; d.style = 1; d.w = 1.1 * sz; d.x = tr[k]; d.y = tr[k + 1]; d.z = tr[k + 2]; d.x1 = p.x; d.y1 = p.y; d.z1 = p.z; d.a = 1.2; drawPrim(d, age, .1);
+    d.mode = 3; d.style = 1; d.w = 1.1 * sz; d.x = tr[k]; d.y = tr[k + 1]; d.z = tr[k + 2]; d.x1 = p.x; d.y1 = p.y; d.z1 = p.z; d.a = 1.2; d.hdr = 1.8; drawPrim(d, age, .1);
     d.mode = 2; d.style = 1; d.x = p.x; d.y = p.y; d.z = p.z; d.r1 = d.r0 = .7 * sz; drawPrim(d, age, .3);
   } else {
     d.mode = 2; d.style = p.el === 'holy_zen' || p.el === 'metal' ? 1 : 0; d.r1 = d.r0 = (p.hostile ? .75 : .62) * sz * (1 + .12 * Math.sin(age * 22 + p.seed)); d.a = 1.25; d.b0 = 1; drawPrim(d, age, .3);
@@ -1885,18 +1909,19 @@ const EL_PART = {                      // element flavour for impacts: [kind, co
 function elSparks(x, y, z, el, n, sp) { const e = EL_PART[el] || EL_PART.physical; sparks(x, y, z, n, e[1], sp, e[0] === 5 ? .035 : .06, e[0] === 5 ? .45 : 1.2, e[0], e[0] === 5 ? e[2] : undefined, e[0] === 5 ? 1 : 2.5); }
 
 // ---- public primitive API (also used by the enemies module) ----
-// every call takes {element | c1,c2,c3, dur, a (intensity), delay, follow:{x,y,z}} and returns the primitive (set .dead=true to remove)
+// every call takes {element | c1,c2,c3, dur, a (intensity), delay, follow:{x,y,z}, hdr?, ink?} and returns the primitive (set .dead=true to remove)
 FX.arc = o => prim(colsOf({ mode: 0, style: o.style || 0, x: o.x, y: o.y, z: o.z, yaw: o.yaw || 0, tilt: o.tilt || 0, span: (o.angle || 120) * PI / 180, r0: (o.r || 3) * (o.inner != null ? o.inner : .25), r1: o.r || 3,
-  op: .88, b0: o.dir === -1 ? -1 : 1, b1: o.sweep || .3, b2: o.thick || .6, cone: o.cone != null ? o.cone : .2, bulge: o.bulge || 0, dur: o.dur || .4, a: o.a || 1, delay: o.delay, follow: o.follow, oy: o.oy, g0: o.g0, g1: o.g1, gk: o.gk, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
+  op: .88, b0: o.dir === -1 ? -1 : 1, b1: o.sweep || .3, b2: o.thick || .6, cone: o.cone != null ? o.cone : .2, bulge: o.bulge || 0, dur: o.dur || .4, a: o.a || 1, delay: o.delay, follow: o.follow, oy: o.oy, g0: o.g0, g1: o.g1, gk: o.gk, hdr: o.hdr, ink: o.ink, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
 FX.circle = o => prim(colsOf({ mode: 1, style: o.style || 0, x: o.x, y: o.y != null ? o.y : XX.groundY(o.x, o.z), z: o.z, r1: o.r || 3, yaw: o.yaw || 0, b0: o.sides || 8, b1: o.petals || 8, b2: o.glyphs || Math.round(10 + (o.r || 3) * 3), b3: o.rot != null ? o.rot : .5,
-  dur: o.dur || 1.2, a: o.a || 1, delay: o.delay, follow: o.follow, oy: o.oy, keep: o.keep, g0: o.g0, g1: o.g1, gk: o.gk, lift: o.lift, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
-FX.ring = o => prim(colsOf({ mode: 1, style: 4, x: o.x, y: o.y != null ? o.y : XX.groundY(o.x, o.z), z: o.z, r1: o.r || 3, dur: o.dur || .5, a: o.a || 1, delay: o.delay, follow: o.follow, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
-FX.glow = o => prim(colsOf({ mode: 2, style: o.style || 0, x: o.x, y: o.y, z: o.z, r1: o.r || 1, r0: o.r || 1, b0: o.steady ? 1 : 0, dur: o.dur || .3, a: o.a || 1, delay: o.delay, follow: o.follow, oy: o.oy, vy: o.vy, g0: o.g0, g1: o.g1, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
-FX.beam = o => prim(colsOf({ mode: 3, style: o.style || 0, x: o.x0, y: o.y0, z: o.z0, x1: o.x1, y1: o.y1, z1: o.z1, w: o.w || .6, b0: o.sweep || .12, dur: o.dur || .35, a: o.a || 1, delay: o.delay, vy: o.vy, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
+  dur: o.dur || 1.2, a: o.a || 1, delay: o.delay, follow: o.follow, oy: o.oy, keep: o.keep, g0: o.g0, g1: o.g1, gk: o.gk, lift: o.lift, hdr: o.hdr, ink: o.ink, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
+FX.ring = o => prim(colsOf({ mode: 1, style: 4, x: o.x, y: o.y != null ? o.y : XX.groundY(o.x, o.z), z: o.z, r1: o.r || 3, dur: o.dur || .5, a: o.a || 1, delay: o.delay, follow: o.follow, hdr: o.hdr, ink: o.ink, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
+FX.glow = o => prim(colsOf({ mode: 2, style: o.style || 0, x: o.x, y: o.y, z: o.z, r1: o.r || 1, r0: o.r || 1, b0: o.steady ? 1 : 0, dur: o.dur || .3, a: o.a || 1, delay: o.delay, follow: o.follow, oy: o.oy, vy: o.vy, g0: o.g0, g1: o.g1, hdr: o.hdr, ink: o.ink, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
+FX.beam = o => prim(colsOf({ mode: 3, style: o.style || 0, x: o.x0, y: o.y0, z: o.z0, x1: o.x1, y1: o.y1, z1: o.z1, w: o.w || .6, b0: o.sweep || .12, dur: o.dur || .35, a: o.a || 1, delay: o.delay, vy: o.vy, hdr: o.hdr, ink: o.ink, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
 FX.pillar = o => prim(colsOf({ mode: 4, style: o.style || 0, x: o.x, y: o.y != null ? o.y : XX.groundY(o.x, o.z), z: o.z, r0: o.r || 1, r1: (o.r || 1) * (o.taper != null ? o.taper : .8), h: o.h || 6, twist: o.twist || 0, dur: o.dur || .8, a: o.a || 1, delay: o.delay,
-  follow: o.follow, oy: o.oy, keep: o.keep, g0: o.g0, g1: o.g1, gk: o.gk, hg: o.hg, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
-FX.bubble = o => prim(colsOf({ mode: 5, x: o.x, y: o.y, z: o.z, r1: o.r || 1.2, ys: o.ys || 1.15, dur: o.dur || 1, a: o.a || 1, follow: o.follow, oy: o.oy != null ? o.oy : 1, keep: o.keep, shield: o.shield, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
-FX.lotus = o => prim(colsOf({ mode: 8, x: o.x, y: o.y != null ? o.y : XX.groundY(o.x, o.z), z: o.z, r1: o.r || 1.4, ys: o.ys || 1, spin: o.spin != null ? o.spin : .5, dur: o.dur || 1.6, a: o.a || 1, delay: o.delay, follow: o.follow, oy: o.oy, keep: o.keep, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element || 'lilac'));
+  follow: o.follow, oy: o.oy, keep: o.keep, g0: o.g0, g1: o.g1, gk: o.gk, hg: o.hg, hdr: o.hdr, ink: o.ink, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
+FX.bubble = o => prim(colsOf({ mode: 5, x: o.x, y: o.y, z: o.z, r1: o.r || 1.2, ys: o.ys || 1.15, dur: o.dur || 1, a: o.a || 1, follow: o.follow, oy: o.oy != null ? o.oy : 1, keep: o.keep, shield: o.shield, hdr: o.hdr, ink: o.ink, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element));
+FX.blade = o => prim(colsOf({ mode: 7, x: o.x, y: o.y, z: o.z, dx: o.dx || 0, dy: o.dy || 0, dz: o.dz != null ? o.dz : 1, r1: o.r || 1.6, op: .95, dur: o.dur || .8, a: o.a || 1.2, hdr: o.hdr || 1.8, ink: o.ink || 0, delay: o.delay, follow: o.follow, oy: o.oy, ox: o.ox, oz: o.oz, upd: o.upd, keep: o.keep, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element || 'metal'));
+FX.lotus = o => prim(colsOf({ mode: 8, x: o.x, y: o.y != null ? o.y : XX.groundY(o.x, o.z), z: o.z, r1: o.r || 1.4, ys: o.ys || 1, spin: o.spin != null ? o.spin : .5, dur: o.dur || 1.6, a: o.a || 1, delay: o.delay, follow: o.follow, oy: o.oy, keep: o.keep, hdr: o.hdr, ink: o.ink, c1: o.c1, c2: o.c2, c3: o.c3 }, o.element || 'lilac'));
 FX.sparks = (x, y, z, el, n, speed) => elSparks(x, y, z, el || 'physical', n || 8, speed || 4);
 FX.petals = petals;
 FX.burst = (x, y, z, r, el, size) => fxBurst(x, y, z, r || 2, el || 'physical', size || 1);
@@ -1939,16 +1964,20 @@ function fxHit(e, el, crit, heavy) {
   elSparks(x, y, z, el, crit ? 9 : 5, 4 + (heavy ? 2 : 0));
 }
 function fxBolt(x0, y0, z0, x1, y1, z1, el, size) {
-  FX.beam({ x0, y0, z0, x1, y1, z1, w: 1.3 * size, element: el, style: 1, dur: .24, a: 1.3 });
-  FX.glow({ x: x1, y: y1, z: z1, r: .9 * size, element: el, style: 1, dur: .25 });
+  FX.beam({ x0, y0, z0, x1, y1, z1, w: 1.45 * size, element: el, style: 1, dur: .28, a: 1.45, hdr: 1.85 });
+  FX.glow({ x: x1, y: y1, z: z1, r: 1.1 * size, element: el, style: 1, dur: .28, hdr: 1.7 });
+  if (size >= 1.1 && XX.atmo && XX.atmo.shockwave) XX.atmo.shockwave({ x: x1, y: y1, z: z1 }, .16, .45, .32);
 }
 function fxBurst(x, y, z, r, el, size) {
   const gy = XX.groundY(x, z, y + 1);
-  FX.ring({ x, y: gy, z, r: r * 1.15, element: el, dur: .5, a: 1.1 });
-  FX.pillar({ x, y: gy, z, r: r * .35, taper: 2.2, h: 1.4 + r * .25, style: 2, element: el, dur: .42, g0: .4, g1: 1.6, a: 1 });
-  FX.glow({ x, y: y + .2, z, r: r * .9, element: el, dur: .32, a: 1.1 });
+  FX.ring({ x, y: gy, z, r: r * 1.2, element: el, dur: .55, a: 1.2, hdr: 1.45 });
+  FX.pillar({ x, y: gy, z, r: r * .36, taper: 2.2, h: 1.6 + r * .28, style: 2, element: el, dur: .46, g0: .4, g1: 1.65, a: 1.15, hdr: 1.5 });
+  FX.glow({ x, y: y + .2, z, r: r * .95, element: el, dur: .34, a: 1.2, hdr: 1.45 });
   elSparks(x, y, z, el, 10 + r * 2, 3 + r * .8);
-  if (r >= 3) rings.push({ x, z, R: 0, str: .9, speed: 18, max: r + 3 });
+  if (r >= 3) {
+    rings.push({ x, z, R: 0, str: .9, speed: 18, max: r + 3 });
+    if (XX.atmo && XX.atmo.shockwave) XX.atmo.shockwave({ x, y: y + .5, z }, .22, Math.min(1, .35 + r * .07), .42);
+  }
 }
 function fxShatter(e) { const y = eY(e) + (e.h || 1.6) * .5; fxBurst(e.x, y, e.z, 1.8, 'ice', 1); sparks(e.x, y, e.z, 12, [.85, .96, 1], 4, .09, 1.4, 4); }
 function fxDeath(e) {
@@ -1971,12 +2000,16 @@ function fxPlayerHurt(el, amount) { if (amount > 0) FX.glow({ x: P.x, y: P.y + 1
 function fxHeal() { FX.pillar({ follow: P, r: .8, taper: .9, h: 2.4, style: 1, element: 'wood', dur: .9, a: .8 }); sparks(P.x, P.y + .4, P.z, 10, [.6, 1, .65], 1, .04, 1.1, 5, -2, .8); }
 function fxLevelUp(big) {
   const k = big ? 1.3 : 1;
-  FX.lotus({ follow: P, r: 1.25 * k, dur: 2.6, a: .8 });
-  FX.circle({ follow: P, r: 2.4 * k, element: 'lilac', dur: 2.6, sides: 8, petals: 8, a: 1 });
-  FX.pillar({ follow: P, r: .5 * k, taper: .6, h: 9 * k, style: 0, element: big ? 'holy_zen' : 'lilac', dur: 1.8, a: .75 });
-  FX.pillar({ follow: P, r: 1.2 * k, taper: 1.1, h: 2.6, style: 1, element: 'lilac', dur: 2.2, a: .55 });
-  FX.ring({ x: P.x, y: P.y, z: P.z, r: 5 * k, element: 'lilac', dur: .8 });
-  if (big) { FX.ring({ x: P.x, y: P.y, z: P.z, r: 9, element: 'holy_zen', dur: 1.1, delay: .15, a: .8 }); FX.circle({ follow: P, r: 4.2, element: 'holy_zen', style: 7, rot: -1, dur: 2.4, a: .8 }); rings.push({ x: P.x, z: P.z, R: 0, str: 1.6, speed: 16, max: 16 }); }
+  FX.lotus({ follow: P, r: 1.25 * k, dur: 2.6, a: .9, hdr: big ? 1.85 : 1.4 });
+  FX.circle({ follow: P, r: 2.4 * k, element: 'lilac', dur: 2.6, sides: 8, petals: 8, a: 1.1, hdr: 1.45 });
+  FX.pillar({ follow: P, r: .5 * k, taper: .6, h: 9 * k, style: 0, element: big ? 'holy_zen' : 'lilac', dur: 1.9, a: .9, hdr: big ? 2.0 : 1.5 });
+  FX.pillar({ follow: P, r: 1.2 * k, taper: 1.1, h: 2.6, style: 1, element: 'lilac', dur: 2.2, a: .6 });
+  FX.ring({ x: P.x, y: P.y, z: P.z, r: 5 * k, element: 'lilac', dur: .85, hdr: 1.4 });
+  if (XX.atmo) {
+    XX.atmo.shockwave && XX.atmo.shockwave({ x: P.x, y: P.y + 1, z: P.z }, big ? .34 : .22, big ? .95 : .55, big ? .65 : .42);
+    XX.atmo.flash && XX.atmo.flash(big ? [1, .92, .68] : [.86, .78, 1], big ? .42 : .18, big ? .5 : .28);
+  }
+  if (big) { FX.ring({ x: P.x, y: P.y, z: P.z, r: 9, element: 'holy_zen', dur: 1.1, delay: .15, a: .95, hdr: 1.8 }); FX.circle({ follow: P, r: 4.2, element: 'holy_zen', style: 7, rot: -1, dur: 2.4, a: .9, hdr: 1.6 }); rings.push({ x: P.x, z: P.z, R: 0, str: 1.6, speed: 16, max: 16 }); }
   petals(P.x, P.y + .2, P.z, big ? 26 : 16, 2.2 * k);
   sparks(P.x, P.y + .5, P.z, 18, [1, .85, 1], 1.6, .04, 1.6, 5, -2.2, 1);
 }
@@ -1999,17 +2032,19 @@ const SIDES = { physical: 4, metal: 4, wood: 5, water: 6, fire: 5, earth: 8, lig
 function fxArcHit(ctx, i, last) {
   const sk = ctx.sk, el = sk.element, g = gr(sk), r = ctx.r, n = ctx.n;
   const sgn = i % 2 ? -1 : 1, tilt = n === 1 ? -.42 : sgn * (.36 + .2 * (i % 3)) + (last && n >= 3 ? -.95 * sgn : 0);
-  const y = P.y + 1.05, base = { x: P.x, y, z: P.z, yaw: ctx.yaw, r: r * 1.02, angle: Math.min(330, ctx.ang * 1.08), tilt, dir: sgn, element: el, thick: .55 + sk.rarityIdx * .04, dur: .4 + (last ? .08 : 0), a: 1.15 * Math.min(1.3, g), bulge: .3 };
+  const rh = 1 + (sk.rarityIdx || 0) * .28;
+  const y = P.y + 1.05, base = { x: P.x, y, z: P.z, yaw: ctx.yaw, r: r * 1.02, angle: Math.min(330, ctx.ang * 1.08), tilt, dir: sgn, element: el, thick: .55 + sk.rarityIdx * .04, dur: .4 + (last ? .08 : 0), a: 1.15 * Math.min(1.3, g), bulge: .3, hdr: rh, ink: .72 };
   if (ctx.ranged) { base.g0 = .3; base.g1 = 1; base.gk = 2; base.dur = .5; base.sweep = .12; base.thick = .42; }
   FX.arc(base);
-  if (sk.rarityIdx >= 1 || last) FX.arc(Object.assign({}, base, { r: r * 1.12, tilt: tilt + .08 * sgn, thick: .28, a: .7, delay: .035, c2: pal(el).c3, c1: pal(el).c1, c3: pal(el).c2 }));
+  if (sk.rarityIdx >= 1 || last) FX.arc(Object.assign({}, base, { r: r * 1.12, tilt: tilt + .08 * sgn, thick: .28, a: .75, delay: .035, c2: pal(el).c3, c1: pal(el).c1, c3: pal(el).c2, hdr: rh * 1.1 }));
   if (last && (sk.rarityIdx >= 3 || sk.kb >= 5)) {
-    FX.arc(Object.assign({}, base, { r: r * 1.25, tilt: -tilt * .6, dir: -sgn, thick: .75, a: 1.1, delay: .06, dur: .55 }));
-    FX.ring({ x: P.x + Math.sin(ctx.yaw) * r * .55, y: P.y, z: P.z + Math.cos(ctx.yaw) * r * .55, r: r * .9, element: el, dur: .55 });
+    FX.arc(Object.assign({}, base, { r: r * 1.25, tilt: -tilt * .6, dir: -sgn, thick: .75, a: 1.15, delay: .06, dur: .55, hdr: rh * 1.2 }));
+    FX.ring({ x: P.x + Math.sin(ctx.yaw) * r * .55, y: P.y, z: P.z + Math.cos(ctx.yaw) * r * .55, r: r * .9, element: el, dur: .55, hdr: rh });
+    if (XX.atmo && XX.atmo.shockwave) XX.atmo.shockwave({ x: P.x + Math.sin(ctx.yaw) * r * .45, y, z: P.z + Math.cos(ctx.yaw) * r * .45 }, .2, .55, .36);
   }
   const fx = Math.sin(ctx.yaw), fz = Math.cos(ctx.yaw);
   elSparks(P.x + fx * r * .7, y, P.z + fz * r * .7, el, 5 + sk.rarityIdx, 3.5);
-  if (isAsc(sk) && last) FX.beam({ x0: P.x + fx, y0: y, z0: P.z + fz, x1: P.x + fx * (r + 4), y1: y, z1: P.z + fz * (r + 4), w: 1.1, element: el, dur: .4, a: 1 });
+  if (isAsc(sk) && last) FX.beam({ x0: P.x + fx, y0: y, z0: P.z + fz, x1: P.x + fx * (r + 4), y1: y, z1: P.z + fz * (r + 4), w: 1.1, element: el, dur: .4, a: 1.2, hdr: rh * 1.2 });
 }
 function fxCircleStart(ctx, dur) {
   const sk = ctx.sk, el = sk.element, o = { r: ctx.r, element: el, sides: SIDES[el] || 6, petals: sk.rarityIdx >= 3 ? 12 : 8, dur: dur + .35, a: 1.05 };
@@ -2039,9 +2074,11 @@ function fxCircleHit(ctx, i, last) {
     elSparks(x, y + .8, z, el, 7, 3 + r * .5);
   }
   if (last && (sk.rarityIdx >= 2 || sk.kb >= 5)) {
-    FX.pillar({ x, y, z, r: Math.min(1.1, r * .16), taper: .5, h: 8 + r * .8, style: 0, element: el, dur: .75, a: 1.3 * Math.min(1.25, g) });
-    FX.pillar({ x, y, z, r: Math.min(2.4, r * .34), taper: .75, h: 5 + r * .5, style: 0, element: el, dur: .7, a: .6 });
-    FX.glow({ x, y: y + 1.2, z, r: r * 1.1, element: el, dur: .4, a: 1 });
+    const rh = 1.2 + (sk.rarityIdx || 0) * .3;
+    FX.pillar({ x, y, z, r: Math.min(1.1, r * .16), taper: .5, h: 8 + r * .8, style: 0, element: el, dur: .75, a: 1.3 * Math.min(1.25, g), hdr: rh });
+    FX.pillar({ x, y, z, r: Math.min(2.4, r * .34), taper: .75, h: 5 + r * .5, style: 0, element: el, dur: .7, a: .65, hdr: rh * .85 });
+    FX.glow({ x, y: y + 1.2, z, r: r * 1.1, element: el, dur: .4, a: 1.15, hdr: rh });
+    if (XX.atmo && XX.atmo.shockwave) XX.atmo.shockwave({ x, y: y + .8, z }, Math.min(.35, .18 + r * .02), Math.min(.95, .45 + (sk.rarityIdx || 0) * .1), .48);
   }
 }
 function fxDash(d) {

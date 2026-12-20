@@ -305,6 +305,7 @@ function plant(plotId, cropId) {
   const relTxt = pr && pr.wxRel === 'same' ? '【五行同源 ×1.35】' : pr && pr.wxRel === 'gen' ? '【五行相生 ×1.18】' : pr && pr.wxRel === 'counter' ? '【五行相剋 ×0.75】' : pr && pr.wxRel === 'balanced' ? '【調和靈土 ×1.18】' : '';
   floatAt(p.x, safeY(p.x, p.z) + 1.0, p.z, '播種・' + c.name, elColor(c.el), .9);
   toast('在「' + p.name + '」種下' + c.name + relTxt);
+  try { if (XX.xvfx && XX.xvfx.farmFx) XX.xvfx.farmFx(p, 'plant', c.el); } catch (e) { /* fx */ }
   XX.emit('farmPlant', { plotId: p.id, cropId: c.id, rate: pr ? pr.rate : 1 });
   return { ok: true, plotId: p.id, cropId: c.id, progress: pr };
 }
@@ -318,6 +319,7 @@ function water(plotId) {
   saveState();
   syncFigures();
   render();
+  try { if (XX.xvfx && XX.xvfx.farmFx) XX.xvfx.farmFx(p, 'water', 'water'); } catch (e) { /* fx */ }
   floatAt(p.x, safeY(p.x, p.z) + 1.0, p.z, '澆灌靈泉 +20%', '#7ad6ff', .9);
   toast('「' + p.name + '」已澆灌靈泉，生長速度 +20%！');
   return { ok: true, plotId };
@@ -336,6 +338,7 @@ function fertilize(plotId) {
   saveState();
   syncFigures();
   render();
+  try { if (XX.xvfx && XX.xvfx.farmFx) XX.xvfx.farmFx(p, 'fertilize', 'gold'); } catch (e) { /* fx */ }
   floatAt(p.x, safeY(p.x, p.z) + 1.0, p.z, '施肥 +35%', '#ffd86b', .9);
   toast('「' + p.name + '」已施靈土花肥，生長速度 +35%、高品質機率提升！');
   return { ok: true, plotId };
@@ -393,6 +396,7 @@ function harvest(plotId) {
   render();
   const msg = '收穫「' + p.name + '」：' + q.prefix + c.name + ' ×' + qty + (seedRet ? '・返還種子 ×1' : '') + '・修為 +' + xp + (gGain ? '・採集 +' + gGain : '');
   floatAt(p.x, safeY(p.x, p.z) + 1.1, p.z, q.prefix + c.name + ' ×' + qty, q.color, 1.0);
+  try { if (XX.xvfx && XX.xvfx.farmFx) XX.xvfx.farmFx(p, 'harvest', c.el); } catch (e) { /* fx */ }
   toast(msg);
   XX.emit('farmHarvest', { plotId, cropId: c.id, qty, quality: q.id, seedRet, xp, gatherXp: gGain });
   return { ok: true, plotId, cropId: c.id, qty, quality: q.id, seedRet, xp, gatherXp: gGain };

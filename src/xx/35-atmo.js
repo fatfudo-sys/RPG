@@ -32,6 +32,7 @@ const DEF = {
   dof: 1,               // 0 off / 1 subtle / 2 portrait
   vignette: .32,
   shafts: .68,           // sun glow / light shafts strength (high+ quality only)
+  shockwave: true,       // screen-space shockwave refraction & chromatic aberration
   petals: 1, motes: 1, birds: 1, leaves: 1, fallMist: 1,   // ambient life densities 0..2
   cloud: .44,           // sky cloud cover (S.cloud)
   cycle: false,         // slow day cycle
@@ -430,6 +431,9 @@ float xaCavity(vec2 uv,vec3 src){
 // NaN/Inf guard (RGBA16F keeps them; bloom would smear a single bad fragment into a black block)
 vec3 xaSan(vec3 c){if(any(isnan(c))||any(isinf(c)))return vec3(0.);return clamp(c,vec3(0.),vec3(32.));}
 uniform vec4 xaLens; // focus distance, radius in pixels, film, quality
+uniform vec4 xaWave[4]; // xy screen UV, z radius, w strength
+uniform vec4 xaFxFlash; // rgb colour, a strength
+uniform vec4 xaMood;    // rgb tint multiplier, a blend 0..0.75
 vec3 xaFilm(vec3 rgb){
  vec3 x=clamp(rgb,0.,16.);x=x*x*.74;
  vec3 c=sqrt(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.));
@@ -461,17 +465,36 @@ vec3 xaFocus(vec2 uv,vec3 src){
  }
  return mix(src,sum/total,smoothstep(.45,1.25,r));
 }
-void main(){vec2 uv=vNdc*.5+.5;vec3 src=xaSan(texture(xaTex,uv).rgb);
+void main(){vec2 uv=vNdc*.5+.5;
+ vec2 wOff=vec2(0.);float ca=0.;
+ for(int i=0;i<4;i++){
+  vec4 wv=xaWave[i];if(wv.w<=.001)continue;
+  vec2 d=(uv-wv.xy)*vec2(xaQ.z,1.);float dist=length(d);
+  float ring=exp(-pow((dist-wv.z)/max(.045,wv.z*.32),2.));
+  vec2 dir=d/max(dist,1e-4);
+  wOff-=dir*ring*wv.w*.035;
+  ca+=ring*wv.w*.012;
+ }
+ vec2 duv=clamp(uv+wOff,vec2(.001),vec2(.999));
+ vec3 src;
+ if(ca>.0005){
+  vec2 coff=wOff*.35;
+  src=vec3(
+   xaSan(texture(xaTex,clamp(duv+coff,vec2(.001),vec2(.999))).rgb).r,
+   xaSan(texture(xaTex,duv).rgb).g,
+   xaSan(texture(xaTex,clamp(duv-coff,vec2(.001),vec2(.999))).rgb).b
+  );
+ }else src=xaSan(texture(xaTex,duv).rgb);
  vec3 c=src;
- if(xaLens.y>0.)c=xaFocus(uv,src);
+ if(xaLens.y>0.)c=xaFocus(duv,src);
  c*=xaP.z;
- if(xaContact.x>0.)c*=1.-vec3(1.,.94,.84)*xaCavity(uv,src);
+ if(xaContact.x>0.)c*=1.-vec3(1.,.94,.84)*xaCavity(duv,src);
  if(xaLens.z>.5){
   if(xaBl.w>.5){
-   vec3 glow=texture(xaBA,uv).rgb*xaBl.x;
-   if(xaBl.y>0.)glow+=texture(xaBC,uv).rgb*xaBl.y;
-   if(xaBl.z>0.)glow+=texture(xaBD,uv).rgb*xaBl.z;
-   c+=glow*.69;
+   vec3 glow=texture(xaBA,duv).rgb*xaBl.x;
+   if(xaBl.y>0.)glow+=texture(xaBC,duv).rgb*xaBl.y;
+   if(xaBl.z>0.)glow+=texture(xaBD,duv).rgb*xaBl.z;
+   c+=glow*.72;
   }
   c=xaFilm(c);
  }
@@ -484,14 +507,16 @@ void main(){vec2 uv=vNdc*.5+.5;vec3 src=xaSan(texture(xaTex,uv).rgb);
  g*=mix(vec3(1.),mix(vec3(1.045,1.008,.94),vec3(.97,1.0,1.05),xaQ.x),smoothstep(.45,1.,l));
  float l2=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(l2),g,xaP.y);
  c=mix(c,g,xaP.x);
+ if(xaMood.a>.001)c=mix(c,c*xaMood.rgb,xaMood.a);
  vec2 q=vNdc*vec2(mix(1.,xaQ.z,.35),1.);float v=dot(q,q);
  c*=1.-xaP.w*smoothstep(.35,1.9,v)*.85;
  c+=(hash12(gl_FragCoord.xy)-.5)*.006;
  // [perf] bloom screen-blend folded in (was 1-3 full-canvas ONE_MINUS_DST_COLOR,ONE passes): same math, c+b(1-c) on [0,1]
  c=clamp(c,0.,1.);
- if(xaLens.z<.5&&xaBl.w>.5){vec3 b=min(texture(xaBA,uv).rgb*xaBl.x,vec3(1.));c+=b*(1.-c);
-  if(xaBl.y>0.){b=min(texture(xaBC,uv).rgb*xaBl.y,vec3(1.));c+=b*(1.-c);}
-  if(xaBl.z>0.){b=min(texture(xaBD,uv).rgb*xaBl.z,vec3(1.));c+=b*(1.-c);}}
+ if(xaLens.z<.5&&xaBl.w>.5){vec3 b=min(texture(xaBA,duv).rgb*xaBl.x,vec3(1.));c+=b*(1.-c);
+  if(xaBl.y>0.){b=min(texture(xaBC,duv).rgb*xaBl.y,vec3(1.));c+=b*(1.-c);}
+  if(xaBl.z>0.){b=min(texture(xaBD,duv).rgb*xaBl.z,vec3(1.));c+=b*(1.-c);}}
+ if(xaFxFlash.a>.001)c=clamp(c+xaFxFlash.rgb*xaFxFlash.a,0.,1.);
  o=vec4(c,1.);}`;
 const P_ADD = `in vec2 vNdc;out vec4 o;uniform sampler2D xaTex;uniform vec4 xaP;uniform vec3 xaCol;
 void main(){vec3 c=texture(xaTex,vNdc*.5+.5).rgb*xaCol*xaP.x;o=vec4(c,1.);}`;
@@ -709,6 +734,38 @@ function pass(rt, prog, tex, x, y, z, w) {
   gl.uniform4f(prog.u('xaP'), x, y, z, w);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
+const WAVES = [], WAVE_ARR = new Float32Array(16);
+let FLASH = { r: 1, g: 1, b: 1, str: 0, t: 0, dur: 0 };
+let MOOD = { r: 1, g: 1, b: 1, str: 0, t: 0, dur: 0 };
+function projUV(pos) {
+  if (!pos || typeof VP === 'undefined') return [.5, .5, 1];
+  const x = +pos.x || 0, y = +pos.y || 0, z = +pos.z || 0;
+  const w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
+  if (w <= 1e-3) return [.5, .5, 0];
+  const nx = (VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w;
+  const ny = (VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w;
+  return [clamp(nx * .5 + .5, -.2, 1.2), clamp(ny * .5 + .5, -.2, 1.2), 1];
+}
+A.shockwave = function (pos, radius, strength, dur) {
+  if (!cfg.shockwave) return false;
+  const q = A.quality(); if (q <= 0) return false;
+  const maxW = q === 1 ? 1 : q === 2 ? 2 : 4;
+  while (WAVES.length >= maxW) WAVES.shift();
+  const uv = projUV(pos);
+  if (!uv[2]) return false;
+  WAVES.push({ u: uv[0], v: uv[1], rMax: clamp(+radius || .25, .06, .95), str: clamp(+strength || .6, .05, 1.5), t0: XX.time || time || 0, dur: Math.max(.12, +dur || .45) });
+  return true;
+};
+A.flash = function (rgb, strength, dur) {
+  const c = rgb || [1, .95, .85];
+  FLASH = { r: c[0], g: c[1], b: c[2], str: clamp(+strength || .25, 0, .9), t0: XX.time || time || 0, dur: Math.max(.08, +dur || .32) };
+};
+A.skyMood = function (rgb, strength, dur) {
+  const c = rgb || [.42, .44, .68];
+  MOOD = { r: c[0], g: c[1], b: c[2], str: clamp(+strength || .45, 0, .75), t0: XX.time || time || 0, dur: Math.max(.3, +dur || 4) };
+};
+A.fxPostState = () => ({ waves: WAVES.length, flash: FLASH.str, mood: MOOD.str });
+
 const ONE3 = [1, 1, 1];
 XX.post.push(function atmoPost(w, h) {
   const PP = G.post; if (!G.ok || !PP || !cfg.post || !cfg.enabled) return;
@@ -752,6 +809,26 @@ XX.post.push(function atmoPost(w, h) {
   gl.useProgram(PP.grade); XX.bindTex(scr);
   gl.uniform4f(PP.grade.u('xaP'), clamp(cfg.grade, 0, 1), cfg.sat * PAL.sat, cfg.exposure, cfg.vignette);
   gl.uniform4f(PP.grade.u('xaQ'), A.night || 0, 0, w / h, 0);
+  // screen-space shockwave, flash, sky mood uniforms
+  const nowFx = XX.time || time || 0;
+  WAVE_ARR.fill(0);
+  if (cfg.shockwave && q > 0) {
+    let wi = 0;
+    for (let i = WAVES.length - 1; i >= 0; i--) {
+      const wv = WAVES[i], k = (nowFx - wv.t0) / wv.dur;
+      if (k >= 1 || k < 0) { WAVES.splice(i, 1); continue; }
+      if (wi < 4) {
+        const e = 1 - Math.pow(1 - k, 2.2), fade = Math.pow(1 - k, 1.5);
+        WAVE_ARR[wi * 4] = wv.u; WAVE_ARR[wi * 4 + 1] = wv.v; WAVE_ARR[wi * 4 + 2] = Math.max(.02, wv.rMax * e); WAVE_ARR[wi * 4 + 3] = wv.str * fade;
+        wi++;
+      }
+    }
+  } else WAVES.length = 0;
+  const uw = PP.grade.u('xaWave[0]'); if (uw) gl.uniform4fv(uw, WAVE_ARR);
+  let flA = 0; if (FLASH.str > 0 && FLASH.dur > 0) { const fk = (nowFx - FLASH.t0) / FLASH.dur; if (fk >= 1 || fk < 0) FLASH.str = 0; else flA = FLASH.str * Math.pow(1 - fk, 2); }
+  const uf = PP.grade.u('xaFxFlash'); if (uf) gl.uniform4f(uf, FLASH.r, FLASH.g, FLASH.b, flA);
+  let mdA = 0; if (MOOD.str > 0 && MOOD.dur > 0) { const mk = (nowFx - MOOD.t0) / MOOD.dur; if (mk >= 1 || mk < 0) MOOD.str = 0; else { const fin = Math.min(1, mk / .18), fout = mk > .75 ? (1 - mk) / .25 : 1; mdA = MOOD.str * fin * Math.max(0, fout); } }
+  const um = PP.grade.u('xaMood'); if (um) gl.uniform4f(um, MOOD.r, MOOD.g, MOOD.b, mdA);
   // 14/15 are per-draw model units. Model draws explicitly bind both next frame.
   const dof = q>=2 ? clamp(cfg.dof,0,2) : 0;
   const player=S.player,cam=S.cam.pos;

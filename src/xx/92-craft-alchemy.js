@@ -337,6 +337,7 @@ function craft(recipeId, opts) {
       (refundStones ? '・返還靈石 ' + refundStones : '') +
       (savedMats.length ? '・穩火符保住 ' + savedMats.join('、') : '');
     toast(msg);
+    try { if (XX.xvfx) { if (rec.type === 'alchemy') XX.xvfx.alchemyFx(XX.body || null, rec.reqLv >= 10 ? 3 : 1, false, false); else XX.xvfx.forgeFx(XX.body || null, rec.reqLv >= 10 ? 3 : 1, false); } } catch (e) { /* fx */ }
     const out = { ok: true, success: false, recipeId, rate: rateInfo.rate, xp: xpRes.gain, lv: xpRes.lv, refundStones, savedMats };
     XX.emit('craftDone', out);
     if (panelOpen) renderPanel();
@@ -377,6 +378,7 @@ function craft(recipeId, opts) {
     (doubled ? '（雙倍出丹！）' : '') +
     '・熟練度 +' + xpRes.gain;
   toast(msg);
+  try { if (XX.xvfx) { if (rec.type === 'alchemy') XX.xvfx.alchemyFx(XX.body || null, Math.max(1, q.tier + 1), true, q.tier >= 2 || rec.reqLv >= 10); else XX.xvfx.forgeFx(XX.body || null, Math.max(1, q.tier + 1), true); } } catch (e) { /* fx */ }
   const out = {
     ok: true, success: true, recipeId, outId: rec.out, qty: outQty, doubled,
     quality: q.id, qualTier: q.tier, qualLabel: q.label, rate: rateInfo.rate,
@@ -454,6 +456,7 @@ function enhanceGear(gearId, opts) {
     const xpRes = addCraftXp('forging', 20 + info.nextUp * 12);
     if (TL && TL.recalc) TL.recalc();
     toast('淬鍊成功！' + iname(gearId) + ' +' + rec.up + '（全屬性再 +8%，煉器經驗 +' + xpRes.gain + '）');
+    try { if (XX.xvfx && XX.xvfx.forgeFx) XX.xvfx.forgeFx(XX.body || null, Math.min(4, Math.ceil(rec.up / 3)), true); } catch (e) { /* fx */ }
     const out = { ok: true, success: true, gearId, up: rec.up, rate: info.rate, xp: xpRes.gain };
     XX.emit('gearEnhanced', out);
     if (panelOpen) renderPanel();
@@ -470,6 +473,7 @@ function enhanceGear(gearId, opts) {
   const xpRes = addCraftXp('forging', 10 + info.nextUp * 4);
   if (TL && TL.recalc) TL.recalc();
   toast('淬鍊失敗！' + (dropped ? iname(gearId) + ' 降至 +' + rec.up : (info.protect ? '護爐穩火符保住了強化等級' : '等級未變')) + '（煉器經驗 +' + xpRes.gain + '）');
+  try { if (XX.xvfx && XX.xvfx.forgeFx) XX.xvfx.forgeFx(XX.body || null, 1, false); } catch (e) { /* fx */ }
   const out = { ok: true, success: false, gearId, up: rec.up, dropped, rate: info.rate, xp: xpRes.gain };
   XX.emit('gearEnhanced', out);
   if (panelOpen) renderPanel();

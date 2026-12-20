@@ -201,6 +201,7 @@ function travel(nid, mode) {
     const cost = TP_COST[n.tier] || 15;
     if ((XX.player.stones | 0) < cost) return { ok: false, msg: '靈石不足（傳送需 ' + cost + ' 枚）。' };
     try { C.addStones ? C.addStones(-cost) : (XX.player.stones -= cost); } catch (e) { /* */ }
+    try { if (XX.xvfx && XX.xvfx.teleportFx) XX.xvfx.teleportFx(XX.body || P); } catch (e) { /* fx */ }
     toast('傳送陣啟：消耗靈石 ' + cost + ' 枚，瞬移至「' + n.name + '」');
   } else {
     toast('乘' + BOATS[S2.boatTier].name + '航向「' + n.name + '」（靈氣 ' + effectiveAura(nid) + '×）');

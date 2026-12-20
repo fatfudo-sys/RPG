@@ -408,7 +408,8 @@ function scan() {
   const info = at(P.x, P.z);
   const top = rankedHotspots().slice(0, 3);
   try {
-    if (XX.fx && XX.fx.ring) XX.fx.ring({ x: P.x, y: (P.y || 0) + 0.15, z: P.z, r: 22, element: info.terrainEl === 'balanced' ? 'water' : info.terrainEl, dur: 1.0 });
+    if (XX.xvfx && XX.xvfx.auraPulse) XX.xvfx.auraPulse(P, info.terrainEl, info.tide);
+    else if (XX.fx && XX.fx.ring) XX.fx.ring({ x: P.x, y: (P.y || 0) + 0.15, z: P.z, r: 22, element: info.terrainEl === 'balanced' ? 'water' : info.terrainEl, dur: 1.0 });
   } catch (e) { /* fx */ }
   toast('【探靈術】' + info.hotspotName + '（' + label(info.terrainEl) + '行）靈氣 ' + info.aura.toFixed(2) + '・潮汐 ×' + info.tide.toFixed(2) + '｜最高熱點：' + (top[0] ? top[0].name + ' ×' + top[0].tide.toFixed(1) : '—'));
   renderHud();
