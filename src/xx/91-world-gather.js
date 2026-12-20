@@ -502,11 +502,166 @@ XX.on('playerSwing', info => {
   if (tr) trainTree(tr);
 });
 
+// =====================================================================================================
+// 4. [Wave B] 多元靈礦簇、五行靈植與野生小靈獸（靈鹿／靈雀／錦紋靈鯉）
+//    完全複用 70-enemies.js 的 instanced 幾何批次，零額外外部模型與 Draw Call
+// =====================================================================================================
+const ECO_ORES = [
+  { id: 'iron',    name: '玄鐵岩脈',   col: [0.68, 0.74, 0.82], drop: 'tr_18', stones: 8 },
+  { id: 'copper',  name: '赤銅炎礦',   col: [1.00, 0.48, 0.24], drop: 'tr_22', stones: 12 },
+  { id: 'jade',    name: '青竹靈玉脈', col: [0.38, 0.90, 0.62], drop: 'tr_20', stones: 10 },
+  { id: 'ice',     name: '寒鐵冰石',   col: [0.58, 0.88, 1.00], drop: 'tr_19', stones: 12 },
+  { id: 'crystal', name: '紫晶靈石簇', col: [0.78, 0.56, 1.00], drop: 'q2_array_stone', stones: 16 }
+];
+const ECO_FLORA = [
+  { model: 'lingzhi',    name: '九葉靈芝', col: [0.85, 0.34, 0.24], drop: 'tr_05', xp: 20 },
+  { model: 'lotus',      name: '碧玉青蓮', col: [0.76, 0.95, 1.00], drop: 'tr_11', xp: 22 },
+  { model: 'spiritherb', name: '五行靈草', col: [0.42, 0.95, 0.62], drop: 'tr_01', xp: 14 },
+  { model: 'berry',      name: '赤霞靈果', col: [1.00, 0.42, 0.30], drop: 'crop_firefruit', xp: 16 }
+];
+const ECO = { inited: false, nodes: [], wildlife: [] };
+
+function safeY(x, z) {
+  try { return typeof hAt === 'function' ? hAt(x, z) : 0; } catch (e) { return 0; }
+}
+
+function gatherEcoNode(n) {
+  if (!n || Date.now() < (n.until || 0)) return { ok: false, reason: 'cooldown' };
+  const cd = cdTime(n.kind === 'ore' ? 28000 : 45000);
+  n.until = Date.now() + cd;
+  if (n.fig) n.fig.hide = true;
+  if (n.it) n.it.off = true;
+  const q = rollQuality(SG.lv, n.x, n.z);
+  let qty = rollQty(1, SG.lv);
+  if (q.tier === 3) qty += 1;
+  const xp = grantXp(n.xp || 16, n.kind);
+  const gInfo = addGatherXp(n.kind === 'ore' ? 18 : 16, n.kind === 'ore' ? 'rock' : 'node', { quality: q, x: n.x, z: n.z });
+  if (n.drop && TL && TL.give) give(n.drop, qty);
+  if (n.stones) addStones(Math.round(n.stones * stoneMult() * q.mult));
+  floatAt(n.x, n.y + 1.1, n.z, q.prefix + n.name + (qty > 1 ? ' ×' + qty : ''), q.color, .95);
+  toast('採集「' + n.name + '」：' + q.prefix + iname(n.drop) + ' ×' + qty + '・修為 +' + xp + '・採集 +' + gInfo.gain);
+  return { ok: true, id: n.id, drop: n.drop, qty, quality: q.id, xp, gatherXp: gInfo.gain };
+}
+
+function ecoInit() {
+  if (ECO.inited) return;
+  const ES = XX.enemySys, pfx = XX.playerFx;
+  if (!ES || !ES.figure || !Array.isArray(ES.figures)) return;
+  ECO.inited = true;
+  const zones = (XX.world && XX.world.zones) || [];
+  const zBy = id => zones.find(z => z.id === id);
+
+  // 1. 多元靈礦簇（24 處）
+  const oreZones = [
+    ['bamboo', 2], ['maple', 1], ['coldPool', 3], ['north', 0], ['swordRoad', 4], ['forestW', 0], ['lake', 3]
+  ];
+  let idx = 0;
+  for (const [zid, oIdx] of oreZones) {
+    const z = zBy(zid); if (!z || !z.r) continue;
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 + oIdx * 0.7, r = z.r * (0.35 + (k % 2) * 0.25);
+      const x = z.x + Math.cos(a) * r, zz = z.z + Math.sin(a) * r, y = safeY(x, zz);
+      if (y < -0.2) continue;
+      const spec = ECO_ORES[(oIdx + (k === 2 ? 4 : 0)) % ECO_ORES.length];
+      const fig = ES.figure({ T: { model: 'ore', hover: 0, far: 65 }, x, y, z: zz, yaw: a, sc: 1.05, r: 0.6, h: 1.0, cmf: { vfxCol: spec.col } });
+      ES.figures.push(fig);
+      const n = { id: 'eco_ore_' + (idx++), kind: 'ore', name: spec.name, x, y, z: zz, drop: spec.drop, stones: spec.stones, xp: 14, until: 0, fig, it: null };
+      if (pfx && pfx.addInteractable) {
+        n.it = { id: n.id, x, y, z: zz, r: 2.4, off: false, label: () => '探礦・' + n.name, onInteract: () => gatherEcoNode(n) };
+        pfx.addInteractable(n.it);
+      }
+      ECO.nodes.push(n);
+    }
+  }
+
+  // 2. 多元靈植（28 處：靈芝／青蓮／五行靈草／赤霞靈果）
+  const floraPlans = [
+    ['bamboo', 2], ['forestW', 0], ['forestDeep', 0], ['lake', 1], ['coldPool', 1], ['maple', 3], ['north', 2], ['meadowE', 2]
+  ];
+  idx = 0;
+  for (const [zid, fIdx] of floraPlans) {
+    const z = zBy(zid); if (!z || !z.r) continue;
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 + 1.1 + fIdx * 0.5, r = z.r * (0.28 + (k % 2) * 0.28);
+      const x = z.x + Math.cos(a) * r, zz = z.z + Math.sin(a) * r, y = Math.max(0.05, safeY(x, zz));
+      const spec = ECO_FLORA[fIdx];
+      const fig = ES.figure({ T: { model: spec.model, hover: 0, far: 55 }, x, y, z: zz, yaw: a, sc: 1.0, r: 0.45, h: 0.6, cmf: { vfxCol: spec.col } });
+      ES.figures.push(fig);
+      const n = { id: 'eco_fl_' + (idx++), kind: 'flora', name: spec.name, x, y, z: zz, drop: spec.drop, stones: 0, xp: spec.xp, until: 0, fig, it: null };
+      if (pfx && pfx.addInteractable) {
+        n.it = { id: n.id, x, y, z: zz, r: 2.2, off: false, label: () => '採摘・' + n.name, onInteract: () => gatherEcoNode(n) };
+        pfx.addInteractable(n.it);
+      }
+      ECO.nodes.push(n);
+    }
+  }
+
+  // 3. 多元野生小靈獸（18 隻：靈鹿 6、碧羽靈雀 6、錦紋靈鯉 6）
+  const deerPts = [[-110, -110], [-132, -135], [-170, -250], [-210, -260], [-108, -12], [-96, 18]];
+  deerPts.forEach(([x, z], i) => {
+    const y = safeY(x, z), fig = ES.figure({ T: { model: 'deer', hover: 0, far: 70 }, x, y, z, yaw: i * 1.1, r: 0.5, h: 1.25 });
+    ES.figures.push(fig);
+    ECO.wildlife.push({ id: 'deer_' + i, kind: 'deer', name: '靈鹿', cx: x, cz: z, r: 5 + (i % 3) * 2, ang: i * 1.2, spd: 0.25, fig });
+  });
+  const birdPts = [[0, 0, 12], [22, -24, 14], [-22, -16, 13], [-10, -260, 10], [18, -280, 11], [-36, -305, 10]];
+  birdPts.forEach(([x, z, alt], i) => {
+    const y = safeY(x, z) + alt, fig = ES.figure({ T: { model: 'bird', hover: 1, far: 95 }, x, y, z, yaw: 0, r: 0.3, h: 0.3, cmf: { vfxCol: i % 2 ? [0.42, 0.92, 0.78] : [0.55, 0.78, 1.0] } });
+    ES.figures.push(fig);
+    ECO.wildlife.push({ id: 'bird_' + i, kind: 'bird', name: '碧羽靈雀', cx: x, cz: z, alt, r: 9 + (i % 3) * 4, ang: i * 1.05, spd: 0.55, fig });
+  });
+  const koiPts = [[-116, 4], [-122, 12], [-108, -2], [-19.5, -356], [-15, -353], [6, -350]];
+  koiPts.forEach(([x, z], i) => {
+    const y = Math.min(0.05, safeY(x, z)) + 0.12;
+    const fig = ES.figure({ T: { model: 'koi', hover: 0, far: 55 }, x, y, z, yaw: 0, r: 0.3, h: 0.2, cmf: { vfxCol: i % 2 ? [1.0, 0.44, 0.22] : [1.0, 0.86, 0.28] } });
+    ES.figures.push(fig);
+    const w = { id: 'koi_' + i, kind: 'koi', name: '錦紋靈鯉', cx: x, cz: z, r: 2.2 + (i % 2) * 1.2, ang: i * 1.3, spd: 0.8, fig, until: 0, it: null };
+    if (pfx && pfx.addInteractable) {
+      w.it = { id: w.id, x, y, z, r: 2.8, off: false, label: () => '捕捉・錦紋靈鯉', onInteract: () => {
+        if (Date.now() < w.until) return;
+        w.until = Date.now() + 45000;
+        fig.hide = true;
+        if (TL && TL.give) TL.give('spiritFish', 1);
+        const xp = grantXp(14, 'fish');
+        addGatherXp(14, 'node', { x: fig.x, z: fig.z });
+        toast('捕獲「錦紋靈鯉」×1（修為 +' + xp + '，可食用或作靈田肥）');
+      } };
+      pfx.addInteractable(w.it);
+    }
+    ECO.wildlife.push(w);
+  });
+}
+
+if (typeof XX.onReady === 'function') XX.onReady(ecoInit, 'worldGatherEcoInit');
+if (typeof XX.every === 'function') {
+  XX.every(0.08, dt => {
+    const now = Date.now();
+    for (let i = 0; i < ECO.nodes.length; i++) {
+      const n = ECO.nodes[i];
+      if (n.until && now >= n.until) { n.until = 0; if (n.fig) n.fig.hide = false; if (n.it) n.it.off = false; }
+    }
+    for (let i = 0; i < ECO.wildlife.length; i++) {
+      const w = ECO.wildlife[i];
+      if (w.until && now >= w.until) { w.until = 0; w.fig.hide = false; if (w.it) w.it.off = false; }
+      w.ang += w.spd * dt;
+      const nx = w.cx + Math.cos(w.ang) * w.r, nz = w.cz + Math.sin(w.ang) * w.r;
+      w.fig.yaw = Math.atan2(nx - w.fig.x, nz - w.fig.z);
+      w.fig.x = nx; w.fig.z = nz;
+      if (w.kind === 'bird') w.fig.y = safeY(w.cx, w.cz) + w.alt + Math.sin(w.ang * 2) * 0.6;
+      else if (w.kind === 'deer') { w.fig.y = safeY(nx, nz); w.fig.mv = 0.55; w.fig.ph = (w.fig.ph || 0) + dt * 4; }
+      else if (w.kind === 'koi' && w.it) { w.it.x = nx; w.it.z = nz; }
+    }
+  }, 'worldGatherEcoTick');
+}
+
 XX.worldGather = {
   prospectRock,
   trainTree,
   hitRabbit: window.XX_onRabbitHit,
-  // 採集之道 API（供 85-town-life.js / 89-ch2-world.js / UI / 測試使用）
+  ecoNodes: () => ECO.nodes,
+  wildlife: () => ECO.wildlife,
+  ecoInit,
+  gatherEcoNode,
+  // 採集之道 API（供 85-town-life.js / 89-ch2-world.js / 95-farming.js / UI / 測試使用）
   state: () => Object.assign({}, SG, { counts: Object.assign({}, SG.counts) }),
   stats: getStats,
   xpNeed,

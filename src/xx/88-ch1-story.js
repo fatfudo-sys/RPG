@@ -946,7 +946,7 @@ XX.onReady(function ch1Init() {
 XX.ch1 = {
   get state() { return S1; },
   titles: CH_TITLE, volumes: VOL_NAMES, branches: BRANCHES,
-  quest, annotateQuest, start,
+  quest, annotateQuest, start, load,
   debugJump(ch, step) {
     ch = clamp(ch | 0, 1, 31); step = step | 0;
     const ts = TL.state, r = RLM();

@@ -250,13 +250,40 @@ XX.bind('pause', e => {
 XX.bind('interact', e => { const t = XX.target(); XX.emit('interact', t, e); });
 
 // =====================================================================================================
-// 6. save / load (one localStorage key, fully guarded)
+// 6. save / load (dual mode: single 'yunmeng.save.v1' / official MMOG 'yunmeng.save.mmog.v1')
 // =====================================================================================================
+const SAVE_MODE_KEY = 'yunmeng.mode.v1';
+const SAVE_KEY_SINGLE = 'yunmeng.save.v1';
+const SAVE_KEY_MMOG = 'yunmeng.save.mmog.v1';
+function _readMode() {
+  try { return localStorage.getItem(SAVE_MODE_KEY) === 'mmog' ? 'mmog' : 'single'; }
+  catch (e) { return 'single'; }
+}
+function _hasSaveData(rawKey) {
+  try {
+    const raw = localStorage.getItem(rawKey);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return false;
+    const s = d.player;
+    if (s && s.lv >= 1 && (s.lv > 1 || s.exp > 0 || s.prog || (s.stones | 0) > 0 || Object.keys(s.learned || {}).length > 4)) return true;
+    const rs = d.realm;
+    if (rs && rs.m && ((rs.m.lv | 0) > 1 || (rs.m.r | 0) > 0 || +rs.m.xp > 0 || rs.i)) return true;
+    const hh = d.hero;
+    if (hh && hh.made === 'creator') return true;
+    const t = d.town;
+    if (t && typeof t === 'object' && t.born === 'town' && ((t.main | 0) > 0 || (t.coins | 0) > 0)) return true;
+    return false;
+  } catch (e) { return false; }
+}
 XX.save = {
-  key: 'yunmeng.save.v1',
+  key: _readMode() === 'mmog' ? SAVE_KEY_MMOG : SAVE_KEY_SINGLE,
   data: {},
   ok: true,
   _t: 0,
+  get mode() { return this.key === SAVE_KEY_MMOG ? 'mmog' : 'single'; },
+  hasSingleSave() { return _hasSaveData(SAVE_KEY_SINGLE); },
+  hasMmoSave() { return _hasSaveData(SAVE_KEY_MMOG); },
   load() {
     try {
       const s = localStorage.getItem(this.key), d = s ? JSON.parse(s) : null;
@@ -268,11 +295,48 @@ XX.save = {
   get(k, def) { const v = this.data ? this.data[k] : undefined; return v === undefined ? def : v; },
   set(k, v) { if (!this.data || typeof this.data !== 'object' || Array.isArray(this.data)) this.data = {}; this.data[k] = v; clearTimeout(this._t); this._t = setTimeout(() => this.flush(), 400); return v; },
   flush() {
-    clearTimeout(this._t);
+    clearTimeout(this._t); this._t = 0;
     try { localStorage.setItem(this.key, JSON.stringify(this.data)); return this.ok = true; }
     catch (e) { return this.ok = false; }
   },
-  clear() { this.data = {}; clearTimeout(this._t); try { localStorage.removeItem(this.key); } catch (e) {} }
+  clear() { this.data = {}; clearTimeout(this._t); this._t = 0; try { localStorage.removeItem(this.key); } catch (e) {} },
+  setMode(mode, opts) {
+    const o = opts || {};
+    const next = mode === 'mmog' ? 'mmog' : 'single';
+    const nextKey = next === 'mmog' ? SAVE_KEY_MMOG : SAVE_KEY_SINGLE;
+    if (!o.skipFlush && (this._t || (this.data && Object.keys(this.data).length > 0))) {
+      this.flush();
+    } else {
+      clearTimeout(this._t); this._t = 0;
+    }
+    try { localStorage.setItem(SAVE_MODE_KEY, next); } catch (e) { /* storage */ }
+    this.key = nextKey;
+    if (next === 'mmog' && o.copyFromSingle) {
+      try {
+        const src = localStorage.getItem(SAVE_KEY_SINGLE);
+        const dstEmpty = !_hasSaveData(SAVE_KEY_MMOG);
+        if (src && (dstEmpty || o.forceCopy)) localStorage.setItem(SAVE_KEY_MMOG, src);
+      } catch (e) { /* storage */ }
+    }
+    this.load();
+    const reloaders = [
+      ['realm', () => XX.realm && XX.realm.load && XX.realm.load()],
+      ['combat', () => XX.combat && XX.combat.load && XX.combat.load()],
+      ['townLife', () => XX.townLife && XX.townLife.load && XX.townLife.load()],
+      ['worldGather', () => XX.worldGather && XX.worldGather.load && XX.worldGather.load()],
+      ['craft', () => XX.craft && XX.craft.load && XX.craft.load()],
+      ['ch1', () => XX.ch1 && XX.ch1.load && XX.ch1.load()],
+      ['ch2World', () => XX.ch2World && XX.ch2World.load && XX.ch2World.load()],
+      ['farm', () => XX.farm && XX.farm.load && XX.farm.load()],
+      ['aura', () => XX.aura && XX.aura.load && XX.aura.load()],
+      ['social', () => XX.social && XX.social.load && XX.social.load()]
+    ];
+    for (const [nm, fn] of reloaders) {
+      try { fn(); } catch (e) { if (XX.logErr) XX.logErr('save.setMode.' + nm, e); }
+    }
+    XX.emit('saveModeChanged', next, this.key);
+    return { mode: next, key: this.key, data: this.data };
+  }
 };
 XX.save.load();
 addEventListener('pagehide', () => XX.save.flush());
@@ -470,4 +534,4 @@ XX.EVENTS = ['ready', 'charReady', 'spawn', 'respawn', 'state', 'escape', 'keydo
   'townReady', 'coinsChanged', 'bagChanged', 'questStage', 'townJob', 'joinSect', 'townTalk', 'basicHit', 'enemyHit',
   // [realms] 62-realm.js (docs/modules/realms.md §10)
   'realmLevel', 'breakthrough', 'cultivate', 'xinfa', 'yiGained', 'immune', 'breakAttempt',
-  'townTask', 'townLesson', 'gather'];
+  'townTask', 'townLesson', 'gather', 'saveModeChanged'];

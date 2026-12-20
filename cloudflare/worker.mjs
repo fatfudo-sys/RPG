@@ -115,6 +115,116 @@ export default {
       return stub.fetch(new Request('https://do/online', { method: 'GET' }));
     }
 
+    // 5b. 社交系統 API（道友、收件匣、贈禮與領取）
+    if (path === '/api/social/state' && req.method === 'GET') {
+      const id = normName(url.searchParams.get('name'));
+      const token = url.searchParams.get('token') || '';
+      if (!id) return json({ ok: false, error: 'invalid_name' }, 400);
+      const stub = env.PLAYER_RECORD.get(env.PLAYER_RECORD.idFromName(id));
+      return stub.fetch(new Request('https://do/social/state?token=' + encodeURIComponent(token), { method: 'GET' }));
+    }
+
+    if (path === '/api/social/friend' && req.method === 'POST') {
+      let body = null;
+      try { body = await req.json(); } catch { return json({ ok: false, error: 'invalid_json' }, 400); }
+      const id = normName(body && body.name);
+      const target = normName(body && body.target);
+      const action = String((body && body.action) || '');
+      const token = typeof (body && body.token) === 'string' ? body.token : '';
+      if (!id || !target) return json({ ok: false, error: 'invalid_name' }, 400);
+      if (id === target) return json({ ok: false, error: 'self_target' }, 400);
+      if (!['request', 'accept', 'reject', 'remove'].includes(action)) return json({ ok: false, error: 'invalid_action' }, 400);
+
+      const pStub = env.PLAYER_RECORD.get(env.PLAYER_RECORD.idFromName(id));
+      const vRes = await pStub.fetch(new Request('https://do/verify?token=' + encodeURIComponent(token), { method: 'GET' }));
+      const vData = await vRes.json().catch(() => ({ ok: false }));
+      if (!vData.ok) return json({ ok: false, error: 'unauthorized' }, 401);
+
+      const tStub = env.PLAYER_RECORD.get(env.PLAYER_RECORD.idFromName(target));
+      const tRes = await tStub.fetch(new Request('https://do/profile', { method: 'GET' }));
+      const tData = await tRes.json().catch(() => ({ ok: false }));
+      if (!tData.ok) return json({ ok: false, error: 'target_not_found' }, 404);
+
+      const callerInfo = { id, displayName: vData.displayName || id };
+      const targetInfo = { id: tData.id || target, displayName: tData.displayName || target };
+      const ts = Date.now();
+      let callerRes = null;
+      if (action === 'request') {
+        await tStub.fetch(new Request('https://do/social/friend-apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'add_req', other: callerInfo, ts })
+        }));
+        callerRes = await pStub.fetch(new Request('https://do/social/state?token=' + encodeURIComponent(token), { method: 'GET' }));
+      } else if (action === 'accept') {
+        callerRes = await pStub.fetch(new Request('https://do/social/friend-apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'accept', other: targetInfo, ts })
+        }));
+        await tStub.fetch(new Request('https://do/social/friend-apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'accept', other: callerInfo, ts })
+        }));
+      } else if (action === 'reject') {
+        callerRes = await pStub.fetch(new Request('https://do/social/friend-apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'reject', other: targetInfo, ts })
+        }));
+      } else if (action === 'remove') {
+        callerRes = await pStub.fetch(new Request('https://do/social/friend-apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'remove', other: targetInfo, ts })
+        }));
+        await tStub.fetch(new Request('https://do/social/friend-apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'remove', other: callerInfo, ts })
+        }));
+      }
+      return callerRes || json({ ok: true });
+    }
+
+    if (path === '/api/social/gift' && req.method === 'POST') {
+      let body = null;
+      try { body = await req.json(); } catch { return json({ ok: false, error: 'invalid_json' }, 400); }
+      const id = normName(body && body.name);
+      const target = normName(body && body.target);
+      const token = typeof (body && body.token) === 'string' ? body.token : '';
+      const itemId = String((body && body.itemId) || '').trim().slice(0, 40);
+      const itemName = String((body && body.itemName) || itemId).trim().slice(0, 32);
+      const qty = Math.max(1, Math.min(99, Math.floor(+(body && body.qty) || 1)));
+      const note = String((body && body.note) || '').trim().slice(0, 80);
+      if (!id || !target || !itemId) return json({ ok: false, error: 'invalid_params' }, 400);
+      if (id === target) return json({ ok: false, error: 'self_target' }, 400);
+
+      const pStub = env.PLAYER_RECORD.get(env.PLAYER_RECORD.idFromName(id));
+      const vRes = await pStub.fetch(new Request('https://do/verify?token=' + encodeURIComponent(token), { method: 'GET' }));
+      const vData = await vRes.json().catch(() => ({ ok: false }));
+      if (!vData.ok) return json({ ok: false, error: 'unauthorized' }, 401);
+
+      const tStub = env.PLAYER_RECORD.get(env.PLAYER_RECORD.idFromName(target));
+      const pushRes = await tStub.fetch(new Request('https://do/social/inbox-push', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'gift', from: id, fromName: vData.displayName || id,
+          itemId, itemName, qty, note, ts: Date.now()
+        })
+      }));
+      return pushRes;
+    }
+
+    if (path === '/api/social/claim' && req.method === 'POST') {
+      let body = null;
+      try { body = await req.json(); } catch { return json({ ok: false, error: 'invalid_json' }, 400); }
+      const id = normName(body && body.name);
+      const token = typeof (body && body.token) === 'string' ? body.token : '';
+      const mailId = String((body && body.mailId) || '').trim().slice(0, 64);
+      if (!id || !mailId) return json({ ok: false, error: 'invalid_params' }, 400);
+      const stub = env.PLAYER_RECORD.get(env.PLAYER_RECORD.idFromName(id));
+      return stub.fetch(new Request('https://do/social/claim', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, mailId })
+      }));
+    }
+
     // 6. WebSocket 連線升級
     if (path === '/ws' && req.headers.get('Upgrade') === 'websocket') {
       const id = normName(url.searchParams.get('name'));
@@ -143,6 +253,14 @@ export default {
 // =====================================================================================================
 // Durable Object 1: PlayerRecord（唯一名字 = ID 記錄 + 雲端存檔）
 // =====================================================================================================
+function ensureSocial(rec) {
+  if (!rec) return null;
+  if (!Array.isArray(rec.friends)) rec.friends = [];
+  if (!Array.isArray(rec.friendReqs)) rec.friendReqs = [];
+  if (!Array.isArray(rec.inbox)) rec.inbox = [];
+  return rec;
+}
+
 export class PlayerRecord {
   constructor(ctx, env) {
     this.ctx = ctx;
@@ -153,6 +271,7 @@ export class PlayerRecord {
     const url = new URL(req.url);
     const path = url.pathname;
     let rec = await this.ctx.storage.get('record');
+    if (rec) ensureSocial(rec);
 
     if (path === '/login' && req.method === 'POST') {
       const body = await req.json();
@@ -168,6 +287,9 @@ export class PlayerRecord {
           updatedAt: now,
           lastRoom: body.room || 'global',
           meta: { realm: '凡人境', lv: 1 },
+          friends: [],
+          friendReqs: [],
+          inbox: [],
           saveData: null
         };
         await this.ctx.storage.put('record', rec);
@@ -242,7 +364,11 @@ export class PlayerRecord {
           lv: Math.max(1, Math.min(999, Math.floor(+body.meta.lv || 1))),
           x: Number.isFinite(+body.meta.x) ? +(+body.meta.x).toFixed(2) : 0,
           y: Number.isFinite(+body.meta.y) ? +(+body.meta.y).toFixed(2) : 0,
-          z: Number.isFinite(+body.meta.z) ? +(+body.meta.z).toFixed(2) : 0
+          z: Number.isFinite(+body.meta.z) ? +(+body.meta.z).toFixed(2) : 0,
+          sect: String(body.meta.sect || '').slice(0, 16),
+          el: String(body.meta.el || '').slice(0, 12),
+          weapon: String(body.meta.weapon || '').slice(0, 20),
+          robe: String(body.meta.robe || '').slice(0, 20)
         };
       }
       rec.updatedAt = Date.now();
@@ -263,6 +389,89 @@ export class PlayerRecord {
         saveData: rec.saveData || null,
         updatedAt: rec.updatedAt
       });
+    }
+
+    if (path === '/social/state' && req.method === 'GET') {
+      if (!rec) return json({ ok: false, error: 'not_found' }, 404);
+      const token = url.searchParams.get('token') || '';
+      const h = token ? await sha256(token) : '';
+      if (!h || h !== rec.tokenHash) return json({ ok: false, error: 'unauthorized' }, 401);
+      return json({
+        ok: true,
+        id: rec.id,
+        displayName: rec.displayName,
+        friends: rec.friends,
+        friendReqs: rec.friendReqs,
+        inbox: rec.inbox,
+        meta: rec.meta || {}
+      });
+    }
+
+    if (path === '/social/friend-apply' && req.method === 'POST') {
+      if (!rec) return json({ ok: false, error: 'not_found' }, 404);
+      const body = await req.json();
+      const other = body && body.other;
+      if (!other || !other.id) return json({ ok: false, error: 'invalid_other' }, 400);
+      const ts = +body.ts || Date.now();
+      if (body.op === 'add_req') {
+        const alreadyFriend = rec.friends.some(f => f.id === other.id);
+        const alreadyReq = rec.friendReqs.some(r => r.id === other.id);
+        if (!alreadyFriend && !alreadyReq) {
+          rec.friendReqs.unshift({ id: other.id, name: other.displayName || other.id, ts });
+          if (rec.friendReqs.length > 50) rec.friendReqs.length = 50;
+        }
+      } else if (body.op === 'accept') {
+        rec.friendReqs = rec.friendReqs.filter(r => r.id !== other.id);
+        if (!rec.friends.some(f => f.id === other.id)) {
+          rec.friends.unshift({ id: other.id, name: other.displayName || other.id, since: ts });
+          if (rec.friends.length > 100) rec.friends.length = 100;
+        }
+      } else if (body.op === 'reject') {
+        rec.friendReqs = rec.friendReqs.filter(r => r.id !== other.id);
+      } else if (body.op === 'remove') {
+        rec.friends = rec.friends.filter(f => f.id !== other.id);
+      }
+      await this.ctx.storage.put('record', rec);
+      return json({ ok: true, friends: rec.friends, friendReqs: rec.friendReqs, inbox: rec.inbox });
+    }
+
+    if (path === '/social/inbox-push' && req.method === 'POST') {
+      if (!rec) return json({ ok: false, error: 'target_not_found' }, 404);
+      const body = await req.json();
+      const mail = {
+        id: 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
+        type: body.type === 'gift' ? 'gift' : 'whisper',
+        from: String(body.from || '').slice(0, 24),
+        fromName: String(body.fromName || body.from || '').slice(0, 24),
+        text: body.text ? String(body.text).slice(0, 140) : '',
+        itemId: body.itemId ? String(body.itemId).slice(0, 40) : '',
+        itemName: body.itemName ? String(body.itemName).slice(0, 32) : '',
+        qty: body.type === 'gift' ? Math.max(1, Math.min(99, Math.floor(+body.qty || 1))) : 0,
+        note: body.note ? String(body.note).slice(0, 80) : '',
+        ts: +body.ts || Date.now()
+      };
+      rec.inbox.unshift(mail);
+      if (rec.inbox.length > 50) rec.inbox.length = 50;
+      await this.ctx.storage.put('record', rec);
+      return json({ ok: true, mailId: mail.id });
+    }
+
+    if (path === '/social/claim' && req.method === 'POST') {
+      if (!rec) return json({ ok: false, error: 'not_found' }, 404);
+      const body = await req.json();
+      const h = body.token ? await sha256(body.token) : '';
+      if (!h || h !== rec.tokenHash) return json({ ok: false, error: 'unauthorized' }, 401);
+      const mailId = String(body.mailId || '');
+      let claimed = [];
+      if (mailId === '*') {
+        claimed = rec.inbox.slice();
+        rec.inbox = [];
+      } else {
+        const idx = rec.inbox.findIndex(m => m.id === mailId);
+        if (idx >= 0) claimed = rec.inbox.splice(idx, 1);
+      }
+      await this.ctx.storage.put('record', rec);
+      return json({ ok: true, claimed, inbox: rec.inbox });
     }
 
     return json({ ok: false, error: 'not_found' }, 404);
@@ -321,6 +530,7 @@ export class WorldRoom {
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
+    const now = Date.now();
     const meta = {
       id,
       name: displayName,
@@ -331,16 +541,29 @@ export class WorldRoom {
       lv: 1,
       hp: 100,
       hpMax: 100,
-      ts: Date.now()
+      sect: '',
+      el: '',
+      weapon: '',
+      robe: '',
+      partyId: '',
+      ts: now
     };
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(meta);
 
     const peers = this.getPeers().filter(p => p.id !== id);
-    server.send(JSON.stringify({ t: 'welcome', self: meta, peers }));
+    server.send(JSON.stringify({ t: 'welcome', self: meta, peers, serverTs: now, auraEpoch: Math.floor(now / 300000) }));
     this.broadcast({ t: 'join', p: meta }, id);
 
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  findWsById(targetId) {
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment();
+      if (a && a.id === targetId) return { ws, a };
+    }
+    return null;
   }
 
   async webSocketMessage(ws, raw) {
@@ -368,6 +591,11 @@ export class WorldRoom {
       if (Number.isFinite(+msg.lv)) a.lv = Math.max(1, Math.min(999, Math.floor(+msg.lv)));
       if (Number.isFinite(+msg.hp)) a.hp = Math.max(0, Math.floor(+msg.hp));
       if (Number.isFinite(+msg.hpMax)) a.hpMax = Math.max(1, Math.floor(+msg.hpMax));
+      if (typeof msg.sect === 'string') a.sect = msg.sect.slice(0, 16);
+      if (typeof msg.el === 'string') a.el = msg.el.slice(0, 12);
+      if (typeof msg.weapon === 'string') a.weapon = msg.weapon.slice(0, 20);
+      if (typeof msg.robe === 'string') a.robe = msg.robe.slice(0, 20);
+      if (typeof msg.partyId === 'string') a.partyId = msg.partyId.slice(0, 32);
       a.ts = now;
       ws.serializeAttachment(a);
       this.broadcast({ t: 'pos', p: a }, a.id);
@@ -377,7 +605,102 @@ export class WorldRoom {
     if (msg.t === 'chat') {
       const text = String(msg.text || '').trim().slice(0, 120);
       if (!text) return;
-      this.broadcast({ t: 'chat', id: a.id, name: a.name, text, ts: now });
+      const ch = msg.ch === 'nearby' ? 'nearby' : 'world';
+      const payload = JSON.stringify({ t: 'chat', ch, id: a.id, name: a.name, x: a.x, z: a.z, text, ts: now });
+      if (ch === 'nearby') {
+        for (const sw of this.ctx.getWebSockets()) {
+          try {
+            const pa = sw.deserializeAttachment();
+            if (!pa) continue;
+            if (pa.id === a.id || Math.hypot((pa.x || 0) - (a.x || 0), (pa.z || 0) - (a.z || 0)) <= 50) sw.send(payload);
+          } catch {}
+        }
+      } else {
+        this.broadcast(payload);
+      }
+      return;
+    }
+
+    if (msg.t === 'sectChat') {
+      const text = String(msg.text || '').trim().slice(0, 120);
+      if (!text) return;
+      const sect = String(msg.sect || a.sect || '').trim().slice(0, 16);
+      const payload = JSON.stringify({ t: 'sectChat', id: a.id, name: a.name, sect, text, ts: now });
+      let sent = 0;
+      for (const sw of this.ctx.getWebSockets()) {
+        try {
+          const pa = sw.deserializeAttachment();
+          if (!pa) continue;
+          if (!sect || pa.sect === sect || pa.id === a.id) { sw.send(payload); sent++; }
+        } catch {}
+      }
+      if (!sent) this.broadcast(payload);
+      return;
+    }
+
+    if (msg.t === 'whisper') {
+      const to = normName(msg.to);
+      const text = String(msg.text || '').trim().slice(0, 140);
+      if (!to || !text) return;
+      const target = this.findWsById(to);
+      if (target) {
+        try { target.ws.send(JSON.stringify({ t: 'whisper', from: a.id, fromName: a.name, to, text, ts: now })); } catch {}
+        try { ws.send(JSON.stringify({ t: 'whisperSent', to, text, ts: now })); } catch {}
+      } else {
+        let saved = false;
+        try {
+          const tStub = this.env.PLAYER_RECORD.get(this.env.PLAYER_RECORD.idFromName(to));
+          const pr = await tStub.fetch(new Request('https://do/social/inbox-push', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'whisper', from: a.id, fromName: a.name, text, ts: now })
+          }));
+          saved = pr.ok;
+        } catch {}
+        try { ws.send(JSON.stringify({ t: 'whisperOffline', to, saved, text, ts: now })); } catch {}
+      }
+      return;
+    }
+
+    if (msg.t === 'party') {
+      const op = String(msg.op || '').slice(0, 16);
+      const to = normName(msg.to || '');
+      const partyId = String(msg.partyId || a.partyId || '').slice(0, 32);
+      const members = Array.isArray(msg.members) ? msg.members.map(m => normName(String(m || ''))).filter(Boolean).slice(0, 4) : [];
+      if (op === 'sync') { a.partyId = partyId; ws.serializeAttachment(a); }
+      if (op === 'leave') { a.partyId = ''; ws.serializeAttachment(a); }
+      const out = JSON.stringify({
+        t: 'party', op, from: a.id, fromName: a.name, to, partyId,
+        members, text: msg.text ? String(msg.text).trim().slice(0, 120) : '', ts: now
+      });
+      if (op === 'invite' || op === 'accept' || op === 'decline') {
+        const target = to ? this.findWsById(to) : null;
+        if (target) { try { target.ws.send(out); } catch {} }
+      } else {
+        const mSet = new Set(members);
+        for (const sw of this.ctx.getWebSockets()) {
+          try {
+            const pa = sw.deserializeAttachment();
+            if (!pa) continue;
+            if (mSet.has(pa.id) || (partyId && pa.partyId === partyId) || pa.id === a.id) sw.send(out);
+          } catch {}
+        }
+      }
+      return;
+    }
+
+    if (msg.t === 'duel') {
+      const to = normName(msg.to || '');
+      const target = to ? this.findWsById(to) : null;
+      if (target) {
+        try {
+          target.ws.send(JSON.stringify({
+            t: 'duel', op: String(msg.op || '').slice(0, 16), from: a.id, fromName: a.name,
+            dmg: Number.isFinite(+msg.dmg) ? Math.max(0, Math.floor(+msg.dmg)) : 0,
+            hp: Number.isFinite(+msg.hp) ? Math.max(0, Math.floor(+msg.hp)) : 0,
+            winner: msg.winner ? String(msg.winner).slice(0, 24) : '', ts: now
+          }));
+        } catch {}
+      }
       return;
     }
 

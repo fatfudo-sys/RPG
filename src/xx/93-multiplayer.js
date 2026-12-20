@@ -4,7 +4,7 @@ const toast = m => { try { XX.ui.toast(m); } catch (e) { /* hud */ } };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 if (Array.isArray(XX.EVENTS)) {
-  for (const ev of ['mpState', 'mpChat', 'mpPeerJoin', 'mpPeerLeave']) {
+  for (const ev of ['mpState', 'mpChat', 'mpPeerJoin', 'mpPeerLeave', 'mpMessage']) {
     if (XX.EVENTS.indexOf(ev) < 0) XX.EVENTS.push(ev);
   }
 }
@@ -84,6 +84,23 @@ function localMeta() {
       if (l && l.lv) lv = l.lv;
     }
   } catch (e) { /* realm */ }
+  let sect = '', el = '', weapon = '', robe = '', partyId = '';
+  try {
+    const s2 = XX.ch2World && XX.ch2World.state;
+    if (s2 && s2.sectId && XX.ch2World.SECTS && XX.ch2World.SECTS[s2.sectId]) sect = XX.ch2World.SECTS[s2.sectId].name;
+    else if (XX.townLife && XX.townLife.joined && XX.townLife.joined()) sect = '雲夢宗';
+  } catch (e) { /* sect */ }
+  try {
+    if (XX.wuxing && XX.wuxing.playerEquipElement) el = XX.wuxing.playerEquipElement('blade') || '';
+  } catch (e) { /* wx */ }
+  try {
+    const g = XX.townLife && XX.townLife.gear ? XX.townLife.gear() : null;
+    if (g && g.blade && g.blade.id) weapon = XX.townLife.iname(g.blade.id);
+    if (g && g.robe && g.robe.id) robe = XX.townLife.iname(g.robe.id);
+  } catch (e) { /* gear */ }
+  try {
+    if (XX.social && XX.social.party) partyId = XX.social.party().id || '';
+  } catch (e) { /* party */ }
   return {
     x: +(P.x || 0).toFixed(2),
     y: +(P.y || 0).toFixed(2),
@@ -95,7 +112,8 @@ function localMeta() {
     realm,
     lv,
     hp: Math.max(0, Math.round(P.hp || 0)),
-    hpMax: Math.max(1, Math.round(P.hpMax || 100))
+    hpMax: Math.max(1, Math.round(P.hpMax || 100)),
+    sect, el, weapon, robe, partyId
   };
 }
 
@@ -111,7 +129,7 @@ function ensureTagLayer() {
     '.xx-mptag{position:absolute;transform:translate(-50%,-100%);padding:2px 7px;border-radius:6px;' +
     'background:rgba(14,20,18,.78);border:1px solid rgba(154,214,168,.42);color:#eef6ef;' +
     'font-family:"Noto Serif TC","Songti TC",sans-serif;font-size:11px;white-space:nowrap;text-align:center;' +
-    'box-shadow:0 2px 8px rgba(0,0,0,.35);display:none}' +
+    'box-shadow:0 2px 8px rgba(0,0,0,.35);display:none;pointer-events:auto;cursor:pointer}' +
     '.xx-mptag .mp-sub{font-size:10px;color:#ffd86b;margin-left:4px}' +
     '.xx-mptag .mp-hp{height:2px;margin-top:2px;background:rgba(255,255,255,.15);border-radius:1px;overflow:hidden}' +
     '.xx-mptag .mp-hpf{height:100%;background:#68d694}';
@@ -141,7 +159,13 @@ function addOrUpdatePeer(data) {
     if (layer) {
       tag = document.createElement('div');
       tag.className = 'xx-mptag';
+      tag.title = '點擊檢視道友';
       tag.innerHTML = '<span class="mp-nm"></span><span class="mp-sub"></span><div class="mp-hp"><div class="mp-hpf"></div></div>';
+      const pid = data.id;
+      tag.addEventListener('click', e => {
+        e.stopPropagation();
+        try { if (XX.social && XX.social.inspectPeer) XX.social.inspectPeer(pid); } catch (err) { /* */ }
+      });
       layer.appendChild(tag);
     }
     pr = {
@@ -155,6 +179,7 @@ function addOrUpdatePeer(data) {
       lv: +data.lv || 1,
       hp: +data.hp || 100,
       hpMax: Math.max(1, +data.hpMax || 100),
+      sect: data.sect || '', el: data.el || '', weapon: data.weapon || '', robe: data.robe || '', partyId: data.partyId || '',
       fig, tag
     };
     MP.peers.set(data.id, pr);
@@ -171,6 +196,11 @@ function addOrUpdatePeer(data) {
     if (Number.isFinite(+data.lv)) pr.lv = +data.lv;
     if (Number.isFinite(+data.hp)) pr.hp = +data.hp;
     if (Number.isFinite(+data.hpMax)) pr.hpMax = Math.max(1, +data.hpMax);
+    if (typeof data.sect === 'string') pr.sect = data.sect;
+    if (typeof data.el === 'string') pr.el = data.el;
+    if (typeof data.weapon === 'string') pr.weapon = data.weapon;
+    if (typeof data.robe === 'string') pr.robe = data.robe;
+    if (typeof data.partyId === 'string') pr.partyId = data.partyId;
   }
   return pr;
 }
@@ -270,6 +300,19 @@ async function uploadSave(quiet) {
   }
 }
 
+function reloadAllModules() {
+  try { XX.realm && XX.realm.load && XX.realm.load(); } catch (e) { /* */ }
+  try { XX.combat && XX.combat.load && XX.combat.load(); } catch (e) { /* */ }
+  try { XX.townLife && XX.townLife.load && XX.townLife.load(); } catch (e) { /* */ }
+  try { XX.worldGather && XX.worldGather.load && XX.worldGather.load(); } catch (e) { /* */ }
+  try { XX.craft && XX.craft.load && XX.craft.load(); } catch (e) { /* */ }
+  try { XX.ch1 && XX.ch1.load && XX.ch1.load(); } catch (e) { /* */ }
+  try { XX.ch2World && XX.ch2World.load && XX.ch2World.load(); } catch (e) { /* */ }
+  try { XX.farm && XX.farm.load && XX.farm.load(); } catch (e) { /* */ }
+  try { XX.aura && XX.aura.load && XX.aura.load(); } catch (e) { /* */ }
+  try { XX.social && XX.social.load && XX.social.load(); } catch (e) { /* */ }
+}
+
 async function downloadSave() {
   if (!MP.url || !MP.id || !MP.token) return { ok: false, reason: 'offline' };
   try {
@@ -278,10 +321,7 @@ async function downloadSave() {
     if (d.ok && d.saveData && typeof d.saveData === 'object' && XX.save) {
       Object.assign(XX.save.data, d.saveData);
       XX.save.flush && XX.save.flush();
-      try { XX.townLife && XX.townLife.load && XX.townLife.load(); } catch (e) { /* */ }
-      try { XX.worldGather && XX.worldGather.load && XX.worldGather.load(); } catch (e) { /* */ }
-      try { XX.craft && XX.craft.load && XX.craft.load(); } catch (e) { /* */ }
-      try { XX.ch2 && XX.ch2.load && XX.ch2.load(); } catch (e) { /* */ }
+      reloadAllModules();
       toast('已載入道號「' + d.displayName + '」的雲端存檔！');
     }
     return d;
@@ -333,6 +373,7 @@ async function connect(opts) {
     if (login.saveData && typeof login.saveData === 'object' && XX.save && !o.skipLoadSave) {
       Object.assign(XX.save.data, login.saveData);
       XX.save.flush && XX.save.flush();
+      reloadAllModules();
       toast('歡迎歸來，' + MP.name + '（已同步雲端存檔）');
     } else if (login.isNew) {
       toast('已註冊唯一道號 ID：「' + MP.name + '」');
@@ -354,6 +395,7 @@ async function connect(opts) {
       try { msg = JSON.parse(ev.data); } catch (e) { return; }
       if (!msg || !msg.t) return;
       if (msg.t === 'welcome') {
+        if (msg.serverTs && XX.aura && XX.aura.setServerTime) XX.aura.setServerTime(msg.serverTs);
         clearPeers();
         if (Array.isArray(msg.peers)) for (const p of msg.peers) addOrUpdatePeer(p);
         syncBtn();
@@ -386,6 +428,7 @@ async function connect(opts) {
         toast('此道號已於其他視窗連線，已中斷本地連線。');
         MP.manualClose = true;
       }
+      XX.emit('mpMessage', msg);
     };
     ws.onclose = () => {
       MP.ws = null;
@@ -575,16 +618,30 @@ function renderPanel() {
   if (document.activeElement !== n) n.value = MP.name;
   if (document.activeElement !== r) r.value = MP.room;
   const st = el.querySelector('#xxMpStat');
+  const modeTag = '<span style="padding:1px 6px;border-radius:4px;font-size:10.5px;margin-right:6px;background:' +
+    (XX.save && XX.save.mode === 'mmog' ? 'rgba(82,227,154,.2);color:#7ef0b4' : 'rgba(255,216,107,.16);color:#ffd86b') + '">' +
+    (XX.save && XX.save.mode === 'mmog' ? '官方 MMOG 存檔' : '單機存檔') + '</span>';
   if (MP.status === 'online') {
-    st.innerHTML = '狀態：<b style="color:#52e39a">在線</b>・ID：<b>' + esc(MP.name) + '</b>・同頻人數：<b>' + (MP.peers.size + 1) + '</b>';
+    st.innerHTML = modeTag + '狀態：<b style="color:#52e39a">在線</b>・ID：<b>' + esc(MP.name) + '</b>・同頻人數：<b>' + (MP.peers.size + 1) + '</b>';
   } else if (MP.status === 'connecting') {
-    st.innerHTML = '狀態：<b style="color:#ffd86b">連線中…</b>';
+    st.innerHTML = modeTag + '狀態：<b style="color:#ffd86b">連線中…</b>';
   } else if (MP.status === 'error') {
-    st.innerHTML = '<span class="mp-err">錯誤：' + esc(MP.lastErr || '連線失敗') + '</span>';
+    st.innerHTML = modeTag + '<span class="mp-err">錯誤：' + esc(MP.lastErr || '連線失敗') + '</span>';
   } else {
-    st.textContent = '狀態：離線（填入 Cloudflare Worker 網址與唯一道號即可連線）';
+    st.innerHTML = modeTag + '狀態：離線（填入 Cloudflare Worker 網址與唯一道號即可連線）';
   }
   renderChat();
+}
+
+function sendRaw(obj) {
+  if (!MP.ws || MP.ws.readyState !== 1) return false;
+  try { MP.ws.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
+}
+
+function apiFetch(path, opts) {
+  const base = normBaseUrl(MP.url);
+  if (!base) return Promise.reject(new Error('missing_url'));
+  return fetch(base + path, opts);
 }
 
 function openPanel() {
@@ -608,7 +665,10 @@ function togglePanel() {
 }
 
 loadCfg();
-if (typeof XX.on === 'function') XX.on('state', syncBtn);
+if (typeof XX.on === 'function') {
+  XX.on('state', syncBtn);
+  XX.on('saveModeChanged', () => { if (panelOpen) renderPanel(); });
+}
 if (typeof XX.onReady === 'function') XX.onReady(syncBtn, 'mpHudBtn');
 setTimeout(syncBtn, 450);
 
@@ -627,10 +687,13 @@ if (typeof addEventListener === 'function') {
 
 XX.mp = {
   state: () => ({ status: MP.status, url: MP.url, id: MP.id, name: MP.name, room: MP.room, peerCount: MP.peers.size, lastErr: MP.lastErr }),
-  peers: () => [...MP.peers.values()].map(p => ({ id: p.id, name: p.name, x: p.x, y: p.y, z: p.z, realm: p.realm, lv: p.lv })),
+  peers: () => [...MP.peers.values()].map(p => ({ id: p.id, name: p.name, x: p.x, y: p.y, z: p.z, realm: p.realm, lv: p.lv, sect: p.sect || '', el: p.el || '', weapon: p.weapon || '', robe: p.robe || '', partyId: p.partyId || '' })),
   connect,
   disconnect,
   sendChat,
+  sendRaw,
+  apiFetch,
+  token: () => MP.token,
   uploadSave,
   downloadSave,
   normName,

@@ -1820,7 +1820,120 @@ function mGHerb(e, A) {
   for (let i = 0; i < 7; i++) { const a = i * .9 + e.seed * 3, rr = .08 + (i % 3) * .09; atR(CONE, cos(a) * rr, .1, sin(a) * rr, sw + (i % 2 ? .25 : -.2), a, 0, .05, .34, .02, i & 1 ? HB : LEAF); }
   for (let i = 0; i < 4; i++) { const a = i * 1.6 + e.seed * 2, rr = .12 + (i & 1) * .07, x = cos(a) * rr, z = sin(a) * rr; atR(CYL, x, .14, z, sw, 0, 0, .01, .3, .01, HB); at(SPH, x + sw * .3, .31, z, .045, .03, .045, FLW[(i + ((e.seed * 4) | 0)) % 4], .25); }
 }
-const MODELS = { hare: mHare, gwood: mGWood, gbamboo: mGBamboo, gherb: mGHerb, bamboo: mBamboo, fox: mFox, wolf: mWolf, toad: mToad, leafwisp: mLeafWisp, serpent: mSerpent, icewisp: mIceWisp, puppet: mPuppet, golem: mGolem, boss: mBoss, greywolf: mGreyWolf, boar: mBoar, spider: mSpider, treant: mTreant, tiger: mTiger, human: mHuman };
+// ---- [Wave B] 多元靈礦 / 靈植 / 野生小靈獸 / 4 階段 3D 靈田模型（複用既有 7 種基礎幾何，0 額外 Draw Call） ----
+const RK_C = [.36, .38, .42], SOIL = [.34, .24, .16], SOIL_W = [.24, .16, .10], DEER_C = [.72, .54, .34], DEER_B = [.92, .86, .74];
+function mOre(e, A) {
+  const cc = (e.cmf && e.cmf.vfxCol) || [0.55, 0.85, 1.0];
+  at(SPH, 0, .22, 0, .55, .32, .48, RK_C);
+  atR(CRY, .18, .42, .05, .25, .4, -.3, .16, .42, .16, cc, .45);
+  atR(CRY, -.2, .38, -.08, -.2, 1.2, .35, .14, .36, .14, cc, .52);
+  atR(CRY, .02, .48, -.16, -.12, .2, .1, .12, .48, .12, cc, .58);
+}
+function mLingzhi(e, A) {
+  const cap = (e.cmf && e.cmf.vfxCol) || [.78, .32, .22], rim = [1.0, .82, .48];
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + e.seed * 4, r = i ? .18 : 0, h = .28 + (i ? .06 : .14);
+    mPush(); mT(cos(a) * r, 0, sin(a) * r); mRY(a);
+    at(CYL, 0, h * .45, 0, .04, h * .9, .04, [.55, .35, .22]);
+    at(SPH, .06, h, 0, .18 - i * .03, .055, .15 - i * .02, cap, .28);
+    at(SPH, .06, h + .01, 0, .12 - i * .02, .04, .1 - i * .01, rim, .35);
+    mp--;
+  }
+}
+function mLotus(e, A) {
+  const sw = sin(A.t * 1.2 + e.seed * 5) * .06;
+  const pet = (e.cmf && e.cmf.vfxCol) || [1.0, .78, .88];
+  at(CYL, 0, .02, 0, .42, .03, .42, [.22, .58, .34]);
+  at(CYL, .32, .03, -.24, .24, .03, .24, [.26, .64, .38]);
+  mPush(); mT(0, .06, 0); mRZ(sw);
+  for (let i = 0; i < 6; i++) { const a = i * TAU / 6; atR(DROP, cos(a) * .08, .05, sin(a) * .08, .55, -a + PI / 2, 0, .06, .19, .025, pet, .38); }
+  at(SPH, 0, .08, 0, .06, .04, .06, [1, .9, .36], .45);
+  mp--;
+}
+function mSpiritHerb(e, A) {
+  const sw = sin(A.t * 1.5 + e.seed * 6) * .07;
+  const hc = (e.cmf && e.cmf.vfxCol) || [.42, .92, .64];
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + e.seed * 3; atR(DROP, cos(a) * .1, .06, sin(a) * .1, sw + .45, -a + PI / 2, 0, .05, .36, .02, i & 1 ? hc : HB, .22); }
+  at(CRY, 0, .38, 0, .07, .14, .07, hc, .65);
+}
+function mBerry(e, A) {
+  const bc = (e.cmf && e.cmf.vfxCol) || [1.0, .38, .32];
+  at(SPH, 0, .38, 0, .45, .38, .42, [.24, .52, .25]);
+  at(SPH, .22, .32, .18, .28, .26, .28, [.30, .60, .28]);
+  for (let i = 0; i < 5; i++) { const a = i * 1.26 + e.seed * 5; at(SPH, cos(a) * .32, .42 + (i & 1) * .16, sin(a) * .30, .06, .06, .06, bc, .42); }
+}
+function mDeer(e, A) {
+  const mv = A.mv || 0, sp = sin(A.ph || 0) * mv * .45;
+  at(SPH, 0, .62, 0, .22, .21, .46, DEER_C);
+  at(SPH, 0, .54, -.04, .17, .13, .36, DEER_B);
+  at(SPH, 0, .68, -.46, .08, .08, .12, WHITE);
+  for (let s = -1; s <= 1; s += 2) {
+    atR(CYL, s * .14, .28, .28, sp * s, 0, 0, .042, .56, .042, DEER_C);
+    atR(CYL, s * .14, .28, -.28, -sp * s, 0, 0, .042, .56, .042, DEER_C);
+  }
+  mPush(); mT(0, .86, .34); mRX(-.28);
+  at(CYL, 0, .18, 0, .095, .38, .095, DEER_C);
+  at(SPH, 0, .42, .08, .11, .1, .17, DEER_C);
+  for (let s = -1; s <= 1; s += 2) {
+    atR(CONE, s * .08, .52, -.02, -.3, 0, -s * .35, .022, .26, .022, [.9, .86, .75]);
+    atR(CONE, s * .15, .62, .02, .2, 0, -s * .7, .016, .14, .016, [.9, .86, .75]);
+  }
+  mp--;
+}
+function mBird(e, A) {
+  const fl = sin(A.t * 11 + e.seed * 8) * .58;
+  const bc = (e.cmf && e.cmf.vfxCol) || [.38, .88, .78];
+  at(SPH, 0, 0, 0, .09, .08, .18, bc, .2);
+  at(SPH, 0, .05, .16, .065, .065, .075, [.88, .98, .95], .2);
+  atR(CONE, 0, .04, .24, PI / 2, 0, 0, .02, .07, .02, [1, .82, .3]);
+  atR(DROP, 0, -.01, -.22, -PI / 2, 0, 0, .055, .18, .018, bc, .18);
+  for (let s = -1; s <= 1; s += 2) {
+    mPush(); mT(s * .08, .02, .02); mRZ(s * fl);
+    at(BOX, s * .20, 0, -.02, .20, .015, .09, bc, .18);
+    mp--;
+  }
+}
+function mKoi(e, A) {
+  const wag = sin(A.t * 5.2 + e.seed * 6) * .28;
+  const kc = (e.cmf && e.cmf.vfxCol) || [1.0, .46, .24];
+  at(SPH, 0, 0, 0, .09, .07, .24, WHITE, .12);
+  at(SPH, 0, .03, .08, .075, .055, .11, kc, .22);
+  at(SPH, 0, .03, -.08, .065, .05, .09, kc, .22);
+  mPush(); mT(0, 0, -.24); mRY(wag);
+  atR(DROP, 0, 0, -.12, -PI / 2, 0, 0, .015, .20, .10, kc, .24);
+  mp--;
+}
+function mCropPlot(e, A) {
+  const elC = e.elCol || [.82, .66, .35], crC = e.cropCol || [.45, .88, .48];
+  const stg = e.stage | 0;
+  // 木框與土壟
+  at(BOX, 0, .05, 0, 1.05, .06, 1.05, e.watered ? SOIL_W : SOIL);
+  for (let s = -1; s <= 1; s += 2) {
+    at(BOX, 0, .09, s * 1.08, 1.12, .08, .06, LOG_D);
+    at(BOX, s * 1.08, .09, 0, .06, .08, 1.08, LOG_D);
+    for (let t = -1; t <= 1; t += 2) {
+      at(CYL, s * 1.05, .18, t * 1.05, .05, .26, .05, elC, .28);
+      if (e.unlocked) at(CRY, s * 1.05, .36, t * 1.05, .05, .09, .05, elC, .45);
+    }
+  }
+  if (stg === 1) {
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) at(CONE, i * .5, .18, j * .5, .05, .16, .05, [.48, .82, .38]);
+  } else if (stg === 2) {
+    const sw = sin(A.t * 1.6 + e.seed * 6) * .06;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      atR(CYL, i * .5, .28, j * .5, sw, 0, 0, .025, .36, .025, HB);
+      at(SPH, i * .5 + sw * .4, .44, j * .5, .13, .08, .13, [.38, .78, .36]);
+    }
+  } else if (stg >= 3) {
+    const sw = sin(A.t * 1.8 + e.seed * 6) * .06;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      atR(CYL, i * .5, .34, j * .5, sw, 0, 0, .03, .48, .03, HB);
+      at(SPH, i * .5 + sw * .4, .58, j * .5, .14, .12, .14, crC, .52);
+    }
+    at(CRY, 0, 1.02 + sin(A.t * 3 + e.seed * 5) * .06, 0, .1, .2, .1, [1, .9, .45], .8);
+  }
+}
+const MODELS = { hare: mHare, gwood: mGWood, gbamboo: mGBamboo, gherb: mGHerb, ore: mOre, lingzhi: mLingzhi, lotus: mLotus, spiritherb: mSpiritHerb, berry: mBerry, deer: mDeer, bird: mBird, koi: mKoi, cropPlot: mCropPlot, bamboo: mBamboo, fox: mFox, wolf: mWolf, toad: mToad, leafwisp: mLeafWisp, serpent: mSerpent, icewisp: mIceWisp, puppet: mPuppet, golem: mGolem, boss: mBoss, greywolf: mGreyWolf, boar: mBoar, spider: mSpider, treant: mTreant, tiger: mTiger, human: mHuman };
 
 // ===============================================================================================================
 // I. PUBLIC API + DEBUG + REGISTRATION

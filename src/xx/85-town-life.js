@@ -166,7 +166,32 @@ const ITEMS = {
   eq_wp_02: { name: '玄鐵長劍', kind: 'blade', element: 'metal', atk: 42, spellAtk: 25, desc: '二階靈品・[金]外功 +42、法攻 +25' },
   eq_rb_02: { name: '青竹靈袍', kind: 'robe', element: 'wood', hp: 260, pdef: 28, desc: '二階靈品・[木]氣血 +260、外防 +28' },
   eq_wp_14: { name: '庚金太白誅邪劍', kind: 'gear', slot: 'weapon', element: 'metal', atk: 145, spellAtkFlat: 210, crit: 8, desc: '五階天品仙劍・[金]外功 +145、法攻 +210、暴擊 +8%' },
-  eq_rb_14: { name: '星辰玄甲仙袍', kind: 'gear', slot: 'robe', element: 'metal', hp: 1180, pdef: 115, desc: '五階天品仙袍・[金]氣血 +1180、外防 +115' }
+  eq_rb_14: { name: '星辰玄甲仙袍', kind: 'gear', slot: 'robe', element: 'metal', hp: 1180, pdef: 115, desc: '五階天品仙袍・[金]氣血 +1180、外防 +115' },
+  // ---- [Wave B] 靈田種田：食物、靈魚、肥料與 16 種種子 ----
+  spiritFish: { name: '錦紋靈鯉', kind: 'use', buff: 'farm_meal', sell: 18, desc: '湖渠捕獲的靈魚，食用回氣血並可作肥田靈料' },
+  fert_spirit: { name: '靈土花肥', kind: 'mat', sell: 14, desc: '施肥後靈田生長速度 +35%、高品質機率提升' },
+  crop_rice: { name: '煙雨靈稻', kind: 'use', buff: 'farm_meal', sell: 12, desc: '[土]香甜靈稻，食用 5 分鐘氣血回復 +25%' },
+  crop_wheat: { name: '金穗靈麥', kind: 'use', buff: 'farm_meal', sell: 14, desc: '[金]靈麥磨粉，食用 5 分鐘氣血回復 +25%' },
+  crop_veg: { name: '翠玉時蔬', kind: 'use', buff: 'ration', sell: 9, desc: '[水]鮮嫩青蔬，食用 5 分鐘氣血回復 +10%' },
+  crop_yam: { name: '玉髓靈薯', kind: 'use', buff: 'farm_meal', sell: 18, desc: '[土]滋補靈薯，食用提升氣血回復' },
+  crop_peach: { name: '雲夢仙桃', kind: 'use', buff: 'peach_aura', sell: 45, desc: '[木]仙果珍品，食用 10 分鐘內力與氣血回復大幅提升' },
+  crop_firefruit: { name: '赤霞火棗', kind: 'use', buff: 'fire_fruit', sell: 52, desc: '[火]火系靈果，食用 5 分鐘外功與法攻 +12%' },
+  seed_rice: { name: '煙雨靈稻種', kind: 'mat', sell: 3, desc: '凡田可種・土行食物種子' },
+  seed_wheat: { name: '金穗靈麥種', kind: 'mat', sell: 3, desc: '凡田可種・金行食物種子' },
+  seed_veg: { name: '翠玉時蔬種', kind: 'mat', sell: 2, desc: '凡田可種・水行食物種子' },
+  seed_yam: { name: '玉髓靈薯種', kind: 'mat', sell: 4, desc: '凡田可種・土行食物種子' },
+  seed_peach: { name: '雲夢仙桃種', kind: 'mat', sell: 12, desc: '黃階以上可種・木行仙果' },
+  seed_firefruit: { name: '赤霞火棗種', kind: 'mat', sell: 14, desc: '黃階以上可種・火行靈果' },
+  seed_herb: { name: '艾草種', kind: 'mat', sell: 2, desc: '凡田可種・木行藥草' },
+  seed_honeysuckle: { name: '金銀花種', kind: 'mat', sell: 3, desc: '凡田可種・水行藥草' },
+  seed_mint: { name: '薄荷種', kind: 'mat', sell: 3, desc: '凡田可種・水行藥草' },
+  seed_tr01: { name: '七葉金創草種', kind: 'mat', sell: 5, desc: '凡田可種・木行靈草' },
+  seed_tr02: { name: '百年野參種', kind: 'mat', sell: 15, desc: '黃階以上可種・土行靈參' },
+  seed_tr06: { name: '紫猴花種', kind: 'mat', sell: 20, desc: '玄階以上可種・木行築基主藥' },
+  seed_tr05: { name: '九葉靈芝種', kind: 'mat', sell: 24, desc: '玄階以上可種・木行地品靈草' },
+  seed_tr11: { name: '青蓮道心草種', kind: 'mat', sell: 30, desc: '地階以上可種・水行悟道靈草' },
+  seed_tr10: { name: '黃龍精芝種', kind: 'mat', sell: 36, desc: '地階以上可種・土行地品靈芝' },
+  seed_tr12: { name: '九轉鳳尾草種', kind: 'mat', sell: 55, desc: '天階仙田可種・火行結丹聖藥' }
 };
 // [realms STEP 5] 築基 / 金丹 / 元嬰 pills (T5–T7): data only — no source in this version (debug.give)
 try { const BP = XX.DB && XX.DB.breakPills; if (BP) for (const id of ['pill_05', 'pill_06', 'pill_07', 'pill_08', 'pill_09', 'pill_10']) if (BP[id] && !ITEMS[id]) ITEMS[id] = { name: BP[id].name, kind: 'brk', desc: ({ 5: '衝擊築基期', 6: '衝擊金丹期', 7: '衝擊元嬰期' }[BP[id].T] || '衝關') + '時於角色面板服用' + (BP[id].required ? '（必需）' : '') + '：成功率 +' + BP[id].bonus + '%' }; } catch (e) { /* data */ }
@@ -176,7 +201,10 @@ const BUFFS = {
   ration: { name: '乾糧果腹', ch: '糧', dur: 300, mods: { hpRegen: 10 }, desc: '氣血回復 +10%' },
   tea: { name: '清茶醒神', ch: '茶', dur: 300, mods: { mpRegen: 15 }, desc: '內力回復 +15%' },
   bless: { name: '土地庇佑', ch: '佑', dur: 300, mods: { move: 10, hpRegen: 20 }, desc: '移動 +10%、氣血回復 +20%' },
-  whet: { name: '刀鋒淬亮', ch: '鋒', dur: 180, mods: { physAtk: 10 }, desc: '外功 +10%' }
+  whet: { name: '刀鋒淬亮', ch: '鋒', dur: 180, mods: { physAtk: 10 }, desc: '外功 +10%' },
+  farm_meal: { name: '靈膳滋養', ch: '膳', dur: 300, mods: { hpRegen: 25 }, desc: '氣血回復 +25%' },
+  peach_aura: { name: '仙桃清韻', ch: '桃', dur: 600, mods: { hpRegen: 35, mpRegen: 35 }, desc: '氣血與內力回復 +35%' },
+  fire_fruit: { name: '赤霞燃勁', ch: '霞', dur: 300, mods: { physAtk: 12, spellAtk: 12 }, desc: '外功與法攻 +12%' }
 };
 const PRICE = { refine: 30, pill_01: 150, tr_02: 120, it_44: 15, pill_11: 24, pill_12: 56, pill_13: 60, it_25: 20, it_43: 15, it_compass: 60, it_aura_talisman: 20, ration: 4, eq_rb_01: 90, food: 8, tea: 2, rest: 10, incense: 5, ferry: 2, rumor: 3, forge: 30, forgeNoIron: 80, up: [40, 60, 80] };
 const DROPS = { zhuling: 'zlMarrow', qinghu: 'foxPelt', shichan: 'toadVenom', huilang: 'wolfFang', yezhu: 'boarHide', mozhu: 'spiderSilk', gumu: 'treeHeart', shanjun: 'tigerBone' };
@@ -1204,7 +1232,7 @@ const D = {
     if (ST.respawn === 'temple') d.choices.push(ch(ST.sect ? '改回宗門為歸處' : '改回家中為歸處', () => { setRespawn(ST.sect ? 'sect' : 'home'); return D.xubo('好，好。'); }));
     return d;
   },
-  xuDaniang(msg) { const d = base('xuDaniang', msg || (ST.flags.p_vegPlot ? '艾草拿去給葉郎中，他用得上。' : '菜畦旁有幾株艾草，郎中用得上。')); const dc = deliverCh('xuDaniang', t => D.xuDaniang(t)); if (dc) d.choices.push(dc); addTaskChoices(d, 'xuDaniang', t => D.xuDaniang(t)); return d; },
+  xuDaniang(msg) { const d = base('xuDaniang', msg || (ST.flags.p_vegPlot ? '艾草拿去給葉郎中，他用得上。' : '西郊靈田剛擴建好了，凡人也能種靈稻與藥草。')); const dc = deliverCh('xuDaniang', t => D.xuDaniang(t)); if (dc) d.choices.push(dc); if (XX.farm && XX.farm.open) d.choices.push(ch('種子鋪與靈田總覽', () => { try { XX.ui.talkClose && XX.ui.talkClose(); } catch (e) { /* */ } XX.farm.open(); return null; }, { pri: true, note: '快捷鍵 G' })); addTaskChoices(d, 'xuDaniang', t => D.xuDaniang(t)); return d; },
   linDaniang(msg) { const d = base('linDaniang', msg || (ST.flags.p_basket ? '路上買點吃的，別餓著。' : '竹籃裡的銅錢，是替你留的。')); const dc = deliverCh('linDaniang', t => D.linDaniang(t)); if (dc) d.choices.push(dc); return d; },
   ashun(msg) { return base('ashun', msg || (ST.flags.p_waterJar ? '朝奉說那是古錢嗎？哇！' : '水缸邊撿到一枚舊錢，你拿去問問朝奉吧！')); },
   zhao(msg) {

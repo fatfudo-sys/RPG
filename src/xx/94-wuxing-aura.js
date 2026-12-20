@@ -440,7 +440,10 @@ if (typeof XX.every === 'function') {
     renderHud();
   }, 'auraTick');
 }
-if (typeof XX.on === 'function') XX.on('state', renderHud);
+if (typeof XX.on === 'function') {
+  XX.on('state', renderHud);
+  XX.on('saveModeChanged', () => { loadState(); renderHud(); });
+}
 
 if (typeof addEventListener === 'function') {
   addEventListener('keydown', e => {
@@ -461,6 +464,7 @@ XX.aura = {
   scan,
   activateCompass,
   revealAllHotspots,
+  load: loadState,
   setServerTime: ts => { if (Number.isFinite(+ts)) { serverOffsetMs = +ts - Date.now(); cachedEpoch = -1; } },
   setDebugTide: m => { debugTideOvr = m == null ? null : +m; renderHud(); },
   renderHud,
