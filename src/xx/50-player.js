@@ -44,6 +44,7 @@ const T = {
 };
 const SET = Object.assign({ autoRotate: true, pointerLock: false, shoulder: 1, camShake: 1, invertY: false, sens: 1 },
   safeCall('settings', () => XX.save.get('playerSettings', null)) || null);
+SET.pointerLock = false; // always show mouse cursor by default; toggleable from top-left menu
 
 Object.assign(MOVE, { walk: T.walk, run: T.run, fly: T.fly, flyRun: T.flyRun, dodgeV0: T.dodgeV0, dodgeV1: T.dodgeV1, dodgeCd: T.dodgeCd, djK: T.djK });
 const MOVE0 = { flyUp: MOVE.flyUp, flySink: MOVE.flySink };
@@ -354,11 +355,25 @@ function interUI() {
   INTER.shown = txt;
   if (!INTER.el) {
     const css = document.createElement('style');
-    css.textContent = '#xpPrompt{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:12;padding:7px 20px;pointer-events:none;' +
-      'font:600 17px/1.3 "Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.12em;color:#2b2330;background:linear-gradient(180deg,rgba(250,244,232,.94),rgba(240,230,214,.9));' +
-      'border:1px solid #c9a45c;border-radius:3px;box-shadow:0 2px 14px rgba(40,20,60,.35),inset 0 0 0 2px rgba(255,255,255,.4);opacity:0;transition:opacity .18s}#xpPrompt.on{opacity:1}';
+    css.textContent = '#xpPrompt{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:46;padding:8px 22px;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;' +
+      'font:600 17px/1.3 "Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.12em;color:#2b2330;background:linear-gradient(180deg,rgba(250,244,232,.96),rgba(240,230,214,.92));' +
+      'border:1px solid #c9a45c;border-radius:4px;box-shadow:0 2px 14px rgba(40,20,60,.35),inset 0 0 0 2px rgba(255,255,255,.4);opacity:0;pointer-events:none;transition:opacity .18s}' +
+      '#xpPrompt.on{opacity:1;pointer-events:auto}' +
+      'body.touch #xpPrompt{bottom:calc(256px + env(safe-area-inset-bottom));padding:10px 26px;font-size:18px}';
     document.head.appendChild(css);
-    INTER.el = document.createElement('div'); INTER.el.id = 'xpPrompt'; document.body.appendChild(INTER.el);
+    INTER.el = document.createElement('div'); INTER.el.id = 'xpPrompt';
+    let lastTap = 0;
+    const fireInteract = e => {
+      if (!INTER.cur) return;
+      const now = Date.now();
+      if (now - lastTap < 220) return;
+      lastTap = now;
+      e.preventDefault(); e.stopPropagation();
+      try { XX.press('interact'); } catch (er) { /* guarded */ }
+    };
+    INTER.el.addEventListener('pointerdown', fireInteract);
+    INTER.el.addEventListener('click', fireInteract);
+    document.body.appendChild(INTER.el);
   }
   if (txt) INTER.el.textContent = txt;
   INTER.el.classList.toggle('on', !!txt);
