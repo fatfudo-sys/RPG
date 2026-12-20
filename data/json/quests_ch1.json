@@ -1,0 +1,411 @@
+{
+  "metadata": {
+    "chapter_id": "ch1",
+    "title": "雲夢問道・從凡入仙",
+    "version": "1.0.0",
+    "created_at": "2026-12-18",
+    "total_volumes": 5,
+    "total_quests": 30,
+    "design_doc": "docs/STORY_CH1.md",
+    "realm_system": "docs/modules/realms.md",
+    "notes": "zone_id maps to XX.world.zones[]; site_id maps to XX.world.sites[] (used for pagodaW and tower which have no dedicated zone)."
+  },
+  "volumes": [
+    { "volume": 1, "title": "煙雨凡塵", "chapters": [1, 6], "realm_span": "凡人 1 → 後天 1", "rank": "mortal", "primary_zones": ["town", "meadowE", "meadowW", "forestEdge"] },
+    { "volume": 2, "title": "青冥血路", "chapters": [7, 12], "realm_span": "後天 1 → 後天 14", "rank": "mortal", "primary_zones": ["forestEdge", "forestW", "den", "forestDeep", "shrineWood", "bamboo", "camp"] },
+    { "volume": 3, "title": "千級問心", "chapters": [13, 18], "realm_span": "後天 14 → 先天 8", "rank": "outer", "primary_zones": ["tianti", "sect"] },
+    { "volume": 4, "title": "外門風波", "chapters": [19, 24], "realm_span": "先天 8 → 煉氣 15", "rank": "outer", "primary_zones": ["sect", "pagodaE", "maple", "north", "coldPool"] },
+    { "volume": 5, "title": "內門問劍・親傳封位", "chapters": [25, 30], "realm_span": "煉氣 15 → 煉氣 28＋宗師 1", "rank": "core", "primary_zones": ["sect", "swordRoad", "swordTomb"] }
+  ],
+  "new_npcs": [
+    { "npc_id": "murongSteward", "name": "慕容福", "title": "慕容管家", "zone_id": "town", "site_id": null, "pos": [19, 1.6, -236], "look": "man,old,indigo,cap", "chapters": [5], "role": "傲慢勢利的世家僕從，引出慕容世家伏筆" },
+    { "npc_id": "hunterChen", "name": "陳老獵", "title": "山林老獵", "zone_id": "forestW", "site_id": null, "pos": [-226, 7, -258], "look": "man,old,patched,beard", "chapters": [9, 10], "role": "獵戶棚負傷老獵，發放白額山君線索" },
+    { "npc_id": "stewardZhou", "name": "周執事", "title": "外門庶務執事", "zone_id": "sect", "site_id": null, "pos": [22, 150, -4], "look": "man,grey,topknot,robe", "chapters": [20, 21, 24], "role": "發放外門月俸與落霞楓谷歷練任務" },
+    { "npc_id": "zhaoXiaoan", "name": "趙小安", "title": "外門師弟", "zone_id": "sect", "site_id": null, "pos": [-22, 150, -8], "look": "boy,young,white,headband", "chapters": [20, 22, 23, 24], "role": "寒門同屆盟友，遭韓厲暗算中毒" },
+    { "npc_id": "suQinghe", "name": "蘇清荷", "title": "丹房外門師姐", "zone_id": "sect", "site_id": null, "pos": [16, 150, 18], "look": "woman,young,teal,topknot", "chapters": [22, 23, 24], "role": "醫修師姐，救治趙小安並委託下寒潭取藥" },
+    { "npc_id": "elderMo", "name": "墨長老", "title": "藏經塔守閣長老", "zone_id": null, "site_id": "pagodaW", "pos": [-70, 162, 79], "look": "man,old,black,beard,staff", "chapters": [20, 28], "role": "金丹隱士，認出青玉殘佩古劍紋" },
+    { "npc_id": "masterYunlan", "name": "雲嵐真人", "title": "雲夢宗主", "zone_id": null, "site_id": "tower", "pos": [-224, 228, -20], "look": "man,old,white,gold,topknot", "chapters": [30], "role": "摘星樓主持親傳封位（可選師尊①）" },
+    { "npc_id": "masterXuanshuang", "name": "玄霜仙子", "title": "劍峰峰主", "zone_id": null, "site_id": "tower", "pos": [-218, 228, -24], "look": "woman,white,silver,sword", "chapters": [26, 30], "role": "見證內門大比（可選師尊②）" },
+    { "npc_id": "masterChiyang", "name": "赤陽長老", "title": "丹器峰長老", "zone_id": null, "site_id": "tower", "pos": [-230, 228, -24], "look": "man,big,red,beard", "chapters": [30], "role": "丹器峰長老（可選師尊③）" }
+  ],
+  "new_rivals": [
+    { "rival_id": "rival_lujingxing", "name": "陸景行", "title": "內門大比種子", "p": 12.5, "kit": "jn", "chapter": 25, "zone_id": "sect", "drops": [] },
+    { "rival_id": "rival_murong_r2", "name": "慕容凌霄", "title": "慕容世家・煉氣宿敵", "p": 13.5, "kit": "sw", "chapter": 25, "zone_id": "sect", "drops": [] },
+    { "rival_id": "rival_linxiu_r2", "name": "林岫", "title": "外門執劍魁首", "p": 14.2, "kit": "sw", "chapter": 26, "zone_id": "sect", "drops": [] },
+    { "rival_id": "rival_hanli", "name": "韓厲", "title": "叛逃外門師兄", "p": 14.0, "kit": "mu", "chapter": 28, "zone_id": "swordTomb", "drops": ["q_secret_order"] },
+    { "rival_id": "boss_shadow_envoy", "name": "黑袍影使（沈墨）", "title": "幽冥血魔殿暗樁", "p": 15.8, "kit": "mu", "chapter": 28, "zone_id": "swordTomb", "drops": [] }
+  ],
+  "new_items": [
+    { "item_id": "q_jade_pendant", "name": "無名青玉殘佩", "kind": "quest", "desc": "父母遺物，刻有斷裂古劍紋，不可丟棄", "source": "第 01 回：沈家小院柴房舊箱拾取" },
+    { "item_id": "q_rogue_note", "name": "破損的散修手札", "kind": "quest", "desc": "記載青冥林深處出現黑紅劍氣", "source": "第 08 回：墨潭旁倒樹處拾取" },
+    { "item_id": "q_outer_badge", "name": "外門木質腰牌", "kind": "quest", "desc": "雲夢外門弟子憑證，可出入藏經塔一層", "source": "第 18 回：入門儀式授予" },
+    { "item_id": "q_corrupt_flag", "name": "蝕靈陣旗", "kind": "quest", "desc": "幽冥血魔殿用以污染靈脈的邪陣殘旗", "source": "第 21 回：落霞亭石階旁拔除拾取" },
+    { "item_id": "q_maple_core", "name": "熾楓妖核", "kind": "mat", "desc": "驗證落霞楓谷妖物異變的證物", "source": "第 21 回：落霞楓谷赤楓狼掉落（任務期間）" },
+    { "item_id": "q_ember_leaf", "name": "焦紋靈葉", "kind": "mat", "desc": "被蝕靈煞氣灼傷的靈樹葉片", "source": "第 21 回：落霞楓谷楓葉妖掉落（任務期間）" },
+    { "item_id": "q_jiao_scale", "name": "寒蛟冰鱗", "kind": "mat", "desc": "調和幽冥毒火的極寒藥引", "source": "第 23 回：寒潭蛟掉落（任務期間）" },
+    { "item_id": "q_sword_seal_frag", "name": "斷劍殘印", "kind": "mat", "desc": "集齊 3 枚拼合鎮魂古劍印（之一）", "source": "第 27 回：劍冢古道劍傀掉落（任務期間）" },
+    { "item_id": "q_sword_seal", "name": "鎮魂古劍印", "kind": "quest", "desc": "親傳試煉憑證（共需 3 枚）", "source": "第 27–29 回：古道合成、守墓石傀、殘劍靈尊" },
+    { "item_id": "q_secret_order", "name": "血魔密令", "kind": "quest", "desc": "韓厲與幽冥血魔殿往來的鐵證", "source": "第 28 回：擊敗韓厲掉落" },
+    { "item_id": "q_sword_heart_jade", "name": "青冥劍心佩", "kind": "quest", "desc": "殘佩經殘劍靈尊淨化進化，開啟第二章尋親線", "source": "第 29 回：擊敗殘劍靈尊後自動轉化" },
+    { "item_id": "q_core_token", "name": "內門親傳玉令", "kind": "quest", "desc": "雲夢宗內門親傳弟子最高憑證", "source": "第 30 回：摘星樓拜師儀式授予" },
+    { "item_id": "q_master_scroll", "name": "師尊賜禮玉簡", "kind": "quest", "desc": "依拜師選擇獲得法門指引與築基丹方線索", "source": "第 30 回：摘星樓拜師後獲得" }
+  ],
+  "master_branches": [
+    { "branch_id": "branch_yunlan", "npc_id": "masterYunlan", "title": "雲夢首座親傳", "focus": "氣道平衡／通用仙法" },
+    { "branch_id": "branch_xuanshuang", "npc_id": "masterXuanshuang", "title": "劍峰執劍親傳", "focus": "劍道／武仙雙修" },
+    { "branch_id": "branch_chiyang", "npc_id": "masterChiyang", "title": "丹器峰真傳", "focus": "丹器／火雷五行" }
+  ],
+  "quests": [
+    {
+      "quest_id": "ch1_01", "volume": 1, "chapter": 1, "title": "煙雨晨鐘，柴房舊佩",
+      "prereq": null, "legacy_ref": "MAIN[0..2]",
+      "realm_target": "凡人 1", "zone_id": "town", "site_id": null,
+      "npcs": ["shenShen", "elder"], "enemies": [],
+      "objectives": [
+        { "type": "talk", "target": "shenShen" },
+        { "type": "interact", "target": "woodshed", "grant": ["woodSword", "q_jade_pendant"] },
+        { "type": "talk", "target": "elder" }
+      ],
+      "rewards": { "items": ["woodSword", "q_jade_pendant"], "coins": 0, "stones": 0, "exp": 30 }
+    },
+    {
+      "quest_id": "ch1_02", "volume": 1, "chapter": 2, "title": "青竹試鋒，草坡逐兔",
+      "prereq": "ch1_01", "legacy_ref": "MAIN[3]",
+      "realm_target": "凡人 1→6", "zone_id": "meadowE", "site_id": null,
+      "npcs": ["qin", "xuDaniang"], "enemies": ["yetu"],
+      "objectives": [
+        { "type": "dojo", "target": "qin", "count": 3 },
+        { "type": "kill", "target": "yetu", "count": 5 },
+        { "type": "talk", "target": "xuDaniang" }
+      ],
+      "rewards": { "items": ["ration"], "coins": 20, "stones": 0, "exp": 80 }
+    },
+    {
+      "quest_id": "ch1_03", "volume": 1, "chapter": 3, "title": "順水託鏢，林口驅妖",
+      "prereq": "ch1_02", "legacy_ref": "MAIN[4..6]",
+      "realm_target": "凡人 6→8", "zone_id": "forestEdge", "site_id": null,
+      "npcs": ["awu", "boatman"], "enemies": ["zhuling"],
+      "objectives": [
+        { "type": "talk", "target": "awu", "grant": ["moxa"] },
+        { "type": "interact", "target": "crate", "require_item": "moxa", "grant": ["crate"] },
+        { "type": "talk", "target": "boatman", "consume": ["crate"] }
+      ],
+      "rewards": { "items": [], "coins": 35, "stones": 0, "exp": 100 }
+    },
+    {
+      "quest_id": "ch1_04", "volume": 1, "chapter": 4, "title": "三頁殘經，當鋪識寶",
+      "prereq": "ch1_03", "legacy_ref": "realms.md §4.2",
+      "realm_target": "凡人 8→10", "zone_id": "town", "site_id": null,
+      "npcs": ["wu", "ye", "qian", "qin"], "enemies": [],
+      "objectives": [
+        { "type": "collect", "target": "it_38", "count": 3 },
+        { "type": "realm", "track": "m", "realm": "fan", "lv": 10 },
+        { "type": "talk", "target": "qin", "unlock_xf": "tuna" }
+      ],
+      "rewards": { "items": [], "coins": 0, "stones": 0, "exp": 120 }
+    },
+    {
+      "quest_id": "ch1_05", "volume": 1, "chapter": 5, "title": "爐火淬兵，市井暗流",
+      "prereq": "ch1_04", "legacy_ref": null,
+      "realm_target": "凡人 10→12", "zone_id": "town", "site_id": null,
+      "npcs": ["zhou", "xu", "lian", "murongSteward"], "enemies": [],
+      "objectives": [
+        { "type": "talk", "target": "zhou" },
+        { "type": "talk", "target": "lian" },
+        { "type": "talk", "target": "murongSteward" }
+      ],
+      "rewards": { "items": ["pill_01"], "coins": 30, "stones": 0, "exp": 140 }
+    },
+    {
+      "quest_id": "ch1_06", "volume": 1, "chapter": 6, "title": "引脈破境，祠堂授薦",
+      "prereq": "ch1_05", "legacy_ref": "MAIN[7]",
+      "realm_target": "後天 1 (T1)", "zone_id": "town", "site_id": null,
+      "npcs": ["xubo", "elder"], "enemies": [],
+      "objectives": [
+        { "type": "realm", "track": "m", "realm": "houtian", "lv": 1 },
+        { "type": "talk", "target": "elder", "grant": ["letter"] },
+        { "type": "reach", "pos": [0, 6, -198], "radius": 6 }
+      ],
+      "rewards": { "items": ["letter"], "coins": 50, "stones": 0, "exp": 150 }
+    },
+    {
+      "quest_id": "ch1_07", "volume": 2, "chapter": 7, "title": "初出柵門，劍斬竹靈",
+      "prereq": "ch1_06", "legacy_ref": "route:forest",
+      "realm_target": "後天 1→4", "zone_id": "forestEdge", "site_id": null,
+      "npcs": ["zhao"], "enemies": ["zhuling", "qinghu"],
+      "objectives": [
+        { "type": "kill", "target": "zhuling", "count": 5 },
+        { "type": "kill", "target": "qinghu", "count": 3 }
+      ],
+      "rewards": { "items": ["pill_11"], "coins": 40, "stones": 0, "exp": 260 }
+    },
+    {
+      "quest_id": "ch1_08", "volume": 2, "chapter": 8, "title": "古樟迷霧，墨潭詭蛛",
+      "prereq": "ch1_07", "legacy_ref": null,
+      "realm_target": "後天 4→7", "zone_id": "forestW", "site_id": null,
+      "npcs": [], "enemies": ["huilang", "mozhu"],
+      "objectives": [
+        { "type": "kill", "target": "huilang", "count": 6 },
+        { "type": "kill", "target": "mozhu", "count": 4 },
+        { "type": "collect", "target": "q_rogue_note", "count": 1, "pos": [-196, 3, -305] }
+      ],
+      "rewards": { "items": ["q_rogue_note"], "coins": 50, "stones": 0, "exp": 420 }
+    },
+    {
+      "quest_id": "ch1_09", "volume": 2, "chapter": 9, "title": "殘棚孤燈，老獵遺言",
+      "prereq": "ch1_08", "legacy_ref": null,
+      "realm_target": "後天 7→10", "zone_id": "forestW", "site_id": null,
+      "npcs": ["hunterChen"], "enemies": ["yezhu", "gumu"],
+      "objectives": [
+        { "type": "talk", "target": "hunterChen" },
+        { "type": "kill", "target": "yezhu", "count": 3 },
+        { "type": "collect", "target": "treeHeart", "count": 1 },
+        { "type": "talk", "target": "hunterChen", "consume": ["treeHeart"] }
+      ],
+      "rewards": { "items": ["pill_12"], "coins": 60, "stones": 0, "exp": 600 }
+    },
+    {
+      "quest_id": "ch1_10", "volume": 2, "chapter": 10, "title": "虎嘯震林，血戰山君",
+      "prereq": "ch1_09", "legacy_ref": null,
+      "realm_target": "後天 10→12", "zone_id": "den", "site_id": null,
+      "npcs": ["hunterChen"], "enemies": ["shanjun", "huilang"],
+      "objectives": [
+        { "type": "kill", "target": "shanjun", "count": 1 },
+        { "type": "talk", "target": "hunterChen" }
+      ],
+      "rewards": { "items": ["pill_02", "tr_03r", "tigerBone"], "coins": 100, "stones": 0, "exp": 1100 }
+    },
+    {
+      "quest_id": "ch1_11", "volume": 2, "chapter": 11, "title": "鷹嘴斷崖，石龕殘壁",
+      "prereq": "ch1_10", "legacy_ref": "realms.md §4.2",
+      "realm_target": "後天 12→13", "zone_id": "shrineWood", "site_id": "shrine",
+      "npcs": [], "enemies": ["gumu"],
+      "objectives": [
+        { "type": "reach", "pos": [-258, 8, -176], "radius": 12 },
+        { "type": "kill", "target": "gumu", "count": 2 },
+        { "type": "interact", "target": "shrine_wall", "unlock_xf": "xiantian" }
+      ],
+      "rewards": { "items": [], "coins": 0, "stones": 0, "exp": 750 }
+    },
+    {
+      "quest_id": "ch1_12", "volume": 2, "chapter": 12, "title": "竹溪問道，初見仙使",
+      "prereq": "ch1_11", "legacy_ref": "route:camp",
+      "realm_target": "後天 13→14", "zone_id": "camp", "site_id": null,
+      "npcs": ["yunshang"], "enemies": ["shichan"],
+      "objectives": [
+        { "type": "kill", "target": "shichan", "count": 3 },
+        { "type": "talk", "target": "yunshang", "consume": ["letter"], "grant": ["token"] }
+      ],
+      "rewards": { "items": ["token"], "coins": 0, "stones": 0, "exp": 650 }
+    },
+    {
+      "quest_id": "ch1_13", "volume": 3, "chapter": 13, "title": "百階初試，江湖群雄",
+      "prereq": "ch1_12", "legacy_ref": "route:climb L1-L3",
+      "realm_target": "後天 14→16", "zone_id": "tianti", "site_id": null,
+      "npcs": [], "enemies": [],
+      "objectives": [
+        { "type": "landing", "target": "L1" },
+        { "type": "landing", "target": "L2" },
+        { "type": "landing", "target": "L3" }
+      ],
+      "rewards": { "items": [], "coins": 60, "stones": 0, "exp": 900 }
+    },
+    {
+      "quest_id": "ch1_14", "volume": 3, "chapter": 14, "title": "霧鎖雲中，暗箭難防",
+      "prereq": "ch1_13", "legacy_ref": "route:climb L4-L5",
+      "realm_target": "後天 16→18", "zone_id": "tianti", "site_id": null,
+      "npcs": [], "enemies": [],
+      "objectives": [
+        { "type": "landing", "target": "L4" },
+        { "type": "landing", "target": "L5" }
+      ],
+      "rewards": { "items": ["pill_02"], "coins": 0, "stones": 0, "exp": 1000 }
+    },
+    {
+      "quest_id": "ch1_15", "volume": 3, "chapter": 15, "title": "三秀合擊，半山歇劍",
+      "prereq": "ch1_14", "legacy_ref": "route:climb L6-L7",
+      "realm_target": "後天 18→20", "zone_id": "tianti", "site_id": "pavStair",
+      "npcs": [], "enemies": [],
+      "objectives": [
+        { "type": "landing", "target": "L6" },
+        { "type": "reach", "pos": [55, 103.7, -104], "radius": 8 },
+        { "type": "landing", "target": "L7" }
+      ],
+      "rewards": { "items": ["pill_12"], "coins": 0, "stones": 0, "exp": 1200 }
+    },
+    {
+      "quest_id": "ch1_16", "volume": 3, "chapter": 16, "title": "九百斷風，先天破關",
+      "prereq": "ch1_15", "legacy_ref": "route:climb L8-L9",
+      "realm_target": "先天 1 (T2)", "zone_id": "tianti", "site_id": null,
+      "npcs": [], "enemies": [],
+      "objectives": [
+        { "type": "landing", "target": "L8" },
+        { "type": "landing", "target": "L9" },
+        { "type": "realm", "track": "m", "realm": "xiantian", "lv": 1 }
+      ],
+      "rewards": { "items": [], "coins": 0, "stones": 0, "exp": 1400 }
+    },
+    {
+      "quest_id": "ch1_17", "volume": 3, "chapter": 17, "title": "天門對決，折劍凌霄",
+      "prereq": "ch1_16", "legacy_ref": "route:climb L10",
+      "realm_target": "先天 1→5", "zone_id": "tianti", "site_id": "gate",
+      "npcs": [], "enemies": [],
+      "objectives": [
+        { "type": "landing", "target": "L10" }
+      ],
+      "rewards": { "items": [], "coins": 0, "stones": 30, "exp": 2200 }
+    },
+    {
+      "quest_id": "ch1_18", "volume": 3, "chapter": 18, "title": "三關定命，踏入外門",
+      "prereq": "ch1_17", "legacy_ref": "route:plaza",
+      "realm_target": "先天 5→8", "zone_id": "sect", "site_id": "hall",
+      "npcs": ["yunshang"], "enemies": [],
+      "objectives": [
+        { "type": "trial", "target": "root" },
+        { "type": "trial", "target": "heart" },
+        { "type": "trial", "target": "duel" },
+        { "type": "trial", "target": "rite" }
+      ],
+      "rewards": { "items": ["pill_04", "q_outer_badge"], "coins": 0, "stones": 50, "exp": 2500 }
+    },
+    {
+      "quest_id": "ch1_19", "volume": 4, "chapter": 19, "title": "引氣入體，御劍初飛",
+      "prereq": "ch1_18", "legacy_ref": "realms.md §6.1",
+      "realm_target": "煉氣 1 (T4)", "zone_id": "pagodaE", "site_id": "pagodaE",
+      "npcs": ["yunshang"], "enemies": [],
+      "objectives": [
+        { "type": "realm", "track": "i", "realm": "lianqi", "lv": 1 },
+        { "type": "reach", "pos": [112, 156, 14], "radius": 12 },
+        { "type": "collect", "target": "tr_11", "count": 1 }
+      ],
+      "rewards": { "items": ["tr_11"], "coins": 0, "stones": 30, "exp": 2000 }
+    },
+    {
+      "quest_id": "ch1_20", "volume": 4, "chapter": 20, "title": "外門百態，藏經問秘",
+      "prereq": "ch1_19", "legacy_ref": null,
+      "realm_target": "煉氣 1→4", "zone_id": "sect", "site_id": "pagodaW",
+      "npcs": ["stewardZhou", "zhaoXiaoan", "elderMo"], "enemies": [],
+      "objectives": [
+        { "type": "talk", "target": "stewardZhou" },
+        { "type": "talk", "target": "zhaoXiaoan" },
+        { "type": "talk", "target": "elderMo" }
+      ],
+      "rewards": { "items": [], "coins": 0, "stones": 30, "exp": 2200 }
+    },
+    {
+      "quest_id": "ch1_21", "volume": 4, "chapter": 21, "title": "落霞採楓，赤狼噬影",
+      "prereq": "ch1_20", "legacy_ref": null,
+      "realm_target": "煉氣 4→7", "zone_id": "maple", "site_id": "pavMaple",
+      "npcs": ["stewardZhou"], "enemies": ["chilang", "fengyao"],
+      "objectives": [
+        { "type": "collect", "target": "q_maple_core", "count": 3 },
+        { "type": "kill", "target": "fengyao", "count": 4 },
+        { "type": "collect", "target": "q_corrupt_flag", "count": 1, "pos": [177, 134, -71] }
+      ],
+      "rewards": { "items": ["q_corrupt_flag", "pill_14"], "coins": 0, "stones": 40, "exp": 3200 }
+    },
+    {
+      "quest_id": "ch1_22", "volume": 4, "chapter": 22, "title": "後山暗算，同門守望",
+      "prereq": "ch1_21", "legacy_ref": null,
+      "realm_target": "煉氣 7→10", "zone_id": "north", "site_id": null,
+      "npcs": ["zhaoXiaoan", "suQinghe"], "enemies": ["bingpo", "chilang"],
+      "objectives": [
+        { "type": "reach", "pos": [-6, 150, 150], "radius": 18 },
+        { "type": "kill", "target": "bingpo", "count": 1, "elite": true },
+        { "type": "kill", "target": "chilang", "count": 3 },
+        { "type": "talk", "target": "suQinghe" }
+      ],
+      "rewards": { "items": ["tr_09"], "coins": 0, "stones": 50, "exp": 3800 }
+    },
+    {
+      "quest_id": "ch1_23", "volume": 4, "chapter": 23, "title": "孤身下潭，寒蛟吐息",
+      "prereq": "ch1_22", "legacy_ref": null,
+      "realm_target": "煉氣 10→13", "zone_id": "coldPool", "site_id": null,
+      "npcs": ["suQinghe"], "enemies": ["hanjiao", "bingpo"],
+      "objectives": [
+        { "type": "collect", "target": "lingquan", "count": 1 },
+        { "type": "collect", "target": "q_jiao_scale", "count": 1 },
+        { "type": "collect", "target": "tr_04", "count": 1 },
+        { "type": "talk", "target": "suQinghe", "consume": ["lingquan", "q_jiao_scale", "tr_04"] }
+      ],
+      "rewards": { "items": [], "coins": 0, "stones": 60, "exp": 4600 }
+    },
+    {
+      "quest_id": "ch1_24", "volume": 4, "chapter": 24, "title": "證據確鑿，大比前夕",
+      "prereq": "ch1_23", "legacy_ref": null,
+      "realm_target": "煉氣 13→15", "zone_id": "sect", "site_id": "hall",
+      "npcs": ["stewardZhou", "suQinghe", "zhaoXiaoan"], "enemies": [],
+      "objectives": [
+        { "type": "interact", "target": "rt_el", "consume": ["q_corrupt_flag"] }
+      ],
+      "rewards": { "items": ["pill_14"], "coins": 0, "stones": 100, "exp": 4000 }
+    },
+    {
+      "quest_id": "ch1_25", "volume": 5, "chapter": 25, "title": "內門大比，群英初戰",
+      "prereq": "ch1_24", "legacy_ref": null,
+      "realm_target": "煉氣 15→18", "zone_id": "sect", "site_id": null,
+      "npcs": [], "enemies": [], "rivals": ["rival_lujingxing", "rival_murong_r2"],
+      "objectives": [
+        { "type": "duel", "target": "rival_lujingxing" },
+        { "type": "duel", "target": "rival_murong_r2" }
+      ],
+      "rewards": { "items": [], "coins": 0, "stones": 150, "exp": 5800 }
+    },
+    {
+      "quest_id": "ch1_26", "volume": 5, "chapter": 26, "title": "決戰執劍，晉升內門",
+      "prereq": "ch1_25", "legacy_ref": null,
+      "realm_target": "煉氣 18→21", "zone_id": "sect", "site_id": null,
+      "npcs": ["masterXuanshuang"], "enemies": [], "rivals": ["rival_linxiu_r2"],
+      "objectives": [
+        { "type": "duel", "target": "rival_linxiu_r2" },
+        { "type": "talk", "target": "masterXuanshuang" }
+      ],
+      "rewards": { "items": ["eq_wp_06", "eq_rb_06"], "coins": 0, "stones": 180, "exp": 6800 }
+    },
+    {
+      "quest_id": "ch1_27", "volume": 5, "chapter": 27, "title": "古道劍鳴，悟意破宗",
+      "prereq": "ch1_26", "legacy_ref": "realms.md §5.1",
+      "realm_target": "煉氣 21→24 / 宗師 1 (T3)", "zone_id": "swordRoad", "site_id": null,
+      "npcs": [], "enemies": ["jiankui"],
+      "objectives": [
+        { "type": "collect", "target": "q_sword_seal_frag", "count": 3 },
+        { "type": "collect", "target": "tr_07", "count": 1 },
+        { "type": "realm", "track": "m", "realm": "zongshi", "lv": 1 }
+      ],
+      "rewards": { "items": ["q_sword_seal", "pill_03"], "coins": 0, "stones": 200, "exp": 7600 }
+    },
+    {
+      "quest_id": "ch1_28", "volume": 5, "chapter": 28, "title": "祭壇魔影，雙面夾擊",
+      "prereq": "ch1_27", "legacy_ref": null,
+      "realm_target": "煉氣 24→26", "zone_id": "swordTomb", "site_id": "altar",
+      "npcs": [], "enemies": ["shikui"], "rivals": ["rival_hanli", "boss_shadow_envoy"],
+      "objectives": [
+        { "type": "kill", "target": "shikui", "count": 1 },
+        { "type": "duel", "target": "rival_hanli", "grant": ["q_secret_order"] },
+        { "type": "duel", "target": "boss_shadow_envoy" }
+      ],
+      "rewards": { "items": ["q_sword_seal", "q_secret_order"], "coins": 0, "stones": 220, "exp": 8500 }
+    },
+    {
+      "quest_id": "ch1_29", "volume": 5, "chapter": 29, "title": "劍冢之主，萬劍歸宗",
+      "prereq": "ch1_28", "legacy_ref": null,
+      "realm_target": "煉氣 26→28", "zone_id": "swordTomb", "site_id": "altar",
+      "npcs": [], "enemies": ["canjian"],
+      "objectives": [
+        { "type": "kill", "target": "canjian", "count": 1 }
+      ],
+      "rewards": { "items": ["q_sword_seal", "pill_03", "q_sword_heart_jade"], "coins": 0, "stones": 260, "exp": 11000 }
+    },
+    {
+      "quest_id": "ch1_30", "volume": 5, "chapter": 30, "title": "摘星授印，親傳之道",
+      "prereq": "ch1_29", "legacy_ref": null,
+      "realm_target": "煉氣 28–30 / 宗師 1+", "zone_id": null, "site_id": "tower",
+      "npcs": ["masterYunlan", "masterXuanshuang", "masterChiyang"], "enemies": [],
+      "objectives": [
+        { "type": "reach", "pos": [-224, 228, -24], "radius": 14 },
+        { "type": "choose_branch", "options": ["branch_yunlan", "branch_xuanshuang", "branch_chiyang"] }
+      ],
+      "rewards": { "items": ["q_core_token", "q_master_scroll"], "coins": 0, "stones": 300, "exp": 12000 }
+    }
+  ]
+}

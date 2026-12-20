@@ -1,0 +1,3079 @@
+{
+  "factions": [
+    {
+      "faction_id": "jianghu_weapons",
+      "code": "jw",
+      "name": "江湖外功・兵器百解",
+      "category": "江湖武學",
+      "novel_archetype": "古龍兵器譜 / 金庸外家功夫",
+      "primary_elements": [
+        "physical"
+      ],
+      "recommended_stats": [
+        "strength",
+        "agility",
+        "vitality"
+      ],
+      "unlock_level_min": 1,
+      "core_mechanic": "剛猛連擊、兵器架勢切換、流血破甲與豪俠輕功突進；Lv.21 後可靈力灌注化為罡氣兵刃。",
+      "description": "凡塵武者的根基，囊括快刀、長劍、霸槍、暗器與梯雲輕身術，招式大開大闔、零門檻上手。"
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "code": "jn",
+      "name": "江湖內功・經脈心法",
+      "category": "江湖武學",
+      "novel_archetype": "九陽九陰 / 吸星 / 易筋鍛骨",
+      "primary_elements": [
+        "physical"
+      ],
+      "recommended_stats": [
+        "vitality",
+        "spirit",
+        "comprehension"
+      ],
+      "unlock_level_min": 1,
+      "core_mechanic": "氣血內力循環、卸力反彈、隔空拳勁與「以武入道」的靈氣轉化樞紐。",
+      "description": "專注奇經八脈修煉，兼具續航、護盾與高階無屬性內勁外放，是武者跨越先天並銜接仙途的橋樑。"
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "code": "mo",
+      "name": "正統名門・佛道武林",
+      "category": "江湖武學",
+      "novel_archetype": "少林金剛 / 武當太極 / 丐幫降龍 / 峨眉清霜",
+      "primary_elements": [
+        "physical",
+        "holy_zen",
+        "ice"
+      ],
+      "recommended_stats": [
+        "vitality",
+        "strength",
+        "comprehension"
+      ],
+      "unlock_level_min": 1,
+      "core_mechanic": "剛柔並濟，兼備少林護體霸體、武當太極圓轉卸力與剛猛掌風遠程壓制。",
+      "description": "武林泰山北斗諸派精華，前期紮實抗壓、中期控制出色，後期可無縫對接佛宗與劍修體系。"
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "code": "mu",
+      "name": "邪派奇門・毒影刺殺",
+      "category": "江湖武學",
+      "novel_archetype": "唐門機關 / 血刀門 / 五毒教 / 錦衣殺手",
+      "primary_elements": [
+        "physical",
+        "poison_yin"
+      ],
+      "recommended_stats": [
+        "agility",
+        "strength",
+        "perception"
+      ],
+      "unlock_level_min": 1,
+      "core_mechanic": "隱匿破隱暴擊、淬毒飛鏢與機關暗器網、流血與劇毒雙重疊層。",
+      "description": "行走暗夜的邪道奇門，擅長高速遊走、背刺秒殺與毒傷風箏，在混戰與單挑 BOSS 皆極具威脅。"
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "code": "wg",
+      "name": "五行仙法・金木土",
+      "category": "通用仙法",
+      "novel_archetype": "凡人修仙傳基礎五行道法",
+      "primary_elements": [
+        "metal",
+        "wood",
+        "earth"
+      ],
+      "recommended_stats": [
+        "spirit",
+        "vitality",
+        "perception"
+      ],
+      "unlock_level_min": 18,
+      "core_mechanic": "庚金銳利穿甲、乙木回春纏繞控場、戊土厚盾重力鎮壓，攻守控三位一體。",
+      "description": "修仙界最正統的靈根大道前半篇，以金主殺伐、木主生息、土主厚重，為各類法修打下萬丈高樓。"
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "code": "wf",
+      "name": "五行仙法・水火雷冰",
+      "category": "通用仙法",
+      "novel_archetype": "韓立青元神通 / 紫霄神雷 / 玄陰冰焰",
+      "primary_elements": [
+        "fire",
+        "water",
+        "ice",
+        "lightning"
+      ],
+      "recommended_stats": [
+        "spirit",
+        "perception",
+        "agility"
+      ],
+      "unlock_level_min": 18,
+      "core_mechanic": "極致元素爆發與異常連鎖：離火灼燒、玄冰凍結碎冰、九霄天雷彈跳感電。",
+      "description": "主打高速彈道轟炸與大範圍元素天象，配合神識減 CD 可傾瀉毀天滅地的仙法彈幕。"
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "code": "nd",
+      "name": "大道內丹・本源心法",
+      "category": "通用仙法",
+      "novel_archetype": "道家內丹 / 煉氣築基金丹根本法",
+      "primary_elements": [
+        "holy_zen",
+        "metal",
+        "fire"
+      ],
+      "recommended_stats": [
+        "spirit",
+        "perception",
+        "comprehension"
+      ],
+      "unlock_level_min": 15,
+      "core_mechanic": "全屬性根基增幅、靈力潮汐回復、神識鎖敵與金丹虛影領域，所有仙修的萬用中樞。",
+      "description": "不偏一門之私的太上大道功法，專精提升修為速度、法術貫通與四槽位連攜倍率。"
+    },
+    {
+      "faction_id": "sect_sword",
+      "code": "sw",
+      "name": "青雲御劍宗",
+      "category": "仙門七宗",
+      "novel_archetype": "蜀山劍俠 / 誅仙 / 劍來本命飛劍",
+      "primary_elements": [
+        "metal",
+        "lightning",
+        "physical"
+      ],
+      "recommended_stats": [
+        "perception",
+        "agility",
+        "spirit"
+      ],
+      "unlock_level_min": 12,
+      "core_mechanic": "疊加「劍創」並消耗劍意觸發飛劍自動齊射、御劍穿梭與萬劍歸宗領域。",
+      "description": "一劍破萬法！前期以江湖快劍奠基，築基後分化萬千本命飛劍，兼具極高機動性與單體／群體斬殺線。"
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "code": "ta",
+      "name": "玄清符陣閣",
+      "category": "仙門七宗",
+      "novel_archetype": "天師符籙 / 周天星斗大陣 / 奇門遁甲",
+      "primary_elements": [
+        "lightning",
+        "fire",
+        "earth"
+      ],
+      "recommended_stats": [
+        "spirit",
+        "perception",
+        "comprehension"
+      ],
+      "unlock_level_min": 15,
+      "core_mechanic": "地面持續法陣、符籙延時引爆、縮地瞬移拉扯與陣眼屬性強化。",
+      "description": "一符定乾坤，一陣鎖山河。擅長在俯視角戰場鋪設多層陣圖，讓敵人在控制與天雷火海中寸步難行。"
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "code": "yx",
+      "name": "萬獸妖修谷",
+      "category": "仙門七宗",
+      "novel_archetype": "妖修煉體 / 四聖血脈 / 荒古聖體",
+      "primary_elements": [
+        "physical",
+        "fire",
+        "lightning"
+      ],
+      "recommended_stats": [
+        "vitality",
+        "strength",
+        "agility"
+      ],
+      "unlock_level_min": 12,
+      "core_mechanic": "青龍、白虎、朱雀、玄武四聖化形，近身狂暴撕咬配合獸魂衝撞與妖丹狂化。",
+      "description": "棄繁就簡、以力證道的狂野體修宗門，血越厚打得越狠，金丹期更可短暫化身太古妖皇真身。"
+    },
+    {
+      "faction_id": "sect_demon",
+      "code": "dm",
+      "name": "幽冥血魔殿",
+      "category": "仙門七宗",
+      "novel_archetype": "血神經 / 萬魂幡 / 魔道巨擘",
+      "primary_elements": [
+        "poison_yin",
+        "fire"
+      ],
+      "recommended_stats": [
+        "spirit",
+        "vitality",
+        "strength"
+      ],
+      "unlock_level_min": 15,
+      "core_mechanic": "耗血換傷、血契汲取吸血、召喚怨魂鎖敵與天魔解體極限爆發。",
+      "description": "「我不入地獄誰入地獄？」以鮮血與神魂為柴薪的禁忌魔道，操作刀尖起舞但擁有全遊戲最強吸血換血能力。"
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "code": "bd",
+      "name": "大雷音佛宗",
+      "category": "仙門七宗",
+      "novel_archetype": "西遊如來神掌 / 降龍羅漢 / 慈悲金身",
+      "primary_elements": [
+        "holy_zen",
+        "physical"
+      ],
+      "recommended_stats": [
+        "vitality",
+        "spirit",
+        "comprehension"
+      ],
+      "unlock_level_min": 15,
+      "core_mechanic": "丈六金身霸體減傷、佛印大範圍鎮壓、因果業火灼燒與團隊淨化反傷。",
+      "description": "外顯怒目金剛、內蘊慈悲佛性，不僅是銅牆鐵壁的近戰堡壘，更能以梵音業火淨化群魔。"
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "code": "ap",
+      "name": "百草丹毒谷",
+      "category": "仙門七宗",
+      "novel_archetype": "藥老骨靈冷火 / 南疆苗蠱 / 醫毒雙絕",
+      "primary_elements": [
+        "poison_yin",
+        "fire",
+        "wood"
+      ],
+      "recommended_stats": [
+        "spirit",
+        "comprehension",
+        "vitality"
+      ],
+      "unlock_level_min": 15,
+      "core_mechanic": "煉丹靈火、疊加劇毒與蠱蝕，以引爆毒層瞬間結算巨額傷害並反哺自身回春。",
+      "description": "救人一念、屠城亦一念。融合丹道異火與萬蠱奇術，擅長打持久消耗戰與連環毒爆清場。"
+    },
+    {
+      "faction_id": "sect_confucian",
+      "code": "cf",
+      "name": "白鹿儒宗・浩然書院",
+      "category": "仙門七宗",
+      "novel_archetype": "儒道至聖 / 大道朝天 / 浩然正氣",
+      "primary_elements": [
+        "holy_zen",
+        "earth"
+      ],
+      "recommended_stats": [
+        "comprehension",
+        "perception",
+        "spirit"
+      ],
+      "unlock_level_min": 15,
+      "core_mechanic": "「言出法隨」敕令、文氣墨筆揮斬、畫地為牢硬控與對魔妖目標高額特攻。",
+      "description": "為天地立心，為生民立命。悟性越高威力越強，能以詩詞文印改寫戰場規則，是頂級控制與法師宗門。"
+    }
+  ],
+  "skill_tree_edges": [
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "melee",
+      "parent_skill_id": "jw_m_01",
+      "parent_name": "破風三連斬",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jw_m_02",
+      "child_name": "燕返追影劍",
+      "child_unlock_level": 6
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "melee",
+      "parent_skill_id": "jw_m_01",
+      "parent_name": "破風三連斬",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jw_m_03",
+      "child_name": "霸王回馬槍",
+      "child_unlock_level": 11
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "melee",
+      "parent_skill_id": "jw_m_02",
+      "parent_name": "燕返追影劍",
+      "parent_unlock_level": 6,
+      "child_skill_id": "jw_m_04",
+      "child_name": "斷浪狂刀訣",
+      "child_unlock_level": 15
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "melee",
+      "parent_skill_id": "jw_m_03",
+      "parent_name": "霸王回馬槍",
+      "parent_unlock_level": 11,
+      "child_skill_id": "jw_m_04",
+      "child_name": "斷浪狂刀訣",
+      "child_unlock_level": 15
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "melee",
+      "parent_skill_id": "jw_m_04",
+      "parent_name": "斷浪狂刀訣",
+      "parent_unlock_level": 15,
+      "child_skill_id": "jw_m_05",
+      "child_name": "一劍開山河",
+      "child_unlock_level": 20
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "ranged",
+      "parent_skill_id": "jw_r_01",
+      "parent_name": "連珠飛蝗鏢",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jw_r_02",
+      "child_name": "穿雲裂空劍氣",
+      "child_unlock_level": 7
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "ranged",
+      "parent_skill_id": "jw_r_01",
+      "parent_name": "連珠飛蝗鏢",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jw_r_03",
+      "child_name": "漫天花雨銀針",
+      "child_unlock_level": 12
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "ranged",
+      "parent_skill_id": "jw_r_02",
+      "parent_name": "穿雲裂空劍氣",
+      "parent_unlock_level": 7,
+      "child_skill_id": "jw_r_04",
+      "child_name": "百步神行飛刀",
+      "child_unlock_level": 16
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "ranged",
+      "parent_skill_id": "jw_r_03",
+      "parent_name": "漫天花雨銀針",
+      "parent_unlock_level": 12,
+      "child_skill_id": "jw_r_04",
+      "child_name": "百步神行飛刀",
+      "child_unlock_level": 16
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "ranged",
+      "parent_skill_id": "jw_r_04",
+      "parent_name": "百步神行飛刀",
+      "parent_unlock_level": 16,
+      "child_skill_id": "jw_r_05",
+      "child_name": "千軍破滅投矛",
+      "child_unlock_level": 20
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "passive",
+      "parent_skill_id": "jw_p_01",
+      "parent_name": "百兵熟稔",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jw_p_02",
+      "child_name": "寸勁破甲",
+      "child_unlock_level": 6
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "passive",
+      "parent_skill_id": "jw_p_01",
+      "parent_name": "百兵熟稔",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jw_p_03",
+      "child_name": "草上飛身法",
+      "child_unlock_level": 11
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "passive",
+      "parent_skill_id": "jw_p_02",
+      "parent_name": "寸勁破甲",
+      "parent_unlock_level": 6,
+      "child_skill_id": "jw_p_04",
+      "child_name": "殺意連綿",
+      "child_unlock_level": 15
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "passive",
+      "parent_skill_id": "jw_p_03",
+      "parent_name": "草上飛身法",
+      "parent_unlock_level": 11,
+      "child_skill_id": "jw_p_04",
+      "child_name": "殺意連綿",
+      "child_unlock_level": 15
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "passive",
+      "parent_skill_id": "jw_p_04",
+      "parent_name": "殺意連綿",
+      "parent_unlock_level": 15,
+      "child_skill_id": "jw_p_05",
+      "child_name": "天下兵器譜・總綱",
+      "child_unlock_level": 19
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "buff",
+      "parent_skill_id": "jw_b_01",
+      "parent_name": "磨刀蓄勢",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jw_b_02",
+      "child_name": "梯雲縱身訣",
+      "child_unlock_level": 7
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "buff",
+      "parent_skill_id": "jw_b_01",
+      "parent_name": "磨刀蓄勢",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jw_b_03",
+      "child_name": "鐵馬金戈架勢",
+      "child_unlock_level": 12
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "buff",
+      "parent_skill_id": "jw_b_02",
+      "parent_name": "梯雲縱身訣",
+      "parent_unlock_level": 7,
+      "child_skill_id": "jw_b_04",
+      "child_name": "血戰八方狂歌",
+      "child_unlock_level": 16
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "buff",
+      "parent_skill_id": "jw_b_03",
+      "parent_name": "鐵馬金戈架勢",
+      "parent_unlock_level": 12,
+      "child_skill_id": "jw_b_04",
+      "child_name": "血戰八方狂歌",
+      "child_unlock_level": 16
+    },
+    {
+      "faction_id": "jianghu_weapons",
+      "slot": "buff",
+      "parent_skill_id": "jw_b_04",
+      "parent_name": "血戰八方狂歌",
+      "parent_unlock_level": 16,
+      "child_skill_id": "jw_b_05",
+      "child_name": "武神降臨・兵意領域",
+      "child_unlock_level": 20
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "melee",
+      "parent_skill_id": "jn_m_01",
+      "parent_name": "化骨綿掌",
+      "parent_unlock_level": 2,
+      "child_skill_id": "jn_m_02",
+      "child_name": "七傷震脈拳",
+      "child_unlock_level": 7
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "melee",
+      "parent_skill_id": "jn_m_01",
+      "parent_name": "化骨綿掌",
+      "parent_unlock_level": 2,
+      "child_skill_id": "jn_m_03",
+      "child_name": "吸星納氣手",
+      "child_unlock_level": 12
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "melee",
+      "parent_skill_id": "jn_m_02",
+      "parent_name": "七傷震脈拳",
+      "parent_unlock_level": 7,
+      "child_skill_id": "jn_m_04",
+      "child_name": "太玄陰陽掌",
+      "child_unlock_level": 16
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "melee",
+      "parent_skill_id": "jn_m_03",
+      "parent_name": "吸星納氣手",
+      "parent_unlock_level": 12,
+      "child_skill_id": "jn_m_04",
+      "child_name": "太玄陰陽掌",
+      "child_unlock_level": 16
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "melee",
+      "parent_skill_id": "jn_m_04",
+      "parent_name": "太玄陰陽掌",
+      "parent_unlock_level": 16,
+      "child_skill_id": "jn_m_05",
+      "child_name": "先天一氣破蒼穹",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "ranged",
+      "parent_skill_id": "jn_r_01",
+      "parent_name": "彈指神通",
+      "parent_unlock_level": 2,
+      "child_skill_id": "jn_r_02",
+      "child_name": "一陽破脈指",
+      "child_unlock_level": 8
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "ranged",
+      "parent_skill_id": "jn_r_01",
+      "parent_name": "彈指神通",
+      "parent_unlock_level": 2,
+      "child_skill_id": "jn_r_03",
+      "child_name": "獅吼震天波",
+      "child_unlock_level": 13
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "ranged",
+      "parent_skill_id": "jn_r_02",
+      "parent_name": "一陽破脈指",
+      "parent_unlock_level": 8,
+      "child_skill_id": "jn_r_04",
+      "child_name": "六脈無形劍氣",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "ranged",
+      "parent_skill_id": "jn_r_03",
+      "parent_name": "獅吼震天波",
+      "parent_unlock_level": 13,
+      "child_skill_id": "jn_r_04",
+      "child_name": "六脈無形劍氣",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "ranged",
+      "parent_skill_id": "jn_r_04",
+      "parent_name": "六脈無形劍氣",
+      "parent_unlock_level": 17,
+      "child_skill_id": "jn_r_05",
+      "child_name": "天山折梅氣旋",
+      "child_unlock_level": 24
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "passive",
+      "parent_skill_id": "jn_p_01",
+      "parent_name": "小周天吐納",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jn_p_02",
+      "child_name": "易筋洗髓骨",
+      "child_unlock_level": 6
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "passive",
+      "parent_skill_id": "jn_p_01",
+      "parent_name": "小周天吐納",
+      "parent_unlock_level": 1,
+      "child_skill_id": "jn_p_03",
+      "child_name": "乾坤挪移卸力",
+      "child_unlock_level": 12
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "passive",
+      "parent_skill_id": "jn_p_02",
+      "parent_name": "易筋洗髓骨",
+      "parent_unlock_level": 6,
+      "child_skill_id": "jn_p_04",
+      "child_name": "九陽焚脈功",
+      "child_unlock_level": 16
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "passive",
+      "parent_skill_id": "jn_p_03",
+      "parent_name": "乾坤挪移卸力",
+      "parent_unlock_level": 12,
+      "child_skill_id": "jn_p_04",
+      "child_name": "九陽焚脈功",
+      "child_unlock_level": 16
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "passive",
+      "parent_skill_id": "jn_p_04",
+      "parent_name": "九陽焚脈功",
+      "parent_unlock_level": 16,
+      "child_skill_id": "jn_p_05",
+      "child_name": "武道入仙・氣海橋",
+      "child_unlock_level": 21
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "buff",
+      "parent_skill_id": "jn_b_01",
+      "parent_name": "大周天運氣",
+      "parent_unlock_level": 2,
+      "child_skill_id": "jn_b_02",
+      "child_name": "真氣護體罡",
+      "child_unlock_level": 8
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "buff",
+      "parent_skill_id": "jn_b_01",
+      "parent_name": "大周天運氣",
+      "parent_unlock_level": 2,
+      "child_skill_id": "jn_b_03",
+      "child_name": "嫁衣神功・蓄勁",
+      "child_unlock_level": 14
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "buff",
+      "parent_skill_id": "jn_b_02",
+      "parent_name": "真氣護體罡",
+      "parent_unlock_level": 8,
+      "child_skill_id": "jn_b_04",
+      "child_name": "太玄無相心境",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "buff",
+      "parent_skill_id": "jn_b_03",
+      "parent_name": "嫁衣神功・蓄勁",
+      "parent_unlock_level": 14,
+      "child_skill_id": "jn_b_04",
+      "child_name": "太玄無相心境",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "jianghu_neigong",
+      "slot": "buff",
+      "parent_skill_id": "jn_b_04",
+      "parent_name": "太玄無相心境",
+      "parent_unlock_level": 18,
+      "child_skill_id": "jn_b_05",
+      "child_name": "凌波太極太虛步",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "melee",
+      "parent_skill_id": "mo_m_01",
+      "parent_name": "韋陀伏魔棍",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mo_m_02",
+      "child_name": "太極雲手卸甲",
+      "child_unlock_level": 8
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "melee",
+      "parent_skill_id": "mo_m_01",
+      "parent_name": "韋陀伏魔棍",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mo_m_03",
+      "child_name": "清霜迴雪劍",
+      "child_unlock_level": 12
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "melee",
+      "parent_skill_id": "mo_m_02",
+      "parent_name": "太極雲手卸甲",
+      "parent_unlock_level": 8,
+      "child_skill_id": "mo_m_04",
+      "child_name": "亢龍有悔掌",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "melee",
+      "parent_skill_id": "mo_m_03",
+      "parent_name": "清霜迴雪劍",
+      "parent_unlock_level": 12,
+      "child_skill_id": "mo_m_04",
+      "child_name": "亢龍有悔掌",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "melee",
+      "parent_skill_id": "mo_m_04",
+      "parent_name": "亢龍有悔掌",
+      "parent_unlock_level": 17,
+      "child_skill_id": "mo_m_05",
+      "child_name": "達摩金剛伏魔印",
+      "child_unlock_level": 24
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mo_r_01",
+      "parent_name": "金剛般若掌風",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mo_r_02",
+      "child_name": "太極陰陽劍網",
+      "child_unlock_level": 9
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mo_r_01",
+      "parent_name": "金剛般若掌風",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mo_r_03",
+      "child_name": "玉女冰心針雨",
+      "child_unlock_level": 13
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mo_r_02",
+      "parent_name": "太極陰陽劍網",
+      "parent_unlock_level": 9,
+      "child_skill_id": "mo_r_04",
+      "child_name": "神龍擺尾氣浪",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mo_r_03",
+      "parent_name": "玉女冰心針雨",
+      "parent_unlock_level": 13,
+      "child_skill_id": "mo_r_04",
+      "child_name": "神龍擺尾氣浪",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mo_r_04",
+      "parent_name": "神龍擺尾氣浪",
+      "parent_unlock_level": 18,
+      "child_skill_id": "mo_r_05",
+      "child_name": "真武七截天罡波",
+      "child_unlock_level": 25
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "passive",
+      "parent_skill_id": "mo_p_01",
+      "parent_name": "金鐘罩鐵布衫",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mo_p_02",
+      "child_name": "太極圓轉定心",
+      "child_unlock_level": 8
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "passive",
+      "parent_skill_id": "mo_p_01",
+      "parent_name": "金鐘罩鐵布衫",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mo_p_03",
+      "child_name": "明玉冰清氣",
+      "child_unlock_level": 13
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "passive",
+      "parent_skill_id": "mo_p_02",
+      "parent_name": "太極圓轉定心",
+      "parent_unlock_level": 8,
+      "child_skill_id": "mo_p_04",
+      "child_name": "浩然正大氣節",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "passive",
+      "parent_skill_id": "mo_p_03",
+      "parent_name": "明玉冰清氣",
+      "parent_unlock_level": 13,
+      "child_skill_id": "mo_p_04",
+      "child_name": "浩然正大氣節",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "passive",
+      "parent_skill_id": "mo_p_04",
+      "parent_name": "浩然正大氣節",
+      "parent_unlock_level": 17,
+      "child_skill_id": "mo_p_05",
+      "child_name": "禪武合一真境",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "buff",
+      "parent_skill_id": "mo_b_01",
+      "parent_name": "金剛不壞體",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mo_b_02",
+      "child_name": "武當純陽無極功",
+      "child_unlock_level": 9
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "buff",
+      "parent_skill_id": "mo_b_01",
+      "parent_name": "金剛不壞體",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mo_b_03",
+      "child_name": "紫霞護心劍意",
+      "child_unlock_level": 14
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "buff",
+      "parent_skill_id": "mo_b_02",
+      "parent_name": "武當純陽無極功",
+      "parent_unlock_level": 9,
+      "child_skill_id": "mo_b_04",
+      "child_name": "天罡北斗護陣",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "buff",
+      "parent_skill_id": "mo_b_03",
+      "parent_name": "紫霞護心劍意",
+      "parent_unlock_level": 14,
+      "child_skill_id": "mo_b_04",
+      "child_name": "天罡北斗護陣",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "martial_orthodox",
+      "slot": "buff",
+      "parent_skill_id": "mo_b_04",
+      "parent_name": "天罡北斗護陣",
+      "parent_unlock_level": 18,
+      "child_skill_id": "mo_b_05",
+      "child_name": "洗髓金鐘大佛身",
+      "child_unlock_level": 25
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "melee",
+      "parent_skill_id": "mu_m_01",
+      "parent_name": "鬼影剔骨匕",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mu_m_02",
+      "child_name": "修羅嗜血刀",
+      "child_unlock_level": 8
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "melee",
+      "parent_skill_id": "mu_m_01",
+      "parent_name": "鬼影剔骨匕",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mu_m_03",
+      "child_name": "五毒千蛛噬心爪",
+      "child_unlock_level": 13
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "melee",
+      "parent_skill_id": "mu_m_02",
+      "parent_name": "修羅嗜血刀",
+      "parent_unlock_level": 8,
+      "child_skill_id": "mu_m_04",
+      "child_name": "催心斷魂掌",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "melee",
+      "parent_skill_id": "mu_m_03",
+      "parent_name": "五毒千蛛噬心爪",
+      "parent_unlock_level": 13,
+      "child_skill_id": "mu_m_04",
+      "child_name": "催心斷魂掌",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "melee",
+      "parent_skill_id": "mu_m_04",
+      "parent_name": "催心斷魂掌",
+      "parent_unlock_level": 17,
+      "child_skill_id": "mu_m_05",
+      "child_name": "修羅血海千刃舞",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mu_r_01",
+      "parent_name": "含沙射影毒針",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mu_r_02",
+      "child_name": "霹靂火雷子",
+      "child_unlock_level": 8
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mu_r_01",
+      "parent_name": "含沙射影毒針",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mu_r_03",
+      "child_name": "碧鱗毒霧彈",
+      "child_unlock_level": 13
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mu_r_02",
+      "parent_name": "霹靂火雷子",
+      "parent_unlock_level": 8,
+      "child_skill_id": "mu_r_04",
+      "child_name": "孔雀翎・星散萬機",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mu_r_03",
+      "parent_name": "碧鱗毒霧彈",
+      "parent_unlock_level": 13,
+      "child_skill_id": "mu_r_04",
+      "child_name": "孔雀翎・星散萬機",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "ranged",
+      "parent_skill_id": "mu_r_04",
+      "parent_name": "孔雀翎・星散萬機",
+      "parent_unlock_level": 18,
+      "child_skill_id": "mu_r_05",
+      "child_name": "百鬼夜行蝕骨箭",
+      "child_unlock_level": 24
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "passive",
+      "parent_skill_id": "mu_p_01",
+      "parent_name": "鬼魅步法",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mu_p_02",
+      "child_name": "百毒煉體訣",
+      "child_unlock_level": 8
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "passive",
+      "parent_skill_id": "mu_p_01",
+      "parent_name": "鬼魅步法",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mu_p_03",
+      "child_name": "見血封喉",
+      "child_unlock_level": 13
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "passive",
+      "parent_skill_id": "mu_p_02",
+      "parent_name": "百毒煉體訣",
+      "parent_unlock_level": 8,
+      "child_skill_id": "mu_p_04",
+      "child_name": "機關暗算精通",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "passive",
+      "parent_skill_id": "mu_p_03",
+      "parent_name": "見血封喉",
+      "parent_unlock_level": 13,
+      "child_skill_id": "mu_p_04",
+      "child_name": "機關暗算精通",
+      "child_unlock_level": 17
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "passive",
+      "parent_skill_id": "mu_p_04",
+      "parent_name": "機關暗算精通",
+      "parent_unlock_level": 17,
+      "child_skill_id": "mu_p_05",
+      "child_name": "魔影無常道",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "buff",
+      "parent_skill_id": "mu_b_01",
+      "parent_name": "劇毒淬刃術",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mu_b_02",
+      "child_name": "夜行隱匿術",
+      "child_unlock_level": 9
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "buff",
+      "parent_skill_id": "mu_b_01",
+      "parent_name": "劇毒淬刃術",
+      "parent_unlock_level": 3,
+      "child_skill_id": "mu_b_03",
+      "child_name": "燃血血刀狂舞",
+      "child_unlock_level": 14
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "buff",
+      "parent_skill_id": "mu_b_02",
+      "parent_name": "夜行隱匿術",
+      "parent_unlock_level": 9,
+      "child_skill_id": "mu_b_04",
+      "child_name": "五毒蠱霧護身",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "buff",
+      "parent_skill_id": "mu_b_03",
+      "parent_name": "燃血血刀狂舞",
+      "parent_unlock_level": 14,
+      "child_skill_id": "mu_b_04",
+      "child_name": "五毒蠱霧護身",
+      "child_unlock_level": 18
+    },
+    {
+      "faction_id": "martial_unorthodox",
+      "slot": "buff",
+      "parent_skill_id": "mu_b_04",
+      "parent_name": "五毒蠱霧護身",
+      "parent_unlock_level": 18,
+      "child_skill_id": "mu_b_05",
+      "child_name": "陰山鬼霧極殺陣",
+      "child_unlock_level": 24
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "melee",
+      "parent_skill_id": "wg_m_01",
+      "parent_name": "庚金碎甲刃",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wg_m_02",
+      "child_name": "乙木靈鞭連縛",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "melee",
+      "parent_skill_id": "wg_m_01",
+      "parent_name": "庚金碎甲刃",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wg_m_03",
+      "child_name": "戊土裂山重錘",
+      "child_unlock_level": 28
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "melee",
+      "parent_skill_id": "wg_m_02",
+      "parent_name": "乙木靈鞭連縛",
+      "parent_unlock_level": 22,
+      "child_skill_id": "wg_m_04",
+      "child_name": "太白金精劍輪",
+      "child_unlock_level": 35
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "melee",
+      "parent_skill_id": "wg_m_03",
+      "parent_name": "戊土裂山重錘",
+      "parent_unlock_level": 28,
+      "child_skill_id": "wg_m_04",
+      "child_name": "太白金精劍輪",
+      "child_unlock_level": 35
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "melee",
+      "parent_skill_id": "wg_m_04",
+      "parent_name": "太白金精劍輪",
+      "parent_unlock_level": 35,
+      "child_skill_id": "wg_m_05",
+      "child_name": "五行輪轉・破滅金剛斬",
+      "child_unlock_level": 44
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "ranged",
+      "parent_skill_id": "wg_r_01",
+      "parent_name": "金針裂空訣",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wg_r_02",
+      "child_name": "青藤纏龍陣",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "ranged",
+      "parent_skill_id": "wg_r_01",
+      "parent_name": "金針裂空訣",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wg_r_03",
+      "child_name": "隕石天降術",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "ranged",
+      "parent_skill_id": "wg_r_02",
+      "parent_name": "青藤纏龍陣",
+      "parent_unlock_level": 23,
+      "child_skill_id": "wg_r_04",
+      "child_name": "萬木森羅枯榮界",
+      "child_unlock_level": 36
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "ranged",
+      "parent_skill_id": "wg_r_03",
+      "parent_name": "隕石天降術",
+      "parent_unlock_level": 29,
+      "child_skill_id": "wg_r_04",
+      "child_name": "萬木森羅枯榮界",
+      "child_unlock_level": 36
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "ranged",
+      "parent_skill_id": "wg_r_04",
+      "parent_name": "萬木森羅枯榮界",
+      "parent_unlock_level": 36,
+      "child_skill_id": "wg_r_05",
+      "child_name": "翻天印・戊土鎮嶽",
+      "child_unlock_level": 46
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "passive",
+      "parent_skill_id": "wg_p_01",
+      "parent_name": "銳金靈根親和",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wg_p_02",
+      "child_name": "乙木長春生機",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "passive",
+      "parent_skill_id": "wg_p_01",
+      "parent_name": "銳金靈根親和",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wg_p_03",
+      "child_name": "厚土載物道基",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "passive",
+      "parent_skill_id": "wg_p_02",
+      "parent_name": "乙木長春生機",
+      "parent_unlock_level": 23,
+      "child_skill_id": "wg_p_04",
+      "child_name": "金精破妄神通",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "passive",
+      "parent_skill_id": "wg_p_03",
+      "parent_name": "厚土載物道基",
+      "parent_unlock_level": 29,
+      "child_skill_id": "wg_p_04",
+      "child_name": "金精破妄神通",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "passive",
+      "parent_skill_id": "wg_p_04",
+      "parent_name": "金精破妄神通",
+      "parent_unlock_level": 37,
+      "child_skill_id": "wg_p_05",
+      "child_name": "三才歸元靈體",
+      "child_unlock_level": 46
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "buff",
+      "parent_skill_id": "wg_b_01",
+      "parent_name": "戊土玄黃靈盾",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wg_b_02",
+      "child_name": "乙木甘露回春術",
+      "child_unlock_level": 24
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "buff",
+      "parent_skill_id": "wg_b_01",
+      "parent_name": "戊土玄黃靈盾",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wg_b_03",
+      "child_name": "庚金鋒銳附魔",
+      "child_unlock_level": 30
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "buff",
+      "parent_skill_id": "wg_b_02",
+      "parent_name": "乙木甘露回春術",
+      "parent_unlock_level": 24,
+      "child_skill_id": "wg_b_04",
+      "child_name": "玄武鎮岳不動陣",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "buff",
+      "parent_skill_id": "wg_b_03",
+      "parent_name": "庚金鋒銳附魔",
+      "parent_unlock_level": 30,
+      "child_skill_id": "wg_b_04",
+      "child_name": "玄武鎮岳不動陣",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "wuxing_gwe",
+      "slot": "buff",
+      "parent_skill_id": "wg_b_04",
+      "parent_name": "玄武鎮岳不動陣",
+      "parent_unlock_level": 38,
+      "child_skill_id": "wg_b_05",
+      "child_name": "五行生息・靈元聖鎧",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "melee",
+      "parent_skill_id": "wf_m_01",
+      "parent_name": "離火焚掌印",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wf_m_02",
+      "child_name": "九幽冰輪碎",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "melee",
+      "parent_skill_id": "wf_m_01",
+      "parent_name": "離火焚掌印",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wf_m_03",
+      "child_name": "奔雷瞬閃斬",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "melee",
+      "parent_skill_id": "wf_m_02",
+      "parent_name": "九幽冰輪碎",
+      "parent_unlock_level": 23,
+      "child_skill_id": "wf_m_04",
+      "child_name": "坎水漩渦破",
+      "child_unlock_level": 36
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "melee",
+      "parent_skill_id": "wf_m_03",
+      "parent_name": "奔雷瞬閃斬",
+      "parent_unlock_level": 29,
+      "child_skill_id": "wf_m_04",
+      "child_name": "坎水漩渦破",
+      "child_unlock_level": 36
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "melee",
+      "parent_skill_id": "wf_m_04",
+      "parent_name": "坎水漩渦破",
+      "parent_unlock_level": 36,
+      "child_skill_id": "wf_m_05",
+      "child_name": "冰火雷・太極劫爆",
+      "child_unlock_level": 45
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "ranged",
+      "parent_skill_id": "wf_r_01",
+      "parent_name": "赤炎火球連彈",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wf_r_02",
+      "child_name": "玄陰寒冰刺",
+      "child_unlock_level": 24
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "ranged",
+      "parent_skill_id": "wf_r_01",
+      "parent_name": "赤炎火球連彈",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wf_r_03",
+      "child_name": "九霄神雷連鎖",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "ranged",
+      "parent_skill_id": "wf_r_02",
+      "parent_name": "玄陰寒冰刺",
+      "parent_unlock_level": 24,
+      "child_skill_id": "wf_r_04",
+      "child_name": "九天焚城鳳凰火",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "ranged",
+      "parent_skill_id": "wf_r_03",
+      "parent_name": "九霄神雷連鎖",
+      "parent_unlock_level": 29,
+      "child_skill_id": "wf_r_04",
+      "child_name": "九天焚城鳳凰火",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "ranged",
+      "parent_skill_id": "wf_r_04",
+      "parent_name": "九天焚城鳳凰火",
+      "parent_unlock_level": 37,
+      "child_skill_id": "wf_r_05",
+      "child_name": "都天神雷滅世劫",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "passive",
+      "parent_skill_id": "wf_p_01",
+      "parent_name": "離火焚心靈根",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wf_p_02",
+      "child_name": "玄陰寒脈體質",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "passive",
+      "parent_skill_id": "wf_p_01",
+      "parent_name": "離火焚心靈根",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wf_p_03",
+      "child_name": "引雷入體訣",
+      "child_unlock_level": 28
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "passive",
+      "parent_skill_id": "wf_p_02",
+      "parent_name": "玄陰寒脈體質",
+      "parent_unlock_level": 23,
+      "child_skill_id": "wf_p_04",
+      "child_name": "元素共鳴過載",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "passive",
+      "parent_skill_id": "wf_p_03",
+      "parent_name": "引雷入體訣",
+      "parent_unlock_level": 28,
+      "child_skill_id": "wf_p_04",
+      "child_name": "元素共鳴過載",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "passive",
+      "parent_skill_id": "wf_p_04",
+      "parent_name": "元素共鳴過載",
+      "parent_unlock_level": 37,
+      "child_skill_id": "wf_p_05",
+      "child_name": "天象主宰聖靈",
+      "child_unlock_level": 46
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "buff",
+      "parent_skill_id": "wf_b_01",
+      "parent_name": "寒冰護體鏡盾",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wf_b_02",
+      "child_name": "離火焚靈加持",
+      "child_unlock_level": 24
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "buff",
+      "parent_skill_id": "wf_b_01",
+      "parent_name": "寒冰護體鏡盾",
+      "parent_unlock_level": 18,
+      "child_skill_id": "wf_b_03",
+      "child_name": "雷光極速遁法",
+      "child_unlock_level": 30
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "buff",
+      "parent_skill_id": "wf_b_02",
+      "parent_name": "離火焚靈加持",
+      "parent_unlock_level": 24,
+      "child_skill_id": "wf_b_04",
+      "child_name": "坎水靈泉湧動",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "buff",
+      "parent_skill_id": "wf_b_03",
+      "parent_name": "雷光極速遁法",
+      "parent_unlock_level": 30,
+      "child_skill_id": "wf_b_04",
+      "child_name": "坎水靈泉湧動",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "wuxing_wfle",
+      "slot": "buff",
+      "parent_skill_id": "wf_b_04",
+      "parent_name": "坎水靈泉湧動",
+      "parent_unlock_level": 38,
+      "child_skill_id": "wf_b_05",
+      "child_name": "三昧真火・天雷法相",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "melee",
+      "parent_skill_id": "nd_m_01",
+      "parent_name": "靈氣震盪掌",
+      "parent_unlock_level": 15,
+      "child_skill_id": "nd_m_02",
+      "child_name": "神識震魂衝擊",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "melee",
+      "parent_skill_id": "nd_m_01",
+      "parent_name": "靈氣震盪掌",
+      "parent_unlock_level": 15,
+      "child_skill_id": "nd_m_03",
+      "child_name": "混元道掌碎虛空",
+      "child_unlock_level": 31
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "melee",
+      "parent_skill_id": "nd_m_02",
+      "parent_name": "神識震魂衝擊",
+      "parent_unlock_level": 22,
+      "child_skill_id": "nd_m_04",
+      "child_name": "金丹真火掌",
+      "child_unlock_level": 40
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "melee",
+      "parent_skill_id": "nd_m_03",
+      "parent_name": "混元道掌碎虛空",
+      "parent_unlock_level": 31,
+      "child_skill_id": "nd_m_04",
+      "child_name": "金丹真火掌",
+      "child_unlock_level": 40
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "melee",
+      "parent_skill_id": "nd_m_04",
+      "parent_name": "金丹真火掌",
+      "parent_unlock_level": 40,
+      "child_skill_id": "nd_m_05",
+      "child_name": "九轉混元太初印",
+      "child_unlock_level": 48
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "ranged",
+      "parent_skill_id": "nd_r_01",
+      "parent_name": "靈氣光矢",
+      "parent_unlock_level": 15,
+      "child_skill_id": "nd_r_02",
+      "child_name": "神識無形針",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "ranged",
+      "parent_skill_id": "nd_r_01",
+      "parent_name": "靈氣光矢",
+      "parent_unlock_level": 15,
+      "child_skill_id": "nd_r_03",
+      "child_name": "靈元脈衝光柱",
+      "child_unlock_level": 31
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "ranged",
+      "parent_skill_id": "nd_r_02",
+      "parent_name": "神識無形針",
+      "parent_unlock_level": 23,
+      "child_skill_id": "nd_r_04",
+      "child_name": "太極元磁神光",
+      "child_unlock_level": 41
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "ranged",
+      "parent_skill_id": "nd_r_03",
+      "parent_name": "靈元脈衝光柱",
+      "parent_unlock_level": 31,
+      "child_skill_id": "nd_r_04",
+      "child_name": "太極元磁神光",
+      "child_unlock_level": 41
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "ranged",
+      "parent_skill_id": "nd_r_04",
+      "parent_name": "太極元磁神光",
+      "parent_unlock_level": 41,
+      "child_skill_id": "nd_r_05",
+      "child_name": "九霄混元道星墜",
+      "child_unlock_level": 49
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "passive",
+      "parent_skill_id": "nd_p_01",
+      "parent_name": "靈脈引氣訣",
+      "parent_unlock_level": 15,
+      "child_skill_id": "nd_p_02",
+      "child_name": "神識衍算術",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "passive",
+      "parent_skill_id": "nd_p_01",
+      "parent_name": "靈脈引氣訣",
+      "parent_unlock_level": 15,
+      "child_skill_id": "nd_p_03",
+      "child_name": "玉液築基道體",
+      "child_unlock_level": 31
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "passive",
+      "parent_skill_id": "nd_p_02",
+      "parent_name": "神識衍算術",
+      "parent_unlock_level": 22,
+      "child_skill_id": "nd_p_04",
+      "child_name": "元神通玄感應",
+      "child_unlock_level": 40
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "passive",
+      "parent_skill_id": "nd_p_03",
+      "parent_name": "玉液築基道體",
+      "parent_unlock_level": 31,
+      "child_skill_id": "nd_p_04",
+      "child_name": "元神通玄感應",
+      "child_unlock_level": 40
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "passive",
+      "parent_skill_id": "nd_p_04",
+      "parent_name": "元神通玄感應",
+      "parent_unlock_level": 40,
+      "child_skill_id": "nd_p_05",
+      "child_name": "九轉金丹大道果",
+      "child_unlock_level": 48
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "buff",
+      "parent_skill_id": "nd_b_01",
+      "parent_name": "靈潮灌體術",
+      "parent_unlock_level": 16,
+      "child_skill_id": "nd_b_02",
+      "child_name": "神識清明鏡",
+      "child_unlock_level": 24
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "buff",
+      "parent_skill_id": "nd_b_01",
+      "parent_name": "靈潮灌體術",
+      "parent_unlock_level": 16,
+      "child_skill_id": "nd_b_03",
+      "child_name": "先天混元護道罡",
+      "child_unlock_level": 30
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "buff",
+      "parent_skill_id": "nd_b_02",
+      "parent_name": "神識清明鏡",
+      "parent_unlock_level": 24,
+      "child_skill_id": "nd_b_04",
+      "child_name": "五行輪轉調和訣",
+      "child_unlock_level": 41
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "buff",
+      "parent_skill_id": "nd_b_03",
+      "parent_name": "先天混元護道罡",
+      "parent_unlock_level": 30,
+      "child_skill_id": "nd_b_04",
+      "child_name": "五行輪轉調和訣",
+      "child_unlock_level": 41
+    },
+    {
+      "faction_id": "immortal_neidan",
+      "slot": "buff",
+      "parent_skill_id": "nd_b_04",
+      "parent_name": "五行輪轉調和訣",
+      "parent_unlock_level": 41,
+      "child_skill_id": "nd_b_05",
+      "child_name": "金丹大道・元嬰初孕法相",
+      "child_unlock_level": 50
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "melee",
+      "parent_skill_id": "sw_m_01",
+      "parent_name": "青雲起手劍",
+      "parent_unlock_level": 12,
+      "child_skill_id": "sw_m_02",
+      "child_name": "流雲穿梭劍閃",
+      "child_unlock_level": 19
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "melee",
+      "parent_skill_id": "sw_m_01",
+      "parent_name": "青雲起手劍",
+      "parent_unlock_level": 12,
+      "child_skill_id": "sw_m_03",
+      "child_name": "太極玄清斬",
+      "child_unlock_level": 28
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "melee",
+      "parent_skill_id": "sw_m_02",
+      "parent_name": "流雲穿梭劍閃",
+      "parent_unlock_level": 19,
+      "child_skill_id": "sw_m_04",
+      "child_name": "七星絕殺劍舞",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "melee",
+      "parent_skill_id": "sw_m_03",
+      "parent_name": "太極玄清斬",
+      "parent_unlock_level": 28,
+      "child_skill_id": "sw_m_04",
+      "child_name": "七星絕殺劍舞",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "melee",
+      "parent_skill_id": "sw_m_04",
+      "parent_name": "七星絕殺劍舞",
+      "parent_unlock_level": 37,
+      "child_skill_id": "sw_m_05",
+      "child_name": "青蓮劍歌・斬天拔劍",
+      "child_unlock_level": 46
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "ranged",
+      "parent_skill_id": "sw_r_01",
+      "parent_name": "御劍疾射",
+      "parent_unlock_level": 12,
+      "child_skill_id": "sw_r_02",
+      "child_name": "青霜三連飛劍",
+      "child_unlock_level": 19
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "ranged",
+      "parent_skill_id": "sw_r_01",
+      "parent_name": "御劍疾射",
+      "parent_unlock_level": 12,
+      "child_skill_id": "sw_r_03",
+      "child_name": "劍氣縱橫三十里",
+      "child_unlock_level": 27
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "ranged",
+      "parent_skill_id": "sw_r_02",
+      "parent_name": "青霜三連飛劍",
+      "parent_unlock_level": 19,
+      "child_skill_id": "sw_r_04",
+      "child_name": "神劍御雷真訣",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "ranged",
+      "parent_skill_id": "sw_r_03",
+      "parent_name": "劍氣縱橫三十里",
+      "parent_unlock_level": 27,
+      "child_skill_id": "sw_r_04",
+      "child_name": "神劍御雷真訣",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "ranged",
+      "parent_skill_id": "sw_r_04",
+      "parent_name": "神劍御雷真訣",
+      "parent_unlock_level": 38,
+      "child_skill_id": "sw_r_05",
+      "child_name": "萬劍歸宗・天瀑劍雨",
+      "child_unlock_level": 48
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "passive",
+      "parent_skill_id": "sw_p_01",
+      "parent_name": "劍心通明",
+      "parent_unlock_level": 12,
+      "child_skill_id": "sw_p_02",
+      "child_name": "劍創裂傷疊影",
+      "child_unlock_level": 19
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "passive",
+      "parent_skill_id": "sw_p_01",
+      "parent_name": "劍心通明",
+      "parent_unlock_level": 12,
+      "child_skill_id": "sw_p_03",
+      "child_name": "人劍合一・御風",
+      "child_unlock_level": 28
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "passive",
+      "parent_skill_id": "sw_p_02",
+      "parent_name": "劍創裂傷疊影",
+      "parent_unlock_level": 19,
+      "child_skill_id": "sw_p_04",
+      "child_name": "本命劍胎溫養",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "passive",
+      "parent_skill_id": "sw_p_03",
+      "parent_name": "人劍合一・御風",
+      "parent_unlock_level": 28,
+      "child_skill_id": "sw_p_04",
+      "child_name": "本命劍胎溫養",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "passive",
+      "parent_skill_id": "sw_p_04",
+      "parent_name": "本命劍胎溫養",
+      "parent_unlock_level": 37,
+      "child_skill_id": "sw_p_05",
+      "child_name": "無上青蓮劍魂",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "buff",
+      "parent_skill_id": "sw_b_01",
+      "parent_name": "劍氣護身環",
+      "parent_unlock_level": 12,
+      "child_skill_id": "sw_b_02",
+      "child_name": "御劍乘風極速",
+      "child_unlock_level": 20
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "buff",
+      "parent_skill_id": "sw_b_01",
+      "parent_name": "劍氣護身環",
+      "parent_unlock_level": 12,
+      "child_skill_id": "sw_b_03",
+      "child_name": "天罡劍意凝神",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "buff",
+      "parent_skill_id": "sw_b_02",
+      "parent_name": "御劍乘風極速",
+      "parent_unlock_level": 20,
+      "child_skill_id": "sw_b_04",
+      "child_name": "誅仙劍陣・四門微陣",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "buff",
+      "parent_skill_id": "sw_b_03",
+      "parent_name": "天罡劍意凝神",
+      "parent_unlock_level": 29,
+      "child_skill_id": "sw_b_04",
+      "child_name": "誅仙劍陣・四門微陣",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_sword",
+      "slot": "buff",
+      "parent_skill_id": "sw_b_04",
+      "parent_name": "誅仙劍陣・四門微陣",
+      "parent_unlock_level": 39,
+      "child_skill_id": "sw_b_05",
+      "child_name": "青蓮劍域・萬劍護主",
+      "child_unlock_level": 49
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "melee",
+      "parent_skill_id": "ta_m_01",
+      "parent_name": "貼身鎮煞爆符",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ta_m_02",
+      "child_name": "八卦震地法印",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "melee",
+      "parent_skill_id": "ta_m_01",
+      "parent_name": "貼身鎮煞爆符",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ta_m_03",
+      "child_name": "縮地神符閃襲",
+      "child_unlock_level": 27
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "melee",
+      "parent_skill_id": "ta_m_02",
+      "parent_name": "八卦震地法印",
+      "parent_unlock_level": 22,
+      "child_skill_id": "ta_m_04",
+      "child_name": "四象靈幡鎮壓",
+      "child_unlock_level": 36
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "melee",
+      "parent_skill_id": "ta_m_03",
+      "parent_name": "縮地神符閃襲",
+      "parent_unlock_level": 27,
+      "child_skill_id": "ta_m_04",
+      "child_name": "四象靈幡鎮壓",
+      "child_unlock_level": 36
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "melee",
+      "parent_skill_id": "ta_m_04",
+      "parent_name": "四象靈幡鎮壓",
+      "parent_unlock_level": 36,
+      "child_skill_id": "ta_m_05",
+      "child_name": "周天星斗陣爆裂",
+      "child_unlock_level": 45
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "ranged",
+      "parent_skill_id": "ta_r_01",
+      "parent_name": "火雲靈符連擲",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ta_r_02",
+      "child_name": "困妖縛仙陣圖",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "ranged",
+      "parent_skill_id": "ta_r_01",
+      "parent_name": "火雲靈符連擲",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ta_r_03",
+      "child_name": "天師五雷鎮邪符",
+      "child_unlock_level": 27
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "ranged",
+      "parent_skill_id": "ta_r_02",
+      "parent_name": "困妖縛仙陣圖",
+      "parent_unlock_level": 22,
+      "child_skill_id": "ta_r_04",
+      "child_name": "九宮八卦焚天陣",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "ranged",
+      "parent_skill_id": "ta_r_03",
+      "parent_name": "天師五雷鎮邪符",
+      "parent_unlock_level": 27,
+      "child_skill_id": "ta_r_04",
+      "child_name": "九宮八卦焚天陣",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "ranged",
+      "parent_skill_id": "ta_r_04",
+      "parent_name": "九宮八卦焚天陣",
+      "parent_unlock_level": 37,
+      "child_skill_id": "ta_r_05",
+      "child_name": "誅邪太極封魔大陣",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "passive",
+      "parent_skill_id": "ta_p_01",
+      "parent_name": "朱砂畫符精通",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ta_p_02",
+      "child_name": "陣眼脈絡擴張",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "passive",
+      "parent_skill_id": "ta_p_01",
+      "parent_name": "朱砂畫符精通",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ta_p_03",
+      "child_name": "雙符連發印",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "passive",
+      "parent_skill_id": "ta_p_02",
+      "parent_name": "陣眼脈絡擴張",
+      "parent_unlock_level": 22,
+      "child_skill_id": "ta_p_04",
+      "child_name": "陣圖生生循環",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "passive",
+      "parent_skill_id": "ta_p_03",
+      "parent_name": "雙符連發印",
+      "parent_unlock_level": 29,
+      "child_skill_id": "ta_p_04",
+      "child_name": "陣圖生生循環",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "passive",
+      "parent_skill_id": "ta_p_04",
+      "parent_name": "陣圖生生循環",
+      "parent_unlock_level": 38,
+      "child_skill_id": "ta_p_05",
+      "child_name": "天地為盤・大陣宗師",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "buff",
+      "parent_skill_id": "ta_b_01",
+      "parent_name": "金剛護身符籙",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ta_b_02",
+      "child_name": "神行千里甲馬符",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "buff",
+      "parent_skill_id": "ta_b_01",
+      "parent_name": "金剛護身符籙",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ta_b_03",
+      "child_name": "聚靈天書加持陣",
+      "child_unlock_level": 30
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "buff",
+      "parent_skill_id": "ta_b_02",
+      "parent_name": "神行千里甲馬符",
+      "parent_unlock_level": 23,
+      "child_skill_id": "ta_b_04",
+      "child_name": "九天玄女鎮魂幢",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "buff",
+      "parent_skill_id": "ta_b_03",
+      "parent_name": "聚靈天書加持陣",
+      "parent_unlock_level": 30,
+      "child_skill_id": "ta_b_04",
+      "child_name": "九天玄女鎮魂幢",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_talisman_array",
+      "slot": "buff",
+      "parent_skill_id": "ta_b_04",
+      "parent_name": "九天玄女鎮魂幢",
+      "parent_unlock_level": 39,
+      "child_skill_id": "ta_b_05",
+      "child_name": "河圖洛書・萬陣同輝",
+      "child_unlock_level": 48
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "melee",
+      "parent_skill_id": "yx_m_01",
+      "parent_name": "裂爪嗜血撲擊",
+      "parent_unlock_level": 12,
+      "child_skill_id": "yx_m_02",
+      "child_name": "玄武踏地撼山撞",
+      "child_unlock_level": 20
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "melee",
+      "parent_skill_id": "yx_m_01",
+      "parent_name": "裂爪嗜血撲擊",
+      "parent_unlock_level": 12,
+      "child_skill_id": "yx_m_03",
+      "child_name": "白虎狂殺裂空爪",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "melee",
+      "parent_skill_id": "yx_m_02",
+      "parent_name": "玄武踏地撼山撞",
+      "parent_unlock_level": 20,
+      "child_skill_id": "yx_m_04",
+      "child_name": "青龍盤旋破天尾",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "melee",
+      "parent_skill_id": "yx_m_03",
+      "parent_name": "白虎狂殺裂空爪",
+      "parent_unlock_level": 29,
+      "child_skill_id": "yx_m_04",
+      "child_name": "青龍盤旋破天尾",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "melee",
+      "parent_skill_id": "yx_m_04",
+      "parent_name": "青龍盤旋破天尾",
+      "parent_unlock_level": 38,
+      "child_skill_id": "yx_m_05",
+      "child_name": "荒古聖體・妖皇滅世拳",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "ranged",
+      "parent_skill_id": "yx_r_01",
+      "parent_name": "妖火狐嘯彈",
+      "parent_unlock_level": 12,
+      "child_skill_id": "yx_r_02",
+      "child_name": "鷹隼風刃齊射",
+      "child_unlock_level": 20
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "ranged",
+      "parent_skill_id": "yx_r_01",
+      "parent_name": "妖火狐嘯彈",
+      "parent_unlock_level": 12,
+      "child_skill_id": "yx_r_03",
+      "child_name": "朱雀焚天吐息",
+      "child_unlock_level": 28
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "ranged",
+      "parent_skill_id": "yx_r_02",
+      "parent_name": "鷹隼風刃齊射",
+      "parent_unlock_level": 20,
+      "child_skill_id": "yx_r_04",
+      "child_name": "萬獸奔騰獸魂衝",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "ranged",
+      "parent_skill_id": "yx_r_03",
+      "parent_name": "朱雀焚天吐息",
+      "parent_unlock_level": 28,
+      "child_skill_id": "yx_r_04",
+      "child_name": "萬獸奔騰獸魂衝",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "ranged",
+      "parent_skill_id": "yx_r_04",
+      "parent_name": "萬獸奔騰獸魂衝",
+      "parent_unlock_level": 37,
+      "child_skill_id": "yx_r_05",
+      "child_name": "九霄真龍吐息砲",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "passive",
+      "parent_skill_id": "yx_p_01",
+      "parent_name": "百獸鋼筋鐵骨",
+      "parent_unlock_level": 12,
+      "child_skill_id": "yx_p_02",
+      "child_name": "嗜血嗅覺獵手",
+      "child_unlock_level": 20
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "passive",
+      "parent_skill_id": "yx_p_01",
+      "parent_name": "百獸鋼筋鐵骨",
+      "parent_unlock_level": 12,
+      "child_skill_id": "yx_p_03",
+      "child_name": "四聖圖騰共振",
+      "child_unlock_level": 28
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "passive",
+      "parent_skill_id": "yx_p_02",
+      "parent_name": "嗜血嗅覺獵手",
+      "parent_unlock_level": 20,
+      "child_skill_id": "yx_p_04",
+      "child_name": "妖丹自轉生生",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "passive",
+      "parent_skill_id": "yx_p_03",
+      "parent_name": "四聖圖騰共振",
+      "parent_unlock_level": 28,
+      "child_skill_id": "yx_p_04",
+      "child_name": "妖丹自轉生生",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "passive",
+      "parent_skill_id": "yx_p_04",
+      "parent_name": "妖丹自轉生生",
+      "parent_unlock_level": 37,
+      "child_skill_id": "yx_p_05",
+      "child_name": "不滅萬妖聖軀",
+      "child_unlock_level": 46
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "buff",
+      "parent_skill_id": "yx_b_01",
+      "parent_name": "虎嘯山林戰吼",
+      "parent_unlock_level": 12,
+      "child_skill_id": "yx_b_02",
+      "child_name": "玄龜負岳護身甲",
+      "child_unlock_level": 20
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "buff",
+      "parent_skill_id": "yx_b_01",
+      "parent_name": "虎嘯山林戰吼",
+      "parent_unlock_level": 12,
+      "child_skill_id": "yx_b_03",
+      "child_name": "白虎狂化嗜血態",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "buff",
+      "parent_skill_id": "yx_b_02",
+      "parent_name": "玄龜負岳護身甲",
+      "parent_unlock_level": 20,
+      "child_skill_id": "yx_b_04",
+      "child_name": "鳳凰涅槃再生火",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "buff",
+      "parent_skill_id": "yx_b_03",
+      "parent_name": "白虎狂化嗜血態",
+      "parent_unlock_level": 29,
+      "child_skill_id": "yx_b_04",
+      "child_name": "鳳凰涅槃再生火",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_yaoxiu",
+      "slot": "buff",
+      "parent_skill_id": "yx_b_04",
+      "parent_name": "鳳凰涅槃再生火",
+      "parent_unlock_level": 39,
+      "child_skill_id": "yx_b_05",
+      "child_name": "太古妖皇真身降臨",
+      "child_unlock_level": 49
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "melee",
+      "parent_skill_id": "dm_m_01",
+      "parent_name": "化血魔爪",
+      "parent_unlock_level": 15,
+      "child_skill_id": "dm_m_02",
+      "child_name": "修羅噬魂鐮",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "melee",
+      "parent_skill_id": "dm_m_01",
+      "parent_name": "化血魔爪",
+      "parent_unlock_level": 15,
+      "child_skill_id": "dm_m_03",
+      "child_name": "血煞衝陣爆",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "melee",
+      "parent_skill_id": "dm_m_02",
+      "parent_name": "修羅噬魂鐮",
+      "parent_unlock_level": 22,
+      "child_skill_id": "dm_m_04",
+      "child_name": "九幽萬鬼噬身斬",
+      "child_unlock_level": 35
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "melee",
+      "parent_skill_id": "dm_m_03",
+      "parent_name": "血煞衝陣爆",
+      "parent_unlock_level": 29,
+      "child_skill_id": "dm_m_04",
+      "child_name": "九幽萬鬼噬身斬",
+      "child_unlock_level": 35
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "melee",
+      "parent_skill_id": "dm_m_04",
+      "parent_name": "九幽萬鬼噬身斬",
+      "parent_unlock_level": 35,
+      "child_skill_id": "dm_m_05",
+      "child_name": "冥河血海滅道斬",
+      "child_unlock_level": 46
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "ranged",
+      "parent_skill_id": "dm_r_01",
+      "parent_name": "幽冥鬼火彈",
+      "parent_unlock_level": 15,
+      "child_skill_id": "dm_r_02",
+      "child_name": "血箭穿心連弩",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "ranged",
+      "parent_skill_id": "dm_r_01",
+      "parent_name": "幽冥鬼火彈",
+      "parent_unlock_level": 15,
+      "child_skill_id": "dm_r_03",
+      "child_name": "萬魂哭嚎血沼",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "ranged",
+      "parent_skill_id": "dm_r_02",
+      "parent_name": "血箭穿心連弩",
+      "parent_unlock_level": 22,
+      "child_skill_id": "dm_r_04",
+      "child_name": "七情六慾魔心咒",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "ranged",
+      "parent_skill_id": "dm_r_03",
+      "parent_name": "萬魂哭嚎血沼",
+      "parent_unlock_level": 29,
+      "child_skill_id": "dm_r_04",
+      "child_name": "七情六慾魔心咒",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "ranged",
+      "parent_skill_id": "dm_r_04",
+      "parent_name": "七情六慾魔心咒",
+      "parent_unlock_level": 38,
+      "child_skill_id": "dm_r_05",
+      "child_name": "九幽血海滅神砲",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "passive",
+      "parent_skill_id": "dm_p_01",
+      "parent_name": "血食吸血本能",
+      "parent_unlock_level": 15,
+      "child_skill_id": "dm_p_02",
+      "child_name": "怨魂儲靈幡",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "passive",
+      "parent_skill_id": "dm_p_01",
+      "parent_name": "血食吸血本能",
+      "parent_unlock_level": 15,
+      "child_skill_id": "dm_p_03",
+      "child_name": "燃血逆境魔心",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "passive",
+      "parent_skill_id": "dm_p_02",
+      "parent_name": "怨魂儲靈幡",
+      "parent_unlock_level": 22,
+      "child_skill_id": "dm_p_04",
+      "child_name": "心魔蔓延咒印",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "passive",
+      "parent_skill_id": "dm_p_03",
+      "parent_name": "燃血逆境魔心",
+      "parent_unlock_level": 29,
+      "child_skill_id": "dm_p_04",
+      "child_name": "心魔蔓延咒印",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "passive",
+      "parent_skill_id": "dm_p_04",
+      "parent_name": "心魔蔓延咒印",
+      "parent_unlock_level": 38,
+      "child_skill_id": "dm_p_05",
+      "child_name": "不死血海魔胎",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "buff",
+      "parent_skill_id": "dm_b_01",
+      "parent_name": "血盾護身魔甲",
+      "parent_unlock_level": 15,
+      "child_skill_id": "dm_b_02",
+      "child_name": "天魔攝魂音障",
+      "child_unlock_level": 23
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "buff",
+      "parent_skill_id": "dm_b_01",
+      "parent_name": "血盾護身魔甲",
+      "parent_unlock_level": 15,
+      "child_skill_id": "dm_b_03",
+      "child_name": "血神經・燃血極狂",
+      "child_unlock_level": 30
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "buff",
+      "parent_skill_id": "dm_b_02",
+      "parent_name": "天魔攝魂音障",
+      "parent_unlock_level": 23,
+      "child_skill_id": "dm_b_04",
+      "child_name": "萬魂護體魔域",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "buff",
+      "parent_skill_id": "dm_b_03",
+      "parent_name": "血神經・燃血極狂",
+      "parent_unlock_level": 30,
+      "child_skill_id": "dm_b_04",
+      "child_name": "萬魂護體魔域",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_demon",
+      "slot": "buff",
+      "parent_skill_id": "dm_b_04",
+      "parent_name": "萬魂護體魔域",
+      "parent_unlock_level": 39,
+      "child_skill_id": "dm_b_05",
+      "child_name": "天魔解體・修羅真形",
+      "child_unlock_level": 49
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "melee",
+      "parent_skill_id": "bd_m_01",
+      "parent_name": "金剛降魔杵擊",
+      "parent_unlock_level": 15,
+      "child_skill_id": "bd_m_02",
+      "child_name": "摩訶無量佛掌",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "melee",
+      "parent_skill_id": "bd_m_01",
+      "parent_name": "金剛降魔杵擊",
+      "parent_unlock_level": 15,
+      "child_skill_id": "bd_m_03",
+      "child_name": "羅漢破戒騰空踩",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "melee",
+      "parent_skill_id": "bd_m_02",
+      "parent_name": "摩訶無量佛掌",
+      "parent_unlock_level": 22,
+      "child_skill_id": "bd_m_04",
+      "child_name": "大威天龍世尊印",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "melee",
+      "parent_skill_id": "bd_m_03",
+      "parent_name": "羅漢破戒騰空踩",
+      "parent_unlock_level": 29,
+      "child_skill_id": "bd_m_04",
+      "child_name": "大威天龍世尊印",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "melee",
+      "parent_skill_id": "bd_m_04",
+      "parent_name": "大威天龍世尊印",
+      "parent_unlock_level": 38,
+      "child_skill_id": "bd_m_05",
+      "child_name": "如來神掌・萬佛朝宗",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "ranged",
+      "parent_skill_id": "bd_r_01",
+      "parent_name": "梵音佛珠連彈",
+      "parent_unlock_level": 15,
+      "child_skill_id": "bd_r_02",
+      "child_name": "獅吼迦樓羅波",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "ranged",
+      "parent_skill_id": "bd_r_01",
+      "parent_name": "梵音佛珠連彈",
+      "parent_unlock_level": 15,
+      "child_skill_id": "bd_r_03",
+      "child_name": "紅蓮業火焚罪輪",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "ranged",
+      "parent_skill_id": "bd_r_02",
+      "parent_name": "獅吼迦樓羅波",
+      "parent_unlock_level": 22,
+      "child_skill_id": "bd_r_04",
+      "child_name": "金剛佛塔鎮魔印",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "ranged",
+      "parent_skill_id": "bd_r_03",
+      "parent_name": "紅蓮業火焚罪輪",
+      "parent_unlock_level": 29,
+      "child_skill_id": "bd_r_04",
+      "child_name": "金剛佛塔鎮魔印",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "ranged",
+      "parent_skill_id": "bd_r_04",
+      "parent_name": "金剛佛塔鎮魔印",
+      "parent_unlock_level": 38,
+      "child_skill_id": "bd_r_05",
+      "child_name": "大日如來・普照淨世光",
+      "child_unlock_level": 48
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "passive",
+      "parent_skill_id": "bd_p_01",
+      "parent_name": "八風不動禪心",
+      "parent_unlock_level": 15,
+      "child_skill_id": "bd_p_02",
+      "child_name": "慈悲戒殺護盾",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "passive",
+      "parent_skill_id": "bd_p_01",
+      "parent_name": "八風不動禪心",
+      "parent_unlock_level": 15,
+      "child_skill_id": "bd_p_03",
+      "child_name": "因果業火渡化",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "passive",
+      "parent_skill_id": "bd_p_02",
+      "parent_name": "慈悲戒殺護盾",
+      "parent_unlock_level": 22,
+      "child_skill_id": "bd_p_04",
+      "child_name": "金剛涅槃反震",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "passive",
+      "parent_skill_id": "bd_p_03",
+      "parent_name": "因果業火渡化",
+      "parent_unlock_level": 29,
+      "child_skill_id": "bd_p_04",
+      "child_name": "金剛涅槃反震",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "passive",
+      "parent_skill_id": "bd_p_04",
+      "parent_name": "金剛涅槃反震",
+      "parent_unlock_level": 38,
+      "child_skill_id": "bd_p_05",
+      "child_name": "菩提證道・萬劫不磨",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "buff",
+      "parent_skill_id": "bd_b_01",
+      "parent_name": "梵唱清心咒",
+      "parent_unlock_level": 15,
+      "child_skill_id": "bd_b_02",
+      "child_name": "丈六金身法相",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "buff",
+      "parent_skill_id": "bd_b_01",
+      "parent_name": "梵唱清心咒",
+      "parent_unlock_level": 15,
+      "child_skill_id": "bd_b_03",
+      "child_name": "不動明王火界",
+      "child_unlock_level": 30
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "buff",
+      "parent_skill_id": "bd_b_02",
+      "parent_name": "丈六金身法相",
+      "parent_unlock_level": 22,
+      "child_skill_id": "bd_b_04",
+      "child_name": "因果蓮華・業火金光",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "buff",
+      "parent_skill_id": "bd_b_03",
+      "parent_name": "不動明王火界",
+      "parent_unlock_level": 30,
+      "child_skill_id": "bd_b_04",
+      "child_name": "因果蓮華・業火金光",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_buddhist",
+      "slot": "buff",
+      "parent_skill_id": "bd_b_04",
+      "parent_name": "因果蓮華・業火金光",
+      "parent_unlock_level": 39,
+      "child_skill_id": "bd_b_05",
+      "child_name": "八部天龍護法法界",
+      "child_unlock_level": 49
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "melee",
+      "parent_skill_id": "ap_m_01",
+      "parent_name": "藥鋤毒藤鞭擊",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ap_m_02",
+      "child_name": "骨靈冷火掌",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "melee",
+      "parent_skill_id": "ap_m_01",
+      "parent_name": "藥鋤毒藤鞭擊",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ap_m_03",
+      "child_name": "噬靈本命蠱爪",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "melee",
+      "parent_skill_id": "ap_m_02",
+      "parent_name": "骨靈冷火掌",
+      "parent_unlock_level": 22,
+      "child_skill_id": "ap_m_04",
+      "child_name": "煉丹爐炎・萬毒瞬爆",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "melee",
+      "parent_skill_id": "ap_m_03",
+      "parent_name": "噬靈本命蠱爪",
+      "parent_unlock_level": 29,
+      "child_skill_id": "ap_m_04",
+      "child_name": "煉丹爐炎・萬毒瞬爆",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "melee",
+      "parent_skill_id": "ap_m_04",
+      "parent_name": "煉丹爐炎・萬毒瞬爆",
+      "parent_unlock_level": 37,
+      "child_skill_id": "ap_m_05",
+      "child_name": "九轉神農・毒火混元爆",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "ranged",
+      "parent_skill_id": "ap_r_01",
+      "parent_name": "五毒腐蝕彈",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ap_r_02",
+      "child_name": "紫火丹爐飛鼎",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "ranged",
+      "parent_skill_id": "ap_r_01",
+      "parent_name": "五毒腐蝕彈",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ap_r_03",
+      "child_name": "百花瘴毒靈霧域",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "ranged",
+      "parent_skill_id": "ap_r_02",
+      "parent_name": "紫火丹爐飛鼎",
+      "parent_unlock_level": 22,
+      "child_skill_id": "ap_r_04",
+      "child_name": "七煞萬蠱噬天群",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "ranged",
+      "parent_skill_id": "ap_r_03",
+      "parent_name": "百花瘴毒靈霧域",
+      "parent_unlock_level": 29,
+      "child_skill_id": "ap_r_04",
+      "child_name": "七煞萬蠱噬天群",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "ranged",
+      "parent_skill_id": "ap_r_04",
+      "parent_name": "七煞萬蠱噬天群",
+      "parent_unlock_level": 37,
+      "child_skill_id": "ap_r_05",
+      "child_name": "焚天青蓮帝火・煉獄",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "passive",
+      "parent_skill_id": "ap_p_01",
+      "parent_name": "百草試毒靈體",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ap_p_02",
+      "child_name": "控火靈訣・精微",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "passive",
+      "parent_skill_id": "ap_p_01",
+      "parent_name": "百草試毒靈體",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ap_p_03",
+      "child_name": "蝕骨毒爆連鎖",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "passive",
+      "parent_skill_id": "ap_p_02",
+      "parent_name": "控火靈訣・精微",
+      "parent_unlock_level": 22,
+      "child_skill_id": "ap_p_04",
+      "child_name": "醫毒雙絕・生滅",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "passive",
+      "parent_skill_id": "ap_p_03",
+      "parent_name": "蝕骨毒爆連鎖",
+      "parent_unlock_level": 29,
+      "child_skill_id": "ap_p_04",
+      "child_name": "醫毒雙絕・生滅",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "passive",
+      "parent_skill_id": "ap_p_04",
+      "parent_name": "醫毒雙絕・生滅",
+      "parent_unlock_level": 37,
+      "child_skill_id": "ap_p_05",
+      "child_name": "萬毒丹聖金胎",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "buff",
+      "parent_skill_id": "ap_b_01",
+      "parent_name": "九花玉露生機丹",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ap_b_02",
+      "child_name": "三昧丹火靈盾",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "buff",
+      "parent_skill_id": "ap_b_01",
+      "parent_name": "九花玉露生機丹",
+      "parent_unlock_level": 15,
+      "child_skill_id": "ap_b_03",
+      "child_name": "萬蠱母巢共鳴體",
+      "child_unlock_level": 30
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "buff",
+      "parent_skill_id": "ap_b_02",
+      "parent_name": "三昧丹火靈盾",
+      "parent_unlock_level": 22,
+      "child_skill_id": "ap_b_04",
+      "child_name": "龍虎交泰爆氣丹",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "buff",
+      "parent_skill_id": "ap_b_03",
+      "parent_name": "萬蠱母巢共鳴體",
+      "parent_unlock_level": 30,
+      "child_skill_id": "ap_b_04",
+      "child_name": "龍虎交泰爆氣丹",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_alchemy_poison",
+      "slot": "buff",
+      "parent_skill_id": "ap_b_04",
+      "parent_name": "龍虎交泰爆氣丹",
+      "parent_unlock_level": 39,
+      "child_skill_id": "ap_b_05",
+      "child_name": "神農藥王・永生毒火域",
+      "child_unlock_level": 49
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "melee",
+      "parent_skill_id": "cf_m_01",
+      "parent_name": "春秋判官筆點穴",
+      "parent_unlock_level": 15,
+      "child_skill_id": "cf_m_02",
+      "child_name": "君子六藝・君劍橫掃",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "melee",
+      "parent_skill_id": "cf_m_01",
+      "parent_name": "春秋判官筆點穴",
+      "parent_unlock_level": 15,
+      "child_skill_id": "cf_m_03",
+      "child_name": "墨韻狂草・身法破斬",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "melee",
+      "parent_skill_id": "cf_m_02",
+      "parent_name": "君子六藝・君劍橫掃",
+      "parent_unlock_level": 22,
+      "child_skill_id": "cf_m_04",
+      "child_name": "畫地為牢・戒尺鎮魂",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "melee",
+      "parent_skill_id": "cf_m_03",
+      "parent_name": "墨韻狂草・身法破斬",
+      "parent_unlock_level": 29,
+      "child_skill_id": "cf_m_04",
+      "child_name": "畫地為牢・戒尺鎮魂",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "melee",
+      "parent_skill_id": "cf_m_04",
+      "parent_name": "畫地為牢・戒尺鎮魂",
+      "parent_unlock_level": 38,
+      "child_skill_id": "cf_m_05",
+      "child_name": "一字鎮天・定風波斬",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "ranged",
+      "parent_skill_id": "cf_r_01",
+      "parent_name": "才氣墨箭",
+      "parent_unlock_level": 15,
+      "child_skill_id": "cf_r_02",
+      "child_name": "詩詞殺伐・戰陣破軍",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "ranged",
+      "parent_skill_id": "cf_r_01",
+      "parent_name": "才氣墨箭",
+      "parent_unlock_level": 15,
+      "child_skill_id": "cf_r_03",
+      "child_name": "言出法隨・禁言定身敕",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "ranged",
+      "parent_skill_id": "cf_r_02",
+      "parent_name": "詩詞殺伐・戰陣破軍",
+      "parent_unlock_level": 22,
+      "child_skill_id": "cf_r_04",
+      "child_name": "山河社稷圖・墨海墜",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "ranged",
+      "parent_skill_id": "cf_r_03",
+      "parent_name": "言出法隨・禁言定身敕",
+      "parent_unlock_level": 29,
+      "child_skill_id": "cf_r_04",
+      "child_name": "山河社稷圖・墨海墜",
+      "child_unlock_level": 37
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "ranged",
+      "parent_skill_id": "cf_r_04",
+      "parent_name": "山河社稷圖・墨海墜",
+      "parent_unlock_level": 37,
+      "child_skill_id": "cf_r_05",
+      "child_name": "天道敕令・為天地立心",
+      "child_unlock_level": 45
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "passive",
+      "parent_skill_id": "cf_p_01",
+      "parent_name": "過目不忘・文心",
+      "parent_unlock_level": 15,
+      "child_skill_id": "cf_p_02",
+      "child_name": "正氣凜然抗魔",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "passive",
+      "parent_skill_id": "cf_p_01",
+      "parent_name": "過目不忘・文心",
+      "parent_unlock_level": 15,
+      "child_skill_id": "cf_p_03",
+      "child_name": "才思泉湧・靈筆",
+      "child_unlock_level": 29
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "passive",
+      "parent_skill_id": "cf_p_02",
+      "parent_name": "正氣凜然抗魔",
+      "parent_unlock_level": 22,
+      "child_skill_id": "cf_p_04",
+      "child_name": "律法威嚴・定境",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "passive",
+      "parent_skill_id": "cf_p_03",
+      "parent_name": "才思泉湧・靈筆",
+      "parent_unlock_level": 29,
+      "child_skill_id": "cf_p_04",
+      "child_name": "律法威嚴・定境",
+      "child_unlock_level": 38
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "passive",
+      "parent_skill_id": "cf_p_04",
+      "parent_name": "律法威嚴・定境",
+      "parent_unlock_level": 38,
+      "child_skill_id": "cf_p_05",
+      "child_name": "亞聖文膽・浩然長存",
+      "child_unlock_level": 47
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "buff",
+      "parent_skill_id": "cf_b_01",
+      "parent_name": "浩然正氣護身歌",
+      "parent_unlock_level": 15,
+      "child_skill_id": "cf_b_02",
+      "child_name": "杏壇春風・滋養陣",
+      "child_unlock_level": 22
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "buff",
+      "parent_skill_id": "cf_b_01",
+      "parent_name": "浩然正氣護身歌",
+      "parent_unlock_level": 15,
+      "child_skill_id": "cf_b_03",
+      "child_name": "春秋筆法・名正言順",
+      "child_unlock_level": 30
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "buff",
+      "parent_skill_id": "cf_b_02",
+      "parent_name": "杏壇春風・滋養陣",
+      "parent_unlock_level": 22,
+      "child_skill_id": "cf_b_04",
+      "child_name": "四書五經・聖賢法帖",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "buff",
+      "parent_skill_id": "cf_b_03",
+      "parent_name": "春秋筆法・名正言順",
+      "parent_unlock_level": 30,
+      "child_skill_id": "cf_b_04",
+      "child_name": "四書五經・聖賢法帖",
+      "child_unlock_level": 39
+    },
+    {
+      "faction_id": "sect_confucian",
+      "slot": "buff",
+      "parent_skill_id": "cf_b_04",
+      "parent_name": "四書五經・聖賢法帖",
+      "parent_unlock_level": 39,
+      "child_skill_id": "cf_b_05",
+      "child_name": "文聖降世・言憲法天",
+      "child_unlock_level": 49
+    }
+  ]
+}

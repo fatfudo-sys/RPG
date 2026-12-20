@@ -1,0 +1,17 @@
+﻿upgrade_level,stat_multiplier,success_rate_pct,downgrade_on_fail,spirit_stone_cost,material_tier,protection_charm_recommended
+0,1.0,100,False,25,精鐵淬火石,False
+1,1.08,100,False,34,精鐵淬火石,False
+2,1.16,100,False,47,精鐵淬火石,False
+3,1.24,100,False,65,精鐵淬火石,False
+4,1.32,93,False,90,精鐵淬火石,False
+5,1.4,86,False,125,精鐵淬火石,False
+6,1.48,79,False,172,靈元淬煉砂,False
+7,1.56,72,False,238,靈元淬煉砂,False
+8,1.64,65,False,328,靈元淬煉砂,False
+9,1.72,58,False,453,靈元淬煉砂,True
+10,1.84,51,True,626,靈元淬煉砂,True
+11,1.986,44,True,864,天劫補天石,True
+12,2.146,37,True,1192,天劫補天石,True
+13,2.319,30,True,1645,天劫補天石,True
+14,2.501,23,True,2271,天劫補天石,True
+15,2.691,16,True,3134,天劫補天石,True

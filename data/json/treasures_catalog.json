@@ -1,0 +1,1628 @@
+{
+  "total_treasures": 64,
+  "treasures": [
+    {
+      "item_id": "tr_01",
+      "name": "七葉金創草",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 1,
+      "rarity": "凡品",
+      "element": "wood",
+      "age_or_grade": "十年份",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "直接咀嚼回復 60 氣血",
+      "crafting_uses": [
+        "止血金創散",
+        "小還丹"
+      ],
+      "acquisition_sources": [
+        "新手村山野",
+        "低階採藥點"
+      ],
+      "sell_price_spirit_stones": 8,
+      "description": "葉片呈七瓣鋸齒狀，汁液有極佳凝血奇效。",
+      "lore_note": "江湖藥農最熟悉之常見草藥。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of fresh green seven-petalled serrated medicinal herb glistening with healing juice, lush emerald vitality glow, floating jade leaves, gentle restorative spirit mist, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【七葉金創草】，七瓣鋸齒葉片泛著凝血翠汁的七葉金創草；散發翠綠乙木生機靈輝與飄飛靈葉微光，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_02",
+      "name": "百年老山野參",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 2,
+      "rarity": "靈品",
+      "element": "wood",
+      "age_or_grade": "百年份",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "回復 200 氣血與 120 內力",
+      "crafting_uses": [
+        "大還丹",
+        "培元丹",
+        "先天引氣丹"
+      ],
+      "acquisition_sources": [
+        "深山老林",
+        "武林藥商"
+      ],
+      "sell_price_spirit_stones": 55,
+      "description": "根鬚完整如人形，補氣固本之武道良材。",
+      "lore_note": "百年火候已具微弱靈氣。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of centuries-old wild mountain ginseng root shaped like a tiny human with fibrous beard, lush emerald vitality glow, floating jade leaves, gentle restorative spirit mist, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【百年老山野參】，百年老山野參，根鬚完整宛如人形微泛靈光；散發翠綠乙木生機靈輝與飄飛靈葉微光，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_03",
+      "name": "先天無漏花",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 2,
+      "rarity": "靈品",
+      "element": "physical",
+      "age_or_grade": "兩百年",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "需入丹煉化方能生效",
+      "crafting_uses": [
+        "先天引氣破關丹",
+        "宗師破障丹"
+      ],
+      "acquisition_sources": [
+        "懸崖絕壁",
+        "先天秘境"
+      ],
+      "sell_price_spirit_stones": 120,
+      "description": "花瓣潔白如玉，凌晨吐露一滴無瑕靈露。",
+      "lore_note": "破入先天境的關鍵主藥。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of pure white jade-like cliff flower cradling one spotless morning dew pearl, sharp steel sparks, windswept ink-wash motion trails, warm amber highlights, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【先天無漏花】，潔白如玉的先天無漏花，花心凝著一滴無瑕露珠；散發銳利金鐵火星與水墨疾風氣勁光影，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_04",
+      "name": "天山千年雪蓮",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 3,
+      "rarity": "玄品",
+      "element": "ice",
+      "age_or_grade": "千年份",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "立即回滿 50% 內力/靈力並降丹毒",
+      "crafting_uses": [
+        "雪蓮通脈丸",
+        "太上淨脈雪蓮丹"
+      ],
+      "acquisition_sources": [
+        "極北雪山之巔",
+        "冰原精英掉落"
+      ],
+      "sell_price_spirit_stones": 280,
+      "description": "生於終年積雪冰峰，花心散發刺骨清香。",
+      "lore_note": "可平抑烈性火毒與洗刷經脈沉痾。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of translucent snowy-white Tianshan snow lotus blooming atop frost crystals, crystalline pale-blue frost shards, freezing mist vapor, sharp ice prism reflections, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【天山千年雪蓮】，冰峰之上綻放的天山千年雪蓮，散發清冽霜香；散發晶瑩湛藍玄冰稜晶與凜冽寒霜白霧，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_05",
+      "name": "九葉還魂靈芝",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "wood",
+      "age_or_grade": "千五百年",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "氣血 +500 並驅散劇毒",
+      "crafting_uses": [
+        "九花玉露回春丸",
+        "九轉還魂神丹"
+      ],
+      "acquisition_sources": [
+        "千年古墓",
+        "靈脈藥園"
+      ],
+      "sell_price_spirit_stones": 520,
+      "description": "紫金色九層菌蓋，宛若仙芝臨世。",
+      "lore_note": "重傷垂危修士的一線生機。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of nine-tiered purple-gold immortal ganoderma mushroom glowing with rich life force, lush emerald vitality glow, floating jade leaves, gentle restorative spirit mist, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【九葉還魂靈芝】，九層紫金色菌蓋重疊的九葉還魂靈芝，仙氣盎然；散發翠綠乙木生機靈輝與飄飛靈葉微光，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_06",
+      "name": "紫猴花",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "earth",
+      "age_or_grade": "八百年",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "生食易致靈力紊亂",
+      "crafting_uses": [
+        "天地築基丹",
+        "黃龍築基修為丹"
+      ],
+      "acquisition_sources": [
+        "血色禁地",
+        "宗門試煉谷"
+      ],
+      "sell_price_spirit_stones": 780,
+      "description": "形似紫毛小猴、散發奇異甜香的築基主材。",
+      "lore_note": "每十年僅在禁地深處成熟數株。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of rare violet furry monkey-shaped spiritual blossom exhaling sweet foundation qi, heavy amber-ochre stone glow, floating mineral dust, solid geometric earth runes, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【紫猴花】，花形似紫毛小猴的珍稀紫猴花，吐露築基甜香；散發沉穩玄黃戊土石輝與大地符紋微粒，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_07",
+      "name": "玉髓天靈果",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "water",
+      "age_or_grade": "千年份",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "直接吞服增加 8,000 修為",
+      "crafting_uses": [
+        "天地築基丹",
+        "聚靈洗脈靈丹"
+      ],
+      "acquisition_sources": [
+        "靈泉洞府",
+        "秘境寶庫"
+      ],
+      "sell_price_spirit_stones": 850,
+      "description": "透明如白玉的靈果，咬開流出濃郁白髓。",
+      "lore_note": "無須煉丹即可大幅增進煉氣修為。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of translucent white-jade spiritual fruit oozing luminous milky nectar inside, translucent sapphire water ripples, flowing mist droplets, serene aqua luminescence, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【玉髓天靈果】，透明如白玉的玉髓天靈果，內蘊濃郁乳白玉髓；散發湛藍靈泉水波與流淌水滴光澤，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_08",
+      "name": "腐骨千蛛毒花",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 4,
+      "rarity": "玄品",
+      "element": "poison_yin",
+      "age_or_grade": "六百年",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "生食劇毒致死",
+      "crafting_uses": [
+        "萬毒化瘴增幅丹",
+        "百花瘴藥劑"
+      ],
+      "acquisition_sources": [
+        "南疆萬毒沼澤",
+        "五毒教藥圃"
+      ],
+      "sell_price_spirit_stones": 420,
+      "description": "花心流淌墨綠毒蜜，方圓三丈不生蟲鳥。",
+      "lore_note": "百草毒宗與五毒門煉毒聖品。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of sinister dark-purple thorny swamp bloom dripping corrosive neon-green nectar, sinister emerald-violet toxic fumes, dark abyssal shadows, eerie underworld mist, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【腐骨千蛛毒花】，花心流淌墨綠毒蜜的腐骨千蛛毒花，妖艷致命；散發詭譎紫綠毒煞魔霧與九幽陰寒暗影，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_09",
+      "name": "龍血朱果",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "fire",
+      "age_or_grade": "三千年份",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "永久體魄 +2（限1次）",
+      "crafting_uses": [
+        "雪芝玉髓壯體丹",
+        "太古妖血返祖丹"
+      ],
+      "acquisition_sources": [
+        "蛟龍巢穴",
+        "赤焰妖谷"
+      ],
+      "sell_price_spirit_stones": 1800,
+      "description": "據傳受真龍血滴滋養而生，通體赤紅滾燙。",
+      "lore_note": "體修與妖修垂涎欲滴的壯血奇果。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of fiery crimson fruit glowing warmly like molten dragon blood inside dark leaves, blazing crimson-orange flames, rising golden embers, intense heat distortion, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【龍血朱果】，通體赤紅滾燙如真龍血珠的龍血朱果；散發熾熱赤紅烈焰與升騰金紅餘燼火星，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_10",
+      "name": "黃龍萬年精芝",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 5,
+      "rarity": "地品",
+      "element": "earth",
+      "age_or_grade": "五千年份",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "需配伍丹火煉化",
+      "crafting_uses": [
+        "合氣築基增元丹",
+        "雪蓮金丹精元丹"
+      ],
+      "acquisition_sources": [
+        "古修士遺址",
+        "靈脈深處"
+      ],
+      "sell_price_spirit_stones": 1350,
+      "description": "通體呈盤龍狀的黃金靈芝，藥力極為厚重。",
+      "lore_note": "築基與金丹初期精進法力之根基藥材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of majestic coiled golden-dragon shaped spirit mushroom radiating thick earth energy, heavy amber-ochre stone glow, floating mineral dust, solid geometric earth runes, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【黃龍萬年精芝】，盤龍形狀萬年黃龍精芝，散發渾厚黃金靈氣；散發沉穩玄黃戊土石輝與大地符紋微粒，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_11",
+      "name": "青蓮道心草",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "holy_zen",
+      "age_or_grade": "六千年份",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "靜心凝神輔助打坐",
+      "crafting_uses": [
+        "定心降塵丹",
+        "大衍養神神識丹"
+      ],
+      "acquisition_sources": [
+        "佛門古寺靈池",
+        "青雲靈峰"
+      ],
+      "sell_price_spirit_stones": 2100,
+      "description": "三葉青蓮相伴而生，散發驅除雜念之清氣。",
+      "lore_note": "對付神識暗傷與心魔的頂尖靈草。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of three-leaved serene azure lotus-grass dispersing dark shadows around its stem, radiant sacred golden light, warm heavenly halo, floating lotus and auspicious aura, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【青蓮道心草】，三葉清雅翠青的青蓮道心草，驅散周遭雜念；散發莊嚴聖潔佛道金光與祥和蓮華光輪，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_12",
+      "name": "九轉還陽鳳尾草",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "fire",
+      "age_or_grade": "七千年份",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "生嚼灼傷經脈",
+      "crafting_uses": [
+        "九轉凝元結金丹",
+        "鳳血涅槃大還丹"
+      ],
+      "acquisition_sources": [
+        "南明火山口",
+        "火鳳遺跡"
+      ],
+      "sell_price_spirit_stones": 2600,
+      "description": "葉片如燃燒鳳羽般捲曲，蘊藏龐大陽和之氣。",
+      "lore_note": "煉製結金丹不可缺少的極品輔藥。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of curled blazing crimson-gold fern shaped like phoenix tail feathers, blazing crimson-orange flames, rising golden embers, intense heat distortion, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【九轉還陽鳳尾草】，葉片捲曲如燃燒鳳羽的九轉還陽鳳尾草；散發熾熱赤紅烈焰與升騰金紅餘燼火星，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_13",
+      "name": "悟道古茶樹嫩葉",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 5,
+      "rarity": "仙傳",
+      "element": "wood",
+      "age_or_grade": "萬年份",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "沖泡飲用 1 小時修為獲取翻倍",
+      "crafting_uses": [
+        "悟道古茶玄丹",
+        "大衍擴識開悟丹"
+      ],
+      "acquisition_sources": [
+        "太古禁區",
+        "世界秘境拍賣會"
+      ],
+      "sell_price_spirit_stones": 4200,
+      "description": "傳聞混沌古茶樹百年方吐三片嫩芽，葉紋似大道篆字。",
+      "lore_note": "一口茶香令修士頓悟神通的至高神草。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of ancient emerald tea leaves etched naturally with golden Daoist scripture veins, lush emerald vitality glow, floating jade leaves, gentle restorative spirit mist, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【悟道古茶樹嫩葉】，萬年悟道古茶樹嫩葉，葉脈天然呈現金色大道篆文；散發翠綠乙木生機靈輝與飄飛靈葉微光，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_14",
+      "name": "太陰碧落冰花",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "ice",
+      "age_or_grade": "萬二千年",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "觸之即凍傷",
+      "crafting_uses": [
+        "玄冰紫心補靈丹",
+        "太初靈泉萬壽丹"
+      ],
+      "acquisition_sources": [
+        "太陰寒潭底",
+        "天劫秘境"
+      ],
+      "sell_price_spirit_stones": 3800,
+      "description": "結晶狀冰藍花卉，永不融化。",
+      "lore_note": "極致寒屬性靈丹與冰系仙衣主料。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of faceted ice-blue crystalline flower frozen eternally in pale lunar mist, crystalline pale-blue frost shards, freezing mist vapor, sharp ice prism reflections, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【太陰碧落冰花】，結晶狀永不融化的太陰碧落冰花，綻放寒月微光；散發晶瑩湛藍玄冰稜晶與凜冽寒霜白霧，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_15",
+      "name": "九品金蓮子",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "holy_zen",
+      "age_or_grade": "兩萬年份",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "洗去所有異常並永久生命 +200",
+      "crafting_uses": [
+        "混元九轉金丹",
+        "大威佛光金衣"
+      ],
+      "acquisition_sources": [
+        "古佛淨土遺跡"
+      ],
+      "sell_price_spirit_stones": 6500,
+      "description": "佛門聖池孕育的金色蓮子，一粒抵十年禪定。",
+      "lore_note": "佛宗與儒宗至高法寶與仙丹的頂級原料。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of luminous nine-grade golden lotus seed gleaming with serene Buddhist sacred light, radiant sacred golden light, warm heavenly halo, floating lotus and auspicious aura, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【九品金蓮子】，金光燦爛的九品金蓮子，一粒便散發無盡禪意；散發莊嚴聖潔佛道金光與祥和蓮華光輪，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_16",
+      "name": "萬年長生不死藥枝",
+      "category": "herb",
+      "category_zh": "萬年靈草仙藥",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "wood",
+      "age_or_grade": "三萬年份",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "唯有丹聖能煉成仙丹",
+      "crafting_uses": [
+        "太乙紫極長生丹",
+        "孕嬰天劫化神丹"
+      ],
+      "acquisition_sources": [
+        "太古仙府禁地"
+      ],
+      "sell_price_spirit_stones": 9800,
+      "description": "散發濃烈生命大道法則的不死仙藥枝條。",
+      "lore_note": "引得無數金丹大能搶破頭的傳說仙材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of golden-green immortal longevity branch dripping radiant life essence drops, lush emerald vitality glow, floating jade leaves, gentle restorative spirit mist, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【萬年長生不死藥枝】，散發生命大道法則的萬年長生不死藥仙枝；散發翠綠乙木生機靈輝與飄飛靈葉微光，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_17",
+      "name": "百煉精鐵礦",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 1,
+      "rarity": "凡品",
+      "element": "metal",
+      "age_or_grade": "普通礦脈",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "精鋼快意刀",
+        "精鋼淬火石"
+      ],
+      "acquisition_sources": [
+        "凡塵鐵礦山",
+        "雜兵掉落"
+      ],
+      "sell_price_spirit_stones": 10,
+      "description": "去除雜質後堅韌耐用的基礎鍛造金屬。",
+      "lore_note": "江湖神兵的起點材料。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of refined silver-grey iron ore chunk sparkling cleanly from the forge, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, humble grounded craftsmanship, clean matte texture, subtle rim light, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【百煉精鐵礦】，去除雜質閃耀冷冽金屬光澤的百煉精鐵礦石；散發耀眼白金庚金銳芒與冷冽銀輝反光，樸實耐用質地與柔和邊緣微光，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_18",
+      "name": "烏金玄鐵錠",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 3,
+      "rarity": "靈品",
+      "element": "metal",
+      "age_or_grade": "百年深礦",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "宗師氣海玄鐵重劍",
+        "飛燕兵器"
+      ],
+      "acquisition_sources": [
+        "玄鐵礦坑",
+        "門派礦場"
+      ],
+      "sell_price_spirit_stones": 90,
+      "description": "色澤漆黑而份量沉重十倍的罕見重鐵。",
+      "lore_note": "可承受先天宗師全力灌注內力而不折斷。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of heavy pitch-black Xuan-iron metal ingot denser than ordinary steel, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【烏金玄鐵錠】，色澤漆黑沉重十倍的烏金玄鐵錠原礦；散發耀眼白金庚金銳芒與冷冽銀輝反光，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_19",
+      "name": "萬載寒鐵母晶",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 3,
+      "rarity": "玄品",
+      "element": "ice",
+      "age_or_grade": "千年寒脈",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "寒玉冰絲踏浪履",
+        "清霜法寶"
+      ],
+      "acquisition_sources": [
+        "北冥冰窟"
+      ],
+      "sell_price_spirit_stones": 260,
+      "description": "冰涼刺骨的銀藍礦晶，打造冰屬性飛劍首選。",
+      "lore_note": "揮舞間能凍結空氣水氣化作霜刃。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of silver-blue frosted cold-iron crystal ingot chilling the air around it, crystalline pale-blue frost shards, freezing mist vapor, sharp ice prism reflections, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【萬載寒鐵母晶】，冰涼刺骨散發白霧的萬載寒鐵母晶；散發晶瑩湛藍玄冰稜晶與凜冽寒霜白霧，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_20",
+      "name": "青竹靈玉礦",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 4,
+      "rarity": "靈品",
+      "element": "wood",
+      "age_or_grade": "百年靈脈",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "青竹蜂雲靈劍",
+        "玉佩類飾品"
+      ],
+      "acquisition_sources": [
+        "靈石礦脈伴生"
+      ],
+      "sell_price_spirit_stones": 310,
+      "description": "生於靈脈深處、導靈性極佳的碧綠寶玉。",
+      "lore_note": "煉氣期弟子煉製法器飛劍的常用靈礦。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of translucent emerald-green bamboo spirit jade ore pulsing softly with wood-metal qi, lush emerald vitality glow, floating jade leaves, gentle restorative spirit mist, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【青竹靈玉礦】，生於靈脈的碧綠通透青竹靈玉礦石；散發翠綠乙木生機靈輝與飄飛靈葉微光，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_21",
+      "name": "雷擊千年桃木心",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 4,
+      "rarity": "玄品",
+      "element": "lightning",
+      "age_or_grade": "千載雷木",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "天師桃木雷符劍",
+        "五雷符"
+      ],
+      "acquisition_sources": [
+        "雷鳴山谷",
+        "天劫殘林"
+      ],
+      "sell_price_spirit_stones": 480,
+      "description": "遭九霄天雷劈中而不死反而化晶的桃樹核心。",
+      "lore_note": "蘊含純正破邪天雷法則之木系靈材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of charred dark peachwood heart glowing internally with trapped violet thunder veins, crackling violet-gold heavenly lightning arcs, electric plasma glow, high-contrast sparks, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【雷擊千年桃木心】，遭天雷劈中化晶的雷擊千年桃木心，內藏紫電；散發炸裂紫金天雷電弧與高對比電光火花，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_22",
+      "name": "赤銅炎晶石",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 4,
+      "rarity": "玄品",
+      "element": "fire",
+      "age_or_grade": "火山礦脈",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "紫陽九龍神農鼎",
+        "離火法寶"
+      ],
+      "acquisition_sources": [
+        "赤焰地脈",
+        "妖獸火山"
+      ],
+      "sell_price_spirit_stones": 450,
+      "description": "觸手溫熱如火炭的赤紅礦石，導火極快。",
+      "lore_note": "煉丹爐鼎與火系法器最佳導熱材料。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of glowing ember-red copper flame ore radiating steady furnace heat, blazing crimson-orange flames, rising golden embers, intense heat distortion, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【赤銅炎晶石】，觸手滾燙如火炭的赤銅炎晶石礦；散發熾熱赤紅烈焰與升騰金紅餘燼火星，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_23",
+      "name": "空冥空間玄石",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "earth",
+      "age_or_grade": "虛空裂隙",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "低階一丈儲物戒",
+        "玄清靈石納戒",
+        "極品須彌空間寶戒"
+      ],
+      "acquisition_sources": [
+        "空間秘境",
+        "高階陣法拆解"
+      ],
+      "sell_price_spirit_stones": 1100,
+      "description": "透明中閃爍銀色空間波紋的奇異礦石。",
+      "lore_note": "修仙界打造儲物袋、儲物戒與傳送陣之唯一基石！",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of transparent silver-tinted void mineral rippling with tiny spatial distortion rings, heavy amber-ochre stone glow, floating mineral dust, solid geometric earth runes, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【空冥空間玄石】，閃爍銀色空間波紋的透明空冥空間玄石；散發沉穩玄黃戊土石輝與大地符紋微粒，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_24",
+      "name": "庚金太白神鐵",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 5,
+      "rarity": "地品",
+      "element": "metal",
+      "age_or_grade": "極品礦胎",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "青雲庚金劍意指環",
+        "高階飛劍"
+      ],
+      "acquisition_sources": [
+        "西方庚金絕域"
+      ],
+      "sell_price_spirit_stones": 1450,
+      "description": "鋒銳無雙的白金神鐵，僅氣息便可割裂皮肉。",
+      "lore_note": "所有劍修夢寐以求的飛劍本命主材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of razor-sharp platinum-white divine metal shard gleaming with lethal metallic sharpness, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【庚金太白神鐵】，鋒銳氣息割裂空氣的庚金太白神鐵原胎；散發耀眼白金庚金銳芒與冷冽銀輝反光，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_25",
+      "name": "天外星辰隕鐵",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "metal",
+      "age_or_grade": "域外天隕",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "太初星辰混元帝冠",
+        "白虎噬血妖爪套"
+      ],
+      "acquisition_sources": [
+        "隕石墜落坑",
+        "古戰場"
+      ],
+      "sell_price_spirit_stones": 2400,
+      "description": "自星空墜落的玄黑神鐵，蘊含極高密度與星力。",
+      "lore_note": "煉製高階法寶時只需摻入一兩便威力倍增。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of cratered cosmic-black meteorite iron chunk speckled with glowing starlight dust, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【天外星辰隕鐵】，布滿星辰光斑的域外玄黑天外星辰隕鐵；散發耀眼白金庚金銳芒與冷冽銀輝反光，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_26",
+      "name": "戊土九天息壤",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "earth",
+      "age_or_grade": "先天靈土",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "戊土玄黃鎮嶽寶帶",
+        "鎮嶽玄武重盾甲"
+      ],
+      "acquisition_sources": [
+        "古仙藥園底土"
+      ],
+      "sell_price_spirit_stones": 2650,
+      "description": "遇水自長、沉重如山的傳說神土。",
+      "lore_note": "最高級別防禦盾牌與種植萬年仙草的神土。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of dense golden-brown handful of living earth soil shimmering with heavy mountain aura, heavy amber-ochre stone glow, floating mineral dust, solid geometric earth runes, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【戊土九天息壤】，遇水自長沉重如山的戊土九天息壤神土；散發沉穩玄黃戊土石輝與大地符紋微粒，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_27",
+      "name": "血海幽冥魔晶",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 5,
+      "rarity": "地品",
+      "element": "poison_yin",
+      "age_or_grade": "幽冥血礦",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "幽冥萬魂血神幡",
+        "血海噬魂骨魔戒"
+      ],
+      "acquisition_sources": [
+        "幽冥血淵"
+      ],
+      "sell_price_spirit_stones": 1650,
+      "description": "由無數戰場怨血滲入地底萬載凝結的血色晶石。",
+      "lore_note": "魔門法寶核心能源與煉器主礦。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of jagged crimson-black abyssal blood crystal pulsing with eerie underworld sheen, sinister emerald-violet toxic fumes, dark abyssal shadows, eerie underworld mist, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【血海幽冥魔晶】，由萬載怨血凝結的血海幽冥魔晶；散發詭譎紫綠毒煞魔霧與九幽陰寒暗影，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_28",
+      "name": "佛宗金剛菩提精金",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "holy_zen",
+      "age_or_grade": "佛門靈礦",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "大威金剛降魔寶杵",
+        "九霄錦襴伏魔袈裟"
+      ],
+      "acquisition_sources": [
+        "古佛聖山礦脈"
+      ],
+      "sell_price_spirit_stones": 2500,
+      "description": "自帶金色禪紋與破魔光暈的神聖精金。",
+      "lore_note": "專為鍛造降魔杵與金身護具而生。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of holy radiant gold ingot naturally embossed with Buddhist bodhi leaf veins, radiant sacred golden light, warm heavenly halo, floating lotus and auspicious aura, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【佛宗金剛菩提精金】，自帶金色禪紋破魔光暈的金剛菩提精金；散發莊嚴聖潔佛道金光與祥和蓮華光輪，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_29",
+      "name": "太古五色神石",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "wood",
+      "age_or_grade": "天地精華",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "五行輪轉玉如意",
+        "五行歸一彩蓮吊墜"
+      ],
+      "acquisition_sources": [
+        "五靈秘境"
+      ],
+      "sell_price_spirit_stones": 2300,
+      "description": "一塊石頭內含金木水火土五色流光。",
+      "lore_note": "調合矛盾五行材料煉器時的萬能黏合神礦。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of iridescent mythical five-colored divine stone harmonizing all five elements, lush emerald vitality glow, floating jade leaves, gentle restorative spirit mist, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【太古五色神石】，一石之內流轉金木水火土五色的太古五色神石；散發翠綠乙木生機靈輝與飄飛靈葉微光，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_30",
+      "name": "九天紫霄雷晶",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "lightning",
+      "age_or_grade": "天劫結晶",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "九天避雷護道玄珠",
+        "天劫補天石"
+      ],
+      "acquisition_sources": [
+        "雷劫降臨遺址"
+      ],
+      "sell_price_spirit_stones": 4400,
+      "description": "渡劫天雷轟擊大地後機率凝成的紫金晶體。",
+      "lore_note": "極度稀有，蘊含天道劫罰雷力。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of vibrant violet-gold crystal shard forged directly by heavenly tribulation lightning, crackling violet-gold heavenly lightning arcs, electric plasma glow, high-contrast sparks, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【九天紫霄雷晶】，渡劫天雷轟擊凝結的九天紫霄雷晶；散發炸裂紫金天雷電弧與高對比電光火花，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_31",
+      "name": "混沌太初母金",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "metal",
+      "age_or_grade": "天地初開",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "青蓮誅邪本命仙劍",
+        "太白破虛仙武雙刃"
+      ],
+      "acquisition_sources": [
+        "混沌古府寶庫"
+      ],
+      "sell_price_spirit_stones": 8200,
+      "description": "仙傳級神話金屬，可隨主人境界成長而自主蛻變。",
+      "lore_note": "打造本命法寶的終極夢幻主材！",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of mythic primordial chaos mother-gold ingot shifting gently between liquid gold and starlight, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【混沌太初母金】，仙傳級混沌太初母金，流淌造化神光；散發耀眼白金庚金銳芒與冷冽銀輝反光，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_32",
+      "name": "須彌空間界石",
+      "category": "mineral",
+      "category_zh": "神鐵靈礦玄晶",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "earth",
+      "age_or_grade": "世界碎片",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "混沌元嬰空間道戒",
+        "高階法陣盤"
+      ],
+      "acquisition_sources": [
+        "域外虛空裂痕"
+      ],
+      "sell_price_spirit_stones": 7600,
+      "description": "內含獨立穩定小世界法則的至高空間神石。",
+      "lore_note": "大能開闢洞天或煉製頂級仙戒必用。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of prismatic spatial boundary stone containing a miniature shimmering pocket world inside, heavy amber-ochre stone glow, floating mineral dust, solid geometric earth runes, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【須彌空間界石】，內含微縮穩定小世界星光的須彌空間界石；散發沉穩玄黃戊土石輝與大地符紋微粒，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_33",
+      "name": "赤炎火狐妖丹",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 3,
+      "rarity": "靈品",
+      "element": "fire",
+      "age_or_grade": "一階妖丹",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "吸收增加 3,000 修為",
+      "crafting_uses": [
+        "離火焚脈仙丹",
+        "火雲符"
+      ],
+      "acquisition_sources": [
+        "青丘外圍妖獸"
+      ],
+      "sell_price_spirit_stones": 180,
+      "description": "火紅圓潤的初階妖獸內丹，散發熾熱靈力。",
+      "lore_note": "煉丹與繪製火屬性符籙的常見妖丹。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of smooth glowing fiery-red demon fox beast core orb radiating heat, blazing crimson-orange flames, rising golden embers, intense heat distortion, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【赤炎火狐妖丹】，火紅圓潤的一階赤炎火狐妖丹；散發熾熱赤紅烈焰與升騰金紅餘燼火星，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_34",
+      "name": "劇毒蜈蚣千足囊",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 3,
+      "rarity": "靈品",
+      "element": "poison_yin",
+      "age_or_grade": "二階妖材",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "生食劇毒",
+      "crafting_uses": [
+        "五毒驅瘴紫金香囊",
+        "鬼影淬毒連環刃"
+      ],
+      "acquisition_sources": [
+        "陰濕毒谷"
+      ],
+      "sell_price_spirit_stones": 210,
+      "description": "千年百足毒蜈的毒腺結晶。",
+      "lore_note": "塗抹兵器或煉製毒霧彈的上等原料。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of dark glistening venomous giant centipede poison gland sac, sinister emerald-violet toxic fumes, dark abyssal shadows, eerie underworld mist, refined emerald spiritual sheen, subtle glowing runes, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【劇毒蜈蚣千足囊】，泛著烏光的劇毒蜈蚣千足毒腺囊；散發詭譎紫綠毒煞魔霧與九幽陰寒暗影，溫潤靈品光澤與淡淡靈紋微輝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_35",
+      "name": "三階墨蛟龍筋",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "water",
+      "age_or_grade": "三階妖材",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "萬獸四聖蛟龍戰鎧",
+        "弓弦法器"
+      ],
+      "acquisition_sources": [
+        "深潭妖窟"
+      ],
+      "sell_price_spirit_stones": 950,
+      "description": "韌性驚人、水火難侵的妖蛟主筋。",
+      "lore_note": "煉製高階法衣腰帶或神弓法寶的頂級輔材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of thick coiled shimmering dark-blue flood dragon tendon tough as steel wire, translucent sapphire water ripples, flowing mist droplets, serene aqua luminescence, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【三階墨蛟龍筋】，韌性驚人水火難侵的三階墨蛟龍筋；散發湛藍靈泉水波與流淌水滴光澤，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_36",
+      "name": "三階妖虎嗜血丹",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "metal",
+      "age_or_grade": "三階妖丹",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "短暫狂化或增加 12,000 修為",
+      "crafting_uses": [
+        "白虎噬血妖爪套",
+        "烈血狂戰丹"
+      ],
+      "acquisition_sources": [
+        "萬妖山脈"
+      ],
+      "sell_price_spirit_stones": 1050,
+      "description": "殺伐氣息極重的銳金妖丹。",
+      "lore_note": "妖修谷弟子突破或打造爪套神兵的核心。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of ferocious metallic-gold and crimson-streaked tiger beast core pulsing aggressively, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【三階妖虎嗜血丹】，殺伐銳金煞氣極重的三階妖虎嗜血內丹；散發耀眼白金庚金銳芒與冷冽銀輝反光，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_37",
+      "name": "玄龜萬載背甲片",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 5,
+      "rarity": "地品",
+      "element": "earth",
+      "age_or_grade": "四階妖材",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "鎮嶽玄武重盾甲",
+        "戊土防具"
+      ],
+      "acquisition_sources": [
+        "北海妖島"
+      ],
+      "sell_price_spirit_stones": 1500,
+      "description": "厚度足有三寸、堅硬勝過精鐵的四階妖龜甲。",
+      "lore_note": "修仙界頂級盾牌與重鎧的絕佳材質。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of three-inch thick ancient ink-jade dragon-tortoise carapace shell plate, heavy amber-ochre stone glow, floating mineral dust, solid geometric earth runes, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【玄龜萬載背甲片】，三寸厚堅勝精鐵的四階玄龜萬載背甲片；散發沉穩玄黃戊土石輝與大地符紋微粒，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_38",
+      "name": "天蠶冰絲靈繭",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "ice",
+      "age_or_grade": "四階靈蟲",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "五行霓裳流雲法衣",
+        "朱雀玄冰雙紋靈袍",
+        "九天仙衣"
+      ],
+      "acquisition_sources": [
+        "雪山冰洞"
+      ],
+      "sell_price_spirit_stones": 1400,
+      "description": "萬載冰蠶吐絲結成的晶瑩神繭。",
+      "lore_note": "修仙服飾與各宗門頂級法衣必用的高級布料！",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of glistening snow-white frost-silkworm cocoon woven of shimmering ice silk threads, crystalline pale-blue frost shards, freezing mist vapor, sharp ice prism reflections, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【天蠶冰絲靈繭】，萬載冰蠶吐絲結成的晶瑩天蠶冰絲靈繭；散發晶瑩湛藍玄冰稜晶與凜冽寒霜白霧，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_39",
+      "name": "幽冥血蠶神絲",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 5,
+      "rarity": "地品",
+      "element": "poison_yin",
+      "age_or_grade": "四階魔蟲",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "幽冥血蠶蝕骨魔衣",
+        "魔道戰袍"
+      ],
+      "acquisition_sources": [
+        "幽冥血海"
+      ],
+      "sell_price_spirit_stones": 1750,
+      "description": "吸食妖血吐出的暗紅魔絲，具自我修復法衣之能。",
+      "lore_note": "魔宗縫製法袍的頂尖珍材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of blood-red glowing demonic silkworm silk spool pulsing faintly with life, sinister emerald-violet toxic fumes, dark abyssal shadows, eerie underworld mist, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【幽冥血蠶神絲】，吸食妖血吐出的暗紅幽冥血蠶神絲；散發詭譎紫綠毒煞魔霧與九幽陰寒暗影，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_40",
+      "name": "五階金翅大鵬翎羽",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "metal",
+      "age_or_grade": "五階妖材",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "青雲御風踏劍履",
+        "飛劍羽翼飾品"
+      ],
+      "acquisition_sources": [
+        "風暴峭壁"
+      ],
+      "sell_price_spirit_stones": 2600,
+      "description": "金光燦燦的銳利神羽，自帶疾風與空間切割法則。",
+      "lore_note": "大幅提升履靴移速與法寶飛行速度的神材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of majestic gleaming golden roc feather radiating sharp wind-cutting blades, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【五階金翅大鵬翎羽】，金光燦燦自帶空間切割疾風的五階金翅大鵬翎羽；散發耀眼白金庚金銳芒與冷冽銀輝反光，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_41",
+      "name": "朱雀妖靈心炎核",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "fire",
+      "age_or_grade": "五階妖丹",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "生吞爆體",
+      "crafting_uses": [
+        "朱雀踏炎翔空靴",
+        "九轉凝元結金丹"
+      ],
+      "acquisition_sources": [
+        "熔岩地宮"
+      ],
+      "sell_price_spirit_stones": 3100,
+      "description": "蘊含朱雀一絲稀薄真靈血脈的赤紅火核。",
+      "lore_note": "極高純度火系本源材料。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of blazing vermilion bird heart-flame orb housing a tiny dancing phoenix crest, blazing crimson-orange flames, rising golden embers, intense heat distortion, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【朱雀妖靈心炎核】，蘊含朱雀真靈火血脈的朱雀妖靈心炎核；散發熾熱赤紅烈焰與升騰金紅餘燼火星，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_42",
+      "name": "六階青龍逆鱗",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "lightning",
+      "age_or_grade": "六階妖材",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "荒古聖體妖鎧",
+        "太虛無相武仙戰袍"
+      ],
+      "acquisition_sources": [
+        "化龍秘境"
+      ],
+      "sell_price_spirit_stones": 6800,
+      "description": "太古妖龍頸下唯一一塊蘊含龍魂威壓的逆鱗。",
+      "lore_note": "鑲於護心鏡或戰甲可令萬獸俯首。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of massive iridescent azure-gold dragon reverse scale humming with ancient dragon roar, crackling violet-gold heavenly lightning arcs, electric plasma glow, high-contrast sparks, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【六階青龍逆鱗】，蘊含太古龍魂威壓的六階青龍逆鱗；散發炸裂紫金天雷電弧與高對比電光火花，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_43",
+      "name": "金丹妖皇妖元晶",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "physical",
+      "age_or_grade": "六階妖皇",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "吸收直接增加 120,000 修為",
+      "crafting_uses": [
+        "太古妖血返祖丹",
+        "混元九轉金丹"
+      ],
+      "acquisition_sources": [
+        "妖皇殿BOSS掉落"
+      ],
+      "sell_price_spirit_stones": 7500,
+      "description": "相當於人族金丹期圓滿大能的全部精華妖丹。",
+      "lore_note": "修煉、煉丹、充能護山大陣皆是無上至寶。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of colossal radiant golden-crimson monster emperor core orb radiating supreme pressure, sharp steel sparks, windswept ink-wash motion trails, warm amber highlights, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【金丹妖皇妖元晶】，相當於金丹圓滿大能精華的金丹妖皇妖元晶；散發銳利金鐵火星與水墨疾風氣勁光影，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_44",
+      "name": "七彩噬靈蠱王蛻",
+      "category": "beast_core",
+      "category_zh": "妖獸內丹遺珍",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "poison_yin",
+      "age_or_grade": "五階蠱王",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "萬毒碧蛇指環",
+        "百草毒聖衣"
+      ],
+      "acquisition_sources": [
+        "南疆禁地"
+      ],
+      "sell_price_spirit_stones": 2850,
+      "description": "蠱中之王蛻變七次留下的七彩空殼，百毒彙聚。",
+      "lore_note": "煉製極品蠱道法器與劇毒丹藥的秘材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of iridescent seven-colored shed carapace of a venomous gu-insect king, sinister emerald-violet toxic fumes, dark abyssal shadows, eerie underworld mist, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【七彩噬靈蠱王蛻】，七彩斑斕百毒彙聚的七彩噬靈蠱王蛻；散發詭譎紫綠毒煞魔霧與九幽陰寒暗影，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_45",
+      "name": "地肺地火火種",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 4,
+      "rarity": "玄品",
+      "element": "fire",
+      "age_or_grade": "初級靈火",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "需丹鼎收服",
+      "crafting_uses": [
+        "紫陽九龍神農鼎",
+        "離火法寶"
+      ],
+      "acquisition_sources": [
+        "火山地肺脈"
+      ],
+      "sell_price_spirit_stones": 880,
+      "description": "地底岩漿孕育的穩定火種，煉丹成丹率大增。",
+      "lore_note": "煉丹師夢寐以求的基礎異火。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of contained cluster of orange-red subterranean volcano fire floating over stone, blazing crimson-orange flames, rising golden embers, intense heat distortion, mystic cerulean glow, intricate filigree craftsmanship, ambient magic aura, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【地肺地火火種】，地底岩漿孕育的穩定地肺地火火種；散發熾熱赤紅烈焰與升騰金紅餘燼火星，玄品藍輝與精細雕琢法寶工藝，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_46",
+      "name": "玄陰真水靈液",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 5,
+      "rarity": "地品",
+      "element": "ice",
+      "age_or_grade": "天地靈水",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "極寒傷脈",
+      "crafting_uses": [
+        "玄陰離火雙儀扇",
+        "玄霜冰蓮玉釵"
+      ],
+      "acquisition_sources": [
+        "極寒九幽潭"
+      ],
+      "sell_price_spirit_stones": 2100,
+      "description": "一滴重若千鈞、能凍裂築基法寶的極陰神水。",
+      "lore_note": "煉製高階冰系法寶與調和至陽丹火的聖水。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of crystal vial holding heavy pitch-blue extreme yin water freezing air around it, crystalline pale-blue frost shards, freezing mist vapor, sharp ice prism reflections, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【玄陰真水靈液】，玉瓶封存的一滴玄陰真水靈液，極寒凝霜；散發晶瑩湛藍玄冰稜晶與凜冽寒霜白霧，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_47",
+      "name": "紫霄神雷精魄",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "lightning",
+      "age_or_grade": "天劫雷精",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可直吞",
+      "crafting_uses": [
+        "九霄雷靈淬體丹",
+        "青竹雷劍進階"
+      ],
+      "acquisition_sources": [
+        "雷暴絕地"
+      ],
+      "sell_price_spirit_stones": 3200,
+      "description": "被特殊玉瓶封印的純粹紫色雷電精華。",
+      "lore_note": "注入飛劍或符盤可賦予毀滅級天雷屬性。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of sealed jade ampoule crackling furiously with pure violet divine tribulation lightning, crackling violet-gold heavenly lightning arcs, electric plasma glow, high-contrast sparks, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【紫霄神雷精魄】，特級玉瓶封印的純粹紫霄神雷精魄；散發炸裂紫金天雷電弧與高對比電光火花，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_48",
+      "name": "骨靈冷火火種",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "fire",
+      "age_or_grade": "異火榜前十",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "需控火訣融合",
+      "crafting_uses": [
+        "神農骨火丹藥杖",
+        "九轉金丹"
+      ],
+      "acquisition_sources": [
+        "極寒極陰交匯之墓"
+      ],
+      "sell_price_spirit_stones": 4500,
+      "description": "森白透明、極寒與極熱共存的傳奇異火！",
+      "lore_note": "藥老同款絕世異火，丹藥品質直接躍升一階。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of eerie translucent bone-white flame cluster radiating simultaneously chill mist and heat, blazing crimson-orange flames, rising golden embers, intense heat distortion, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【骨靈冷火火種】，極寒與極熱共存的森白骨靈冷火奇異火種；散發熾熱赤紅烈焰與升騰金紅餘燼火星，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_49",
+      "name": "青蓮地心火種",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "fire",
+      "age_or_grade": "天地靈火",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "金丹方能煉化",
+      "crafting_uses": [
+        "焚天青蓮帝火法寶",
+        "鳳血涅槃大還丹"
+      ],
+      "acquisition_sources": [
+        "萬丈地心熔岩"
+      ],
+      "sell_price_spirit_stones": 6800,
+      "description": "大漠岩漿深處凝成青蓮形狀的狂暴異火。",
+      "lore_note": "威能可焚滅同階護盾，煉丹煉器雙神火。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of blooming emerald-green lotus-shaped magma core fire radiating terrifying heat, blazing crimson-orange flames, rising golden embers, intense heat distortion, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【青蓮地心火種】，於岩漿深處凝成青蓮形狀的青蓮地心火種；散發熾熱赤紅烈焰與升騰金紅餘燼火星，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_50",
+      "name": "萬年鐘乳靈乳液",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "water",
+      "age_or_grade": "萬年地乳",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "回復 100% 靈力並永久靈力 +40",
+      "crafting_uses": [
+        "萬年靈乳回靈丹",
+        "聚靈寶瓶"
+      ],
+      "acquisition_sources": [
+        "地下溶洞秘境"
+      ],
+      "sell_price_spirit_stones": 1600,
+      "description": "天地靈氣歷萬年滴落彙聚的乳白玉液。",
+      "lore_note": "純淨零雜質的天地補靈聖水。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of jade basin filled with pure glowing milky-white ten-thousand-year stalactite essence, translucent sapphire water ripples, flowing mist droplets, serene aqua luminescence, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【萬年鐘乳靈乳液】，天地靈氣滴落彙聚的乳白萬年鐘乳靈乳液；散發湛藍靈泉水波與流淌水滴光澤，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_51",
+      "name": "天一神水精華",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "water",
+      "age_or_grade": "先天神水",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "洗髓淨毒用",
+      "crafting_uses": [
+        "太初靈泉萬壽丹",
+        "陰陽混元太極圖卷"
+      ],
+      "acquisition_sources": [
+        "太古水府"
+      ],
+      "sell_price_spirit_stones": 5800,
+      "description": "壬癸水氣之精，一滴可化一方靈湖。",
+      "lore_note": "清洗丹毒與重塑水木道體的絕世靈液。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of deep sapphire glowing primordial water drop capable of forming an entire lake, translucent sapphire water ripples, flowing mist droplets, serene aqua luminescence, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【天一神水精華】，一滴可化一方靈湖的先天壬癸天一神水精華；散發湛藍靈泉水波與流淌水滴光澤，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_52",
+      "name": "太陽真火本源晶",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "fire",
+      "age_or_grade": "至陽神火",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "觸之自焚",
+      "crafting_uses": [
+        "混元九轉金丹",
+        "陽炎仙寶"
+      ],
+      "acquisition_sources": [
+        "九天陽極之地"
+      ],
+      "sell_price_spirit_stones": 7900,
+      "description": "金色耀眼的太陽極陽真火結晶，克盡一切幽冥陰邪。",
+      "lore_note": "佛門業火與金丹大道的最高火源。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of blinding golden sun-core fire crystal burning fiercely against cosmic darkness, blazing crimson-orange flames, rising golden embers, intense heat distortion, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【太陽真火本源晶】，克盡一切陰邪的金色太陽真火本源晶；散發熾熱赤紅烈焰與升騰金紅餘燼火星，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_53",
+      "name": "九幽冥河鬼水",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 5,
+      "rarity": "地品",
+      "element": "poison_yin",
+      "age_or_grade": "魔道神水",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "蝕骨化魂",
+      "crafting_uses": [
+        "幽冥血蠶蝕骨魔衣",
+        "萬魂血神幡"
+      ],
+      "acquisition_sources": [
+        "鬼哭淵底"
+      ],
+      "sell_price_spirit_stones": 2400,
+      "description": "沉重無浮力、專蝕法寶靈光的漆黑冥水。",
+      "lore_note": "魔宗鍛造頂尖魔器的秘傳毒水。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of heavy pitch-black abyssal river water shimmering with corrosive dark-purple ripples, sinister emerald-violet toxic fumes, dark abyssal shadows, eerie underworld mist, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【九幽冥河鬼水】，沉重無浮力專蝕法寶的九幽冥河鬼水；散發詭譎紫綠毒煞魔霧與九幽陰寒暗影，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_54",
+      "name": "混沌太極靈氣團",
+      "category": "essence",
+      "category_zh": "天地異火靈水雷精",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "holy_zen",
+      "age_or_grade": "鴻蒙紫氣級",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "輔助突破化神",
+      "crafting_uses": [
+        "孕嬰天劫化神丹",
+        "太初混元道果護心鏡"
+      ],
+      "acquisition_sources": [
+        "混沌裂縫機緣"
+      ],
+      "sell_price_spirit_stones": 11000,
+      "description": "黑白交融的先天一氣，可演萬物萬法。",
+      "lore_note": "可遇不可求的傳說級奇遇造化靈物。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of swirling black-and-white primordial Hongmeng chaos qi orb hovering serenely, radiant sacred golden light, warm heavenly halo, floating lotus and auspicious aura, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【混沌太極靈氣團】，黑白交融演變萬法的混沌太極先天靈氣團；散發莊嚴聖潔佛道金光與祥和蓮華光輪，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_55",
+      "name": "青蓮劍意殘碑拓片",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "metal",
+      "age_or_grade": "千年劍意",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "觀摩提升劍系熟練度",
+      "crafting_uses": [
+        "青蓮萬劍歸宗匣",
+        "青蓮劍意護心鏡"
+      ],
+      "acquisition_sources": [
+        "古劍塚禁地"
+      ],
+      "sell_price_spirit_stones": 1850,
+      "description": "殘留絕代劍仙一絲鋒銳劍意的水墨拓片。",
+      "lore_note": "煉製劍仙級法寶時投入，可使劍胚通靈。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of weathered stone rubbing scroll retaining razor-sharp cyan sword-intent slashes, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【青蓮劍意殘碑拓片】，殘留絕代劍仙劍痕的青蓮劍意殘碑拓片；散發耀眼白金庚金銳芒與冷冽銀輝反光，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_56",
+      "name": "佛祖坐化舍利碎片",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "holy_zen",
+      "age_or_grade": "佛宗聖物",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "隨身攜帶抵禦心魔",
+      "crafting_uses": [
+        "大雷音古佛舍利吊墜",
+        "九霄錦襴伏魔袈裟"
+      ],
+      "acquisition_sources": [
+        "古雷音寺遺跡"
+      ],
+      "sell_price_spirit_stones": 3600,
+      "description": "散發溫暖慈悲金光的聖潔結晶。",
+      "lore_note": "大雷音佛宗至寶核心碎片。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of radiant golden-white Buddha relic crystal shard emanating serene mercy warmth, radiant sacred golden light, warm heavenly halo, floating lotus and auspicious aura, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【佛祖坐化舍利碎片】，散發溫暖慈悲金光的佛祖坐化舍利碎片；散發莊嚴聖潔佛道金光與祥和蓮華光輪，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_57",
+      "name": "儒聖手書殘頁金字",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "holy_zen",
+      "age_or_grade": "聖賢墨寶",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "悟性暫時上升",
+      "crafting_uses": [
+        "春秋天道聖賢筆",
+        "白鹿青衿浩然儒衫"
+      ],
+      "acquisition_sources": [
+        "古書院藏書閣密室"
+      ],
+      "sell_price_spirit_stones": 3500,
+      "description": "字跡猶如活龍飛舞、每一個字都鎮壓鬼魅。",
+      "lore_note": "縫入儒袍或筆桿可附帶言出法隨之力。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of aged golden parchment page inscribed with living golden Confucian sage calligraphy, radiant sacred golden light, warm heavenly halo, floating lotus and auspicious aura, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【儒聖手書殘頁金字】，字跡猶如活龍飛舞的儒聖手書殘頁金字；散發莊嚴聖潔佛道金光與祥和蓮華光輪，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_58",
+      "name": "先天庚金靈根種",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "metal",
+      "age_or_grade": "先天靈種",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "永久提升金屬性傷害 +8%",
+      "crafting_uses": [
+        "五行混沌歸一丹",
+        "庚金本命寶"
+      ],
+      "acquisition_sources": [
+        "上古仙宗藥園"
+      ],
+      "sell_price_spirit_stones": 6500,
+      "description": "稀世罕見的先天屬性靈種，可補全後天靈根缺陷。",
+      "lore_note": "修士逆天改命的極品天材地寶。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of gleaming platinum metallic spirit-root seed radiating sharp innate metal essence, gleaming platinum-gold metallic energy, razor light rays, crisp silver reflections, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【先天庚金靈根種】，稀世先天庚金靈根種，散發純粹先天銳金氣；散發耀眼白金庚金銳芒與冷冽銀輝反光，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_59",
+      "name": "先天乙木靈根種",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "wood",
+      "age_or_grade": "先天靈種",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "永久提升木屬性傷害 +8% 與回血 +15%",
+      "crafting_uses": [
+        "五行混沌歸一丹",
+        "乙木長春仙袍"
+      ],
+      "acquisition_sources": [
+        "古木神樹樹心"
+      ],
+      "sell_price_spirit_stones": 6500,
+      "description": "生機無窮的碧綠種子，貼身攜帶即可百病不侵。",
+      "lore_note": "生命大道之極致靈種。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of vivid emerald spirit-root seed pulsing with boundless primeval forest life, lush emerald vitality glow, floating jade leaves, gentle restorative spirit mist, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【先天乙木靈根種】，生機無窮的碧綠先天乙木靈根種；散發翠綠乙木生機靈輝與飄飛靈葉微光，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_60",
+      "name": "八荒妖皇圖騰殘骨",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 5,
+      "rarity": "天品",
+      "element": "physical",
+      "age_or_grade": "太古聖骨",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "四聖萬妖血脈圖騰墜",
+        "荒古聖鎧"
+      ],
+      "acquisition_sources": [
+        "太古妖塚"
+      ],
+      "sell_price_spirit_stones": 3400,
+      "description": "刻有天然大道獸紋的金色聖骨，重如山嶽。",
+      "lore_note": "體修突破肉身極境的核心圖騰材。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of massive golden ancient beast bone fragment etched naturally with four-saint totems, sharp steel sparks, windswept ink-wash motion trails, warm amber highlights, celestial golden radiance, exquisite mythic artifact details, halo luminescence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【八荒妖皇圖騰殘骨】，天然刻有大道獸紋的八荒妖皇圖騰殘骨；散發銳利金鐵火星與水墨疾風氣勁光影，天品璀璨神金光暈與絕倫器物細節，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_61",
+      "name": "天機八卦奇門殘玉",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 4,
+      "rarity": "地品",
+      "element": "earth",
+      "age_or_grade": "上古陣器",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "輔助推演陣法",
+      "crafting_uses": [
+        "八陣靈樞羅盤",
+        "玄清太極聚靈陣符牌"
+      ],
+      "acquisition_sources": [
+        "奇門遺跡"
+      ],
+      "sell_price_spirit_stones": 1700,
+      "description": "邊角缺損卻依然能感應地脈靈氣的神秘玉盤。",
+      "lore_note": "陣道大宗師設陣必用核心元件。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of chipped ancient jade octagon array plate glowing faintly with earth-vein lines, heavy amber-ochre stone glow, floating mineral dust, solid geometric earth runes, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【天機八卦奇門殘玉】，感應地脈靈氣的天機八卦奇門殘玉；散發沉穩玄黃戊土石輝與大地符紋微粒，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_62",
+      "name": "武道真意石碑晶屑",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 5,
+      "rarity": "地品",
+      "element": "physical",
+      "age_or_grade": "武神遺刻",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "武轉仙進階效果提升",
+      "crafting_uses": [
+        "太白破虛仙武雙刃",
+        "破虛武仙氣海靈鏡"
+      ],
+      "acquisition_sources": [
+        "華山武道絕壁"
+      ],
+      "sell_price_spirit_stones": 2900,
+      "description": "昔年武道極境強者破碎虛空留下的真意結晶。",
+      "lore_note": "打造「以武入道」破虛神兵與仙衣的靈魂核心！",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of shimmering obsidian-gold crystal shards split from an ancient martial god stele, sharp steel sparks, windswept ink-wash motion trails, warm amber highlights, majestic violet spiritual luster, ornate sacred engravings, glowing essence, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【武道真意石碑晶屑】，昔年武神破碎虛空留下的武道真意石碑晶屑；散發銳利金鐵火星與水墨疾風氣勁光影，華貴地品紫輝與莊嚴神聖銘文光彩，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_63",
+      "name": "九霄東皇古鐘碎片",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "earth",
+      "age_or_grade": "混沌靈寶殘片",
+      "direct_consume_allowed": false,
+      "direct_consume_effect": "不可食用",
+      "crafting_uses": [
+        "東皇太一古鐘影",
+        "九天仙甲"
+      ],
+      "acquisition_sources": [
+        "上古仙戰廢墟"
+      ],
+      "sell_price_spirit_stones": 8500,
+      "description": "巴掌大小卻紋路古奧的青銅鐘片，敲響可震散神通。",
+      "lore_note": "煉製防禦仙寶之最高級殘片。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of palm-sized bronze ancient bell fragment embossed with archaic cosmic runes, heavy amber-ochre stone glow, floating mineral dust, solid geometric earth runes, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【九霄東皇古鐘碎片】，巴掌大紋路古奧的九霄東皇古鐘碎片；散發沉穩玄黃戊土石輝與大地符紋微粒，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    },
+    {
+      "item_id": "tr_64",
+      "name": "世界樹初生露滴",
+      "category": "relic_nectar",
+      "category_zh": "奇遇秘寶靈根靈液",
+      "realm_tier": 6,
+      "rarity": "仙傳",
+      "element": "holy_zen",
+      "age_or_grade": "仙界靈液",
+      "direct_consume_allowed": true,
+      "direct_consume_effect": "瞬間洗清全負面狀態＋丹毒歸零＋修為大增",
+      "crafting_uses": [
+        "太乙紫極長生丹",
+        "九轉還魂神丹"
+      ],
+      "acquisition_sources": [
+        "大秘境終極寶箱"
+      ],
+      "sell_price_spirit_stones": 12000,
+      "description": "凝結著一方天地生之法則的璀璨七彩露水。",
+      "lore_note": "全資料包中最珍貴的天材地寶之一。",
+      "visual_prompt_en": "Square RPG rare material icon, centered specimen of luminous seven-colored morning dewdrop condensed from the mythical World Tree, radiant sacred golden light, warm heavenly halo, floating lotus and auspicious aura, transcendent iridescent immortal aura, cosmic stardust, supreme mythic brilliance, Chinese xianxia dark-fantasy ARPG game asset, painterly digital illustration with subtle ink-wash accents, dramatic rim lighting, crisp centered silhouette on dark obsidian vignette background, ultra-detailed, 8k",
+      "visual_prompt_zh": "方形天材地寶圖示【世界樹初生露滴】，凝結生命法則的璀璨七彩世界樹初生露滴；散發莊嚴聖潔佛道金光與祥和蓮華光輪，仙傳級七彩星輝靈光與無上造化神韻，中式仙俠暗黑奇幻 ARPG 遊戲美術資產，厚塗數位插畫融水墨神韻，深色玄石暈影背景突出主體輪廓，高細節高畫質",
+      "negative_prompt": "text, watermark, signature, logo, UI frame, border text, letters, numbers, blurry, lowres, messy anatomy, extra fingers, cropped edge, oversaturated neon clutter, photograph"
+    }
+  ]
+}

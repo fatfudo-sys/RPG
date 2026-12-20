@@ -1,0 +1,560 @@
+{
+  "rarity_tiers": [
+    {
+      "rarity_id": "common",
+      "name": "凡品",
+      "stat_mult": 1.0,
+      "affix_slots": 1,
+      "max_upgrade": 6,
+      "color_hex": "#B0B7C3"
+    },
+    {
+      "rarity_id": "spirit",
+      "name": "靈品",
+      "stat_mult": 1.25,
+      "affix_slots": 2,
+      "max_upgrade": 9,
+      "color_hex": "#34D399"
+    },
+    {
+      "rarity_id": "xuan",
+      "name": "玄品",
+      "stat_mult": 1.55,
+      "affix_slots": 3,
+      "max_upgrade": 12,
+      "color_hex": "#38BDF8"
+    },
+    {
+      "rarity_id": "earth",
+      "name": "地品",
+      "stat_mult": 1.95,
+      "affix_slots": 4,
+      "max_upgrade": 13,
+      "color_hex": "#A78BFA"
+    },
+    {
+      "rarity_id": "heaven",
+      "name": "天品",
+      "stat_mult": 2.45,
+      "affix_slots": 5,
+      "max_upgrade": 15,
+      "color_hex": "#FBBF24"
+    },
+    {
+      "rarity_id": "immortal",
+      "name": "仙傳",
+      "stat_mult": 3.1,
+      "affix_slots": 6,
+      "max_upgrade": 15,
+      "color_hex": "#FB7185"
+    }
+  ],
+  "upgrade_curve": [
+    {
+      "upgrade_level": 0,
+      "stat_multiplier": 1.0,
+      "success_rate_pct": 100,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 25,
+      "material_tier": "精鐵淬火石",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 1,
+      "stat_multiplier": 1.08,
+      "success_rate_pct": 100,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 34,
+      "material_tier": "精鐵淬火石",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 2,
+      "stat_multiplier": 1.16,
+      "success_rate_pct": 100,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 47,
+      "material_tier": "精鐵淬火石",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 3,
+      "stat_multiplier": 1.24,
+      "success_rate_pct": 100,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 65,
+      "material_tier": "精鐵淬火石",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 4,
+      "stat_multiplier": 1.32,
+      "success_rate_pct": 93,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 90,
+      "material_tier": "精鐵淬火石",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 5,
+      "stat_multiplier": 1.4,
+      "success_rate_pct": 86,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 125,
+      "material_tier": "精鐵淬火石",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 6,
+      "stat_multiplier": 1.48,
+      "success_rate_pct": 79,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 172,
+      "material_tier": "靈元淬煉砂",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 7,
+      "stat_multiplier": 1.56,
+      "success_rate_pct": 72,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 238,
+      "material_tier": "靈元淬煉砂",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 8,
+      "stat_multiplier": 1.64,
+      "success_rate_pct": 65,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 328,
+      "material_tier": "靈元淬煉砂",
+      "protection_charm_recommended": false
+    },
+    {
+      "upgrade_level": 9,
+      "stat_multiplier": 1.72,
+      "success_rate_pct": 58,
+      "downgrade_on_fail": false,
+      "spirit_stone_cost": 453,
+      "material_tier": "靈元淬煉砂",
+      "protection_charm_recommended": true
+    },
+    {
+      "upgrade_level": 10,
+      "stat_multiplier": 1.84,
+      "success_rate_pct": 51,
+      "downgrade_on_fail": true,
+      "spirit_stone_cost": 626,
+      "material_tier": "靈元淬煉砂",
+      "protection_charm_recommended": true
+    },
+    {
+      "upgrade_level": 11,
+      "stat_multiplier": 1.986,
+      "success_rate_pct": 44,
+      "downgrade_on_fail": true,
+      "spirit_stone_cost": 864,
+      "material_tier": "天劫補天石",
+      "protection_charm_recommended": true
+    },
+    {
+      "upgrade_level": 12,
+      "stat_multiplier": 2.146,
+      "success_rate_pct": 37,
+      "downgrade_on_fail": true,
+      "spirit_stone_cost": 1192,
+      "material_tier": "天劫補天石",
+      "protection_charm_recommended": true
+    },
+    {
+      "upgrade_level": 13,
+      "stat_multiplier": 2.319,
+      "success_rate_pct": 30,
+      "downgrade_on_fail": true,
+      "spirit_stone_cost": 1645,
+      "material_tier": "天劫補天石",
+      "protection_charm_recommended": true
+    },
+    {
+      "upgrade_level": 14,
+      "stat_multiplier": 2.501,
+      "success_rate_pct": 23,
+      "downgrade_on_fail": true,
+      "spirit_stone_cost": 2271,
+      "material_tier": "天劫補天石",
+      "protection_charm_recommended": true
+    },
+    {
+      "upgrade_level": 15,
+      "stat_multiplier": 2.691,
+      "success_rate_pct": 16,
+      "downgrade_on_fail": true,
+      "spirit_stone_cost": 3134,
+      "material_tier": "天劫補天石",
+      "protection_charm_recommended": true
+    }
+  ],
+  "affixes": [
+    {
+      "affix_id": "af_pre_01",
+      "kind": "prefix",
+      "name": "剛猛的",
+      "stat": "phys_atk",
+      "min_val": 12,
+      "max_val": 180,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_pre_02",
+      "kind": "prefix",
+      "name": "通靈的",
+      "stat": "spell_atk",
+      "min_val": 14,
+      "max_val": 200,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_pre_03",
+      "kind": "prefix",
+      "name": "長生的",
+      "stat": "hp",
+      "min_val": 80,
+      "max_val": 1800,
+      "unit": "HP"
+    },
+    {
+      "affix_id": "af_pre_04",
+      "kind": "prefix",
+      "name": "聚氣的",
+      "stat": "resource",
+      "min_val": 40,
+      "max_val": 900,
+      "unit": "MP"
+    },
+    {
+      "affix_id": "af_pre_05",
+      "kind": "prefix",
+      "name": "堅韌的",
+      "stat": "phys_def",
+      "min_val": 8,
+      "max_val": 140,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_pre_06",
+      "kind": "prefix",
+      "name": "避法的",
+      "stat": "spell_def",
+      "min_val": 8,
+      "max_val": 140,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_pre_07",
+      "kind": "prefix",
+      "name": "庚金鋒銳",
+      "stat": "metal_dmg_pct",
+      "min_val": 4,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_08",
+      "kind": "prefix",
+      "name": "乙木長春",
+      "stat": "wood_dmg_pct",
+      "min_val": 4,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_09",
+      "kind": "prefix",
+      "name": "離火焚脈",
+      "stat": "fire_dmg_pct",
+      "min_val": 4,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_10",
+      "kind": "prefix",
+      "name": "玄冰凝霜",
+      "stat": "ice_dmg_pct",
+      "min_val": 4,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_11",
+      "kind": "prefix",
+      "name": "九霄引雷",
+      "stat": "lightning_dmg_pct",
+      "min_val": 4,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_12",
+      "kind": "prefix",
+      "name": "幽冥蝕骨",
+      "stat": "poison_yin_dmg_pct",
+      "min_val": 4,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_13",
+      "kind": "prefix",
+      "name": "浩然金光",
+      "stat": "holy_zen_dmg_pct",
+      "min_val": 4,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_14",
+      "kind": "prefix",
+      "name": "戊土厚重",
+      "stat": "shield_power_pct",
+      "min_val": 6,
+      "max_val": 28,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_15",
+      "kind": "prefix",
+      "name": "破甲穿雲",
+      "stat": "armor_pen_pct",
+      "min_val": 3,
+      "max_val": 18,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_16",
+      "kind": "prefix",
+      "name": "噬血魔紋",
+      "stat": "lifesteal_pct",
+      "min_val": 2,
+      "max_val": 10,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_17",
+      "kind": "prefix",
+      "name": "馭風疾馳",
+      "stat": "move_speed_pct",
+      "min_val": 4,
+      "max_val": 18,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_18",
+      "kind": "prefix",
+      "name": "電掣連擊",
+      "stat": "atk_speed_pct",
+      "min_val": 5,
+      "max_val": 22,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_19",
+      "kind": "prefix",
+      "name": "天機衍算",
+      "stat": "cdr_pct",
+      "min_val": 3,
+      "max_val": 14,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_pre_20",
+      "kind": "prefix",
+      "name": "太虛納物",
+      "stat": "inventory_slots_bonus",
+      "min_val": 4,
+      "max_val": 16,
+      "unit": "格"
+    },
+    {
+      "affix_id": "af_suf_01",
+      "kind": "suffix",
+      "name": "之體魄",
+      "stat": "vitality",
+      "min_val": 2,
+      "max_val": 24,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_suf_02",
+      "kind": "suffix",
+      "name": "之蠻力",
+      "stat": "strength",
+      "min_val": 2,
+      "max_val": 24,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_suf_03",
+      "kind": "suffix",
+      "name": "之靈脈",
+      "stat": "spirit",
+      "min_val": 2,
+      "max_val": 24,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_suf_04",
+      "kind": "suffix",
+      "name": "之身法",
+      "stat": "agility",
+      "min_val": 2,
+      "max_val": 24,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_suf_05",
+      "kind": "suffix",
+      "name": "之神識",
+      "stat": "perception",
+      "min_val": 2,
+      "max_val": 24,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_suf_06",
+      "kind": "suffix",
+      "name": "之悟道",
+      "stat": "comprehension",
+      "min_val": 2,
+      "max_val": 24,
+      "unit": "點"
+    },
+    {
+      "affix_id": "af_suf_07",
+      "kind": "suffix",
+      "name": "之會心",
+      "stat": "crit_rate_pct",
+      "min_val": 2,
+      "max_val": 14,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_08",
+      "kind": "suffix",
+      "name": "之誅殺",
+      "stat": "crit_damage_pct",
+      "min_val": 8,
+      "max_val": 45,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_09",
+      "kind": "suffix",
+      "name": "之閃影",
+      "stat": "dodge_rate_pct",
+      "min_val": 2,
+      "max_val": 12,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_10",
+      "kind": "suffix",
+      "name": "之定心",
+      "stat": "status_resistance_pct",
+      "min_val": 5,
+      "max_val": 25,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_11",
+      "kind": "suffix",
+      "name": "之生息",
+      "stat": "hp_regen_per_sec",
+      "min_val": 2,
+      "max_val": 35,
+      "unit": "HP/s"
+    },
+    {
+      "affix_id": "af_suf_12",
+      "kind": "suffix",
+      "name": "之靈泉",
+      "stat": "resource_regen_per_sec",
+      "min_val": 2,
+      "max_val": 28,
+      "unit": "MP/s"
+    },
+    {
+      "affix_id": "af_suf_13",
+      "kind": "suffix",
+      "name": "之遙射",
+      "stat": "ranged_range_bonus_pct",
+      "min_val": 4,
+      "max_val": 18,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_14",
+      "kind": "suffix",
+      "name": "之迅詠",
+      "stat": "cast_speed_pct",
+      "min_val": 4,
+      "max_val": 22,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_15",
+      "kind": "suffix",
+      "name": "之延續",
+      "stat": "buff_duration_bonus_pct",
+      "min_val": 5,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_16",
+      "kind": "suffix",
+      "name": "之鎮定",
+      "stat": "tenacity_pct",
+      "min_val": 5,
+      "max_val": 24,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_17",
+      "kind": "suffix",
+      "name": "之減耗",
+      "stat": "resource_cost_reduction_pct",
+      "min_val": 3,
+      "max_val": 15,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_18",
+      "kind": "suffix",
+      "name": "之修為",
+      "stat": "exp_gain_bonus_pct",
+      "min_val": 5,
+      "max_val": 25,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_19",
+      "kind": "suffix",
+      "name": "之尋寶",
+      "stat": "drop_luck_pct",
+      "min_val": 5,
+      "max_val": 30,
+      "unit": "%"
+    },
+    {
+      "affix_id": "af_suf_20",
+      "kind": "suffix",
+      "name": "之共鳴",
+      "stat": "synergy_resonance_pct",
+      "min_val": 4,
+      "max_val": 20,
+      "unit": "%"
+    }
+  ]
+}
