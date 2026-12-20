@@ -19422,7 +19422,7 @@ return { ok: true, reason: '' };
 }
 function learn(id) {
 const c = canLearn(id); if (!c.ok) return false;
-PL.skillPts -= T.learnCost; PL.learned[id] = 1; markDirty(true); XX.emit('skillLearned', id, 1); saveNow(); return true;
+PL.skillPts -= T.learnCost; PL.learned[id] = 1; recalc(); XX.emit('skillLearned', id, 1); saveNow(); return true;
 }
 function canRankUp(id) {
 const r = rankOf(id), sk = DB.skill(id);
@@ -21810,7 +21810,10 @@ const PB = () => XX.body || null;
 const TYN = { sword: '劍', sabre: '刀', fist: '拳', spear: '槍' };
 function weaponType() {
 const t = TL(), st = t && t.state, b = st && st.gear && st.gear.blade, id = b && b.id;
-return !id ? 'fist' : id === 'eq_wp_01' ? 'sabre' : 'sword';
+if (!id || id === 'eq_wp_10') return 'fist';
+if (id === 'eq_wp_01') return 'sabre';
+if (id === 'eq_wp_12') return 'spear';
+return 'sword';
 }
 const PROF_T = [[1000, '化境', 14, 8, 4], [500, '精通', 10, 6, 2], [200, '熟練', 6, 4, 0], [50, '入門', 3, 0, 0], [0, '生疏', 0, 0, 0]];
 function profTier(v) { for (let i = 0; i < PROF_T.length; i++) if (v >= PROF_T[i][0]) return PROF_T[i]; return PROF_T[PROF_T.length - 1]; }
@@ -22477,6 +22480,260 @@ XX.onReady(() => { try { if (!R.ready) load(); else { sync(); try { C.recalc(); 
 
 })()}catch(e){console.error('[XX load] 62-realm.js',e);(window.XX_loadErrors=window.XX_loadErrors||[]).push({file:'62-realm.js',error:String(e&&e.stack||e)});if(typeof reportError==='function')reportError('[XX load] 62-realm.js: '+(e&&e.stack||e))}
 //# sourceURL=xx/62-realm.js
+</script>
+<script data-xx="63-skill-mastery.js">try{if(!window.XX||window.XX.game!==false)(function(){'use strict';(() => {
+'use strict';
+const XX = window.XX;
+if (!XX || !XX.game) return;
+const DB = XX.DB, C = XX.combat, PL = XX.player;
+if (!DB || !C || !PL) return;
+const RAR_WPN = [[3, 1], [4, 1], [5, 1], [5, 1.5], [6, 1.5], [7, 1.5]];
+const RAR_ELEM = [[2, 0.75], [2.5, 0.75],[3, 1], [3.5, 1], [4, 1.25], [5, 1.5]];
+const RAR_CORE = [[1.5, 0.5],[2, 0.5], [2.5, 0.75],[3, 0.75],[3.5, 1], [4, 1.25]];
+const RAR_HIGH = [[0.5, 0.25],[0.75,0.25],[1, 0.25],[1, 0.4], [1.25,0.5],[1.5, 0.5]];
+const RAR_SUB = [[0.5, 0.2],[0.75,0.2],[1, 0.25], [1, 0.3], [1.25,0.4],[1.5, 0.5]];
+const RAR_SUB_HI = [[0.3, 0.1],[0.4, 0.1],[0.5, 0.15],[0.6, 0.2],[0.8, 0.2],[1, 0.25]];
+const RAR_CDMG = [[1.5, 0.5],[2, 0.6], [2.5, 0.8],[3, 1], [4, 1.2], [5, 1.5]];
+const CAPS = {
+wpnAtk_sword: 60, wpnAtk_sabre: 60, wpnAtk_spear: 60, wpnAtk_fist: 60,
+wpnSatk_sword: 60,
+physAtk: 60, spellAtk: 60, hp: 60, mp: 60, def: 60, pdef: 60, mdef: 60,
+dmgRanged: 50, dmgMelee: 50, dmgSpell: 50, dmgSword: 50,
+crit: 15, cdr: 15, move: 15, dr: 15, dodge: 15,
+lifesteal: 8,
+critDmg: 40, pen: 40, atkSpd: 40, cast: 40, hpRegen: 40, mpRegen: 40,
+buffDur: 40, statusRes: 40, statusChance: 40, exp: 40
+};
+const capOf = key => CAPS[key] != null ? CAPS[key] : (key.startsWith('dmg_') ? 50 : 40);
+function softCap(key, raw) {
+const T = capOf(key);
+if (raw <= T) return raw;
+return Math.min(T * 1.5, T + (raw - T) * 0.5);
+}
+const WPN_NAME = { sword: '劍', sabre: '刀', spear: '長兵', fist: '拳爪' };
+const ELEM_NAME = {
+physical: '物理', metal: '金系', wood: '木系', water: '水系', fire: '火系',
+earth: '土系', ice: '冰系', lightning: '雷系', holy_zen: '佛光', poison_yin: '陰毒'
+};
+const LABELS = {
+wpnAtk_sword: '持劍外攻', wpnSatk_sword: '持劍術攻',
+wpnAtk_sabre: '持刀外攻', wpnAtk_spear: '持長兵外攻', wpnAtk_fist: '拳爪外攻',
+physAtk: '外功攻擊', spellAtk: '術法攻擊',
+hp: '氣血上限', mp: '氣海上限', def: '雙防', pdef: '外功防禦', mdef: '術法防禦',
+hpRegen: '氣血回復', mpRegen: '回氣速度',
+crit: '暴擊率', critDmg: '暴擊傷害', cdr: '冷卻縮減', cast: '施法速度',
+atkSpd: '攻擊速度', move: '移動速度', dodge: '閃避率', pen: '破甲',
+statusChance: '異常強度', statusRes: '異常抗性', buffDur: '增益延長',
+exp: '修為獲取', dr: '傷害減免', lifesteal: '氣血汲取',
+dmgRanged: '遠程傷害', dmgMelee: '近戰傷害', dmgSpell: '術法傷害', dmgSword: '劍技傷害'
+};
+const labelOf = key => {
+if (LABELS[key]) return LABELS[key];
+if (key.startsWith('dmg_')) return (ELEM_NAME[key.slice(4)] || key.slice(4)) + '傷害';
+return key;
+};
+const rIdx = sk => Math.max(0, Math.min(5, sk.rarityIdx | 0));
+const round2 = n => Math.round(n * 100) / 100;
+const fmtPct = n => {
+const v = round2(n);
+return (v >= 0 ? '+' : '') + (Math.abs(v % 1) < 1e-6 ? v.toFixed(0) : Math.abs((v * 10) % 1) < 1e-6 ? v.toFixed(1) : v.toFixed(2)) + '%';
+};
+function hashInt(s) {
+let h = 2166136261;
+for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+return (h >>> 0);
+}
+function currentWeapon() {
+const RL = XX.realm;
+if (RL && typeof RL.weaponType === 'function') return RL.weaponType();
+const tl = XX.townLife, id = tl && tl.state && tl.state.gear && tl.state.gear.blade && tl.state.gear.blade.id;
+if (!id || id === 'eq_wp_10') return 'fist';
+if (id === 'eq_wp_01') return 'sabre';
+if (id === 'eq_wp_12') return 'spear';
+return 'sword';
+}
+function classify(sk) {
+const f = sk.faction || '', br = sk.branch || '', nm = sk.name || '', tags = sk.tags || [];
+if (sk.id === 'jw_m_01') return 'sabre';
+if (f === 'sect_sword' || tags.includes('sword_intent') || /劍/.test(nm) || /劍/.test(br)) return 'sword';
+if (/血刀|快刀/.test(br) || /刀/.test(nm)) return 'sabre';
+if (/長兵/.test(br) || /[槍棍矛杖杵]/.test(nm)) return 'spear';
+if (/暗器|機關|唐門/.test(br)) return 'hidden';
+if (f === 'jianghu_neigong' || /輕功|身法/.test(br)) return 'body_neigong';
+if (f === 'wuxing_gwe' || f === 'wuxing_wfle') return 'elem';
+if (/掌|爪|體修/.test(br) || /[拳掌指爪手]/.test(nm)) return 'fist';
+return 'sect_spell';
+}
+const SPEC = Object.create(null);
+function mk(key, pair, cond, scale) {
+const k = scale == null ? 1 : scale;
+return { key, base: round2(pair[0] * k), perRank: round2(pair[1] * k), cond: cond || null };
+}
+function buildSpec(sk) {
+const cat = classify(sk), ri = rIdx(sk), h = hashInt(sk.id || sk.name || '');
+const entries = [];
+const el = sk.element && sk.element !== 'physical' ? sk.element : null;
+if (cat === 'sword') {
+entries.push(mk('wpnAtk_sword', RAR_WPN[ri], 'sword'));
+if (sk.faction === 'sect_sword' || sk.tier >= 4) {
+entries.push(mk('wpnSatk_sword', RAR_WPN[ri], 'sword', 0.8));
+}
+entries.push((h & 1) ? mk('critDmg', RAR_CDMG[ri], null, 0.75) : mk('pen', RAR_SUB[ri], null, 1.2));
+} else if (cat === 'sabre') {
+entries.push(mk('wpnAtk_sabre', RAR_WPN[ri], 'sabre'));
+entries.push((h & 1) ? mk('critDmg', RAR_CDMG[ri], null, 0.85) : mk('pen', RAR_SUB[ri], null, 1.25));
+} else if (cat === 'spear') {
+entries.push(mk('wpnAtk_spear', RAR_WPN[ri], 'spear'));
+entries.push((h & 1) ? mk('hp', RAR_SUB[ri], null, 1.4) : mk('pen', RAR_SUB[ri], null, 1.2));
+} else if (cat === 'fist') {
+entries.push(mk('wpnAtk_fist', RAR_WPN[ri], 'fist'));
+entries.push((h & 1) ? mk('hp', RAR_SUB[ri], null, 1.4) : mk('pdef', RAR_SUB[ri], null, 1.3));
+} else if (cat === 'hidden') {
+entries.push(mk('dmgRanged', RAR_ELEM[ri], null));
+entries.push((h & 1) ? mk('crit', RAR_SUB_HI[ri], null) : mk('atkSpd', RAR_SUB[ri], null));
+} else if (cat === 'body_neigong') {
+const primPool = /輕功|身法/.test(sk.branch || '') ? ['move', 'dodge'] : ['hp', 'mp'];
+const pKey = primPool[h % primPool.length];
+entries.push(mk(pKey, (pKey === 'move' || pKey === 'dodge') ? RAR_HIGH[ri] : RAR_CORE[ri], null));
+const secPool = ['hpRegen', 'mpRegen', 'cdr'];
+const sKey = secPool[(h >>> 2) % secPool.length];
+entries.push(mk(sKey, sKey === 'cdr' ? RAR_SUB_HI[ri] : RAR_SUB[ri], null));
+} else if (cat === 'elem') {
+entries.push(mk(el ? 'dmg_' + el : 'dmgSpell', RAR_ELEM[ri], null));
+entries.push((h & 1) ? mk('spellAtk', RAR_CORE[ri], null, 0.6) : mk('statusChance', RAR_SUB[ri], null, 1.1));
+} else {
+const f = sk.faction || '';
+if (f === 'sect_buddhist') {
+entries.push(mk((h & 1) ? 'dr' : 'mdef', (h & 1) ? RAR_HIGH[ri] : RAR_CORE[ri], null));
+entries.push(mk((h & 2) ? 'hp' : 'statusRes', RAR_SUB[ri], null, 1.2));
+} else if (f === 'sect_demon') {
+entries.push(mk((h % 3 === 0) ? 'lifesteal' : (sk.slot === 'melee' ? 'physAtk' : 'spellAtk'), (h % 3 === 0) ? RAR_HIGH[ri] : RAR_CORE[ri], null, (h % 3 === 0) ? 0.6 : 1));
+entries.push(mk((h & 1) ? 'critDmg' : 'pen', (h & 1) ? RAR_CDMG[ri] : RAR_SUB[ri], null, (h & 1) ? 0.65 : 1));
+} else if (f === 'sect_alchemy_poison') {
+entries.push(mk(el ? 'dmg_' + el : 'statusChance', RAR_ELEM[ri], null, 0.9));
+entries.push(mk((h & 1) ? 'mpRegen' : 'statusChance', RAR_SUB[ri], null, 1.1));
+} else if (f === 'sect_talisman_array') {
+entries.push(mk((h & 1) ? 'buffDur' : 'spellAtk', RAR_CORE[ri], null, 0.9));
+entries.push(mk('cdr', RAR_SUB_HI[ri], null));
+} else if (f === 'sect_yaoxiu') {
+entries.push(mk((h & 1) ? 'hp' : 'physAtk', RAR_CORE[ri], null));
+entries.push(mk((h & 2) ? 'atkSpd' : 'pdef', RAR_SUB[ri], null));
+} else if (f === 'sect_confucian') {
+entries.push(mk((h & 1) ? 'spellAtk' : 'exp', RAR_CORE[ri], null, (h & 1) ? 0.9 : 0.8));
+entries.push(mk((h & 2) ? 'statusRes' : 'mpRegen', RAR_SUB[ri], null));
+} else if (f === 'immortal_neidan') {
+entries.push(mk((h & 1) ? 'mp' : 'spellAtk', RAR_CORE[ri], null));
+entries.push(mk((h & 2) ? 'mpRegen' : 'cast', RAR_SUB[ri], null));
+} else if (f === 'martial_unorthodox') {
+entries.push(mk((h & 1) ? 'physAtk' : 'critDmg', (h & 1) ? RAR_CORE[ri] : RAR_CDMG[ri], null));
+entries.push(mk((h & 2) ? 'pen' : 'crit', (h & 2) ? RAR_SUB[ri] : RAR_SUB_HI[ri], null));
+} else {
+entries.push(mk((sk.slot === 'ranged' || sk.slot === 'buff') ? 'spellAtk' : 'physAtk', RAR_CORE[ri], null));
+entries.push(mk((h & 1) ? 'pdef' : 'hp', RAR_SUB[ri], null, 1.2));
+}
+}
+return { cat, entries };
+}
+for (const sk of DB.skills || []) {
+SPEC[sk.id] = buildSpec(sk);
+}
+function forSkill(id, rankOverride) {
+const sk = DB.skill ? DB.skill(id) : DB.skillById && DB.skillById[id];
+const sp = SPEC[id];
+if (!sk || !sp) return null;
+const rank = rankOverride != null ? (rankOverride | 0) : (PL.learned && PL.learned[id] | 0);
+const maxR = sk.maxRank || 5;
+const wpn = currentWeapon();
+const entries = sp.entries.map(e => {
+const value = rank > 0 ? round2(e.base + e.perRank * (rank - 1)) : 0;
+const maxValue = round2(e.base + e.perRank * (maxR - 1));
+const active = !e.cond || e.cond === wpn;
+return {
+key: e.key, label: labelOf(e.key),
+base: e.base, perRank: e.perRank,
+value, maxValue,
+cond: e.cond, condText: e.cond ? '持' + (WPN_NAME[e.cond] || e.cond) + '生效' : '',
+active
+};
+});
+return { id, category: sp.cat, rank, maxRank: maxR, weapon: wpn, entries };
+}
+function aggregate() {
+const raw = Object.create(null);
+const condByKey = Object.create(null);
+let learnedCount = 0, totalRanks = 0;
+const learned = PL.learned || {};
+for (const id in learned) {
+const r = learned[id] | 0;
+if (r <= 0) continue;
+const sp = SPEC[id];
+if (!sp) continue;
+learnedCount++;
+totalRanks += r;
+for (const e of sp.entries) {
+const val = e.base + e.perRank * (r - 1);
+raw[e.key] = (raw[e.key] || 0) + val;
+if (e.cond) condByKey[e.key] = e.cond;
+}
+}
+return { raw, condByKey, learnedCount, totalRanks };
+}
+const OUT = {};
+function mods() {
+for (const k in OUT) delete OUT[k];
+const wpn = currentWeapon();
+const { raw, condByKey } = aggregate();
+for (const key in raw) {
+const cond = condByKey[key] || null;
+if (cond && cond !== wpn) continue;
+const val = softCap(key, raw[key]);
+if (key.startsWith('wpnAtk_')) OUT.physAtk = (OUT.physAtk || 0) + val;
+else if (key.startsWith('wpnSatk_')) OUT.spellAtk = (OUT.spellAtk || 0) + val;
+else OUT[key] = (OUT[key] || 0) + val;
+}
+return OUT;
+}
+if (Array.isArray(C.modSources)) C.modSources.push(mods);
+function summary() {
+const wpn = currentWeapon();
+const { raw, condByKey, learnedCount, totalRanks } = aggregate();
+const items = [];
+for (const key in raw) {
+const cond = condByKey[key] || null;
+const rVal = round2(raw[key]);
+const cap = capOf(key);
+const val = round2(softCap(key, rVal));
+items.push({
+key, label: labelOf(key),
+raw: rVal, value: val, cap, hardCap: cap * 1.5,
+capped: rVal > cap, hardCapped: rVal >= cap * 1.5 - 1e-6,
+cond, condText: cond ? '持' + (WPN_NAME[cond] || cond) : '',
+active: !cond || cond === wpn
+});
+}
+items.sort((a, b) => (b.active - a.active) || (a.cond ? -1 : 1) - (b.cond ? -1 : 1) || b.value - a.value);
+return {
+weapon: wpn, weaponName: WPN_NAME[wpn] || wpn,
+learnedCount, totalRanks, items
+};
+}
+function toastText(id, rank) {
+const m = forSkill(id, rank);
+if (!m || !m.entries.length) return '';
+const e = m.entries[0];
+const delta = rank > 1 ? e.perRank : e.base;
+return '常駐 ' + e.label + ' ' + fmtPct(delta) + (rank > 1 ? '（累計 ' + fmtPct(e.value) + '）' : '');
+}
+XX.mastery = {
+forSkill, summary, mods, classify, softCap, capOf,
+labelOf, fmtPct, toastText, currentWeapon, WPN_NAME,
+count: Object.keys(SPEC).length
+};
+try { if (C.recalc) C.recalc(); } catch (e) { XX.logErr('mastery.init', e); }
+})();
+
+})()}catch(e){console.error('[XX load] 63-skill-mastery.js',e);(window.XX_loadErrors=window.XX_loadErrors||[]).push({file:'63-skill-mastery.js',error:String(e&&e.stack||e)});if(typeof reportError==='function')reportError('[XX load] 63-skill-mastery.js: '+(e&&e.stack||e))}
+//# sourceURL=xx/63-skill-mastery.js
 </script>
 <script data-xx="65-gpu-fx.js">try{if(!window.XX||window.XX.game!==false)(function(){'use strict';const XX=window.XX;
 const COUNT=256, ROWS=48, LIMIT=12, SIZE=COUNT*ROWS*3*16;
@@ -24954,6 +25211,30 @@ body.xh-modal #xhToasts{bottom:auto;top:max(10px,env(safe-area-inset-top));flex-
 .bk-syn .sy.on{color:var(--ink2)}.bk-syn .sy.on::before{background:var(--cin);border-color:var(--cin);box-shadow:0 0 6px rgba(178,58,44,.6)}
 .bk-syn .sy b{display:block;font-weight:700;color:var(--ink3)}.bk-syn .sy.on b{color:var(--ink)}
 .bk-syn .none{font:500 12px/1.6 ${SERIF};color:var(--ink3);margin-top:4px}
+.bk-mas{margin:6px 0;padding:8px 10px;border-radius:4px;background:linear-gradient(135deg,rgba(47,125,112,.1),rgba(201,163,82,.12));border:1px solid rgba(47,125,112,.38);font:500 12px/1.5 ${SERIF};color:var(--ink)}
+.bk-mas .mh{display:flex;align-items:center;justify-content:space-between;font:700 12px/1.3 ${KAI};letter-spacing:.14em;color:#1f5c52;margin-bottom:4px}
+.bk-mas .mh small{font:500 10.5px/1 ${SERIF};color:var(--ink3);letter-spacing:0}
+.bk-mas .mr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px dashed rgba(90,70,40,.18)}
+.bk-mas .mr:first-of-type{border-top:0}
+.bk-mas .mr b{color:#1f5c52;font-variant-numeric:tabular-nums}
+.bk-mas .mr .cd{display:inline-block;margin-left:5px;padding:0 5px;border-radius:3px;font:600 10px/1.45 ${SERIF};background:rgba(47,125,112,.14);color:#1f5c52}
+.bk-mas .mr .cd.off{background:rgba(120,100,70,.12);color:var(--ink3)}
+.bk-mas .mr em{font-style:normal;font-size:10.5px;color:var(--ink3);white-space:nowrap}
+.bk-mas-sum{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(90,70,40,.4);font:500 12px/1.45 ${SERIF}}
+.bk-mas-sum summary{cursor:pointer;font:700 13px/1.4 ${KAI};letter-spacing:.18em;color:#1f5c52;list-style:none}
+.bk-mas-sum summary::-webkit-details-marker{display:none}
+.bk-mas-sum .mg{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px}
+.bk-mas-sum .mi{display:flex;justify-content:space-between;gap:4px;font-size:11.5px;color:var(--ink)}
+.bk-mas-sum .mi.off{opacity:.52}
+.bk-mas-sum .mi b{color:#1f5c52;font-variant-numeric:tabular-nums}
+.bk-mas-sum .mi small{font-size:9.5px;color:var(--cin);margin-left:2px}
+.sh-mas{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(90,70,40,.35)}
+.sh-mas .sh-mg{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font:500 12px/1.55 ${SERIF}}
+.sh-mas .mi{display:flex;justify-content:space-between;gap:6px;color:var(--ink)}
+.sh-mas .mi.off{opacity:.5}
+.sh-mas .mi b{color:#1f5c52;font-variant-numeric:tabular-nums}
+.sh-mas .mi small{font-size:9.5px;color:var(--cin);margin-left:2px}
+.sh-mas .none{font:500 11.5px/1.5 ${SERIF};color:var(--ink3)}
 .bk-close{display:none}
 
 /* character sheet */
@@ -26338,6 +26619,17 @@ let pips = ''; for (let i = 1; i <= (sk.maxRank || 5); i++) pips += '<i' + (i <=
 const rl = rankLine(sk);
 html += '<div class="rk"><span class="pips">' + pips + '</span><span>' + (r ? RANK_N[r] || '' : '未習得') + '</span></div>' + (rl ? '<div class="pre">每階精進：' + esc(rl) + '</div>' : '');
 if (sk.ascend) html += '<div class="asc' + (info.ascended ? ' on' : '') + '"><b>' + (info.ascended ? '已蛻變' : sk.ascend.req ? '煉氣十級蛻變' : '蛻變') + '「' + esc(sk.ascend.title) + '」</b><br>' + esc(sk.ascend.effect) + '</div>';
+if (XX.mastery && XX.mastery.forSkill) {
+const ms = XX.mastery.forSkill(id, r);
+if (ms && ms.entries.length) {
+html += '<div class="bk-mas"><div class="mh"><span>習得常駐</span><small>未裝備亦生效</small></div>' +
+ms.entries.map(en => {
+const cur = r > 0 ? XX.mastery.fmtPct(en.value) : XX.mastery.fmtPct(en.base);
+const cd = en.cond ? '<span class="cd' + (en.active ? '' : ' off') + '">' + (en.active ? '✓ ' : '') + esc(en.condText) + (en.active ? '中' : '') + '</span>' : '<span class="cd">常駐</span>';
+return '<div class="mr"><span>' + esc(en.label) + cd + '</span><span><b>' + (r > 0 ? cur : '習得 ' + cur) + '</b> <em>每階 +' + en.perRank + '%｜滿 ' + XX.mastery.fmtPct(en.maxValue) + '</em></span></div>';
+}).join('') + '</div>';
+}
+}
 const pre = (sk.prereq || []).map(p => { const ps = DBx.skill(p); return '<b' + (rankOf(p) ? '' : ' class="no"') + '>' + esc(ps ? ps.name : p) + '</b>'; });
 html += '<div class="pre">修習條件：<b' + (reqMet(sk) ? '' : ' class="no"') + '>' + esc(reqTxt(sk) || sk.realm || '') + '</b>' + (pre.length ? '　前置：' + pre.join(' 或 ') : '') + '</div>';
 let acts = '', why = '';
@@ -26348,11 +26640,17 @@ acts += info.equipped ? '<button type="button" class="xh-btn" data-a="unequip">�
 }
 html = html.replace('@@ACTS@@', '<div class="acts">' + acts + '</div>' + (why ? '<div class="why">' + esc(why) + '</div>' : ''));
 }
+if (XX.mastery && XX.mastery.summary) {
+const sm = XX.mastery.summary();
+html += '<details class="bk-mas-sum"' + (BK.masOpen ? ' open' : '') + '><summary>武學底蘊總覽（' + sm.learnedCount + ' 招・' + sm.totalRanks + ' 階・持' + esc(sm.weaponName) + '）▾</summary>' +
+(sm.items.length ? '<div class="mg">' + sm.items.map(it => '<div class="mi' + (it.active ? '' : ' off') + '" title="' + (it.cond ? esc(it.condText + '時生效') : '無條件常駐') + (it.capped ? '｜軟上限前 ' + XX.mastery.fmtPct(it.raw) : '') + '"><span>' + esc(it.label) + (it.cond && !it.active ? '（未持）' : '') + '</span><b>' + XX.mastery.fmtPct(it.value) + (it.hardCapped ? '<small>滿</small>' : it.capped ? '<small>緩</small>' : '') + '</b></div>').join('') + '</div>' : '<div class="none">尚未習得任何功法。</div>') + '</details>';
+}
 let syn = []; try { syn = C.synergies ? C.synergies() : []; } catch (e) { syn = []; }
 const act = syn.filter(s => s.active), show = BK.all ? syn : act;
 html += '<div class="bk-syn"><div class="h"><span>流派共鳴　' + act.length + ' / ' + syn.length + '</span>' + (syn.length ? '<button type="button" data-a="syn">' + (BK.all ? '只看已啟動' : '顯示全部') + '</button>' : '') + '</div>' +
 (show.length ? show.map(s => '<div class="sy' + (s.active ? ' on' : '') + '"><b>' + esc(s.name) + '</b>' + (s.active ? '' : esc(s.condition) + '：') + esc(s.effect) + '</div>').join('') : '<div class="none">尚無共鳴。裝備同流派、同屬性或相生的功法即可啟動。</div>') + '</div>';
 const top0 = BK.det.scrollTop; BK.det.innerHTML = html; BK.det.scrollTop = top0;
+const detMas = BK.det.querySelector('.bk-mas-sum'); if (detMas) detMas.addEventListener('toggle', () => { BK.masOpen = detMas.open; });
 }
 BK.det.addEventListener('click', guard(e => {
 const b = e.target.closest ? e.target.closest('[data-a],.bk-close') : null; if (!b) return;
@@ -26360,8 +26658,8 @@ if (b.classList.contains('bk-close')) { BK.det.classList.remove('show'); return;
 const a = b.dataset.a, id = BK.sel, sk = XX.DB && XX.DB.skill(id);
 if (a === 'syn') { BK.all = !BK.all; bookDetail(); return; }
 if (!sk) return;
-if (a === 'learn') { if (C.learn && C.learn(id)) { uiToast('習得「' + sk.name + '」'); if (PL.equipped && !PL.equipped[sk.slot] && C.equip) C.equip(sk.slot, id); } }
-else if (a === 'rank') { if (C.rankUp && C.rankUp(id)) uiToast('「' + sk.name + '」精進至' + (RANK_N[rankOf(id)] || '')); }
+if (a === 'learn') { if (C.learn && C.learn(id)) { const mt = XX.mastery && XX.mastery.toastText ? XX.mastery.toastText(id, 1) : ''; uiToast('習得「' + sk.name + '」' + (mt ? '・' + mt : '')); if (PL.equipped && !PL.equipped[sk.slot] && C.equip) C.equip(sk.slot, id); } }
+else if (a === 'rank') { if (C.rankUp && C.rankUp(id)) { const r = rankOf(id), mt = XX.mastery && XX.mastery.toastText ? XX.mastery.toastText(id, r) : ''; uiToast('「' + sk.name + '」精進至' + (RANK_N[r] || '') + (mt ? '・' + mt : '')); } }
 else if (a === 'equip') { if (!(C.equip && C.equip(sk.slot, id))) uiToast(XX.realm && XX.realm.ready && sk.req && !XX.realm.meets(sk.req) ? '境界未至：需' + XX.realm.reqText(sk.req) : '施展中，無法更換功法'); }
 else if (a === 'unequip') { if (!(C.equip && C.equip(sk.slot, null))) uiToast('施展中，無法更換功法'); }
 bookRefresh();
@@ -26535,7 +26833,13 @@ for (const [k, n, t] of DER) {
 const a = cur[k], b = nw ? nw[k] : a, ch = nw && Math.abs(b - a) > (t === 'i' ? .5 : .04);
 der += kv(n.replace('@', rn), ch ? dFmt(a, t, true) + '<i' + (b < a ? ' class="dn"' : '') + '>→ ' + dFmt(b, t) + '</i>' : dFmt(a, t));
 }
-SH.c3.innerHTML = '<div class="sh-h">衍生屬性' + (nw ? '<small style="color:var(--jade)">預覽中</small>' : '') + '</div><div class="sh-der">' + der + '</div>';
+let masH = '';
+if (XX.mastery && XX.mastery.summary) {
+const sm = XX.mastery.summary();
+masH = '<div class="sh-mas"><div class="sh-h">功法底蘊<small>已習常駐・持' + esc(sm.weaponName) + '・' + sm.learnedCount + ' 招</small></div>' +
+(sm.items.length ? '<div class="sh-mg">' + sm.items.map(it => '<div class="mi' + (it.active ? '' : ' off') + '" title="' + (it.cond ? esc(it.condText + '時生效') : '無條件常駐') + (it.capped ? '｜軟上限前 ' + XX.mastery.fmtPct(it.raw) : '') + '"><span>' + esc(it.label) + (it.cond && !it.active ? '（未持）' : '') + '</span><b>' + XX.mastery.fmtPct(it.value) + (it.hardCapped ? '<small>滿</small>' : it.capped ? '<small>緩</small>' : '') + '</b></div>').join('') + '</div>' : '<div class="none">習得功法後，未裝備亦常駐加成。</div>') + '</div>';
+}
+SH.c3.innerHTML = '<div class="sh-h">衍生屬性' + (nw ? '<small style="color:var(--jade)">預覽中</small>' : '') + '</div><div class="sh-der">' + der + '</div>' + masH;
 }
 shEl.addEventListener('click', guard(e => {
 const cb = e.target.closest ? e.target.closest('input[data-a=brkpill]') : null;
