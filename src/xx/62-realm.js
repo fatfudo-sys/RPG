@@ -606,6 +606,7 @@ const HALL = { x: -12.1, z: -315 }, TEMPLE = { x: -12.4, z: -220.4 }, SHRINE = {
 const nearQ = (b, q) => Math.abs(b.x - q.x) < 10 && Math.abs(b.z - q.z) < 10;     // module level: no closure per call (R2-F7)
 function siteMul() {
   const b = PB(); if (!b) return 1;
+  if (XX.aura && XX.aura.effects) return Math.max(0.75, Math.min(3.5, XX.aura.effects(b.x, b.z).cultMul));
   if (XX.zone && XX.zone.id === 'sect') return 1.2;
   return nearQ(b, HALL) || nearQ(b, TEMPLE) || nearQ(b, SHRINE) ? 1.2 : 1;
 }
@@ -1116,7 +1117,13 @@ function setAuraOverride(mult, name) {
 }
 function getAuraInfo() {
   if (AURA_OVR) return { mult: lingConc(), name: AURA_OVR.name || '靈脈' };
-  if (nearPool(PB())) return { mult: 2, name: '洗靈池・聚靈陣眼' };
+  const b = PB();
+  if (XX.aura && XX.aura.at && b) {
+    const a = XX.aura.at(b.x, b.z);
+    const elL = (XX.wuxing && XX.wuxing.label) ? XX.wuxing.label(a.terrainEl) : '';
+    return { mult: Math.max(0.5, Math.min(5.0, a.aura)), name: a.hotspotName + (elL ? '・' + elL + '行' : '') + '（×' + a.tide.toFixed(1) + '）', tide: a.tide, terrainEl: a.terrainEl };
+  }
+  if (nearPool(b)) return { mult: 2, name: '洗靈池・聚靈陣眼' };
   const z = XX.zone && XX.zone.id;
   if (z === 'pagodaE' || z === 'coldPool') return { mult: 1.5, name: z === 'pagodaE' ? '聽濤峰・清靈' : '寒潭・靈脈' };
   if (z === 'sect') return { mult: 1.2, name: '雲夢宗・下游靈脈' };
@@ -1125,7 +1132,9 @@ function getAuraInfo() {
 }
 function lingConc() {
   if (AURA_OVR) return Math.max(.2, AURA_OVR.mult);
-  if (nearPool(PB())) return 2;
+  const b = PB();
+  if (XX.aura && XX.aura.effects && b) return XX.aura.effects(b.x, b.z).cultMul;
+  if (nearPool(b)) return 2;
   const z = XX.zone && XX.zone.id;
   return z === 'pagodaE' || z === 'coldPool' ? 1.5 : z === 'sect' ? 1.2 : z === 'town' ? .4 : 1;
 }

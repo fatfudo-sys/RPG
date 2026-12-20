@@ -108,7 +108,9 @@ const RECIPES = [
   { id: 'frg_11', type: 'forging', tier: 4, reqLv: 11, name: '玄陰離火雙儀扇', out: 'eq_wp_09', qty: 1, base: 66, stones: 175, time: 3.6, xp: 185, mats: [['tr_45', 1], ['tr_46', 1], ['tr_22', 2]], desc: '四階地品法寶雙儀扇。' },
   { id: 'frg_12', type: 'forging', tier: 4, reqLv: 12, name: '八陣靈樞羅盤',   out: 'eq_oh_06', qty: 1, base: 65, stones: 190, time: 3.8, xp: 195, mats: [['tr_20', 2], ['tr_23', 1], ['q2_array_stone', 1]], desc: '副手法寶・法攻 +18、冷卻縮減 +4%。' },
   { id: 'frg_13', type: 'forging', tier: 5, reqLv: 15, name: '庚金太白誅邪劍', out: 'eq_wp_14', qty: 1, base: 56, stones: 340, time: 4.5, xp: 300, mats: [['tr_24', 2], ['tr_25', 1], ['tr_47', 1]], desc: '五階天品仙劍・外功 +145、法攻 +210、暴擊 +8%。' },
-  { id: 'frg_14', type: 'forging', tier: 5, reqLv: 16, name: '星辰玄甲仙袍',   out: 'eq_rb_14', qty: 1, base: 54, stones: 360, time: 4.6, xp: 320, mats: [['tr_37', 2], ['tr_39', 2], ['tr_25', 1]], desc: '五階天品仙袍・氣血 +1180、外防 +115。' }
+  { id: 'frg_14', type: 'forging', tier: 5, reqLv: 16, name: '星辰玄甲仙袍',   out: 'eq_rb_14', qty: 1, base: 54, stones: 360, time: 4.6, xp: 320, mats: [['tr_37', 2], ['tr_39', 2], ['tr_25', 1]], desc: '五階天品仙袍・氣血 +1180、外防 +115。' },
+  { id: 'frg_15', type: 'forging', tier: 1, reqLv: 2,  name: '測靈符',         out: 'it_aura_talisman', qty: 2, base: 92, stones: 10, time: 1.2, xp: 24, mats: [['bamboo', 2], ['herb', 1]], desc: '揭示全圖本輪 5 分鐘靈脈潮汐倍率排行榜。' },
+  { id: 'frg_16', type: 'forging', tier: 2, reqLv: 4,  name: '尋脈靈氣盤',     out: 'it_compass', qty: 1, base: 82, stones: 45, time: 2.2, xp: 58, mats: [['tr_18', 1], ['tr_20', 1], ['it_50', 2]], desc: '開啟 10 分鐘即時靈氣雷達與五行潮汐監測。' }
 ];
 const RECIPE_MAP = Object.create(null);
 for (const r of RECIPES) RECIPE_MAP[r.id] = r;
@@ -184,10 +186,14 @@ function getFurnace(type, lv) {
 }
 
 function currentAura() {
+  let a = 1.0;
   try {
-    if (XX.ch2 && XX.ch2.effectiveAura) return Math.max(1, +XX.ch2.effectiveAura() || 1);
+    if (XX.aura && XX.aura.at && XX.player) a = Math.max(a, +XX.aura.at(XX.player.x, XX.player.z).aura || 1);
+  } catch (e) { /* aura */ }
+  try {
+    if (XX.ch2 && XX.ch2.effectiveAura) a = Math.max(a, +XX.ch2.effectiveAura() || 1);
   } catch (e) { /* ch2 */ }
-  return 1.0;
+  return a;
 }
 
 function getStats(type) {

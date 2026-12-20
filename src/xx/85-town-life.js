@@ -24,8 +24,8 @@ const ITEMS = {
   pill_12: { name: '少林小還丹', kind: 'pill', sell: 24, desc: '回復 260 氣血與 80 內力' },
   pill_13: { name: '聚氣回元散', kind: 'pill', sell: 26, desc: '回復 160 內力' },
   woodSword: { name: '木劍', kind: 'blade', atk: 4, desc: '佩刀・外功 +4' },
-  eq_wp_01: { name: '精鋼快意刀', kind: 'blade', atk: 22, desc: '佩刀・外功 +22，每淬鍊一次再 +6' },
-  eq_rb_01: { name: '粗布俠客練功勁裝', kind: 'robe', hp: 90, pdef: 14, desc: '衣・氣血 +90、外防 +14' },
+  eq_wp_01: { name: '精鋼快意刀', kind: 'blade', element: 'metal', atk: 22, desc: '佩刀・[金]外功 +22，每淬鍊一次再 +6' },
+  eq_rb_01: { name: '粗布俠客練功勁裝', kind: 'robe', element: 'earth', hp: 90, pdef: 14, desc: '衣・[土]氣血 +90、外防 +14' },
   it_25: { name: '精鐵淬火石', kind: 'mat', sell: 10, desc: '鐵匠淬鍊佩刀之用' },
   it_43: { name: '磨劍淬鋒磨刀石', kind: 'use', buff: 'whet', sell: 7, desc: '三分鐘內外功 +10%' },
   ration: { name: '乾糧', kind: 'use', buff: 'ration', sell: 2, desc: '五分鐘內氣血回復 +10%' },
@@ -74,8 +74,8 @@ const ITEMS = {
   lingquan: { name: '靈泉水', kind: 'brk', desc: '寒潭泉眼的靈水：引氣入體時作為機緣（成功率 +15%）' },
   // [ch1] 第一章《雲夢問道》物品與裝備
   pill_14: { name: '大還丹', kind: 'pill', sell: 85, desc: '立即回復 650 氣血，並在 5 秒內額外恢復 400 氣血' },
-  eq_wp_06: { name: '青竹蜂雲靈劍', kind: 'blade', atk: 95, spellAtk: 170, desc: '靈品佩劍・外功 +95、法攻 +170' },
-  eq_rb_06: { name: '青雲素白鶴氅法衣', kind: 'robe', hp: 720, pdef: 75, desc: '靈品法衣・氣血 +720、外防 +75' },
+  eq_wp_06: { name: '青竹蜂雲靈劍', kind: 'blade', element: 'wood', atk: 95, spellAtk: 170, desc: '靈品佩劍・[木]外功 +95、法攻 +170' },
+  eq_rb_06: { name: '青雲素白鶴氅法衣', kind: 'robe', element: 'wood', hp: 720, pdef: 75, desc: '靈品法衣・[木]氣血 +720、外防 +75' },
   q_jade_pendant: { name: '無名青玉殘佩', kind: 'quest', desc: '父母失蹤前留下的青玉殘佩，刻有斷裂古劍紋，不可丟棄' },
   q_rogue_note: { name: '破損的散修手札', kind: 'quest', desc: '記載「三日前見黑紅劍氣墜入深林，山君雙目赤紅，切莫靠近虎嘯岩……」' },
   q_outer_badge: { name: '外門木質腰牌', kind: 'quest', desc: '雲夢外門弟子憑證，可出入藏經塔一層' },
@@ -150,21 +150,23 @@ const ITEMS = {
   pill_16: { name: '煉氣聚靈丹', kind: 'pill', desc: '靈品回復丹藥' },
   pill_45: { name: '黃龍築基修為丹', kind: 'pill', desc: '靈品修為丹藥' },
   pill_47: { name: '聚靈洗脈靈丹', kind: 'pill', desc: '玄品洗脈靈丹' },
-  eq_wp_07: { name: '天師桃木雷符劍', kind: 'gear', slot: 'weapon', atk: 24, spellAtkFlat: 26, desc: '玄清符陣閣玄品法劍' },
-  eq_wp_09: { name: '玄陰離火雙儀扇', kind: 'gear', slot: 'weapon', atk: 28, spellAtkFlat: 34, desc: '二等上宗晉升賜禮・地品法寶' },
-  eq_wp_10: { name: '白虎噬血妖爪套', kind: 'gear', slot: 'weapon', atk: 36, crit: 5, desc: '萬獸妖修谷地品爪套' },
-  eq_wp_12: { name: '神農骨火丹藥杖', kind: 'gear', slot: 'weapon', atk: 22, spellAtkFlat: 38, desc: '百草丹毒谷地品法杖' },
-  eq_rb_07: { name: '玄清紫陽八卦天師袍', kind: 'gear', slot: 'robe', hp: 220, pdef: 16, desc: '玄清符陣閣玄品法袍' },
-  eq_rb_09: { name: '朱雀玄冰雙紋靈袍', kind: 'gear', slot: 'robe', hp: 320, pdef: 22, desc: '二等上宗晉升賜禮・地品靈袍' },
-  eq_oh_06: { name: '八陣靈樞羅盤', kind: 'gear', slot: 'offhand', spellAtkFlat: 18, cdr: 4, desc: '青州論劍魁首賜寶' },
+  eq_wp_07: { name: '天師桃木雷符劍', kind: 'gear', slot: 'weapon', element: 'metal', atk: 24, spellAtkFlat: 26, desc: '玄清符陣閣玄品法劍・[金/雷]' },
+  eq_wp_09: { name: '玄陰離火雙儀扇', kind: 'gear', slot: 'weapon', element: 'fire', atk: 28, spellAtkFlat: 34, desc: '二等上宗晉升賜禮・[火]地品法寶' },
+  eq_wp_10: { name: '白虎噬血妖爪套', kind: 'gear', slot: 'weapon', element: 'metal', atk: 36, crit: 5, desc: '萬獸妖修谷地品爪套・[金]' },
+  eq_wp_12: { name: '神農骨火丹藥杖', kind: 'gear', slot: 'weapon', element: 'wood', atk: 22, spellAtkFlat: 38, desc: '百草丹毒谷地品法杖・[木]' },
+  eq_rb_07: { name: '玄清紫陽八卦天師袍', kind: 'gear', slot: 'robe', element: 'earth', hp: 220, pdef: 16, desc: '玄清符陣閣玄品法袍・[土]' },
+  eq_rb_09: { name: '朱雀玄冰雙紋靈袍', kind: 'gear', slot: 'robe', element: 'water', hp: 320, pdef: 22, desc: '二等上宗晉升賜禮・[水]地品靈袍' },
+  eq_oh_06: { name: '八陣靈樞羅盤', kind: 'gear', slot: 'offhand', element: 'water', spellAtkFlat: 18, cdr: 4, desc: '青州論劍魁首賜寶・[水]' },
   // ---- Crafting (Alchemy & Forging) items ----
   it_27: { name: '護爐穩火符', kind: 'mat', sell: 24, desc: '煉丹／煉器輔材：成功率 +12%、失敗返還半數材料，強化 +7 以上可防掉階' },
+  it_compass: { name: '尋脈靈氣盤', kind: 'use', auraTool: 'compass', sell: 35, desc: '使用後 10 分鐘內即時顯示腳下靈氣值、五行偏向與 5 分鐘潮汐爆發點' },
+  it_aura_talisman: { name: '測靈符', kind: 'use', auraTool: 'board', sell: 12, desc: '使用後立即揭示全圖所有靈脈熱點本輪 5 分鐘潮汐倍率排行榜' },
   pill_41: { name: '聚氣培元丹', kind: 'pill', sell: 28, xp: 60, healMp: 120, desc: '服下增修為 +60 並回復 120 內力' },
   pill_18: { name: '九轉還魂仙丹', kind: 'pill', sell: 260, healHp: 1800, healMp: 600, xp: 450, desc: '天品聖藥：回滿大量氣血內力並增修為 +450' },
-  eq_wp_02: { name: '玄鐵長劍', kind: 'blade', atk: 42, spellAtk: 25, desc: '二階靈品・外功 +42、法攻 +25' },
-  eq_rb_02: { name: '青竹靈袍', kind: 'robe', hp: 260, pdef: 28, desc: '二階靈品・氣血 +260、外防 +28' },
-  eq_wp_14: { name: '庚金太白誅邪劍', kind: 'gear', slot: 'weapon', atk: 145, spellAtkFlat: 210, crit: 8, desc: '五階天品仙劍・外功 +145、法攻 +210、暴擊 +8%' },
-  eq_rb_14: { name: '星辰玄甲仙袍', kind: 'gear', slot: 'robe', hp: 1180, pdef: 115, desc: '五階天品仙袍・氣血 +1180、外防 +115' }
+  eq_wp_02: { name: '玄鐵長劍', kind: 'blade', element: 'metal', atk: 42, spellAtk: 25, desc: '二階靈品・[金]外功 +42、法攻 +25' },
+  eq_rb_02: { name: '青竹靈袍', kind: 'robe', element: 'wood', hp: 260, pdef: 28, desc: '二階靈品・[木]氣血 +260、外防 +28' },
+  eq_wp_14: { name: '庚金太白誅邪劍', kind: 'gear', slot: 'weapon', element: 'metal', atk: 145, spellAtkFlat: 210, crit: 8, desc: '五階天品仙劍・[金]外功 +145、法攻 +210、暴擊 +8%' },
+  eq_rb_14: { name: '星辰玄甲仙袍', kind: 'gear', slot: 'robe', element: 'metal', hp: 1180, pdef: 115, desc: '五階天品仙袍・[金]氣血 +1180、外防 +115' }
 };
 // [realms STEP 5] 築基 / 金丹 / 元嬰 pills (T5–T7): data only — no source in this version (debug.give)
 try { const BP = XX.DB && XX.DB.breakPills; if (BP) for (const id of ['pill_05', 'pill_06', 'pill_07', 'pill_08', 'pill_09', 'pill_10']) if (BP[id] && !ITEMS[id]) ITEMS[id] = { name: BP[id].name, kind: 'brk', desc: ({ 5: '衝擊築基期', 6: '衝擊金丹期', 7: '衝擊元嬰期' }[BP[id].T] || '衝關') + '時於角色面板服用' + (BP[id].required ? '（必需）' : '') + '：成功率 +' + BP[id].bonus + '%' }; } catch (e) { /* data */ }
@@ -176,7 +178,7 @@ const BUFFS = {
   bless: { name: '土地庇佑', ch: '佑', dur: 300, mods: { move: 10, hpRegen: 20 }, desc: '移動 +10%、氣血回復 +20%' },
   whet: { name: '刀鋒淬亮', ch: '鋒', dur: 180, mods: { physAtk: 10 }, desc: '外功 +10%' }
 };
-const PRICE = { refine: 30, pill_01: 150, tr_02: 120, it_44: 15, pill_11: 24, pill_12: 56, pill_13: 60, it_25: 20, it_43: 15, ration: 4, eq_rb_01: 90, food: 8, tea: 2, rest: 10, incense: 5, ferry: 2, rumor: 3, forge: 30, forgeNoIron: 80, up: [40, 60, 80] };
+const PRICE = { refine: 30, pill_01: 150, tr_02: 120, it_44: 15, pill_11: 24, pill_12: 56, pill_13: 60, it_25: 20, it_43: 15, it_compass: 60, it_aura_talisman: 20, ration: 4, eq_rb_01: 90, food: 8, tea: 2, rest: 10, incense: 5, ferry: 2, rumor: 3, forge: 30, forgeNoIron: 80, up: [40, 60, 80] };
 const DROPS = { zhuling: 'zlMarrow', qinghu: 'foxPelt', shichan: 'toadVenom', huilang: 'wolfFang', yezhu: 'boarHide', mozhu: 'spiderSilk', gumu: 'treeHeart', shanjun: 'tigerBone' };
 const DROP_SURE = { gumu: 1, shanjun: 1 };                   // [XX route] always drop
 const FOREST_Z = { forestEdge: 1, forestW: 1, forestDeep: 1, shrineWood: 1, den: 1 };
@@ -438,6 +440,11 @@ function useItem(id) {
   if (it.kind === 'treasure') { const r = RLM(); if (!r) return '……'; const o = r.useTreasure(id); if (o.ok) take(id); return o.msg; }     // [realms] 天材地寶
   if (it.kind === 'brk') return it.desc;
   if (it.calm) { const r = RLM(); if (!r || !(r.luan() > 0 || (r.nichong && r.nichong() > 0))) return '內息平穩，用不著線香。'; take(id); r.clearLuan(); return '線香青煙繚繞，紊亂的內息漸漸平復。'; }
+  if (it.auraTool) {
+    if (!XX.aura) return '靈氣盤暫不可用。';
+    if (it.auraTool === 'compass') { take(id); XX.aura.activateCompass(600); return '開啟尋脈靈氣盤（10 分鐘即時顯示靈氣雷達）。'; }
+    if (it.auraTool === 'board') { take(id); XX.aura.revealAllHotspots(); return '催動測靈符，已顯現本輪 5 分鐘靈脈潮汐排行榜！'; }
+  }
   if (it.kind === 'use') { take(id); addBuff(it.buff); return '用了' + it.name + '：' + BUFFS[it.buff].name + '（' + BUFFS[it.buff].desc + '）。'; }
   const gSlot = gearSlotOf(it);
   if (gSlot) { equip(gSlot, id); return '換上' + it.name + '。'; }
@@ -1157,7 +1164,7 @@ const D = {
   wu(msg) {
     const d = base('wu', msg || '乾糧、淬火石都有，也收你從林子裡帶回來的東西。'), dc = deliverCh('wu', t => D.wu(t)); if (dc) d.choices.push(dc);
     const back = t => D.wu(t);
-    d.cols = [{ head: '買', items: [buyCh('ration', PRICE.ration, back), buyCh('it_25', PRICE.it_25, back), buyCh('eq_rb_01', PRICE.eq_rb_01, back, { disabled: coins() < PRICE.eq_rb_01 || has('eq_rb_01') > 0, reason: has('eq_rb_01') ? '已有一套' : '銅錢不足（需 90 文）' })] },
+    d.cols = [{ head: '買', items: [buyCh('ration', PRICE.ration, back), buyCh('it_25', PRICE.it_25, back), buyCh('it_aura_talisman', PRICE.it_aura_talisman, back), buyCh('it_compass', PRICE.it_compass, back), buyCh('eq_rb_01', PRICE.eq_rb_01, back, { disabled: coins() < PRICE.eq_rb_01 || has('eq_rb_01') > 0, reason: has('eq_rb_01') ? '已有一套' : '銅錢不足（需 90 文）' })] },
       { head: '賣', items: sellCols('wu', back, (k, it) => it.kind === 'mat' && k !== 'antiqueCoin' && k !== 'oldCoin'), none: '沒有可賣的山貨' }];
     addTaskChoices(d, 'wu', back);
     if (has('eq_rb_01') && !(ST.gear.robe && ST.gear.robe.id === 'eq_rb_01')) d.choices.push(ch('換上粗布勁裝', () => { equip('robe', 'eq_rb_01'); return D.wu('合身！像個走江湖的了。（氣血 +90、外防 +14）'); }, { pri: true }));

@@ -268,17 +268,105 @@ function canStand(t, x, z, fromH, stepLen) {
   return true;
 }
 
+// [Wave A] 12 冠名屬性詞綴 + 8 成長階位（幼稚 → 年青 → 年老 → 精英 → 勇將 → 領袖 → 領主 → 王），同建模 CMF/大小/VFX 變化
+const PREFIXES = {
+  agile:   { id: 'agile',   label: '敏捷的',   hp: 0.92, atk: 0.95, def: 0.90, mdef: 0.90, spd: 1.28, atkSpd: 1.20, el: null,         status: null,                        regen: 0,     sa: 0, tint: [0.55, 1.00, 0.80, 0.36], em: 0.04, vfxCol: [0.55, 1.0, 0.82] },
+  strong:  { id: 'strong',  label: '強壯的',   hp: 1.35, atk: 1.22, def: 1.10, mdef: 1.00, spd: 0.96, atkSpd: 1.00, el: null,         status: null,                        regen: 0,     sa: 1, tint: [0.85, 0.60, 0.40, 0.36], em: 0.02, vfxCol: [0.9, 0.7, 0.45] },
+  armored: { id: 'armored', label: '堅甲的',   hp: 1.20, atk: 0.96, def: 1.50, mdef: 1.30, spd: 0.90, atkSpd: 0.95, el: 'earth',      status: null,                        regen: 0,     sa: 1, tint: [0.68, 0.72, 0.78, 0.42], em: 0.03, vfxCol: [0.75, 0.8, 0.86] },
+  fierce:  { id: 'fierce',  label: '狂暴的',   hp: 1.10, atk: 1.32, def: 0.88, mdef: 0.90, spd: 1.10, atkSpd: 1.15, el: null,         status: null,                        regen: 0,     sa: 0, tint: [1.00, 0.30, 0.25, 0.44], em: 0.16, vfxCol: [1.0, 0.28, 0.22] },
+  metal:   { id: 'metal',   label: '金屬性的', hp: 1.10, atk: 1.18, def: 1.25, mdef: 1.05, spd: 1.00, atkSpd: 1.05, el: 'metal',      status: ST('sword_wound', 0.35),   regen: 0,     sa: 0, tint: [1.00, 0.88, 0.44, 0.42], em: 0.16, vfxCol: [1.0, 0.9, 0.45] },
+  wood:    { id: 'wood',    label: '木屬性的', hp: 1.18, atk: 1.02, def: 1.05, mdef: 1.10, spd: 1.00, atkSpd: 1.00, el: 'wood',       status: ST('root', 0.3, 1, 1.5),     regen: 0.015, sa: 0, tint: [0.40, 0.95, 0.50, 0.42], em: 0.10, vfxCol: [0.45, 0.95, 0.52] },
+  water:   { id: 'water',   label: '水屬性的', hp: 1.12, atk: 1.04, def: 1.00, mdef: 1.25, spd: 1.02, atkSpd: 1.00, el: 'water',      status: ST('slow', 0.4, 1, 2.2),     regen: 0,     sa: 0, tint: [0.35, 0.72, 1.00, 0.42], em: 0.12, vfxCol: [0.4, 0.78, 1.0] },
+  fire:    { id: 'fire',    label: '火屬性的', hp: 1.05, atk: 1.18, def: 0.96, mdef: 1.00, spd: 1.05, atkSpd: 1.05, el: 'fire',       status: ST('burn', 0.45),            regen: 0,     sa: 0, tint: [1.00, 0.42, 0.14, 0.46], em: 0.22, vfxCol: [1.0, 0.48, 0.16] },
+  earth:   { id: 'earth',   label: '土屬性的', hp: 1.45, atk: 1.08, def: 1.30, mdef: 1.15, spd: 0.92, atkSpd: 0.95, el: 'earth',      status: ST('stun', 0.25, 1, 0.7),    regen: 0,     sa: 1, tint: [0.88, 0.70, 0.36, 0.42], em: 0.06, vfxCol: [0.86, 0.68, 0.35] },
+  ice:     { id: 'ice',     label: '玄冰的',   hp: 1.08, atk: 1.12, def: 1.05, mdef: 1.30, spd: 0.98, atkSpd: 1.00, el: 'ice',        status: ST('frostbite', 0.5, 1),     regen: 0,     sa: 0, tint: [0.68, 0.92, 1.00, 0.48], em: 0.20, vfxCol: [0.72, 0.95, 1.0] },
+  thunder: { id: 'thunder', label: '奔雷的',   hp: 1.02, atk: 1.20, def: 0.95, mdef: 1.05, spd: 1.18, atkSpd: 1.25, el: 'lightning',  status: ST('shock', 0.4),            regen: 0,     sa: 0, tint: [0.76, 0.54, 1.00, 0.44], em: 0.24, vfxCol: [0.78, 0.58, 1.0] },
+  venom:   { id: 'venom',   label: '劇毒的',   hp: 1.05, atk: 1.08, def: 0.95, mdef: 1.12, spd: 1.04, atkSpd: 1.04, el: 'poison_yin', status: ST('poison', 0.6, 2),        regen: 0,     sa: 0, tint: [0.60, 0.28, 0.86, 0.44], em: 0.14, vfxCol: [0.66, 0.34, 0.9] }
+};
+const PREFIX_KEYS = Object.keys(PREFIXES);
+const RANKS = [
+  { idx: 0, name: '幼稚', sc: 0.72, hp: 0.65, atk: 0.72, def: 0.75, exp: 0.70, st: 0.6,  rim: 0,     sat: 0.90, crown: 0, col: '#cfd8dc' },
+  { idx: 1, name: '年青', sc: 0.94, hp: 0.95, atk: 0.95, def: 0.95, exp: 1.00, st: 1.0,  rim: 0,     sat: 1.00, crown: 0, col: '#fff6e2' },
+  { idx: 2, name: '年老', sc: 1.08, hp: 1.25, atk: 1.12, def: 1.20, exp: 1.35, st: 1.3,  rim: 0,     sat: 0.72, crown: 0, col: '#dcd2be' },
+  { idx: 3, name: '精英', sc: 1.24, hp: 2.40, atk: 1.28, def: 1.30, exp: 2.40, st: 2.5,  rim: 0.75,  sat: 1.08, crown: 0, col: '#ffe28a' },
+  { idx: 4, name: '勇將', sc: 1.38, hp: 3.60, atk: 1.45, def: 1.45, exp: 3.80, st: 4.0,  rim: 0.95,  sat: 1.12, crown: 1, col: '#ffb46b' },
+  { idx: 5, name: '領袖', sc: 1.54, hp: 5.20, atk: 1.65, def: 1.60, exp: 5.50, st: 6.0,  rim: -0.90, sat: 1.15, crown: 1, col: '#d59bff' },
+  { idx: 6, name: '領主', sc: 1.72, hp: 7.50, atk: 1.88, def: 1.75, exp: 8.50, st: 10.0, rim: -1.10, sat: 1.18, crown: 2, col: '#ff85c0' },
+  { idx: 7, name: '王',   sc: 2.00, hp: 11.5, atk: 2.15, def: 1.95, exp: 14.0, st: 18.0, rim: 1.25,  sat: 1.22, crown: 3, col: '#ff6252' }
+];
+function pickRankIdx(rankBoost, forceElite) {
+  if (forceElite) return 3;
+  const b = clamp(+rankBoost || 0, 0, 1.5);
+  const w = [
+    Math.max(4, 18 - b * 8),    // 0 幼稚
+    Math.max(10, 36 - b * 10),  // 1 年青
+    22,                          // 2 年老
+    12 + b * 6,                  // 3 精英
+    6 + b * 5,                   // 4 勇將
+    3 + b * 3.5,                 // 5 領袖
+    1.2 + b * 2.2,               // 6 領主
+    0.35 + b * 1.1               // 7 王
+  ];
+  let tot = 0; for (let i = 0; i < w.length; i++) tot += w[i];
+  let r = rnd() * tot;
+  for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; }
+  return 1;
+}
+function resolvePrefix(p) {
+  if (!p) return null;
+  if (typeof p === 'object') return p.id ? (PREFIXES[p.id] || p) : null;
+  return PREFIXES[p] || null;
+}
+
 function spawn(type, x, z, o) {
   const t = TYPES[type]; if (!t) return null;
   o = o || {};
-  const elite = !!(o.elite || t.elite) && !t.mundane, p = max(1, +(o.p != null ? o.p : o.lv) || 1), lv = Math.round(p), st = statsOf(t, p, elite);
-  const sc = (o.scale || 1) * (elite && !t.elite && !t.boss ? T.eliteScale : 1);
+  const p = max(1, +(o.p != null ? o.p : o.lv) || 1), lv = Math.round(p);
+  const auraFx = (XX.aura && XX.aura.effects && !t.mundane) ? XX.aura.effects(x, z) : { mobPowMul: 1, mobExpMul: 1, rankBoost: 0 };
+  const mutate = !t.mundane && (!t.boss || o.rank != null || o.prefix != null);
+  const rankIdx = mutate
+    ? clamp(o.rank != null ? (o.rank | 0) : (t.elite ? max(3, pickRankIdx(auraFx.rankBoost, false)) : pickRankIdx(auraFx.rankBoost, !!o.elite)), 0, 7)
+    : (t.boss ? 6 : 1);
+  const rk = RANKS[rankIdx];
+  let pref = null;
+  if (mutate) {
+    if (o.prefix === false || o.prefix === 'none') pref = null;
+    else if (o.prefix != null) pref = resolvePrefix(o.prefix);
+    else if (rankIdx >= 3 || rnd() < 0.55) pref = PREFIXES[PREFIX_KEYS[Math.floor(rnd() * PREFIX_KEYS.length)]];
+  }
+  const elite = !t.mundane && (!!o.elite || !!t.elite || rankIdx >= 3);
+  const st = statsOf(t, p, false); // 基線數值再疊加階位、詞綴與靈氣倍率，避免重複套用舊 elite 4x
+  const powM = auraFx.mobPowMul || 1;
+  const sc = (o.scale || 1) * (t.mundane || (t.boss && o.rank == null) ? 1 : rk.sc);
+  const hpMul = mutate ? rk.hp * (pref ? pref.hp : 1) * powM : (t.boss ? 1 : 1);
+  const atkMul = mutate ? rk.atk * (pref ? pref.atk : 1) * powM : (t.boss ? 1 : 1);
+  const defMul = mutate ? rk.def * (pref ? pref.def : 1) * (1 + (powM - 1) * 0.5) : 1;
+  const mdefMul = mutate ? rk.def * (pref ? pref.mdef : 1) * (1 + (powM - 1) * 0.5) : 1;
+  const el = (pref && pref.el) || t.element;
+  const dispName = t.mundane ? t.name : (t.boss && o.rank == null && !pref ? t.name : ((pref ? pref.label : '') + rk.name + t.name));
+  const cmf = mutate ? {
+    tint: pref ? pref.tint : null,
+    sat: rk.sat,
+    em: pref ? pref.em : 0,
+    rim: rk.rim,
+    crown: rk.crown,
+    vfxCol: pref ? pref.vfxCol : (el && EL_COL[el] ? EL_COL[el] : [1, 0.88, 0.55])
+  } : null;
+
   const e = {
-    id: 'e' + (nextId++), type, T: t, name: (elite && !t.elite && !t.boss ? '精英・' : '') + t.name, title: t.title || '', lv, kind: 'enemy',
+    id: 'e' + (nextId++), type, T: t, name: dispName, title: t.title || '', lv, kind: 'enemy',
     x, y: feetY(t, x, z), z, yaw: o.yaw != null ? o.yaw : rnd() * TAU, r: t.r * sc, h: t.h * sc, sc,
-    hp: st.hp, hpMax: st.hp, atk: st.atk, def: st.def, mdef: st.mdef, exp: st.exp, stones: st.stones,
-    alive: true, elite, boss: !!t.boss, statuses: [], element: t.element, sa: t.sa || 0, noKb: !!t.boss, ccImmune: !!t.boss,
+    hp: Math.max(1, Math.round(st.hp * hpMul)), hpMax: Math.max(1, Math.round(st.hp * hpMul)),
+    atk: +(st.atk * atkMul).toFixed(1), def: Math.round(st.def * defMul), mdef: Math.round(st.mdef * mdefMul),
+    exp: Math.max(0, Math.round(st.exp * (mutate ? rk.exp : 1))), stones: Math.max(0, Math.round(st.stones * (mutate ? rk.st : 1))),
+    alive: true, elite, boss: !!t.boss, statuses: [], element: el,
+    sa: max(t.sa || 0, rankIdx >= 6 ? 2 : 0, pref ? pref.sa : 0),
+    noKb: !!t.boss || rankIdx >= 6, ccImmune: !!t.boss || rankIdx >= 7,
     reach: t.r * sc + (t.boss ? 3 : 1.5), atkable: true, top: 0,
+    // prefix / rank / CMF metadata
+    prefix: pref ? pref.id : null, prefixLabel: pref ? pref.label : '', prefixStatus: pref ? pref.status : null,
+    regenPct: pref ? pref.regen : 0, speedMul: pref ? pref.spd : 1, atkSpdMul: pref ? pref.atkSpd : 1,
+    rank: rankIdx, rankName: rk.name, rankCol: rk.col, cmf, vfxT: rnd() * 0.4,
     // AI
     state: 'idle', stT: 0, idleDur: 1 + rnd() * 4, hx: x, hz: z, tx: x, tz: z, zone: o.zone || null, aggro: false, aggroT: 0, noAggroT: 0,
     cds: new Float64Array(t.attacks.length), cdG: 0, cur: null, strike: null, strikes: null, ax: 0, az: 0, ayaw: 0, sx: 0, sz: 0, chain: 0,
@@ -287,19 +375,20 @@ function spawn(type, x, z, o) {
     // anim
     ph: rnd() * 10, mv: 0, air: 0, fl: 0, seed: rnd(), bornT: now(), dieT: -1, kvx: 0, kvz: 0, hitT: -9, dist: 999, vis: false,
     onHit: onHit, onDeath: onDeath,
-    yao: !t.mundane, mundane: !!t.mundane,           // [realms] every 70 monster is a 妖 (凡人 deal 0 damage) except mundane animals
-    p, rl: null                                       // [realms STEP 4] float power P; plate label (cached once at spawn)
+    yao: !t.mundane, mundane: !!t.mundane,
+    p, rl: null
   };
   try { const RL = XX.realm; if (RL && RL.ready && RL.label && !t.mundane) e.rl = RL.label(p).text; } catch (err) { /* realm */ }
   e.top = e.y + e.h;
-  // documented read-only aliases of the leash anchor (hx / hz)
   Object.defineProperty(e, 'homeX', { get() { return this.hx; }, enumerable: false, configurable: true });
   Object.defineProperty(e, 'homeZ', { get() { return this.hz; }, enumerable: false, configurable: true });
-  // [XX route] per-zone tuning (forest: shorter leash, longer respawn); night: aggro radius × 1.3
   const zt = o.zone && ZPOP[o.zone] && ZPOP[o.zone].tune; if (zt) { e.leash = zt.leash; e.giveUp = zt.giveUp; e.respawnT = zt.respawn; e.forest = !!zt.forest; }
   E.push(e); LIVE.push(e);
   if (e.zone && ZST[e.zone]) ZST[e.zone].n++;
   if (t.boss) { boss = e; BOSSES[o.zone || '_'] = e; e.bossZone = o.zone || '_'; }
+  if (mutate && rankIdx === 7 && XX.ui && XX.ui.toast) {
+    try { XX.ui.toast('【妖王現世】' + dispName + ' 降臨！擊敗可得豐厚修為與靈石。'); } catch (err) { /* hud */ }
+  }
   XX.emit('enemySpawn', e);
   return e;
 }
@@ -331,11 +420,12 @@ function onDeath(o) {
     const zh = e.zone && ZST[e.zone]; if (zh) zh.pending.push(now() + (e.respawnT || T.respawn) * (.8 + rnd() * .4));
     return;
   }
-  // rewards
-  // [realms STEP 4] 修為 = E(p) · mult · f (f by the power gap to P_eff, §7.2) → XX.realm.gain(…, 'kill' | 'boss')
   const RL = XX.realm && XX.realm.ready ? XX.realm : null, pe = RL ? RL.P() : (PL.lv || 1);
   let f = 1; const d = (e.p || e.lv) - pe; f = d >= 0 ? 1 + .06 * min(d, 5) : max(.1, 1 + .12 * d);
-  const ex = Math.round(e.exp * f * (e.summon ? .25 : 1)), stn = e.summon ? 0 : Math.round(e.stones * (.7 + rnd() * .6));
+  const auraExp = (XX.aura && XX.aura.effects) ? (XX.aura.effects(e.x, e.z).mobExpMul || 1) : 1;
+  const partyExp = (XX.social && XX.social.partyExpMult) ? (XX.social.partyExpMult() || 1) : 1;
+  const ex = Math.round(e.exp * f * auraExp * partyExp * (e.summon ? .25 : 1));
+  const stn = e.summon ? 0 : Math.round(e.stones * (0.7 + rnd() * 0.6) * Math.min(2.5, Math.max(0.7, auraExp)));
   e.expGiven = ex; e.stonesGiven = stn;
   let exS = ex; try { if (ex > 0) { const g = RL ? RL.gain(ex, e.boss ? 'boss' : 'kill') : C.gainExp(ex); if (!(g > 0)) exS = 0; else if (RL) exS = g; } if (stn > 0 && C.addStones) C.addStones(stn); else if (stn > 0) PL.stones = (PL.stones || 0) + stn; } catch (err) { XX.logErr('enemies.reward', err); }
   try { if (stn > 0) XX.ui.floatText(e.x, e.y + e.h * .6, e.z, '靈石 +' + stn, '#ffe9a0', .85); if (exS > 0) XX.ui.floatText(e.x, e.y + e.h * .6 + .45, e.z, '修為 +' + exS, '#d9c8ff', .85); } catch (err) { /* hud missing */ }
@@ -385,7 +475,7 @@ function angd(a, b) { let d = (b - a) % TAU; if (d > PI) d -= TAU; else if (d < 
 
 function moveToward(e, gx, gz, speed, dt, noTurn) {
   let dx = gx - e.x, dz = gz - e.z; const d = hyp(dx, dz); if (d < .06) return false; dx /= d; dz /= d;
-  const sp = speed * (e.slowMul != null ? e.slowMul : 1) * (now() < e.enrage ? 1.15 : 1), st = min(d, sp * dt); if (!(st > 0)) return false;
+  const sp = speed * (e.speedMul || 1) * (e.slowMul != null ? e.slowMul : 1) * (now() < e.enrage ? 1.15 : 1), st = min(d, sp * dt); if (!(st > 0)) return false;
   const t = e.T, h0 = hAt(e.x, e.z), probe = max(st, .4);
   let ok = false, nx = 0, nz = 0;
   for (let k = 0; k < 5; k++) {
@@ -421,12 +511,12 @@ const countSummons = e => { let n = 0; for (let i = 0; i < LIVE.length; i++) if 
 const HASTE = [1, 1, .88, .76];
 
 function startAttack(e, a, quick) {
-  const tm = now(), t = e.T, i = t.attacks.indexOf(a), s = e.sc, haste = e.boss ? HASTE[e.phase] || 1 : 1;
+  const tm = now(), t = e.T, i = t.attacks.indexOf(a), s = e.sc, haste = (e.boss ? HASTE[e.phase] || 1 : 1) / (e.atkSpdMul || 1);
   if (i >= 0) e.cds[i] = tm + a.cd * haste * (.9 + rnd() * .25);
   e.cur = a; e.state = 'windup'; e.stT = 0; e.windDur = a.wind * haste * (quick ? .62 : 1); e.actDur = a.act; e.recDur = a.rec * haste;
   const yaw = Math.atan2(P.x - e.x, P.z - e.z); e.ayaw = yaw; e.sx = e.x; e.sz = e.z; e.ax = e.x; e.az = e.z;
   const dmg = e.atk * a.mult * (tm < e.enrage ? 1.2 : 1), el = a.element || e.element, fx = sin(yaw), fz = cos(yaw);
-  const base = { from: e, dmg, element: el, kb: a.kb || 0, status: a.status || undefined, delay: e.windDur };
+  const base = { from: e, dmg, element: el, kb: a.kb || 0, status: a.status || e.prefixStatus || undefined, delay: e.windDur };
   try {
     switch (a.shape) {
       case 'cone': e.strike = C.enemyStrike(Object.assign(base, { shape: 'cone', x: e.x, z: e.z, yaw, r: a.r * s, angle: a.angle })); break;
@@ -503,6 +593,15 @@ function think(e, dt) {
   if (e.fl > 0) e.fl = max(0, e.fl - dt * 4.5);
   // [XX route] 古木精 regrows in sunlit clearings (day, not hit for 3 s)
   if (t.regenSun && !NIGHT && e.hp < e.hpMax && XX.time - (e.hitT || -9) > 3 && inClearing(e.x, e.z)) { e.hp = min(e.hpMax, e.hp + e.hpMax * t.regenSun * dt); if (rnd() < dt * 3 && typeof spawnPart === 'function') spawnPart(e.x + (rnd() - .5) * 1.4, e.y + rnd() * 2.4, e.z + (rnd() - .5) * 1.4, 0, .6, 0, [.6, 1, .55], .05, 1, 1.2, 5); }
+  if (e.regenPct > 0 && e.hp < e.hpMax && e.alive) e.hp = min(e.hpMax, e.hp + e.hpMax * e.regenPct * dt);
+  if (e.cmf && (e.rank >= 4 || e.prefix) && e.dist < 35 && typeof spawnPart === 'function') {
+    e.vfxT = (e.vfxT || 0) - dt;
+    if (e.vfxT <= 0) {
+      e.vfxT = e.rank >= 7 ? 0.16 : e.rank >= 5 ? 0.24 : 0.36;
+      const vc = e.cmf.vfxCol || [1, 0.85, 0.45], a = rnd() * TAU, rr = e.r * (0.65 + rnd() * 0.55);
+      spawnPart(e.x + cos(a) * rr, e.y + rnd() * e.h * 0.85, e.z + sin(a) * rr, cos(a) * 0.2, 0.55 + rnd() * 0.8, sin(a) * 0.2, vc, e.rank >= 7 ? 0.11 : 0.065, 0.75, 0.7, 5);
+    }
+  }
   if (e.noAggroT > 0) e.noAggroT -= dt;
   e.mvT = 0;
   if (e.cc) {                                                   // stun / freeze: nothing happens, wind-ups are lost
@@ -835,7 +934,7 @@ function spawnerTick(dt) {
 //    hit flash, dissolve, elite rim; spirit parts in the late FX pass (fresnel translucency); blob shadows.
 // ===============================================================================================================
 const SPH = 0, BOX = 1, CONE = 2, CYL = 3, BLADE = 4, CRY = 5, DROP = 6, NPR = 7, STRIDE = 20;
-const CAP = [1100, 620, 460, 520, 420, 320, 620], SHCAP = 64;
+const CAP = [2200, 1200, 900, 1000, 600, 900, 1000], SHCAP = 128;
 const IO = [], IG = [], NO = new Int32Array(NPR), NG = new Int32Array(NPR), NOL = new Int32Array(NPR);
 for (let i = 0; i < NPR; i++) { IO.push(new Float32Array(CAP[i] * STRIDE)); IG.push(new Float32Array((CAP[i] >> 1) * STRIDE)); }
 const SHD = new Float32Array(SHCAP * 8); let nSh = 0;
@@ -852,14 +951,17 @@ function mRY(a) { if (!a) return; const c = cos(a), s = sin(a), o = mp * 12; for
 function mRZ(a) { if (!a) return; const c = cos(a), s = sin(a), o = mp * 12; for (let i = o; i < o + 12; i += 4) { const p = M[i], q = M[i + 1]; M[i] = p * c + q * s; M[i + 1] = -p * s + q * c; } }
 function mS(s) { const o = mp * 12; for (let i = o; i < o + 12; i += 4) { M[i] *= s; M[i + 1] *= s; M[i + 2] *= s; } }
 let gFlash = 0, gDis = 0, gRim = 0, gSeed = 0, gFrz = 0, gA = 1;
+let gTintR = 0, gTintG = 0, gTintB = 0, gTintW = 0, gSat = 1, gEmAdd = 0;
 function emit(arr, n, sx, sy, sz, col, em, pz) {
   const o = n * STRIDE, m = mp * 12;
   arr[o] = M[m] * sx; arr[o + 1] = M[m + 1] * sy; arr[o + 2] = M[m + 2] * sz; arr[o + 3] = M[m + 3];
   arr[o + 4] = M[m + 4] * sx; arr[o + 5] = M[m + 5] * sy; arr[o + 6] = M[m + 6] * sz; arr[o + 7] = M[m + 7];
   arr[o + 8] = M[m + 8] * sx; arr[o + 9] = M[m + 9] * sy; arr[o + 10] = M[m + 10] * sz; arr[o + 11] = M[m + 11];
   let r = col[0], g = col[1], b = col[2];
+  if (gSat !== 1) { const lum = r * 0.299 + g * 0.587 + b * 0.114; r = lum + (r - lum) * gSat; g = lum + (g - lum) * gSat; b = lum + (b - lum) * gSat; }
+  if (gTintW > 0) { r += (gTintR - r) * gTintW; g += (gTintG - g) * gTintW; b += (gTintB - b) * gTintW; }
   if (gFrz > 0) { r += (.6 - r) * gFrz; g += (.82 - g) * gFrz; b += (1 - b) * gFrz; }
-  arr[o + 12] = r; arr[o + 13] = g; arr[o + 14] = b; arr[o + 15] = em || 0; arr[o + 16] = gFlash; arr[o + 17] = gDis; arr[o + 18] = pz; arr[o + 19] = gSeed;
+  arr[o + 12] = r; arr[o + 13] = g; arr[o + 14] = b; arr[o + 15] = (em || 0) + gEmAdd; arr[o + 16] = gFlash; arr[o + 17] = gDis; arr[o + 18] = pz; arr[o + 19] = gSeed;
 }
 function put(pr, sx, sy, sz, col, em) { const n = NO[pr]; if (n >= CAP[pr]) return; emit(IO[pr], n, sx, sy, sz, col, em, gRim); NO[pr] = n + 1; }
 function gput(pr, sx, sy, sz, col, em, al) { const n = NG[pr]; if (n >= (CAP[pr] >> 1)) return; emit(IG[pr], n, sx, sy, sz, col, em, (al == null ? .6 : al) * gA); NG[pr] = n + 1; }
@@ -1031,10 +1133,28 @@ function buildInstances() {
       const age = tm - e.bornT;
       gFlash = clamp(1 - (tm - (e.hitT || -9)) / .16, 0, 1) * .75;
       gDis = e.dieT > 0 ? .06 + A.die * .94 : age < T.spawnT ? 1 - age / T.spawnT : 0;
-      gRim = e.boss ? (e.phase >= 3 || e.glow ? .9 : -.5) : e.elite || e.glow ? .85 : now() < e.enrage ? .5 : 0;
+      const cmf = e.cmf;
+      gRim = e.boss ? (e.phase >= 3 || e.glow ? .9 : -.5) : (cmf && cmf.rim ? cmf.rim : (e.elite || e.glow ? .85 : now() < e.enrage ? .5 : 0));
+      if (cmf && cmf.tint) { gTintR = cmf.tint[0]; gTintG = cmf.tint[1]; gTintB = cmf.tint[2]; gTintW = cmf.tint[3]; } else { gTintW = 0; }
+      gSat = (cmf && cmf.sat != null) ? cmf.sat : 1;
+      gEmAdd = (cmf && cmf.em) ? cmf.em : 0;
       gSeed = e.seed; gFrz = e.frozen ? .6 : 0; gA = e.dieT > 0 ? 1 - A.die * .5 : 1;
       mId(); mT(e.x, e.y + e.air + A.die * .5, e.z); mRY(e.yaw); if (A.fl > 0) mRX(-A.fl * .22); mS(e.sc * (1 + A.die * .12));
       fn(e, A);
+      if (cmf && cmf.crown > 0 && e.dieT < 0) {
+        const vc = cmf.vfxCol || [1, 0.85, 0.4], bh = (e.T.h || 1.2) + 0.38;
+        mId(); mT(e.x, e.y + e.air + bh * e.sc + sin(tm * 3 + e.seed * 6) * 0.08, e.z); mRY(tm * 1.4 + e.seed * 6);
+        if (cmf.crown >= 3) {
+          for (let ci = 0; ci < 5; ci++) { const ca = ci * TAU / 5; gat(CRY, cos(ca) * 0.42 * e.sc, 0, sin(ca) * 0.42 * e.sc, 0.12 * e.sc, 0.24 * e.sc, 0.12 * e.sc, vc, 0.65, 0.85); }
+          mId(); mT(e.x, e.y + 0.08, e.z); mRY(-tm * 0.9);
+          for (let ri = 0; ri < 6; ri++) { const ra = ri * TAU / 6; gat(BOX, cos(ra) * e.r * 1.15, 0, sin(ra) * e.r * 1.15, 0.18 * e.sc, 0.03, 0.18 * e.sc, vc, 0.55, 0.55); }
+        } else if (cmf.crown === 2) {
+          for (let ci = 0; ci < 3; ci++) { const ca = ci * TAU / 3; gat(CRY, cos(ca) * 0.28 * e.sc, 0, sin(ca) * 0.28 * e.sc, 0.1 * e.sc, 0.2 * e.sc, 0.1 * e.sc, vc, 0.55, 0.8); }
+        } else {
+          gat(CRY, 0, 0, 0, 0.1 * e.sc, 0.18 * e.sc, 0.1 * e.sc, vc, 0.45, 0.72);
+        }
+      }
+      gTintW = 0; gSat = 1; gEmAdd = 0;
       R.drawn++;
       if (e.y < 2.5 && !e.T.far) R.nearWater = true;          // [realms] small mundane things (野兔, gather nodes) are not mirrored
       if (nSh < SHCAP && d < 70 && e.dieT < 0) {
@@ -1706,7 +1826,7 @@ const MODELS = { hare: mHare, gwood: mGWood, gbamboo: mGBamboo, gherb: mGHerb, b
 // I. PUBLIC API + DEBUG + REGISTRATION
 // ===============================================================================================================
 const API = XX.enemySys = {
-  tune: T, types: TYPES, zonePop: ZPOP,
+  tune: T, types: TYPES, zonePop: ZPOP, prefixes: PREFIXES, ranks: RANKS,
   spawn, remove, clear: clearAll, stats: statsOf, refPlayer,
   get list() { return LIVE; }, get count() { return LIVE.length; }, get boss() { return boss && boss.alive ? boss : null; }, bosses: BOSSES, get inCombat() { return inCombat; },
   aggro(e) { if (e && e.alive) { e.dist = hyp(P.x - e.x, P.z - e.z); setAggro(e, true); } },
@@ -1716,12 +1836,12 @@ const API = XX.enemySys = {
   benchBuild(n) { if (!R.ok) return -1; const t0 = performance.now(); for (let i = 0; i < (n || 20); i++) buildInstances(); return { ms: (performance.now() - t0) / (n || 20), inst: R.inst, drawn: R.drawn, shadows: nSh }; }
 };
 Object.assign(XX.debug, {
-  // spawn(type, n=1, {lv, elite, dist=6, passive, spread}) — next to the player, in front of them
+  // spawn(type, n=1, {lv, elite, rank, prefix, dist=6, passive, spread}) — next to the player, in front of them
   spawn(type, n, o) {
     o = o || {}; n = n || 1; const out = [], dist = o.dist || 6;
     for (let i = 0; i < n; i++) {
       const a = P.yaw + (n > 1 ? (i / (n - 1) - .5) * (o.spread != null ? o.spread : 1.4) : 0), d = dist + (i % 2) * (n > 3 ? 2 : 0) + ((i / 6) | 0) * 2.5;
-      const e = spawn(type, P.x + sin(a) * d, P.z + cos(a) * d, { p: o.p != null ? o.p : o.lv || (XX.realm && XX.realm.ready ? XX.realm.P() : PL.lv) || 1, elite: o.elite, passive: o.passive, yaw: o.yaw != null ? o.yaw : a + PI });
+      const e = spawn(type, P.x + sin(a) * d, P.z + cos(a) * d, { p: o.p != null ? o.p : o.lv || (XX.realm && XX.realm.ready ? XX.realm.P() : PL.lv) || 1, elite: o.elite, rank: o.rank, prefix: o.prefix, passive: o.passive, yaw: o.yaw != null ? o.yaw : a + PI });
       if (e) { if (TYPES[type].boss) { e.arenaR = o.arenaR || 26; e.cx = P.x; e.cz = P.z; } out.push(e); }
     }
     return out;

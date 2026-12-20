@@ -887,18 +887,19 @@ function drawBars(dt) {
     if (!(isT || hurt || e.aggro || e.elite || d2 < 196)) continue;
     XX.project(e.x, (e.y || 0) + (e.h || 1.6) + (e.air || 0) + .38, e.z, PRJ);
     if (!PRJ.on || PRJ.w <= .1) continue;
-    const sc = clamp(15 / PRJ.w, .55, 1.08), w = Math.round((e.elite ? 74 : 54) * sc), hh = Math.max(3, Math.round((e.elite ? 7 : 5) * sc));
+    const rk = e.rank | 0, sc = clamp(15 / PRJ.w, .55, 1.08), w = Math.round((rk >= 6 ? 92 : rk >= 3 || e.elite ? 76 : 54) * sc), hh = Math.max(3, Math.round((rk >= 5 ? 8 : e.elite ? 7 : 5) * sc));
     const x = Math.round(PRJ.x - w / 2), y = Math.round(PRJ.y - hh);
     const k = clamp(e.hp / e.hpMax, 0, 1);
     let gh = ghost.get(e); if (gh === undefined || gh < k) gh = k; else gh = Math.max(k, gh - dt * .55); ghost.set(e, gh);
     g2.fillStyle = 'rgba(14,10,6,.78)'; g2.fillRect(x - 1, y - 1, w + 2, hh + 2);
     if (gh > k) { g2.fillStyle = 'rgba(250,232,196,.85)'; g2.fillRect(x, y, Math.round(w * gh), hh); }
-    g2.fillStyle = e.elite ? '#e2b84c' : '#d9503a'; g2.fillRect(x, y, Math.round(w * k), hh);
+    g2.fillStyle = rk >= 7 ? '#ff4e42' : rk >= 6 ? '#e26cc4' : rk >= 5 ? '#b37dff' : e.elite ? '#e2b84c' : '#d9503a'; g2.fillRect(x, y, Math.round(w * k), hh);
     g2.fillStyle = 'rgba(255,255,255,.28)'; g2.fillRect(x, y, Math.round(w * k), 1);
-    if (e.elite || isT) { g2.fillStyle = isT ? '#fff3cf' : '#c9a352'; g2.fillRect(x - 2, y - 2, w + 4, 1); g2.fillRect(x - 2, y + hh + 1, w + 4, 1); }
-    if (isT || e.elite || d2 < 400) {
-      const px = Math.round(clamp(12.5 * sc, 10, 13));
-      const sp = textSprite(lvLabel(e), 13, hardE(e) ? '#ff9c88' : e.elite ? '#ffe7a6' : '#fff6e2', 'rgba(16,10,6,.85)', 3, null), k2 = px / 13;
+    if (e.elite || isT || rk >= 3) { g2.fillStyle = isT ? '#fff3cf' : (e.rankCol || '#c9a352'); g2.fillRect(x - 2, y - 2, w + 4, 1); g2.fillRect(x - 2, y + hh + 1, w + 4, 1); }
+    if (isT || e.elite || rk >= 3 || d2 < 400) {
+      const px = Math.round(clamp((rk >= 6 ? 13.5 : 12.5) * sc, 10, 14));
+      const nmCol = hardE(e) ? '#ff9c88' : (e.rankCol || (e.elite ? '#ffe7a6' : '#fff6e2'));
+      const sp = textSprite(lvLabel(e), 13, nmCol, 'rgba(16,10,6,.85)', 3, null), k2 = px / 13;
       g2.drawImage(sp.c, Math.round(PRJ.x - sp.w * k2 / 2), Math.round(y - 5 - px * .36 - sp.h * k2 / 2), sp.w * k2, sp.h * k2);
     }
     const sts = e.statuses;
@@ -918,7 +919,16 @@ const RLB = () => XX.realm && XX.realm.ready && XX.realm.label ? XX.realm : null
 const eP = e => e.p != null ? +e.p || 1 : +e.lv || 1;
 function lvTxt(e) { if (e.mundane || e.dummy) return ''; if (e.rl) return e.rl; const R = RLB(); return R ? R.label(eP(e)).text : (e.lv | 0) + ' 級'; }
 function hardE(e) { if (e.mundane || e.dummy) return false; const R = RLB(); return R ? eP(e) >= (+PL.p || PL.lv || 1) + .7 : e.lv >= (PL.lv | 0) + 3; }
-function lvLabel(e) { const t = lvTxt(e); let c = lvCache.get(e); if (!c || c.t !== t || c.n !== e.name) { c = { t, n: e.name, s: (e.rival && e.title ? e.title + '・' : '') + (e.name || '') + (t ? '　' + t : '') }; lvCache.set(e, c); } return c.s; }   // [XX route] rivals: title line
+function lvLabel(e) {
+  const t = lvTxt(e);
+  const elTag = (!e.mundane && !e.dummy && e.element && e.element !== 'physical' && XX.wuxing && XX.wuxing.label) ? '[' + XX.wuxing.label(e.element) + ']' : '';
+  let c = lvCache.get(e);
+  if (!c || c.t !== t || c.n !== e.name || c.el !== elTag) {
+    c = { t, n: e.name, el: elTag, s: elTag + (e.rival && e.title ? e.title + '・' : '') + (e.name || '') + (t ? '　' + t : '') };
+    lvCache.set(e, c);
+  }
+  return c.s;
+}   // [XX route] rivals: title line
 function drawFloats(dt) {
   if (!ftLive) return 0;
   let n = 0;

@@ -457,8 +457,14 @@ function computeHit(sk, rank, e, o) {
   const c = CTX; c.sk = sk; c.e = e; c.slot = o.slot || sk.slot; c.rank = rank; c.basic = !!o.basic; c.crit = false;
   const base = baseDamage(sk.scaling);
   const mult = (o.mult != null ? o.mult : skillMult(sk, rank)) * (o.hitMult != null ? o.hitMult : 1);
-  const el = sk.element, phys = el === 'physical';
-  const elem = DB.elementMod(el, e.element);
+  let el = sk.element;
+  if (c.basic && el === 'physical' && XX.wuxing && XX.wuxing.playerEquipElement) {
+    const wEl = XX.wuxing.playerEquipElement('blade');
+    if (wEl) el = wEl;
+  }
+  const phys = el === 'physical';
+  const elem = (XX.wuxing && XX.wuxing.counterMod) ? XX.wuxing.counterMod(el, e.element) : DB.elementMod(el, e.element);
+  const tMod = (XX.wuxing && XX.wuxing.terrainMod) ? XX.wuxing.terrainMod(el, P.x, P.z) : null;
   let pen = D.pen;
   if (c.slot === 'melee' || c.slot === 'ranged') pen += mod('penSkill');
   const def = enemyDef(e, phys), flat = el === 'poison_yin' && o.dotLike ? def * .5 : 0;
@@ -475,6 +481,7 @@ function computeHit(sk, rank, e, o) {
   let syn = 1 + mod('dmg') / 100;
   syn *= 1 + (mod('dmg_' + el) + (phys ? 0 : mod('dmgSpell')) + (c.slot === 'melee' ? mod('dmgMelee') : c.slot === 'ranged' ? mod('dmgRanged') : 0)) / 100;
   if (GEN_EL[el]) syn *= 1 + DB.elRules.genDmg / 100;
+  if (tMod && tMod.dmgMult && tMod.dmgMult !== 1) syn *= tMod.dmgMult;
   if (sk.tags) { if (sk.tags.includes('sword_intent')) syn *= (1 + mod('dmgSword') / 100) * (1 + .05 * has(e, 'sword_wound')); if (sk.tags.includes('martial_origin')) syn *= 1 + mod('dmgMartial') / 100; }
   for (const f of HOOKS.dmg) { const m = f(c); if (m) syn *= m; }
   if (Y && Y.on && (c.basic || c.slot === 'melee')) { syn *= Y.dmg; if (Y.full && !c.basic && sk.tags && (sk.tags.indexOf('weapon') >= 0 || sk.tags.indexOf('sword_intent') >= 0)) syn *= Y.skill; }   // [realms STEP 4] 意 damage (§5.2)
@@ -483,7 +490,7 @@ function computeHit(sk, rank, e, o) {
   let dmg = base * mult * elem * mit * critMod * syn;
   if (FLAGS.metalPen && el === 'metal') dmg += def * FLAGS.metalPen;
   dmg = Math.max(1, Math.round(dmg));
-  PART.base = base; PART.mult = mult; PART.elem = elem; PART.mit = mit; PART.crit = critMod; PART.syn = syn; PART.dmg = dmg; PART.isCrit = isCrit; PART.def = def; PART.pen = pen;
+  PART.base = base; PART.mult = mult; PART.elem = elem; PART.terrain = tMod ? tMod.dmgMult : 1; PART.el = el; PART.mit = mit; PART.crit = critMod; PART.syn = syn; PART.dmg = dmg; PART.isCrit = isCrit; PART.def = def; PART.pen = pen;
   return dmg;
 }
 // damageEnemy(e, amount | {skill, rank, mult, hitMult, crit}, {element, crit, kb, x, z (knockback origin), status, chance, stacks, dot, silent, slot, noFx}) -> damage dealt
@@ -576,7 +583,17 @@ function damagePlayer(amount, o) {
   let dmg = amount;
   if (from && from.atkMul != null && !o.raw) dmg *= from.atkMul;
   if (from && from.yiYa && !o.raw) dmg *= .9;                   // [realms STEP 4] 意壓 (62 flags weaker enemies within 6 m)
-  if (!o.raw) { const def = (o.element && o.element !== 'physical') ? D.mdef : D.pdef; dmg *= 100 / (100 + Math.max(0, def)); }
+  if (!o.raw) {
+    const def = (o.element && o.element !== 'physical') ? D.mdef : D.pdef;
+    dmg *= 100 / (100 + Math.max(0, def));
+    if (XX.wuxing && o.element) {
+      if (XX.wuxing.defenseMod) dmg *= XX.wuxing.defenseMod(o.element);
+      if (from && from.element && XX.wuxing.terrainAt && XX.wuxing.base5) {
+        const te = XX.wuxing.terrainAt(from.x, from.z);
+        if (te && te === XX.wuxing.base5(from.element)) dmg *= 1.10;
+      }
+    }
+  }
   let dr = D.dr; if (PL.saBuff >= 2 || (CAST && CAST.sk.sa >= 2)) dr = Math.max(dr, DB.status.super_armor.value * 100);
   dmg *= 1 - Math.min(85, dr) / 100;
   for (const f of HOOKS.hurt) { const r = f(dmg, o, from); if (typeof r === 'number') dmg = r; }

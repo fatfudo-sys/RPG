@@ -70,13 +70,25 @@ function rankTitle(lv) {
   return '凡採';
 }
 
-function qualityChances(lv) {
+function auraFxAt(x, z) {
+  try {
+    if (XX.aura && XX.aura.effects) {
+      const px = x != null ? x : (XX.player && XX.player.x) || 0;
+      const pz = z != null ? z : (XX.player && XX.player.z) || 0;
+      return XX.aura.effects(px, pz);
+    }
+  } catch (e) { /* aura */ }
+  return { aura: 1, gatherExpMul: 1, gatherQualBonus: 0 };
+}
+
+function qualityChances(lv, x, z) {
   const l = Math.max(1, Math.min(MAX_LV, lv || SG.lv));
   const t = (l - 1) / (MAX_LV - 1); // 0..1
-  const pPerf = +(0.005 + t * 0.175).toFixed(4); // 0.5% -> 18%
-  const pSup = +(0.03 + t * 0.27).toFixed(4);    // 3%   -> 30%
-  const pFine = +(0.14 + t * 0.24).toFixed(4);   // 14%  -> 38%
-  const pNorm = Math.max(0.14, +(1 - pPerf - pSup - pFine).toFixed(4));
+  const qb = auraFxAt(x, z).gatherQualBonus || 0;
+  const pPerf = Math.min(0.40, +(0.005 + t * 0.175 + qb).toFixed(4));
+  const pSup = Math.min(0.40, +(0.03 + t * 0.27 + qb * 0.5).toFixed(4));
+  const pFine = +(0.14 + t * 0.24).toFixed(4);
+  const pNorm = Math.max(0.08, +(1 - pPerf - pSup - pFine).toFixed(4));
   return { norm: pNorm, fine: pFine, sup: pSup, perf: pPerf };
 }
 
@@ -111,8 +123,8 @@ const QUALITY_META = {
   perf: { tier: 3, id: 'perf', label: '極品', prefix: '極品・', color: '#ffd86b', mult: 2.4,  xpBonus: 1.1 }
 };
 
-function rollQuality(lv) {
-  const q = qualityChances(lv || SG.lv);
+function rollQuality(lv, x, z) {
+  const q = qualityChances(lv || SG.lv, x, z);
   const r = Math.random();
   if (r < q.perf) return Object.assign({}, QUALITY_META.perf);
   if (r < q.perf + q.sup) return Object.assign({}, QUALITY_META.sup);
@@ -225,7 +237,10 @@ function renderHud(show) {
 function addGatherXp(amount, src, meta) {
   const base = Math.max(1, Math.round(amount || 0));
   const qTier = meta && meta.quality ? meta.quality.tier : 0;
-  const gain = Math.round(base * (1 + qTier * 0.25));
+  const ax = meta && meta.x != null ? meta.x : undefined;
+  const az = meta && meta.z != null ? meta.z : undefined;
+  const aMul = auraFxAt(ax, az).gatherExpMul || 1;
+  const gain = Math.max(1, Math.round(base * (1 + qTier * 0.25) * aMul));
   if (src && SG.counts[src] !== undefined) SG.counts[src] += 1;
   SG.totalXp += gain;
   const prevLv = SG.lv;
