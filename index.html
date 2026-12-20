@@ -16806,6 +16806,7 @@ colC: [1.0, .93, .98]
 };
 const SET = Object.assign({ autoRotate: true, pointerLock: false, shoulder: 1, camShake: 1, invertY: false, sens: 1 },
 safeCall('settings', () => XX.save.get('playerSettings', null)) || null);
+SET.pointerLock = false;
 Object.assign(MOVE, { walk: T.walk, run: T.run, fly: T.fly, flyRun: T.flyRun, dodgeV0: T.dodgeV0, dodgeV1: T.dodgeV1, dodgeCd: T.dodgeCd, djK: T.djK });
 const MOVE0 = { flyUp: MOVE.flyUp, flySink: MOVE.flySink };
 XX.keyMap.meditate = XX.keyMap.meditate || ['KeyZ'];
@@ -17080,11 +17081,25 @@ if (txt === INTER.shown) return;
 INTER.shown = txt;
 if (!INTER.el) {
 const css = document.createElement('style');
-css.textContent = '#xpPrompt{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:12;padding:7px 20px;pointer-events:none;' +
-'font:600 17px/1.3 "Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.12em;color:#2b2330;background:linear-gradient(180deg,rgba(250,244,232,.94),rgba(240,230,214,.9));' +
-'border:1px solid #c9a45c;border-radius:3px;box-shadow:0 2px 14px rgba(40,20,60,.35),inset 0 0 0 2px rgba(255,255,255,.4);opacity:0;transition:opacity .18s}#xpPrompt.on{opacity:1}';
+css.textContent = '#xpPrompt{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:46;padding:8px 22px;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;' +
+'font:600 17px/1.3 "Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.12em;color:#2b2330;background:linear-gradient(180deg,rgba(250,244,232,.96),rgba(240,230,214,.92));' +
+'border:1px solid #c9a45c;border-radius:4px;box-shadow:0 2px 14px rgba(40,20,60,.35),inset 0 0 0 2px rgba(255,255,255,.4);opacity:0;pointer-events:none;transition:opacity .18s}' +
+'#xpPrompt.on{opacity:1;pointer-events:auto}' +
+'body.touch #xpPrompt{bottom:calc(256px + env(safe-area-inset-bottom));padding:10px 26px;font-size:18px}';
 document.head.appendChild(css);
-INTER.el = document.createElement('div'); INTER.el.id = 'xpPrompt'; document.body.appendChild(INTER.el);
+INTER.el = document.createElement('div'); INTER.el.id = 'xpPrompt';
+let lastTap = 0;
+const fireInteract = e => {
+if (!INTER.cur) return;
+const now = Date.now();
+if (now - lastTap < 220) return;
+lastTap = now;
+e.preventDefault(); e.stopPropagation();
+try { XX.press('interact'); } catch (er) { }
+};
+INTER.el.addEventListener('pointerdown', fireInteract);
+INTER.el.addEventListener('click', fireInteract);
+document.body.appendChild(INTER.el);
 }
 if (txt) INTER.el.textContent = txt;
 INTER.el.classList.toggle('on', !!txt);
@@ -24575,6 +24590,10 @@ const B_DARK = brush('#120e0a', 5, .58), B_DARK2 = brush('#120e0a', 11, .5), B_I
 const CSS = `
 body.xx-game{--ink:#26221e;--ink2:#5d5448;--ink3:#8c8170;--paper:#f3ebd9;--paper2:#e7dcc4;--gold:#b08532;--gold2:#ecd391;--cin:#b23a2c;--jade:#3f8d78;--lilac:#a58be0}
 body.xx-game #tgCard,body.xx-game #toast,body.xx-game #vzoom{display:none!important}
+body.xx-game #gl{cursor:default}
+body.xx-game #gl:active{cursor:grabbing}
+body.xx-game #xhBtns,body.xx-game #xxCraftBtn,body.xx-game #xxMpBtn,body.xx-game #xxFarmBtn,body.xx-game #xxSocialBtn{display:none!important}
+body.xx-game.touch #vbGust,body.xx-game.touch #vbSlash,body.xx-game.touch #vbHorse,body.xx-game.touch #vbDown{display:none!important}
 body.xx-game #gcCredit{z-index:45;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 body.xx-game #tgRet i{border-color:#ecd391;border-width:2px}body.xx-game #tgRet .dot{background:#e8604a;box-shadow:0 0 6px #b23a2c}
 body.xx-game #tgRet.hard i{border-width:3px;border-color:#ffe9b0}
@@ -24584,10 +24603,10 @@ body.xx-game .vbtn.on{background:rgba(178,58,44,.8);border-color:#fff3cf}
 body.xx-game #vbLock{right:152px;bottom:152px;width:46px;height:46px;font-size:15px}
 body.xx-game #vjHint{border-color:rgba(236,211,145,.5);color:rgba(246,239,224,.75);font-family:${SERIF};letter-spacing:.3em}
 body.xx-game #vjBase{border-color:rgba(236,211,145,.6);background:rgba(22,17,12,.35)}body.xx-game #vjKnob{background:radial-gradient(circle at 40% 35%,#fff8e6,#d9c48c)}
-body.xx-game #xpPrompt{font-family:${SERIF};bottom:calc(150px + env(safe-area-inset-bottom))}
-body[data-xs=title] :is(#xh,#xhCv,#vpad,#tgRet,#xpPrompt){opacity:0!important;pointer-events:none!important}
+body.xx-game #xpPrompt{font-family:${SERIF};bottom:calc(132px + env(safe-area-inset-bottom));z-index:46}
+body[data-xs=title] :is(#xh,#xhCv,#vpad,#tgRet,#xpPrompt,#xhTalkBtn,#xhQuickMenu){opacity:0!important;pointer-events:none!important}
 body[data-xs=title] #vpad *{pointer-events:none!important}
-body.xh-modal :is(#vpad,#tgRet,#xpPrompt){opacity:0!important;pointer-events:none!important}body.xh-modal #vpad *{pointer-events:none!important}
+body.xh-modal :is(#vpad,#tgRet,#xpPrompt,#xhTalkBtn,#xhQuickMenu){opacity:0!important;pointer-events:none!important}body.xh-modal #vpad *{pointer-events:none!important}
 #xh,#xhTop,#xhMid,#xhM,#xhTitle,#xhTip,#xhDead,#xhOver{font-family:${SERIF};-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #xh *,#xhTop *,#xhMid *,#xhM *,#xhTitle *,#xhTip *,#xhDead *,#xhOver *{box-sizing:border-box}
 #xh button,#xhM button,#xhTitle button,#xhDead button,#xhOver button{font-family:inherit;touch-action:manipulation}
@@ -24627,8 +24646,22 @@ body.xh-modal #xh{opacity:0}
 .xh-seal{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;font-family:${KAI};font-weight:900;color:#fff1d8;background:var(--cin);border-radius:.16em;box-shadow:inset 0 0 0 .07em rgba(255,235,200,.55),inset 0 0 .3em rgba(90,10,0,.6);letter-spacing:0;text-indent:0;flex:none}
 
 /* ---- player frame ---- */
-#xhTL{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));transform-origin:0 0}
-#xhPF{display:flex;gap:10px;padding:10px 26px 13px 12px;background:${B_DARK} center/100% 100% no-repeat}
+#xhTL{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));transform-origin:0 0;z-index:45}
+#xhPF{position:relative;display:flex;gap:10px;padding:10px 26px 13px 12px;background:${B_DARK} center/100% 100% no-repeat;pointer-events:auto;cursor:pointer;transition:filter .15s}
+#xhPF:hover{filter:brightness(1.1)}
+#xhMenuBadge{position:absolute;right:12px;bottom:3px;padding:1px 7px;border-radius:10px;background:rgba(201,163,82,.26);border:1px solid rgba(236,211,145,.65);color:#fff2cc;font:600 10px/1.3 ${SERIF};letter-spacing:.12em;pointer-events:none}
+#xhMenuBadge.dot::after{content:'';position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e8604a;box-shadow:0 0 6px #ff9a80}
+#xhQuickMenu{display:none;pointer-events:auto;margin-top:6px;width:274px;padding:10px;border-radius:10px;background:rgba(18,14,10,.94);border:1px solid rgba(201,163,82,.65);box-shadow:0 14px 36px rgba(0,0,0,.62);backdrop-filter:blur(6px)}
+#xhQuickMenu.on{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#xhQuickMenu button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:7px;background:rgba(255,244,218,.07);border:1px solid rgba(201,163,82,.35);color:#f6efe0;font:600 12px/1.2 ${SERIF};cursor:pointer;transition:background .15s,border-color .15s}
+#xhQuickMenu button:hover{background:rgba(178,58,44,.75);border-color:#ecd391}
+#xhQuickMenu button b{font:700 17px/1 ${KAI};color:var(--gold2)}
+#xhQuickMenu button span{font-size:10.5px;letter-spacing:.06em;opacity:.92;white-space:nowrap}
+#xhQuickMenu button i{font-style:normal;font-size:9px;color:#c9b898;opacity:.85}
+#xhQuickMenu button.dot::after{content:'';position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#e8604a;box-shadow:0 0 5px #ff9a80}
+#xhTalkBtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(256px + env(safe-area-inset-bottom));z-index:46;display:none;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,rgba(250,244,232,.96),rgba(232,218,188,.94));border:2px solid #c9a352;color:#2b231b;font:700 15px/1 ${SERIF};box-shadow:0 4px 16px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation;pointer-events:auto}
+#xhTalkBtn.on{display:inline-flex}
+#xhTalkBtn .tk-f{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--cin);color:#fff3da;font:700 13px/1 ${KAI}}
 #xhPF .rl{flex:none;width:34px;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 17px/1.08 ${KAI};color:var(--gold2);background:linear-gradient(180deg,#30231a,#17110c);border:1px solid #c9a352;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),0 0 14px rgba(236,211,145,.22);text-shadow:0 0 8px rgba(236,200,120,.55)}
 #xhPF .m{display:flex;flex-direction:column;gap:5px;width:238px;justify-content:center}
 #xhPF .t{display:flex;align-items:center;gap:8px;font:600 14px/1.1 ${SERIF};letter-spacing:.16em;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
@@ -24701,8 +24734,8 @@ body.xh-modal #xh{opacity:0}
 #xhBoss .ph i{width:8px;height:8px;transform:rotate(45deg);background:rgba(255,246,226,.25);border:1px solid var(--gold2)}
 #xhBoss .ph i.on{background:var(--cin);box-shadow:0 0 6px #ff8a70}
 
-/* ---- skill bar ---- */
-#xhSB{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:13px;padding:13px 34px 20px;background:${B_DARK} center/100% 100% no-repeat}
+/* ---- skill bar (bottom-right) ---- */
+#xhSB{position:absolute;left:auto;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));transform:none;display:flex;align-items:center;gap:11px;padding:12px 24px 18px;max-width:calc(100vw - 28px);background:${B_DARK} center/100% 100% no-repeat;z-index:22}
 #xhSB .sep{width:1px;height:40px;background:linear-gradient(transparent,rgba(236,211,145,.7),transparent)}
 .xh-sl{position:relative;width:62px;height:62px;pointer-events:auto;cursor:pointer;flex:none;touch-action:none}
 .xh-sl .ic{position:absolute;inset:0;background:rgba(20,16,12,.55) center/cover no-repeat;border-radius:22%;box-shadow:0 3px 10px rgba(0,0,0,.55);transition:transform .12s,filter .25s}
@@ -25034,23 +25067,23 @@ body.xh-modal #xhToasts{bottom:auto;top:max(10px,env(safe-area-inset-top));flex-
   #xhTitle .menu{bottom:6vh}.xh-mi{font-size:17px;padding:5px 30px}.xh-mi.first{font-size:19px}
 }
 /* touch: skill slots become a thumb cluster around the engine's 攻 button */
-body.touch #xhSB{left:auto;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));transform:none;width:236px;height:236px;padding:0;background:none;display:block}
+body.touch #xhSB{left:auto;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));transform:none;width:248px;height:248px;padding:0;background:none;display:block;z-index:22}
 body.touch #xhSB .sep,body.touch #xhSB .xh-sl.dg{display:none}
-body.touch #xhSB .xh-sl{position:absolute;width:58px;height:58px}
+body.touch #xhSB .xh-sl{position:absolute;width:56px;height:56px}
 body.touch #xhSB .xh-sl .ic,body.touch #xhSB .xh-sl .cd{border-radius:50%}
 body.touch #xhSB .xh-sl .ic{box-shadow:0 0 0 2px rgba(236,211,145,.75),0 3px 10px rgba(0,0,0,.55)}
 body.touch #xhSB .xh-sl .rg{border-radius:50%}
-body.touch #xhSB .xh-sl[data-s=melee]{right:83px;bottom:83px}
-body.touch #xhSB .xh-sl[data-s=ranged]{right:161px;bottom:71px}
-body.touch #xhSB .xh-sl[data-s=buff]{right:71px;bottom:161px}
+body.touch #xhSB .xh-sl[data-s=melee]{right:84px;bottom:88px}
+body.touch #xhSB .xh-sl[data-s=ranged]{right:164px;bottom:76px}
+body.touch #xhSB .xh-sl[data-s=buff]{right:78px;bottom:164px}
 body.touch #xhSB .xh-sl.pas{right:186px;bottom:186px;width:34px;height:34px;display:none}
-body.touch #xhSB .xh-sl.pl{right:4px;bottom:170px;width:46px;height:46px}
+body.touch #xhSB .xh-sl.pl{right:6px;bottom:172px;width:48px;height:48px}
 /* touch: menu buttons need a real thumb target (the corner block is scaled .88 / .72 on phones) */
 body.touch #xhTR{align-items:flex-end}
 body.touch #xhBtns{flex-wrap:wrap;justify-content:flex-end;gap:10px;width:158px;margin-top:6px}
 body.touch #xhBtns button{width:46px;height:46px;font-size:21px;line-height:44px}
 @media (max-height:520px){body.touch #xhBtns{position:absolute;right:calc(100% + 12px);top:0;display:grid;grid-template-columns:56px 56px;gap:8px;width:auto;margin:0}body.touch #xhBtns button{width:56px;height:56px;font-size:25px;line-height:54px}}
-body.touch #xhPrompt{bottom:calc(270px + env(safe-area-inset-bottom));pointer-events:auto}
+body.touch #xhPrompt{bottom:calc(270px + env(safe-area-inset-bottom));pointer-events:auto;z-index:46}
 body.touch #xhToasts{bottom:calc(400px + env(safe-area-inset-bottom))}
 @media (max-height:520px){body.touch #xhToasts{bottom:calc(10px + env(safe-area-inset-bottom))}}
 body.touch #xhHint{top:auto;bottom:calc(252px + env(safe-area-inset-bottom));max-width:min(250px,60vw);font-size:12.5px}
@@ -25145,17 +25178,17 @@ body.touch #xpPrompt{pointer-events:auto}
 h('style', null, null, D.head).textContent = CSS;
 const cv = h('canvas', null, null, D.body); cv.id = 'xhCv';
 const root = h('div', null,
-'<div id="xhTL"><div id="xhPF"><div class="rl"></div><div class="m">' +
+'<div id="xhTL"><div id="xhPF" role="button" tabindex="0" title="點擊展開選單"><div class="rl"></div><div class="m">' +
 '<div class="t"><span class="sub"></span><span class="xh-chip lv"></span></div><div class="t2" style="display:none"></div>' +
 '<div class="xh-bar hp"><u></u><i></i><s></s><b>氣血</b><span></span></div>' +
 '<div class="xh-bar mp"><i></i><b>內力</b><span></span></div><div class="xh-bar sp" style="display:none"><i></i><b>靈力</b><span></span></div>' +
-'<div class="xp"><div class="xh-bar"><i></i></div><em></em></div></div></div><div id="xhBuffs"></div></div>' +
+'<div class="xp"><div class="xh-bar"><i></i></div><em></em></div></div><span id="xhMenuBadge">選單 ▾</span></div><div id="xhQuickMenu"></div><div id="xhBuffs"></div></div>' +
 '<div id="xhTR"><div id="xhMapW" title="輿圖"><canvas id="xhMap"></canvas></div><div id="xhZone"></div><div id="xhStone" title="靈石"><span>0</span></div><div id="xhCoin" title="銅錢"><span>0</span><em>文</em></div><div id="xhBtns"></div>' +
 '<div id="xhQuest"><span class="xh-seal">主</span><div><b></b><em></em><i></i></div></div></div>' +
 '<div id="xhBoss"><div class="ti"></div><div class="nm"></div><div class="bw"><div class="xh-bar"><u></u><i></i><em style="left:33%"></em><em style="left:66%"></em><span></span></div></div><div class="st"></div></div>' +
 '<div id="xhTg"><div class="t"><span class="el"></span><span class="nm"></span><span class="xh-chip lv"></span><span class="xh-chip eli">精英</span><span class="lk"></span></div>' +
 '<div class="xh-bar"><u></u><i></i><span></span></div><div class="st"></div></div>' +
-'<div id="xhSB"></div><div id="xhPrompt"></div><div id="xhHint" class="xh-paper"></div>', D.body);
+'<div id="xhSB"></div><div id="xhPrompt"></div><button id="xhTalkBtn" type="button" aria-label="互動對話"><span class="tk-f">F</span><span class="tk-t">對話</span></button><div id="xhHint" class="xh-paper"></div>', D.body);
 root.id = 'xh';
 const top = h('div', null, '<div id="xhToasts"></div>', D.body);
 top.id = 'xhTop';
@@ -25550,12 +25583,84 @@ const b = h('button', null, esc(ch) + '<i>' + esc(keyName(act)) + '</i>', btBox)
 onTap(b, () => { if (k === 'med') XX.press('meditate'); else if (k === 'bag') openBag(); else openModal(k); }, 'btn'); BTN[k] = b;
 }
 shield(btBox); shield($('#xhMapW')); onTap($('#xhMapW'), () => openModal('map'), 'map');
+const qmEl = $('#xhQuickMenu'), qmBadge = $('#xhMenuBadge'), pfCard = $('#xhPF'), talkBtn = $('#xhTalkBtn'), talkBtnTx = $('.tk-t', talkBtn);
+const QM_BTNS = {};
+const QM_ITEMS = [
+['book', '技', '技能書', 'K', () => openModal('book')],
+['sheet', '人', '角色', 'B', () => openModal('sheet')],
+['bag', '囊', '行囊', 'I', () => openBag()],
+['map', '圖', '輿圖', 'M', () => openModal('map')],
+['craft', '煉', '煉丹煉器', 'L', () => { if (XX.craft && XX.craft.open) XX.craft.open(); }],
+['farm', '田', '靈田', 'G', () => { if (XX.farm && XX.farm.open) XX.farm.open(); }],
+['social', '社', '社交', 'O', () => { if (XX.social && XX.social.open) XX.social.open(); }],
+['mp', '連', '連線', '', () => { if (XX.mp && XX.mp.open) XX.mp.open(); }],
+['qz', '州', '青州', 'N', () => { if (XX.ch2World && XX.ch2World.openMap) XX.ch2World.openMap(); else openModal('map'); }],
+['med', '坐', '打坐', 'X', () => XX.press('meditate')],
+['mouse', '鼠', '鼠標模式', '', () => XX.press('mouseLook')],
+['pause', '☰', '暫歇設定', 'Esc', () => openModal('pause')]
+];
+function setQuickMenu(on) {
+const show = !!on && (XX.state === 'play' || XX.state === 'paused');
+if (show) { try { if (D.pointerLockElement && D.exitPointerLock) D.exitPointerLock(); } catch (e) { } }
+qmEl.classList.toggle('on', show);
+if (qmBadge) qmBadge.textContent = show ? '收合 ▴' : '選單 ▾';
+}
+for (const [id, ch, lbl, key, fn] of QM_ITEMS) {
+const b = h('button', null, '<b>' + esc(ch) + '</b><span>' + esc(lbl) + '</span>' + (key ? '<i>' + esc(key) + '</i>' : ''), qmEl);
+b.type = 'button'; b.dataset.qm = id;
+onTap(b, () => { setQuickMenu(false); fn(); }, 'qm.' + id);
+QM_BTNS[id] = b;
+}
+shield(pfCard); shield(qmEl);
+onTap(pfCard, () => setQuickMenu(!qmEl.classList.contains('on')), 'pfToggle');
+pfCard.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setQuickMenu(!qmEl.classList.contains('on')); } });
+D.addEventListener('pointerdown', e => {
+if (!qmEl.classList.contains('on')) return;
+if (e.target && e.target.closest && (e.target.closest('#xhTL') || e.target.closest('#xhQuickMenu'))) return;
+setQuickMenu(false);
+}, true);
+shield(talkBtn);
+{
+let lastTalk = 0;
+const doTalk = e => {
+const now = Date.now();
+if (now - lastTalk < 220) return;
+lastTalk = now;
+e.preventDefault(); e.stopPropagation();
+try { XX.press('interact'); } catch (er) { }
+};
+talkBtn.addEventListener('pointerdown', doTalk);
+talkBtn.addEventListener('click', doTalk);
+}
+function syncTalkBtn() {
+let cur = null;
+try { cur = XX.playerFx && XX.playerFx.currentInteractable && XX.playerFx.currentInteractable(); } catch (e) { cur = null; }
+const show = !!(cur && XX.state === 'play' && (TOUCH || D.body.classList.contains('touch')));
+talkBtn.classList.toggle('on', show);
+if (show && talkBtnTx) {
+const lbl = typeof cur.label === 'function' ? cur.label(cur) : (cur.label || '對話');
+talkBtnTx.textContent = String(lbl).replace(/^交談・|^查看/, '').slice(0, 6) || '對話';
+}
+}
 function updSlow() {
 const sv = Math.round(PL.stones || 0); if (sv !== stV) { if (stV >= 0 && sv > stV) pulse(stEl, 'pop'); stV = sv; stTx.textContent = fmt(sv); }
 const z = XX.zone, zn = z ? z.name : (XX.world && XX.world.name) || ''; if (zn !== znV) { znV = zn; znEl.textContent = zn; }
-BTN.book.classList.toggle('dot', (PL.skillPts | 0) > 0 && bookHasLearnable());
-BTN.sheet.classList.toggle('dot', (PL.statPts | 0) > 0);
-try { const it = XX.playerFx && XX.playerFx.currentInteractable && XX.playerFx.currentInteractable(); void it; } catch (e) { }
+const dotBook = (PL.skillPts | 0) > 0 && bookHasLearnable();
+const dotSheet = (PL.statPts | 0) > 0;
+let dotSocial = false;
+try { dotSocial = !!(XX.social && XX.social.inbox && XX.social.inbox().length > 0); } catch (e) { }
+BTN.book.classList.toggle('dot', dotBook);
+BTN.sheet.classList.toggle('dot', dotSheet);
+if (QM_BTNS.book) QM_BTNS.book.classList.toggle('dot', dotBook);
+if (QM_BTNS.sheet) QM_BTNS.sheet.classList.toggle('dot', dotSheet);
+if (QM_BTNS.social) QM_BTNS.social.classList.toggle('dot', dotSocial);
+if (QM_BTNS.mp) {
+const ms = XX.mp && XX.mp.state ? XX.mp.state() : null;
+const sp = $('span', QM_BTNS.mp);
+if (sp && ms) sp.textContent = ms.status === 'online' ? ('在線 ' + (ms.peerCount + 1)) : '連線';
+}
+if (qmBadge) qmBadge.classList.toggle('dot', dotBook || dotSheet || dotSocial);
+syncTalkBtn();
 try { updTown(); } catch (e) { XX.logErr('hud.town', e); }
 }
 const TLf = () => { const t = XX.townLife; return t && typeof t === 'object' && t.state ? t : null; };
@@ -26529,6 +26634,7 @@ XX.bind('map', () => { if (!M.over) openModal('map'); }, UI_ST);
 XX.bind('bag', () => { if (!M.over) { if (M.cur === 'talk' && TK.bag) closeModal(); else openBag(); } }, UI_ST);
 XX.on('state', (s, prev) => {
 D.body.dataset.xs = s;
+if (typeof setQuickMenu === 'function' && s !== 'play') setQuickMenu(false);
 if (s === 'dead') { closeOver(); if (M.cur) closeModal(true); hideTip(); dEl.classList.add('on'); hintHide(); }
 else dEl.classList.remove('on');
 if (s === 'title') { closeOver(); if (M.cur) closeModal(true); showTitle(); hintHide(); }
@@ -26537,7 +26643,7 @@ if (s === 'play' && M.cur) closeModal(true);
 });
 XX.on('respawn', () => { dEl.classList.remove('on'); });
 XX.on('playerDead', () => { BQ.length = 0; });
-D.addEventListener('pointerdown', e => { const t = e.target; if (t && t.id === 'xpPrompt') { e.stopPropagation(); try { XX.press('interact'); } catch (er) { } } }, true);
+D.addEventListener('pointerdown', e => { const t = e.target; if (t && t.closest && t.closest('#xpPrompt')) { e.stopPropagation(); try { XX.press('interact'); } catch (er) { } } }, true);
 let mapAcc = 1, slowN = 0;
 const PROF = { n: 0, dom: 0, overlay: 0, map: 0, hint: 0 };
 XX.drawUI.push(function hudFrame() {
@@ -26640,7 +26746,11 @@ skillIcon, showTip: showTipHTML, hideTip,
 talk: talkShow, talkOpen: () => M.cur === 'talk', talkClose: () => { if (M.cur === 'talk') closeModal(); }, fade, deathText,
 cards
 });
-XX.hud = { prof: PROF, tune: TUNE, settings: SET, hints: HINTS, start: doStart, refresh() { pc.lv = -1; pc.hp = -1; pc.mp = -1; pc.exp = -1; for (const s of SL) s.id = undefined; if (M.cur === 'book') bookRefresh(); if (M.cur === 'sheet') renderSheet(); }, rebuildMap: buildMapLayer, float: { get live() { return ftLive; } } };
+XX.on('interactFocus', () => { try { syncTalkBtn(); } catch (e) { } });
+addEventListener('keydown', e => {
+if (e.code === 'Escape' && qmEl && qmEl.classList.contains('on')) { setQuickMenu(false); }
+});
+XX.hud = { prof: PROF, tune: TUNE, settings: SET, hints: HINTS, start: doStart, setQuickMenu, refresh() { pc.lv = -1; pc.hp = -1; pc.mp = -1; pc.exp = -1; for (const s of SL) s.id = undefined; if (M.cur === 'book') bookRefresh(); if (M.cur === 'sheet') renderSheet(); }, rebuildMap: buildMapLayer, float: { get live() { return ftLive; } } };
 D.body.dataset.xs = 'title';
 XX.setState('title');
 if (XX.state === 'title') showTitle();
