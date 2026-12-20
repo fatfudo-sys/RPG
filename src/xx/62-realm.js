@@ -566,9 +566,12 @@ function setCanonical(L) {
 const TL = () => XX.townLife || null;
 const PB = () => XX.body || null;
 const TYN = { sword: '劍', sabre: '刀', fist: '拳', spear: '槍' };
-function weaponType() {                          // the equipped 佩刀: 精鋼快意刀 → 刀, any other blade (木劍) → 劍, none → 拳
+function weaponType() {                          // the equipped 佩刀: 精鋼快意刀 → 刀, 白虎妖爪套/徒手 → 拳, 神農丹藥杖 → 長兵, any other blade/fan → 劍
   const t = TL(), st = t && t.state, b = st && st.gear && st.gear.blade, id = b && b.id;
-  return !id ? 'fist' : id === 'eq_wp_01' ? 'sabre' : 'sword';
+  if (!id || id === 'eq_wp_10') return 'fist';
+  if (id === 'eq_wp_01') return 'sabre';
+  if (id === 'eq_wp_12') return 'spear';
+  return 'sword';
 }
 const PROF_T = [[1000, '化境', 14, 8, 4], [500, '精通', 10, 6, 2], [200, '熟練', 6, 4, 0], [50, '入門', 3, 0, 0], [0, '生疏', 0, 0, 0]];
 function profTier(v) { for (let i = 0; i < PROF_T.length; i++) if (v >= PROF_T[i][0]) return PROF_T[i]; return PROF_T[PROF_T.length - 1]; }

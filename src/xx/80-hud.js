@@ -540,6 +540,30 @@ body.xh-modal #xhToasts{bottom:auto;top:max(10px,env(safe-area-inset-top));flex-
 .bk-syn .sy.on{color:var(--ink2)}.bk-syn .sy.on::before{background:var(--cin);border-color:var(--cin);box-shadow:0 0 6px rgba(178,58,44,.6)}
 .bk-syn .sy b{display:block;font-weight:700;color:var(--ink3)}.bk-syn .sy.on b{color:var(--ink)}
 .bk-syn .none{font:500 12px/1.6 ${SERIF};color:var(--ink3);margin-top:4px}
+.bk-mas{margin:6px 0;padding:8px 10px;border-radius:4px;background:linear-gradient(135deg,rgba(47,125,112,.1),rgba(201,163,82,.12));border:1px solid rgba(47,125,112,.38);font:500 12px/1.5 ${SERIF};color:var(--ink)}
+.bk-mas .mh{display:flex;align-items:center;justify-content:space-between;font:700 12px/1.3 ${KAI};letter-spacing:.14em;color:#1f5c52;margin-bottom:4px}
+.bk-mas .mh small{font:500 10.5px/1 ${SERIF};color:var(--ink3);letter-spacing:0}
+.bk-mas .mr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px dashed rgba(90,70,40,.18)}
+.bk-mas .mr:first-of-type{border-top:0}
+.bk-mas .mr b{color:#1f5c52;font-variant-numeric:tabular-nums}
+.bk-mas .mr .cd{display:inline-block;margin-left:5px;padding:0 5px;border-radius:3px;font:600 10px/1.45 ${SERIF};background:rgba(47,125,112,.14);color:#1f5c52}
+.bk-mas .mr .cd.off{background:rgba(120,100,70,.12);color:var(--ink3)}
+.bk-mas .mr em{font-style:normal;font-size:10.5px;color:var(--ink3);white-space:nowrap}
+.bk-mas-sum{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(90,70,40,.4);font:500 12px/1.45 ${SERIF}}
+.bk-mas-sum summary{cursor:pointer;font:700 13px/1.4 ${KAI};letter-spacing:.18em;color:#1f5c52;list-style:none}
+.bk-mas-sum summary::-webkit-details-marker{display:none}
+.bk-mas-sum .mg{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px}
+.bk-mas-sum .mi{display:flex;justify-content:space-between;gap:4px;font-size:11.5px;color:var(--ink)}
+.bk-mas-sum .mi.off{opacity:.52}
+.bk-mas-sum .mi b{color:#1f5c52;font-variant-numeric:tabular-nums}
+.bk-mas-sum .mi small{font-size:9.5px;color:var(--cin);margin-left:2px}
+.sh-mas{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(90,70,40,.35)}
+.sh-mas .sh-mg{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font:500 12px/1.55 ${SERIF}}
+.sh-mas .mi{display:flex;justify-content:space-between;gap:6px;color:var(--ink)}
+.sh-mas .mi.off{opacity:.5}
+.sh-mas .mi b{color:#1f5c52;font-variant-numeric:tabular-nums}
+.sh-mas .mi small{font-size:9.5px;color:var(--cin);margin-left:2px}
+.sh-mas .none{font:500 11.5px/1.5 ${SERIF};color:var(--ink3)}
 .bk-close{display:none}
 
 /* character sheet */
@@ -2007,6 +2031,17 @@ function bookDetail() {
     const rl = rankLine(sk);
     html += '<div class="rk"><span class="pips">' + pips + '</span><span>' + (r ? RANK_N[r] || '' : '未習得') + '</span></div>' + (rl ? '<div class="pre">每階精進：' + esc(rl) + '</div>' : '');
     if (sk.ascend) html += '<div class="asc' + (info.ascended ? ' on' : '') + '"><b>' + (info.ascended ? '已蛻變' : sk.ascend.req ? '煉氣十級蛻變' : '蛻變') + '「' + esc(sk.ascend.title) + '」</b><br>' + esc(sk.ascend.effect) + '</div>';
+    if (XX.mastery && XX.mastery.forSkill) {
+      const ms = XX.mastery.forSkill(id, r);
+      if (ms && ms.entries.length) {
+        html += '<div class="bk-mas"><div class="mh"><span>習得常駐</span><small>未裝備亦生效</small></div>' +
+          ms.entries.map(en => {
+            const cur = r > 0 ? XX.mastery.fmtPct(en.value) : XX.mastery.fmtPct(en.base);
+            const cd = en.cond ? '<span class="cd' + (en.active ? '' : ' off') + '">' + (en.active ? '✓ ' : '') + esc(en.condText) + (en.active ? '中' : '') + '</span>' : '<span class="cd">常駐</span>';
+            return '<div class="mr"><span>' + esc(en.label) + cd + '</span><span><b>' + (r > 0 ? cur : '習得 ' + cur) + '</b> <em>每階 +' + en.perRank + '%｜滿 ' + XX.mastery.fmtPct(en.maxValue) + '</em></span></div>';
+          }).join('') + '</div>';
+      }
+    }
     const pre = (sk.prereq || []).map(p => { const ps = DBx.skill(p); return '<b' + (rankOf(p) ? '' : ' class="no"') + '>' + esc(ps ? ps.name : p) + '</b>'; });
     html += '<div class="pre">修習條件：<b' + (reqMet(sk) ? '' : ' class="no"') + '>' + esc(reqTxt(sk) || sk.realm || '') + '</b>' + (pre.length ? '　前置：' + pre.join(' 或 ') : '') + '</div>';    // [realms] 「後天境 18 級」
     let acts = '', why = '';
@@ -2017,11 +2052,17 @@ function bookDetail() {
     }
     html = html.replace('@@ACTS@@', '<div class="acts">' + acts + '</div>' + (why ? '<div class="why">' + esc(why) + '</div>' : ''));
   }
+  if (XX.mastery && XX.mastery.summary) {
+    const sm = XX.mastery.summary();
+    html += '<details class="bk-mas-sum"' + (BK.masOpen ? ' open' : '') + '><summary>武學底蘊總覽（' + sm.learnedCount + ' 招・' + sm.totalRanks + ' 階・持' + esc(sm.weaponName) + '）▾</summary>' +
+      (sm.items.length ? '<div class="mg">' + sm.items.map(it => '<div class="mi' + (it.active ? '' : ' off') + '" title="' + (it.cond ? esc(it.condText + '時生效') : '無條件常駐') + (it.capped ? '｜軟上限前 ' + XX.mastery.fmtPct(it.raw) : '') + '"><span>' + esc(it.label) + (it.cond && !it.active ? '（未持）' : '') + '</span><b>' + XX.mastery.fmtPct(it.value) + (it.hardCapped ? '<small>滿</small>' : it.capped ? '<small>緩</small>' : '') + '</b></div>').join('') + '</div>' : '<div class="none">尚未習得任何功法。</div>') + '</details>';
+  }
   let syn = []; try { syn = C.synergies ? C.synergies() : []; } catch (e) { syn = []; }
   const act = syn.filter(s => s.active), show = BK.all ? syn : act;
   html += '<div class="bk-syn"><div class="h"><span>流派共鳴　' + act.length + ' / ' + syn.length + '</span>' + (syn.length ? '<button type="button" data-a="syn">' + (BK.all ? '只看已啟動' : '顯示全部') + '</button>' : '') + '</div>' +
     (show.length ? show.map(s => '<div class="sy' + (s.active ? ' on' : '') + '"><b>' + esc(s.name) + '</b>' + (s.active ? '' : esc(s.condition) + '：') + esc(s.effect) + '</div>').join('') : '<div class="none">尚無共鳴。裝備同流派、同屬性或相生的功法即可啟動。</div>') + '</div>';
   const top0 = BK.det.scrollTop; BK.det.innerHTML = html; BK.det.scrollTop = top0;
+  const detMas = BK.det.querySelector('.bk-mas-sum'); if (detMas) detMas.addEventListener('toggle', () => { BK.masOpen = detMas.open; });
 }
 BK.det.addEventListener('click', guard(e => {
   const b = e.target.closest ? e.target.closest('[data-a],.bk-close') : null; if (!b) return;
@@ -2029,8 +2070,8 @@ BK.det.addEventListener('click', guard(e => {
   const a = b.dataset.a, id = BK.sel, sk = XX.DB && XX.DB.skill(id);
   if (a === 'syn') { BK.all = !BK.all; bookDetail(); return; }
   if (!sk) return;
-  if (a === 'learn') { if (C.learn && C.learn(id)) { uiToast('習得「' + sk.name + '」'); if (PL.equipped && !PL.equipped[sk.slot] && C.equip) C.equip(sk.slot, id); } }
-  else if (a === 'rank') { if (C.rankUp && C.rankUp(id)) uiToast('「' + sk.name + '」精進至' + (RANK_N[rankOf(id)] || '')); }
+  if (a === 'learn') { if (C.learn && C.learn(id)) { const mt = XX.mastery && XX.mastery.toastText ? XX.mastery.toastText(id, 1) : ''; uiToast('習得「' + sk.name + '」' + (mt ? '・' + mt : '')); if (PL.equipped && !PL.equipped[sk.slot] && C.equip) C.equip(sk.slot, id); } }
+  else if (a === 'rank') { if (C.rankUp && C.rankUp(id)) { const r = rankOf(id), mt = XX.mastery && XX.mastery.toastText ? XX.mastery.toastText(id, r) : ''; uiToast('「' + sk.name + '」精進至' + (RANK_N[r] || '') + (mt ? '・' + mt : '')); } }
   else if (a === 'equip') { if (!(C.equip && C.equip(sk.slot, id))) uiToast(XX.realm && XX.realm.ready && sk.req && !XX.realm.meets(sk.req) ? '境界未至：需' + XX.realm.reqText(sk.req) : '施展中，無法更換功法'); }   // [realms]
   else if (a === 'unequip') { if (!(C.equip && C.equip(sk.slot, null))) uiToast('施展中，無法更換功法'); }
   bookRefresh();
@@ -2215,7 +2256,13 @@ function renderSheet() {
     const a = cur[k], b = nw ? nw[k] : a, ch = nw && Math.abs(b - a) > (t === 'i' ? .5 : .04);
     der += kv(n.replace('@', rn), ch ? dFmt(a, t, true) + '<i' + (b < a ? ' class="dn"' : '') + '>→ ' + dFmt(b, t) + '</i>' : dFmt(a, t));
   }
-  SH.c3.innerHTML = '<div class="sh-h">衍生屬性' + (nw ? '<small style="color:var(--jade)">預覽中</small>' : '') + '</div><div class="sh-der">' + der + '</div>';
+  let masH = '';
+  if (XX.mastery && XX.mastery.summary) {
+    const sm = XX.mastery.summary();
+    masH = '<div class="sh-mas"><div class="sh-h">功法底蘊<small>已習常駐・持' + esc(sm.weaponName) + '・' + sm.learnedCount + ' 招</small></div>' +
+      (sm.items.length ? '<div class="sh-mg">' + sm.items.map(it => '<div class="mi' + (it.active ? '' : ' off') + '" title="' + (it.cond ? esc(it.condText + '時生效') : '無條件常駐') + (it.capped ? '｜軟上限前 ' + XX.mastery.fmtPct(it.raw) : '') + '"><span>' + esc(it.label) + (it.cond && !it.active ? '（未持）' : '') + '</span><b>' + XX.mastery.fmtPct(it.value) + (it.hardCapped ? '<small>滿</small>' : it.capped ? '<small>緩</small>' : '') + '</b></div>').join('') + '</div>' : '<div class="none">習得功法後，未裝備亦常駐加成。</div>') + '</div>';
+  }
+  SH.c3.innerHTML = '<div class="sh-h">衍生屬性' + (nw ? '<small style="color:var(--jade)">預覽中</small>' : '') + '</div><div class="sh-der">' + der + '</div>' + masH;
 }
 shEl.addEventListener('click', guard(e => {
   const cb = e.target.closest ? e.target.closest('input[data-a=brkpill]') : null;

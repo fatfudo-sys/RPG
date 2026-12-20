@@ -227,7 +227,7 @@ function canLearn(id) {
 }
 function learn(id) {
   const c = canLearn(id); if (!c.ok) return false;
-  PL.skillPts -= T.learnCost; PL.learned[id] = 1; markDirty(true); XX.emit('skillLearned', id, 1); saveNow(); return true;
+  PL.skillPts -= T.learnCost; PL.learned[id] = 1; recalc(); XX.emit('skillLearned', id, 1); saveNow(); return true;
 }
 function canRankUp(id) {
   const r = rankOf(id), sk = DB.skill(id);
